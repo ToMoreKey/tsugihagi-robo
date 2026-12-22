@@ -1,0 +1,54 @@
+// BGM（音声ファイルは使わず、WebAudioで合成する）
+// 1曲＝8小節のくり返し。lead は1小節8文字（8分音符）で、0〜9とa〜dが音階の何番目か、-は伸ばす、.は休み
+const SCALES = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10] };
+const SONGS = {
+  garage: { bpm: 92, root: 60, scale: 'maj', chords: '05340514', lead: ['4-24--5-', '7-5-4-2-', '5--4 5-7'.replace(' ', '.'), '8---.4-.', '9-87--5-', '7-5-4-7-', '8-6-5-3-', '4-----..'], wave: 'triangle', drum: 1, bass: 'slow', swing: .16 },
+  s1: { bpm: 124, root: 62, scale: 'maj', chords: '00340054', lead: ['4.45-4.2', '4---7-4-', '5.57-5.3', '4---8-6-', '7.78-7.4', '9-7-4---', '9.97-5.7', '8---4-6-'], wave: 'square', drum: 2, bass: 'run' },
+  s2: { bpm: 112, root: 57, scale: 'dor', chords: '03036340', lead: ['7--6-4--', '5---3---', '7--8-9--', 'a---7---', '8--6-8--', '7--5-3--', '4--5-6--', '7-----4-'], wave: 'triangle', drum: 2, bass: 'run', swing: .1 },
+  s3: { bpm: 132, root: 60, scale: 'dor', chords: '00330046', lead: ['4.7.4.2.', '4-7-8---', '5.7.5.3.', '5-7-a---', '9.7.4.7.', '9-8-7-4-', '8.6.4.6.', '8-6-5-6-'], wave: 'square', drum: 2, bass: 'hop' },
+  s4: { bpm: 126, root: 62, scale: 'min', chords: '05620536', lead: ['7---9-8-', '7-5-9---', '8---6-4-', '6-4-2---', '4---7-9-', 'a-9-7-5-', '7---5-3-', '6-8-6---'], wave: 'sawtooth', drum: 2, bass: 'run' },
+  s5: { bpm: 138, root: 65, scale: 'maj', chords: '04530413', lead: ['4-7-9---', '8-7-6-4-', '7-9-a-9-', '7-5-7---', '9-b-9-7-', '8-a-8-6-', '8--7-5--', '5-7-8-7-'], wave: 'square', drum: 2, bass: 'run' },
+  boss: { bpm: 152, root: 57, scale: 'min', chords: '00560034', lead: ['7.7.9.7.', '4-6-7---', '9.9.7.5.', '8-6-8---', '7.7.b.9.', 'a-9-7-4-', '5.7.a.7.', '8-7-6-4-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
+  last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
+  end: { bpm: 80, root: 60, scale: 'maj', chords: '04532013', lead: ['4---2-4-', '6---4---', '7---5-7-', '5---3---', '4-6-9---', '9-8-7-4-', '8---5-8-', '7-5-3-5-'], wave: 'triangle', drum: 0, bass: 'slow' },
+};
+const BGM = { want: null, now: null, step: 0, next: 0, bus: null, mute: null, low: null, buf: null };
+const degMidi = (s, d) => { const sc = SCALES[s.scale], n = sc.length; return s.root + sc[(d % n + n) % n] + 12 * Math.floor(d / n); };
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function bgm(name) { BGM.want = name; }
+function bgmSetup(ctx) {
+  BGM.bus = ctx.createGain(); BGM.bus.gain.value = 0; BGM.low = ctx.createBiquadFilter(); BGM.low.type = 'lowpass'; BGM.low.frequency.value = 9000; BGM.mute = ctx.createGain(); BGM.mute.gain.value = 1; BGM.bus.connect(BGM.low).connect(BGM.mute).connect(ctx.destination);
+  const n = ctx.sampleRate * .3 | 0; BGM.buf = ctx.createBuffer(1, n, ctx.sampleRate); const d = BGM.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+}
+function voice(ctx, t, f, len, wave, vol, cut = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = wave; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setTargetAtTime(vol * .55, t + .02, .12); g.gain.setTargetAtTime(0, t + len * .86, .035);
+  if (cut) { const q = ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = cut; o.connect(q).connect(g); } else o.connect(g); g.connect(BGM.bus); o.start(t); o.stop(t + len + .2);
+}
+function drum(ctx, t, kind) {
+  const g = ctx.createGain(); g.connect(BGM.bus);
+  if (kind === 'k') { const o = ctx.createOscillator(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .1); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g); o.start(t); o.stop(t + .18); return; }
+  const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), len = kind === 's' ? .13 : .035; s.buffer = BGM.buf; q.type = kind === 's' ? 'bandpass' : 'highpass'; q.frequency.value = kind === 's' ? 1900 : 7500; g.gain.setValueAtTime(kind === 's' ? .3 : .09, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(q).connect(g); s.start(t); s.stop(t + len + .02);
+}
+// 8分音符1つぶんを予約する
+function bgmStep(ctx, s, i, t) {
+  const e = 30 / s.bpm, bar = i >> 3 & 7, k = i & 7, c = +s.chords[bar], tt = t + (k % 2 ? e * (s.swing || 0) : 0), line = s.lead[bar], ch = line[k];
+  // 4周で1まとまり：1 そのまま、2 こだま付き、3 メロディを休んで分散和音、4 高い音を重ねる
+  const lap = i >> 6 & 3, loud = s.drum === 3 ? 1.35 : 1;
+  if (lap === 2) voice(ctx, tt, hz(degMidi(s, c + [0, 2, 4, 7, 4, 2, 4, 2][k]) + 12), e * .9, 'triangle', .13 * loud);
+  else if (ch !== '-' && ch !== '.') { let len = 1; while (k + len < 8 && line[k + len] === '-') len++; const f = hz(degMidi(s, parseInt(ch, 16)) + 12), v = s.wave === 'triangle' ? .2 : (s.wave === 'square' ? .085 : .08) * loud; voice(ctx, tt, f, e * len, s.wave, v, s.wave === 'triangle' ? 0 : 3200); if (lap === 1) voice(ctx, tt + e * .75, f, e * len * .7, 'triangle', v * .3); if (lap === 3) voice(ctx, tt, f * 2, e * len * .8, 'sine', v * .35); }
+  if (k === 0 || (s.bass !== 'slow' && k === 4)) for (const d of [0, 2, 4]) voice(ctx, tt, hz(degMidi(s, c + d)), e * (s.bass === 'slow' ? 7.4 : 3.4), 'triangle', .055); // 和音
+  if (s.drum < 2 && k % 2 === 0) voice(ctx, tt, hz(degMidi(s, c + [0, 2, 4, 2][k / 2]) + 12), e * 1.6, 'sine', .05);
+  const b = { slow: [0, , , , 4, , , ,], run: [0, , 0, , 4, , 2, ,], hop: [0, , , 0, , , 4, ,], drive: [0, 0, 7, 0, 0, 0, 7, 4] }[s.bass][k]; if (b != null) voice(ctx, tt, hz(degMidi(s, c + b) - 24), e * (s.bass === 'slow' ? 3.4 : s.bass === 'drive' ? .85 : 1.6), s.bass === 'drive' ? 'sawtooth' : 'triangle', s.bass === 'drive' ? .15 : .26, s.bass === 'drive' ? 620 : 0);
+  if (s.drum && (k === 0 || (s.drum === 3 && k % 4 === 0) || (s.drum >= 2 && (k === 4 || (bar % 2 && k === 7))))) if (!(s.drum === 2 && k === 4)) drum(ctx, tt, 'k');
+  if (s.drum >= 2 && (k === 2 || k === 6)) drum(ctx, tt, 's'); if (s.drum === 1 && k === 4) drum(ctx, tt, 's'); if (s.drum >= 2 ? true : s.drum && k % 2) drum(ctx, tt, 'h');
+  return e;
+}
+function bgmTick() {
+  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = S.opt.bgm ? BGM.want : null;
+  if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
+  // 時間が止まっている間は、音楽もこもらせる
+  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !S.opt.auto; BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
+  if (!BGM.now || BGM.fade) return; const s = SONGS[BGM.now]; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
+}
+setInterval(bgmTick, 90);
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend().catch(() => {}) : AC.resume().catch(() => {}); });

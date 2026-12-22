@@ -1,6 +1,6 @@
 // ガレージ（付け替え・凸・出撃）
 let gSlot = 'armR', gSel = null;
-function openGarage(slot) { if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; B = null; show('garage'); drawGarage(); }
+function openGarage(slot) { if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np].slot; gSel = np; } B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage(); }
 const val = (p, t, k) => Math.round(p[k] * mul(t) * (1 + TUNE_UP * S.lv));
 function drawGarage(anim) {
   bot = { c: fitCanvas($('gcv'), 230, 236), w: 230, h: 236, x: 112, y: 224, s: 1.36, ser: seriesOf(), gold: Object.fromEntries(SLOTS.map(s => [s, S.parts[S.equip[s]].t >= 5])), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
@@ -13,7 +13,7 @@ function drawGarage(anim) {
   $('setfx').innerHTML = ''; if (m) { $('setfx').append(el('b', '', `${SERIES[m]}系 ${cnt[m]}つ`), el('span', '', SET_TEXT[m][0])); if (cnt[m] >= 5) $('setfx').append(el('span', '', SET_TEXT[m][1])); else $('setfx').append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); } else $('setfx').append(el('small', '', near ? `${SERIES[near]}系があと1つで` : '同じ系列3つで効果'), el('small', '', near ? SET_TEXT[near][0] : '5つでさらに効果'));
   drawDetail();
   const owed = Object.keys(STAGES).find(st => picksOwed(S, +st) > 0), cost = tuneCost(S.lv); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(+owed); };
-  $('tune').disabled = S.screws < cost; $('tune').innerHTML = ''; $('tune').append(el('b', '', `チューニング Lv${S.lv}`), el('small', '', `ネジ ${S.screws} / ${cost}`)); $('se').setAttribute('aria-pressed', S.opt.se);
+  $('tune').disabled = S.screws < cost; $('tune').innerHTML = ''; $('tune').append(el('b', '', `チューニング Lv${S.lv}`), el('small', '', `ネジ ${S.screws} / ${cost}`));
 }
 function drawDetail() {
   const id = gSel, p = PARTS[id], own = S.parts[id], cur = PARTS[S.equip[gSlot]], co = S.parts[cur.id], d = $('detail'), n = stackPreview(own); d.innerHTML = '';
@@ -44,13 +44,12 @@ function openStages(sel) {
   const bt = el('div', 'btns'); bt.append(button('出撃', () => startBattle(st, false), 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true))); card.append(bt);
 }
 function bindUI() {
-  $('go').onclick = () => { audioOn(); SE.tap(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
-  $('tune').onclick = () => { const c = tuneCost(S.lv); if (S.screws < c) return; audioOn(); S.screws -= c; S.lv++; save(); SE.up(); drawGarage('all'); };
-  $('equip').onclick = () => { audioOn(); S.equip[gSlot] = gSel; save(); SE.equip(); drawGarage(gSlot); };
+  $('go').onclick = () => { audioOn(); SE.tap(); guideDone('start'); if (seen('equip')) guideDone('again'); guideHide(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
+  $('tune').onclick = () => { const c = tuneCost(S.lv); if (S.screws < c) return; audioOn(); S.screws -= c; S.lv++; guideDone('tune'); save(); SE.up(); drawGarage('all'); guideGarage(); };
+  $('equip').onclick = () => { audioOn(); S.equip[gSlot] = gSel; if (PARTS[gSel].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   $('stack').onclick = () => { audioOn(); const a = S.parts[gSel].t, n = stackAll(S, gSel); save(); n.t > a ? SE.up() : SE.equip(); drawGarage(S.equip[gSlot] === gSel ? gSlot : null); };
-  $('se').onclick = () => { S.opt.se = !S.opt.se; save(); audioOn(); SE.tap(); drawGarage(); };
+  $('cfg').onclick = () => { audioOn(); SE.tap(); openSettings(); }; $('help').onclick = () => { audioOn(); SE.tap(); openHelp(); }; $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
   $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => openGarage();
   $('rot').onclick = () => { forceRotate = true; layout(); };
-  let arm = 0; $('reset').onclick = e => { if (Date.now() - arm < 3000) { S = JSON.parse(JSON.stringify(DEF)); save(); arm = 0; e.target.textContent = 'データを消す'; openGarage('armR'); } else { arm = Date.now(); e.target.textContent = 'もう一度押すと消えます'; setTimeout(() => { e.target.textContent = 'データを消す'; }, 3000); } };
   addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle') { e.preventDefault(); $('a-' + a).click(); } });
 }

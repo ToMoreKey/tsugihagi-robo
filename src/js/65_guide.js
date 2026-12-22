@@ -1,0 +1,42 @@
+// はじめての人への案内。出撃して戦いながら、1つずつ覚える。1度出たものは S.seen に残し、二度と出さない
+//   allow: 押してよい行動（null なら自由）、hl: 光らせるもの
+const GUIDE = {
+  start: { text: '「出撃」で、パーツをうばいに行こう！', hl: ['#go'] },
+  arm: { text: 'ゲージがたまると、時間が止まる。\nまずは「みぎうで」で攻撃！', allow: ['armR'], hl: ['#a-armR'] },
+  target: { text: '敵が2体いるね。\n右の敵をタップして、狙いを変えてみよう', allow: [], hl: ['.tg[data-i="1"]'] },
+  light: { text: '「ひだりうで」は威力が低いかわりに、\n次に動けるまでが短い', allow: ['armL'], hl: ['#a-armL'] },
+  skill: { text: '「あたま」はスキル。\n使うと、しばらく休みになる', allow: null, hl: ['#a-head'] },
+  aim: { text: 'ボスだ！ 壊した部位は、落ちやすくなる。\n欲しい部位をタップして狙おう', allow: [], hl: ['.tg[data-p=armR]', '.tg[data-p=armL]', '.tg[data-p=head]', '.tg[data-p=legs]'] },
+  big: { text: '赤い「大」は、ボスの大技！\n早い「ひだりうで」で時間を合わせて、直前にガードしよう', allow: null, hl: ['#a-armL'] },
+  guard: { text: '大技が来る！ いま「ガード」！', allow: ['guard'], hl: ['#a-guard'] },
+  sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
+  equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
+  again: { text: '同じパーツを重ねると「凸」が上がって強くなる。\n何度も倒して、集めよう！', hl: ['#go'] },
+  tune: { text: 'ネジがたまった！\n「チューニング」で、ロボ全体が強くなる', hl: ['#tune'] },
+};
+const seen = id => S.seen.all || S.seen[id];
+function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
+function guideHide() { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; }
+function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
+// 戦闘で時間が止まったときに、出す案内を決める
+function guidePick() {
+  if (S.opt.auto) return null; const f = B.foes[0], sp = B.speed();
+  if (!seen('arm')) return 'arm';
+  if (!B.isBoss) { if (!seen('target') && B.alive(0) && B.alive(1)) return 'target'; if (seen('target') && !seen('light') && B.can('armL')) return 'light'; if (seen('light') && !seen('skill') && B.can('head')) return 'skill'; }
+  else {
+    if (f.big && !seen('guard') && f.left <= B.guardWait() / sp + .02) return 'guard';
+    if (!seen('aim')) return 'aim';
+    if (f.big && !seen('big')) return 'big'; if (!seen('sp') && B.can('body')) return 'sp';
+  }
+  return null;
+}
+let gNow = null;
+function guideBattle(cmd) { gNow = cmd ? guidePick() : null; if (!gNow) { if (!$('guide').hidden) guideHide(); return null; } return guideShow(gNow); }
+function guideAct(a) { if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
+function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
+// ガレージで出す案内
+function newPart() { return Object.keys(S.parts).find(id => PARTS[id].series > 0 && S.equip[PARTS[id].slot] !== id); }
+function guideGarage() {
+  guideHide(); const got = Object.keys(S.parts).some(id => PARTS[id].series > 0);
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= tuneCost(S.lv)) guideShow('tune');
+}

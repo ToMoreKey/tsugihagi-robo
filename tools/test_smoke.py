@@ -30,20 +30,24 @@ with sync_playwright() as pw:
 
     def fight(tag):
         """手で操作して最後まで戦う。ボス戦に入ったら、みぎうでを狙う"""
-        n = boss = 0
+        n = boss = 0; guides = []
         if tag != 's1': p.tap('#spd')
         while p.is_visible('#battle') and n < 120:
-            try: p.wait_for_selector('#stop:not([hidden])', timeout=6000)
+            try: p.wait_for_selector('#stop:not([hidden]),#guide:not([hidden])', timeout=6000)
             except Exception: continue
             if p.locator('.tg').count() == 5 and not boss:
-                boss = 1; p.tap('.tg[data-p=armR]'); p.wait_for_timeout(1700); shot(tag + '_boss')
+                boss = 1; p.tap('.tg[data-p=armR]') if tag != 's1' else None; p.wait_for_timeout(1700); shot(tag + '_boss')
             if n == 0: assert p.evaluate("document.getElementById('wave').getBoundingClientRect().bottom<=document.getElementById('land').getBoundingClientRect().top+1"), '左上の表示が重なっている'
+            g = p.locator('#guide:not([hidden])')
+            if g.count():  # 案内が出ているときは、光っているものを押す
+                t = g.inner_text().replace('\n', ' '); guides.append(t[:14]); shot(f'guide{len(guides)}'); p.locator('#battle .hl').first.tap(); n += 1; p.wait_for_timeout(260); continue
             for k in ('#a-body', '#a-head', '#a-armR', '#a-armL', '#a-guard'):
                 if p.is_enabled(k): p.tap(k); break
             n += 1; p.wait_for_timeout(260)
             if n == 1: shot(tag + '_mob')
             if boss and n % 9 == 0: shot(tag + '_act')
         p.wait_for_timeout(300); shot(tag + '_result'); assert p.is_visible('#result'), tag + ' 結果画面に届かない'
+        if guides: print(tag, '案内', guides)
         print(tag, '手数', n, '|', p.inner_text('#resbox h2'))
 
     def fits(root, sel):
@@ -56,11 +60,29 @@ with sync_playwright() as pw:
 
     p.on('console', lambda m: errs.append('console ' + m.text) if m.type in ('error', 'warning') and 'willReadFrequently' not in m.text else None)
     p.goto((R / 'index.html').as_uri()); p.wait_for_timeout(300)
-    # はじめから：ステージ2は閉じている
+    # はじめから：ステージ2は閉じている。案内の「出撃」が光る
+    assert '出撃' in p.inner_text('#guide'); shot('guide0')
     p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
-    go(1); p.wait_for_selector('#stop:not([hidden])', timeout=9000)
+    go(1); p.wait_for_selector('#stop:not([hidden]),#guide:not([hidden])', timeout=9000)
     a = p.inner_text('#mine'); p.wait_for_timeout(1500); assert a == p.inner_text('#mine'), '停止中に時間が進んだ'
-    fight('s1'); s = get(); assert s['screws'] > 0
+    for _ in range(6):  # 初めての1勝まで（まれに負ける）
+        fight('s1')
+        if get()['cleared']: break
+        p.tap('#resbox .btns .main')
+    s = get(); assert s['screws'] > 0 and s['cleared'] == 1 and all(s['seen'].get(k) for k in ('arm', 'target', 'light', 'aim', 'big')), s['seen']
+    p.tap('#resbox .btns .main'); p.wait_for_timeout(300); shot('guide_equip'); assert '付け替える' in p.inner_text('#guide'); p.tap('#equip'); p.wait_for_timeout(200); assert '凸' in p.inner_text('#guide'); shot('guide_again')
+    # 設定・遊び方・セーブの書き出しと読み込み
+    for w, h in SIZES:
+        p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(120)
+        for sel in ("#help", "#cfg"):
+            p.tap(sel); p.wait_for_timeout(80); r = p.evaluate("(()=>{const a=document.querySelector(\"#mbox\").getBoundingClientRect(),g=document.querySelector(\"#game\").getBoundingClientRect();return a.top>=g.top&&a.bottom<=g.bottom})()"); assert r, ("窓がはみ出している", sel, w, h); p.tap(".close")
+    p.set_viewport_size({"width": 844, "height": 390}); p.wait_for_timeout(120)
+    p.tap('#help'); p.wait_for_timeout(150); shot('help'); p.tap('.close'); p.tap('#cfg'); p.wait_for_timeout(150); shot('settings'); p.tap('#opt-bgm'); assert get()['opt']['bgm'] is False; p.tap('#opt-bgm')
+    p.locator('.opts button', has_text='書き出し').tap(); p.wait_for_timeout(150); code = p.input_value('#save-out'); keep = get(); shot('backup')
+    p.fill('#save-in', code[:-9]); p.tap('#save-go'); assert '切れている' in p.inner_text('.msg'); p.fill('#save-in', 'こんにちは'); p.tap('#save-go'); assert 'ではない' in p.inner_text('.msg'); assert get() == keep
+    p.locator('.close').tap(); p.tap('#cfg'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0
+    p.tap('#cfg'); p.locator('.opts button', has_text='書き出し').tap(); p.fill('#save-in', code[:40] + '\n ' + code[40:]); p.tap('#save-go'); p.wait_for_timeout(100); shot('import'); p.tap('#save-go'); p.wait_for_timeout(200)
+    a = get(); assert all(a[k] == keep[k] for k in ('parts', 'equip', 'kills', 'screws', 'lv', 'cleared')), (a, keep)
     # 古いセーブ（v1）の引き継ぎ
     old = {'v': 1, 'scrap': 2, 'kills': 11, 'picked': 1, 'best': 3, 'tut': True, 'equip': {'head': 'head_00', 'armR': 'armR_01', 'armL': 'armL_01', 'body': 'body_01', 'legs': 'legs_00'},
            'parts': {**{x + '_00': {'t': 0, 'fill': 0, 'stock': 0} for x in SLOTS}, 'armR_01': {'t': 3, 'fill': 2, 'stock': 1}, 'armL_01': {'t': 1, 'fill': 0, 'stock': 0}, 'body_01': {'t': 1, 'fill': 0, 'stock': 0}}, 'opt': {'level': 3, 'direct': True, 'se': True}}
