@@ -26,7 +26,7 @@ let lastRun = { stage: 1, direct: false };
 function startBattle(stage = lastRun.stage, direct = lastRun.direct) {
   direct = direct && killsOf(S, stage) >= DIRECT_AFTER; lastRun = { stage, direct };
   B = new Battle(roboOf(), { stage, direct, lv: S.lv });
-  V = { t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone: {} }, foes: [], parts: [], txt: [], shake: 0, plan: 'body', intro: 0, end: 0, warned: false };
+  V = { t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone: {} }, foes: [], parts: [], txt: [], shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   newFoes(); $('bar').innerHTML = ''; buildBar(); show('battle'); toggles(); refresh();
 }
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) V.intro = 1.6; buildTargets(); }
@@ -83,56 +83,77 @@ function refresh() {
   $('wave').textContent = (boss ? B.def.boss.name : `ザコ戦 ${B.wave + 1}/${B.def.waves.length}`) + `｜${B.foes[0].d.armor}`; $('land').textContent = B.boost > 0 ? `速さ2倍 あと${Math.ceil(B.boost)}秒` : B.slow > 0 ? `敵がおそい あと${Math.ceil(B.slow)}秒` : `${B.def.land}　脚 ${B.land}`;
 }
 function toggles() { $('auto').setAttribute('aria-pressed', S.opt.auto); $('spd').setAttribute('aria-pressed', S.opt.speed > 1); }
-function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { consume(); refresh(); } }
+function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (V.hold <= 0) refresh(); } }
+const later = (sec, fn) => V.later.push({ t: sec, fn });
 function spark(x, y, n, col, sp = 160) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random()); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5 + Math.random() * .4, col, r: 2 + Math.random() * 3 }); } }
 const label = (x, y, s, col = '#fff', z = 20) => V.txt.push({ x, y, s, col, z, l: .95 });
+// 発射口の位置（自分／敵）
+function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], head: [16, -56], body: [30, 0] }[slot] || [30, 0]; if (mine) return [MEPOS[0] + o[0] * MEPOS[2], MEPOS[1] + (o[1] - GROUND) * MEPOS[2]]; const [x, y, k] = foePos(i); return B.isBoss ? [x - o[0] * k, y + (o[1] - GROUND) * k] : [x - 26 * k, y - 34 * k]; }
 function consume() {
+  let end = 0; // このまとまりで、最後に当たる時刻
   for (const e of B.ev.splice(0)) {
     if (e.t === 'ready' && !S.opt.auto) SE.ready();
     if (e.t === 'act') {
-      if (e.a === 'guard') { SE.guard(); label(MEPOS[0], 130, 'ガード！', '#9fdcff'); V.hold = .25; continue; }
-      V.me.lunge = { slot: e.a === 'struggle' ? 'body' : e.a, k: 1 }; V.hold = .5; if (e.say || e.foeSay) SE.up(); if (e.say) label(MEPOS[0] + 60, 122, e.say, '#fff3b0'); if (e.foeSay) V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); label(x, y - (B.isBoss ? 40 : 4), e.foeSay, '#9fdcff', B.isBoss ? 20 : 14); v.recoil = 1; } }); if (e.again) label(MEPOS[0], 88, 'すぐ動ける！', '#9fe0b4');
-      for (const h of e.hits) {
-        const [x, y] = zone(h.i, h.p);
-        if (h.miss) { SE.miss(); label(x, y - 20, 'はずれ', '#c9d3da', 17); continue; }
-        const big = e.a === 'body'; big ? SE.big() : SE.hit(); spark(x, y, big ? 26 : 10, '#ffd34d', big ? 260 : 160); label(x, y - 16, h.d, h.aff > 1 ? '#ffe27a' : h.aff < 1 ? '#b9c8d0' : '#fff', big ? 34 : h.aff > 1 ? 28 : 24); if (h.aff !== 1) label(x + 6, y + 6, h.aff > 1 ? '有利！' : '不利…', h.aff > 1 ? '#ffe27a' : '#b9c8d0', 14); V.shake = big ? 9 : 3;
-        const v = V.foes[h.i]; v.flash = B.foes[h.i].boss ? h.p : true; v.flashT = .13; v.recoil = 1;
-        if (h.broke && h.p !== 'body') { v.gone[h.p] = true; SE.brk(); spark(x, y, 34, '#ff8a3c', 300); label(x, y - 44, SLOT_NAME[h.p] + ' 破壊！', '#ffd34d', 24); V.shake = 10; V.hold = .75; V.fly = { slot: h.p, x, y, vx: 160, vy: -260, r: 0, l: 1.1 }; }
-        if (h.broke && h.p === 'body') { SE.brk(); spark(x, y, 40, '#ff8a3c', 320); v.dying = true; }
-      }
+      if (e.a === 'guard') { SE.guard(); label(MEPOS[0], 130, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
+      const slot = e.a === 'struggle' ? 'body' : e.a, series = B.robo[slot].part.series, kind = e.a === 'struggle' ? 'tackle' : kindOf(slot, series), tos = e.hits.map(h => zone(h.i, h.p)), ti = e.hits[0] ? e.hits[0].i : 0;
+      const act = V.me.act = makeAct(kind, slot, (foePos(ti)[0] - MEPOS[0] - (B.isBoss ? 118 : 74)) / MEPOS[2]); attackFx(act, series, muzzle(slot, true), tos, 1);
+      if (MELEE.includes(kind)) { later(act.hit * .4, () => { SE.dash(); FX.smoke(MEPOS[0] - 20, MEPOS[1] - 4, 5, '190,175,150', 34); }); } else if (e.hits.length) later(act.hit * .45, () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (kind === 'drill' || kind === 'saw' || kind === 'charge') later(act.hit * .8, SE.grind);
+      if (e.say || e.foeSay) later(act.hit, () => { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 90, '#fff3b0', 90); if (e.say) label(MEPOS[0] + 60, 122, e.say, '#fff3b0'); if (e.foeSay) V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); FX.ring(x, y, '#9fdcff', 80); label(x, y - (B.isBoss ? 40 : 4), e.foeSay, '#9fdcff', B.isBoss ? 20 : 14); v.recoil = 1; } }); refresh(); });
+      e.hits.forEach((h, n) => { const at = act.hit + (kind === 'flurry' ? n * .075 : kind === 'thunder' ? n * .025 : n * .05); end = Math.max(end, at); later(at, () => hitFx(h, e.a === 'body', kind)); });
+      if (e.again) later(end + .1, () => label(MEPOS[0], 88, 'すぐ動ける！', '#9fe0b4')); end = Math.max(end, act.hit); V.hold = Math.max(act.dur, end + .24); continue;
     }
-    if (e.t === 'stall') { V.foes[e.i].lunge = { slot: 'head', k: 1 }; V.hold = .4; SE.warn(); spark(MEPOS[0], 190, 18, '#59e0ff'); label(MEPOS[0], 130, `しびれた！ ＋${e.sec}秒`, '#59e0ff'); }
-    if (e.t === 'fire') { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); }
+    if (e.t === 'stall') { const v = V.foes[e.i]; v.act = makeAct('cast', 'head', 0); V.hold = .45; SE.warn(); const [x, y] = muzzle('head', false, e.i); FX.add(.4, (c, k) => { c.globalAlpha = 1 - k; FX.zig(c, x, y, MEPOS[0], MEPOS[1] - 90, 26, '#59e0ff', 6); glow(c, MEPOS[0], MEPOS[1] - 90, 100, '89,224,255', .7 * (1 - k)); }); label(MEPOS[0] + 30, 130, `しびれた！ ＋${e.sec}秒`, '#59e0ff'); }
+    if (e.t === 'fire') later(end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
     if (e.t === 'foe') {
-      V.foes[e.i].lunge = { slot: e.big ? 'armR' : 'armL', k: 1 }; V.hold = Math.max(V.hold, e.big ? .55 : .3); const [x, y] = meZone(e.p || 'body');
-      if (e.miss) { SE.miss(); label(x, y - 60, 'よけた！', '#9fdcff', 18); continue; }
-      e.guard ? SE.guard() : e.big ? SE.big() : SE.hit(); V.shake = e.big && !e.guard ? 12 : 3; spark(x, y, e.big ? 22 : 8, e.guard ? '#9fdcff' : '#ff6b57'); label(x, y - 18, e.d, e.guard ? '#9fdcff' : '#ff8d7a', e.big ? 32 : 22);
-      V.me.flash = e.p; V.me.flashT = .13; V.me.recoil = 1;
-      if (e.broke && e.p !== 'body') { V.me.gone[e.p] = true; SE.brk(); label(x, y - 46, SLOT_NAME[e.p] + ' 故障！', '#ff5a3c', 22); V.hold = .7; }
+      const v = V.foes[e.i], f = B.foes[e.i], arms = ['armL', 'armR'].filter(s => f.hp[s] > 0), slot = !f.boss ? 'armL' : e.big ? 'body' : arms[f.n % Math.max(1, arms.length)] || 'body', to = meZone(e.p || 'body');
+      const kind = f.boss ? (e.big && B.stage === 5 ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, B.stage)) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
+      const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 128 : 66)) / k), at = act.hit; attackFx(act, f.boss ? B.stage : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1);
+      if (MELEE.includes(kind)) later(at * .4, SE.dash); else later(at * .45, () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (e.big) V.shake = 4;
+      end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0); later(at, () => hurtFx(e, kind));
     }
     if (e.t === 'clear') V.next = .7;
-    if (e.t === 'win') { V.end = 1.5; V.res = true; SE.win(); }
-    if (e.t === 'lose') { V.end = 1.4; V.res = false; SE.lose(); }
+    if (e.t === 'win') { V.end = 2.1; V.res = true; later(end + .9, () => { SE.win(); V.me.joy = V.t; }); }
+    if (e.t === 'lose') { V.end = 1.7; V.res = false; later(end + .1, () => { SE.lose(); V.me.down = V.t; const [x, y] = meZone('body'); FX.boom(x, y, 70); FX.boom(x - 30, y + 30, 40, .18); FX.boom(x + 34, y - 24, 44, .32); }); }
   }
+}
+// 自分の攻撃が当たった瞬間
+function hitFx(h, big, kind) {
+  const [x, y] = zone(h.i, h.p), v = V.foes[h.i], boss = B.isBoss; if (h.miss) { SE.miss(); label(x, y - 20, 'はずれ', '#c9d3da', 17); return; }
+  big ? SE.big() : SE.hit(); spark(x, y, big ? 26 : 12, '#ffd34d', big ? 260 : 180); FX.star(x, y, big ? 60 : 36); FX.ring(x, y, h.aff > 1 ? '#ffe27a' : '#fff', big ? 100 : 52); if (['swing', 'saw', 'flurry', 'punch'].includes(kind)) FX.slash(x, y, 1); if (['rocket', 'missile', 'ball', 'charge'].includes(kind)) { FX.boom(x, y, kind === 'missile' ? 34 : 64); FX.smoke(x, y, 5); }
+  label(x, y - 16, h.d, h.aff > 1 ? '#ffe27a' : h.aff < 1 ? '#b9c8d0' : '#fff', big ? 34 : h.aff > 1 ? 28 : 24); if (h.aff !== 1) label(x + 6, y + 6, h.aff > 1 ? '有利！' : '不利…', h.aff > 1 ? '#ffe27a' : '#b9c8d0', 14); V.shake = Math.max(V.shake, big ? 9 : 4);
+  v.flash = boss ? h.p : true; v.flashT = .13; v.recoil = 1;
+  if (h.broke && h.p !== 'body') { v.gone[h.p] = true; SE.brk(); spark(x, y, 34, '#ff8a3c', 300); FX.boom(x, y, 54); FX.smoke(x, y, 7, '90,92,100', 40); label(x, y - 44, SLOT_NAME[h.p] + ' 破壊！', '#ffd34d', 24); V.shake = 10; V.hold = Math.max(V.hold, .45); V.fly = { slot: h.p, x, y, vx: 160, vy: -260, r: 0, l: 1.1 }; }
+  if (h.broke && h.p === 'body') { SE.brk(); spark(x, y, 40, '#ff8a3c', 320); FX.boom(x, y, boss ? 80 : 50); if (boss) for (let i = 1; i < 8; i++) { const q = zone(h.i, SLOTS[i % 5]), dx = Math.sin(i * 7) * 24; later(i * .13, () => { FX.boom(q[0] + dx, q[1] + dx * .5, 44 + i * 4); FX.smoke(q[0], q[1], 4, '80,82,90', 40); V.shake = 8; SE.hit(); }); } else FX.smoke(x, y, 8, '110,112,120', 44); v.dying = true; }
+  refresh();
+}
+// 自分が攻撃を受けた瞬間
+function hurtFx(e, kind) {
+  const [x, y] = meZone(e.p || 'body'); if (e.miss) { SE.miss(); V.me.dodge = V.t; label(x, y - 60, 'よけた！', '#9fdcff', 18); return; }
+  e.guard ? SE.guard() : e.big ? SE.big() : SE.hit(); V.shake = e.big && !e.guard ? 13 : 4; if (e.guard) FX.ring(MEPOS[0] + 40, y, '#aee4ff', 80); else { FX.star(x, y, e.big ? 58 : 34, '#ffd9cf'); if (e.big || kind === 'rocket') { FX.boom(x, y, 60); FX.smoke(x, y, 6); } }
+  spark(x, y, e.big ? 22 : 9, e.guard ? '#9fdcff' : '#ff6b57'); label(x, y - 18, e.d, e.guard ? '#9fdcff' : '#ff8d7a', e.big ? 32 : 22); V.me.flash = e.p; V.me.flashT = .13; V.me.recoil = e.guard ? .4 : 1;
+  if (e.broke && e.p !== 'body') { V.me.gone[e.p] = true; SE.brk(); FX.boom(x, y, 46); FX.smoke(x, y, 6, '90,92,100', 34); label(x, y - 46, SLOT_NAME[e.p] + ' 故障！', '#ff5a3c', 22); }
+  refresh();
 }
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (screen === 'garage' || screen === 'stage') { idleDraw(raw); return; }
   if (screen === 'ending') { drawEnding(raw); return; }
   if (screen !== 'battle' || !B || !$('turn').hidden) return; const dt = raw * S.opt.speed; tick(dt); render();
 }
 function tick(dt) {
   V.t += dt; V.shake = Math.max(0, V.shake - dt * 30); V.intro = Math.max(0, V.intro - dt);
-  for (const a of [V.me, ...V.foes]) { if (a.flashT > 0 && (a.flashT -= dt) <= 0) a.flash = null; a.recoil = Math.max(0, (a.recoil || 0) - dt * 5); if (a.lunge) { a.lunge.k -= dt * 2.6; if (a.lunge.k <= 0) a.lunge = null; } if (a.dying) a.fade = Math.max(0, a.fade - dt * 1.4); }
+  for (const a of [V.me, ...V.foes]) { if (a.flashT > 0 && (a.flashT -= dt) <= 0) a.flash = null; a.recoil = Math.max(0, (a.recoil || 0) - dt * 5); if (a.act && (a.act.t += dt) >= a.act.dur) a.act = null; if (a.dying) a.fade = Math.max(0, a.fade - dt * (B.isBoss ? .75 : 2.2)); }
+  for (const q of V.fx) q.t += dt; V.fx = V.fx.filter(q => q.t < q.dur); { const go = V.later.filter(q => (q.t -= dt) <= 0); V.later = V.later.filter(q => q.t > 0); for (const q of go) q.fn(); }
   V.parts = V.parts.filter(p => { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt; return p.l > 0; }); V.txt = V.txt.filter(p => { p.l -= dt; p.y -= 26 * dt; return p.l > 0; });
   if (V.fly) { const f = V.fly; f.l -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 700 * dt; f.r += 9 * dt; if (f.l <= 0) V.fly = null; }
   if (V.hold > 0) { V.hold -= dt; if (V.hold <= 0) refresh(); return; }
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
   if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
-  if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if (V.walk <= 0) refresh(); return; }
+  if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
   if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0].big) { SE.warn(); }
-  V.acc = (V.acc || 0) + dt; if (B.state !== c0 || V.acc > .1) { V.acc = 0; refresh(); }
+  V.acc = (V.acc || 0) + dt; if (V.hold <= 0 && (B.state !== c0 || V.acc > .1)) { V.acc = 0; refresh(); }
 }
 function heap(c, off, y, h, col, step, seed) { c.fillStyle = col; for (let i = -1; i < W / step + 2; i++) { const n = i + Math.floor(off / step), x = i * step - off % step, r = Math.abs(Math.sin(n * 12.9 + seed) * 43758.5) % 1; c.beginPath(); c.moveTo(x - step * .5, y); c.lineTo(x - step * .2, y - h * (.5 + r * .4)); c.lineTo(x + step * .1, y - h * (.7 + r * .5)); c.lineTo(x + step * .35, y - h * (.35 + r * .5)); c.lineTo(x + step * .8, y); c.fill(); if (r > .6) c.fillRect(x, y - h * (1.1 + r * .5), 7, h); } }
 function sky(c, a, b, d, sun) { const g = c.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fillRect(-20, -20, W + 40, H + 40); cc(c, W * .52, 150, 44, sun, null); }
@@ -148,6 +169,19 @@ function harbor(c, t) {
   loop(.5, 190, (x, n) => { const col = ['#8f4a52', '#4f7288', '#a07845', '#5c7a63']; for (let q = 0; q < 3; q++) { if (q === 2 && n % 2) continue; const cx = x + (q === 2 ? 26 : q * 58), cy = FLOOR - 36 - (q === 2 ? 26 : 0); c.fillStyle = col[(n + q) % 4]; c.fillRect(cx, cy, 55, 26); c.fillStyle = 'rgba(0,0,0,.18)'; for (let r = 0; r < 6; r++) c.fillRect(cx + 5 + r * 8.5, cy + 3, 3, 20); } });
   c.fillStyle = '#5d6b73'; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = '#4b90a3'; c.fillRect(-20, FLOOR + 2, W + 40, H); c.fillStyle = '#3a7488'; c.fillRect(-20, FLOOR + 40, W + 40, H);
   c.strokeStyle = 'rgba(225,245,250,.6)'; c.lineWidth = 2.5; loop(1, 96, (x, n) => { const y = FLOOR + 10 + n % 4 * 15, k = Math.sin(t * 2 + n) * 5; c.beginPath(); c.moveTo(x + k, y); c.quadraticCurveTo(x + 9 + k, y - 5, x + 18 + k, y); c.quadraticCurveTo(x + 27 + k, y + 5, x + 36 + k, y); c.stroke(); });
+}
+// 勝ったら跳びはね、よけたら下がり、負けたらくずれる
+function mePose(t) {
+  const m = V.me; if (m.down) { const k = Math.min(1, (t - m.down) * 1.6); return { lean: -k * .5, y: k * 18, shake: 2 * (1 - k), rot: { armR: .22 + k * .9, armL: .22 + k * .9, head: k * .5 } }; }
+  if (m.act) return poseOf(m.act); if (m.joy) { const q = Math.abs(Math.sin((t - m.joy) * 6)); return { y: -q * 24, rot: { armR: -.75 - q * .3, armL: -1.9 - q * .4 } }; }
+  if (m.dodge && t - m.dodge < .4) { const q = Math.sin((t - m.dodge) / .4 * 3.14); return { x: -q * 34, y: -q * 12, lean: -q * .16 }; } return B.guard ? { rot: { armR: -.55, armL: -.75 }, lean: -.05 } : null;
+}
+// ガレージとステージ選択でも、ロボを動かし続ける
+let idleT = 0, bot = null, port = null;
+function idleDraw(dt) {
+  idleT += dt; const q = screen === 'garage' ? bot : port; if (!q) return; const { c, w, h } = q; c.clearRect(0, 0, w, h);
+  if (q.pop && (q.pop.k += dt * 2.6) >= 1) q.pop = null; if (q.cheer > 0) q.cheer -= dt;
+  drawRobot(c, q.x, q.y, q.s, q.ser, { t: idleT, gold: q.gold, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip);
 }
 const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
 const ground = (c, a, b, y = 14) => { c.fillStyle = a; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = b; c.fillRect(-20, FLOOR + y, W + 40, H); };
@@ -183,15 +217,17 @@ function scene(c, st, t) {
 }
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
-  scene(c, B.stage, t);
+  scene(c, B.stage, t); ambient(c, B.stage, t, false);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0 }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, lunge: v.lunge ? v.lunge.k : 0 }, B.stage); c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0, pose: v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : poseOf(v.act), tired: f.hp.body < f.max.body * .3 }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose: v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : poseOf(v.act) }, B.stage); c.globalAlpha = 1;
     if (f.big && !enter && f.hp.body > 0) { c.strokeStyle = `rgba(255,70,40,${.55 + .4 * Math.sin(t * 12)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y - 108, 104, 116, 0, 0, 7); c.stroke(); } });
-  if (B.isBoss && !enter && B.foes[0].hp.body > 0) { const [x, y] = zone(0, B.target.p), r = 25 + Math.sin(t * 5) * 2; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = '#fff3b0'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.setLineDash([]); }
-  drawRobot(c, ...MEPOS, seriesOf(), { ...V.me, t, walk: V.walk > 0 ? t : 0, gold: Object.fromEntries(SLOTS.map(s => [s, B.robo[s].t >= 5])) });
+  if (B.isBoss && !enter && V.hold <= 0 && B.foes[0].hp.body > 0) { const [x, y] = zone(0, B.target.p), r = 25 + Math.sin(t * 5) * 2; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = '#fff3b0'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.setLineDash([]); }
+  drawRobot(c, ...MEPOS, seriesOf(), { ...V.me, t, walk: V.walk > 0 ? t : 0, pose: mePose(t), tired: B.hp.body < B.max.body * .3, gold: Object.fromEntries(SLOTS.map(s => [s, B.robo[s].t >= 5])) });
   if (B.guard) { c.strokeStyle = 'rgba(170,225,255,.9)'; c.lineWidth = 4; c.fillStyle = 'rgba(140,210,255,.22)'; c.beginPath(); c.ellipse(MEPOS[0] + 8, MEPOS[1] - 82, 86, 98, 0, 0, 7); c.fill(); c.stroke(); }
   if (B.foes[0].fire && B.foes[0].hp.body > 0) { const [x, y] = foePos(0); for (let q = 0; q < 7; q++) { const a = (t * 1.6 + q / 7) % 1; cc(c, x + Math.sin(q * 9 + t * 5) * 62, y - 10 - a * 170, 12 * (1 - a), `rgba(255,${110 + q * 20},40,${.7 * (1 - a)})`, null); } }
   if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = 170 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
+  for (const q of V.fx) if (q.t >= 0) { c.save(); q.draw(c, Math.min(1, q.t / q.dur)); c.restore(); }
+  ambient(c, B.stage, t, true);
   if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, B.stage); c.restore(); }
   for (const p of V.parts) { c.globalAlpha = Math.min(1, p.l * 2.5); c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${p.z}px ${FONT}`; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } c.globalAlpha = 1; c.restore();

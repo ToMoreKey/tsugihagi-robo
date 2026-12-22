@@ -97,31 +97,51 @@ const DRAW = {
     (c, p, t) => { // ブースター：噴射する二本足
       for (const x of [15, -16]) { const f = 12 + Math.sin(t * 30 + x) * 4; pg(c, [[x - 6, 32], [x + 8, 32], [x + 1, 32 + f]], '#ffb347', null); pg(c, [[x - 3, 32], [x + 5, 32], [x + 1, 32 + f * .6]], '#fff3b0', null); rr(c, x - 7, -2, 15, 16, 5, p.m); rr(c, x - 11, 9, 24, 19, 7, p.a); rr(c, x - 8, 26, 18, 8, 2, p.d); pg(c, [[x - 11, 14], [x - 19, 28], [x - 11, 27]], '#e0484f', INK, 2); } }],
 };
+// 光る部分：[x, y, 半径, 色, 明滅の速さ]
+const GLOWS = { body_01: [5, -5, 26, '255,110,50', 3], body_02: [6, -2, 20, '90,215,255', 2.4], body_04: [9, -2, 28, '89,224,255', 5], body_05: [6, -5, 22, '90,140,255', 2.6], armL_04: [47, 17.5, 20, '89,224,255', 11], armR_04: [50, 24, 24, '89,224,255', 17], armL_05: [48, 17, 22, '255,95,148', 9], head_01: [18, -46, 20, '255,240,170', 2], legs_05: [0, 38, 26, '255,170,70', 21], legs_04: [2, 38, 42, '89,224,255', 5] };
+function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); const o = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = o; }
 function drawPart(c, slot, series, t = 0, w = 0) {
   const id = slot + '_0' + series; if (!IMG[id]) { DRAW[slot][series](c, PAL[series], t, w); return; }
-  c.save(); if (slot === 'legs' && w) { c.translate(0, -Math.abs(Math.sin(w * 7)) * 3); c.rotate(Math.sin(w * 7) * .05); } drawArt(c, id); c.restore();
+  c.save(); if (slot === 'legs' && series === 4) c.translate(0, Math.sin(t * 3) * 2.2); drawArt(c, id, t, w);
+  const g = GLOWS[id]; if (g) glow(c, g[0], g[1], g[2], g[3], .36 + .2 * Math.sin(t * g[4]));
+  if (id === 'head_02') for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; cc(c, -12 - k * 16, -56 - k * 22, 3 + k * 6, `rgba(255,255,255,${.5 * (1 - k)})`, null); }
+  c.restore();
 }
-// st: { gone:{slot:bool}, flash, lunge:{slot,k}, walk, t, gold:{slot} }
+// 姿勢 st:
+//   gone:{部位:true} flash:部位 recoil:0〜1 walk:歩きの時刻 t:時刻 gold:{部位} pop:{slot,k}
+//   pose:{ x, y, lean, rot:{部位:角度}, push:{部位:前へ}, spin }（攻撃の動き。45_fx.js が作る） tired:弱っている
 function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
-  const t = st.t || 0, w = st.walk || 0, bob = w ? Math.abs(Math.sin(w * 7)) * 3 : Math.sin(t * 2.4) * 1.3, g = st.gone || {}, lg = st.lunge || {};
-  c.save(); c.translate(x, y); c.scale(flip ? -scale : scale, scale); c.translate((lg.k || 0) * 26 - (st.recoil || 0) * 12, -GROUND);
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2, GROUND, 52, 8, 0, 0, 7); c.fill();
+  const t = st.t || 0, w = st.walk || 0, g = st.gone || {}, ps = st.pose || {}, rot = ps.rot || {}, push = ps.push || {};
+  const br = Math.sin(t * 2.4), bob = w ? Math.abs(Math.sin(w * 7)) * 3.4 : br * 1.4, lag = w ? Math.abs(Math.sin(w * 7 - .7)) * 3.4 : Math.sin(t * 2.4 - .6) * 1.7;
+  c.save(); c.translate(x, y); c.scale(flip ? -scale : scale, scale);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2 + (ps.x || 0), 0, 52 * (1 + (ps.y || 0) / 260), 8, 0, 0, 7); c.fill();
+  c.translate((ps.x || 0) - (st.recoil || 0) * 12, -GROUND + (ps.y || 0)); c.translate(0, GROUND); c.rotate((ps.lean || 0) + (w ? .035 : 0) - (st.recoil || 0) * .09 + (st.tired ? .05 + Math.sin(t * 5) * .012 : 0)); c.translate(0, -GROUND);
+  if (ps.shake) c.translate(Math.sin(t * 90) * ps.shake, Math.cos(t * 77) * ps.shake * .6);
   for (const s of ['armL', 'legs', 'body', 'head', 'armR']) {
-    const [jx, jy] = JOINT[s]; c.save(); c.translate(jx, jy + (s === 'legs' ? 0 : bob));
-    if (g[s]) { cc(c, 0, 0, 7, '#4a4f57'); c.restore(); continue; }
-    if (s === 'armR' || s === 'armL') { const k = lg.slot === s ? lg.k : 0; c.rotate(.22 - .55 * k + (w ? Math.sin(w * 7) * .12 * (s === 'armR' ? 1 : -1) : 0)); if (k) c.translate(k * 14, 0); }
-    if (s === 'head' && lg.slot === 'head') c.rotate(lg.k * .35);
-    if (st.flash === s) c.filter = 'brightness(2.2) saturate(.3)';
-    drawPart(c, s, ser[s], t, w); c.filter = 'none';
-    if (st.gold && st.gold[s]) { c.strokeStyle = '#ffdf6b'; c.lineWidth = 2; c.setLineDash([5, 3]); c.beginPath(); c.arc(0, 0, 13, 0, 7); c.stroke(); c.setLineDash([]); }
+    const [jx, jy] = JOINT[s]; c.save(); c.translate(jx, jy + (s === 'legs' ? 0 : s === 'head' ? lag : bob));
+    if (g[s]) { // 壊れた跡：火花とけむり
+      cc(c, 0, 0, 7, '#4a4f57'); for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3 + jx * .01) % 1; cc(c, Math.sin(i * 5 + t) * 5 - k * 6, -k * 30, 3 + k * 7, `rgba(70,74,82,${.5 * (1 - k)})`, null); }
+      if (Math.sin(t * 13 + jx) > .75) { c.strokeStyle = '#ffe27a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(t * 9); c.beginPath(); c.moveTo(Math.cos(a) * 5, Math.sin(a) * 5); c.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); c.stroke(); } } c.restore(); continue;
+    }
+    if (s === 'armR' || s === 'armL') { const d = s === 'armR' ? 1 : -1; c.rotate(rot[s] != null ? rot[s] : .22 + (w ? Math.sin(w * 7) * .2 * d : Math.sin(t * 2.4 + d * .8) * .035)); c.translate(push[s] || 0, 0); }
+    else if (s === 'head') c.rotate((rot.head || 0) + (w ? Math.sin(w * 7) * .03 : Math.sin(t * 1.1) * .022)); else if (s === 'body') { c.rotate(rot.body || 0); if (!w) c.scale(1 - br * .006, 1 + br * .01); } else if (!w && ser.legs === 3) c.scale(1 - br * .02, 1 + br * .035);
+    if (st.pop && st.pop.slot === s) { const k = 1 + Math.sin(st.pop.k * 3.14) * .3; c.scale(k, k); }
+    const fast = ps.spin === s ? t * 2.6 : t; drawPart(c, s, ser[s], fast, w);
+    if (st.flash === s) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawPart(c, s, ser[s], fast, w); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    if (st.gold && st.gold[s]) { c.strokeStyle = '#ffdf6b'; c.lineWidth = 2; c.setLineDash([5, 3]); c.lineDashOffset = -t * 9; c.beginPath(); c.arc(0, 0, 13, 0, 7); c.stroke(); c.setLineDash([]); }
     c.restore();
   }
   c.restore();
 }
 function drawMob(c, x, y, k, st = {}, kind = 1) {
   if (IMG['mob_' + kind]) {
-    const t = st.t || 0, fly = kind === 1 || kind === 3 ? 0 : 1; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y); c.scale(-k, k);
-    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 28, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)'; c.translate(0, fly ? Math.sin(t * 3) * 4 - 4 : Math.sin(t * 5) * .8); c.rotate(Math.sin(t * 2) * .05); drawArt(c, 'mob_' + kind); c.restore(); return;
+    // 歩くとき・攻撃のときに、のび縮みしながら跳ねる
+    const t = st.t || 0, ps = st.pose || {}, fly = kind === 2 || kind > 3, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
+    c.save(); c.translate(x, y); c.scale(-k, k); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(ps.x || 0, 0, 28 - hop * .6, 6, 0, 0, 7); c.fill();
+    c.translate((ps.x || 0) - (st.recoil || 0) * 12, (ps.y || 0) - hop + (fly ? Math.sin(t * 3) * 4 - 4 : 0)); c.rotate((ps.lean || 0) + Math.sin(t * 2) * .05 - (st.recoil || 0) * .2); c.scale(1 - sq, 1 + sq); drawArt(c, 'mob_' + kind, t);
+    if (st.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawArt(c, 'mob_' + kind, t); }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 1, -66, 20, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 5) glow(c, 0, -64, 16, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, -10, -28, 24, '89,224,255', .6);
+    c.restore(); return;
   }
   if (kind > 1) return drawMobBox(c, x, y, k, st, kind);
   const b = Math.sin((st.t || 0) * 5) * 2; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y + b * .3); c.scale(-k, k);

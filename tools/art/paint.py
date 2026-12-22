@@ -78,6 +78,12 @@ def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / 'painted'; out.mkdir(parents=True, exist_ok=True)
     for j in json.loads((KIT / 'jobs.json').read_text(encoding='utf-8')):
         img = cv2.cvtColor(cv2.imread(str(KIT / j['base_image'].replace('bg_', 'wide_bg_'))), cv2.COLOR_BGR2RGB); seed = zlib.crc32(j['name'].encode()); r = background(img, seed) if j['kind'] == 'bg' else paint(img, j['chroma'], seed); cv2.imwrite(str(out / (j['name'] + '.png')), cv2.cvtColor(r, cv2.COLOR_RGB2BGR))
+    # コマ絵。傷や塗装のはげが動かないよう、同じ部品は全コマ同じ乱数で描く
+    meta = json.loads((KIT / 'refs/anim/anim.json').read_text(encoding='utf-8')); (out / 'anim').mkdir(exist_ok=True)
+    for name, m in meta.items():
+        for i in range(m['n'] + m['blink']):
+            img = cv2.cvtColor(cv2.imread(str(KIT / f'refs/anim/{name}_{i}.png')), cv2.COLOR_BGR2RGB); cv2.imwrite(str(out / f'anim/{name}_{i}.png'), cv2.cvtColor(paint(img, m['chroma'], zlib.crc32(name.encode())), cv2.COLOR_RGB2BGR))
+    (out / 'anim/anim.json').write_text(json.dumps(meta), encoding='utf-8')
     print('OK', out)
 
 

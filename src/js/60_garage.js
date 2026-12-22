@@ -3,7 +3,7 @@ let gSlot = 'armR', gSel = null;
 function openGarage(slot) { if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; B = null; show('garage'); drawGarage(); }
 const val = (p, t, k) => Math.round(p[k] * mul(t) * (1 + TUNE_UP * S.lv));
 function drawGarage(anim) {
-  const c = fitCanvas($('gcv'), 230, 236); drawRobot(c, 112, 224, 1.36, seriesOf(), { gold: Object.fromEntries(SLOTS.map(s => [s, S.parts[S.equip[s]].t >= 5])), flash: anim }); if (anim) setTimeout(() => screen === 'garage' && drawGarage(), 140);
+  bot = { c: fitCanvas($('gcv'), 230, 236), w: 230, h: 236, x: 112, y: 224, s: 1.36, ser: seriesOf(), gold: Object.fromEntries(SLOTS.map(s => [s, S.parts[S.equip[s]].t >= 5])), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) { const p = S.parts[S.equip[s]], b = el('button', s === gSlot ? 'sel' : ''); b.append(el('b', '', SLOT_NAME[s]), el('small', '', PARTS[S.equip[s]].name)); if (PARTS[S.equip[s]].series) b.firstChild.append(el('em', '', `${p.t}凸`)); if (Object.keys(S.parts).some(i => PARTS[i].slot === s && S.parts[i].stock > 0)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b); }
   const list = $('plist'); list.innerHTML = '';
@@ -35,7 +35,7 @@ function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? sel : stSel && stSel <= S.cleared ? stSel : top; show('stage'); $('again').hidden = S.cleared < LAST_STAGE;
   const list = $('stlist'); list.innerHTML = '';
   for (let st = 1; st <= LAST_STAGE; st++) { const open = unlocked(S, st), b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock')); b.dataset.st = st; b.append(el('b', '', `${st}　${open ? STAGES[st].name : '？？？'}`), el('small', '', open ? (st <= S.cleared ? `撃破 ${killsOf(S, st)}回` : 'まだ倒していない') : `ステージ${st - 1}を倒すと開く`)); b.disabled = !open; if (picksOwed(S, st) > 0) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b); }
-  const st = stSel, d = STAGES[st], k = killsOf(S, st), card = $('card'), cv = el('canvas'); card.innerHTML = ''; card.dataset.st = st; card.append(cv); const c = fitCanvas(cv, 170, 178); drawRobot(c, 88, 172, 1.08, Object.fromEntries(SLOTS.map(s => [s, st])), { t: 1 }, true);
+  const st = stSel, d = STAGES[st], k = killsOf(S, st), card = $('card'), cv = el('canvas'); card.innerHTML = ''; card.dataset.st = st; card.append(cv); port = { c: fitCanvas(cv, 170, 178), w: 170, h: 178, x: 88, y: 170, s: 1.08, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true };
   const inf = el('div', 'inf'), fit = el('dl'), row = (a, b, v) => fit.append(el('dt', '', a), el('dd', v > 1 ? 'up' : v < 1 ? 'down' : '', b)), wd = v => v > 1 ? '有利' : v < 1 ? '不利' : 'ふつう';
   inf.append(el('h3', '', d.boss.name)); row('装甲', d.boss.armor, 1.0); for (const a of ['armR', 'armL']) { const v = AFF[PARTS[S.equip[a]].type][d.boss.armor]; row(SLOT_NAME[a], `${PARTS[S.equip[a]].type} ${wd(v)}`, v); }
   const l = PARTS[S.equip.legs].land[d.land], h = AFF[d.boss.type][PARTS[S.equip.body].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
@@ -45,7 +45,7 @@ function openStages(sel) {
 }
 function bindUI() {
   $('go').onclick = () => { audioOn(); SE.tap(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
-  $('tune').onclick = () => { const c = tuneCost(S.lv); if (S.screws < c) return; audioOn(); S.screws -= c; S.lv++; save(); SE.up(); drawGarage('body'); };
+  $('tune').onclick = () => { const c = tuneCost(S.lv); if (S.screws < c) return; audioOn(); S.screws -= c; S.lv++; save(); SE.up(); drawGarage('all'); };
   $('equip').onclick = () => { audioOn(); S.equip[gSlot] = gSel; save(); SE.equip(); drawGarage(gSlot); };
   $('stack').onclick = () => { audioOn(); const a = S.parts[gSel].t, n = stackAll(S, gSel); save(); n.t > a ? SE.up() : SE.equip(); drawGarage(S.equip[gSlot] === gSel ? gSlot : null); };
   $('se').onclick = () => { S.opt.se = !S.opt.se; save(); audioOn(); SE.tap(); drawGarage(); };

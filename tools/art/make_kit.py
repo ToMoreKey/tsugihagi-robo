@@ -66,6 +66,23 @@ JS = '''([kind, id, slot, series, bg, S]) => {
   const o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, S, S); const w = box[2] - box[0], h = box[3] - box[1], k = S * .8 / Math.max(w, h);
   if (kind === 'mob') { const f = g.fill.bind(g); g.fill = () => { if (g.fillStyle !== 'rgba(0, 0, 0, 0.28)') f(); }; } g.translate(S / 2 - (box[0] + w / 2) * k, S / 2 - (box[1] + h / 2) * k); g.scale(k, k); draw(g); return { box: box.map(v => Math.round(v * 100) / 100), png: o.toDataURL('image/png').split(',')[1] };
 }'''
+# コマ絵にする部品：周期（秒）、コマ数、進め方（t=いつも / w=歩くときだけ / pp=行って戻る / r=ちらつき）
+ANIM = {
+    'armR_01': (.423, 6, 't'), 'armR_02': (2.856, 7, 'pp'), 'armR_03': (.267, 4, 't'), 'armR_04': (.5, 5, 'r'),
+    'head_04': (.6, 4, 'r'), 'head_05': (3.927, 6, 'pp'), 'body_03': (.5236, 6, 't'),
+    'legs_00': (.8976, 8, 'w'), 'legs_01': (.5236, 6, 'w'), 'legs_02': (1.047, 5, 'pp'), 'legs_03': (.8976, 8, 'w'), 'legs_05': (.2094, 4, 't'),
+}
+FRAMEJS = '''([id, slot, series, bg, S, period, n, mode, blink]) => {
+  // t をずらして n コマ描く。大きさと位置は全コマ共通
+  const soft = q => { if (!['head_02', 'armL_04', 'armL_05', 'legs_04'].includes(id)) return; for (const [fn, st] of [['fill', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = q[fn].bind(q); q[fn] = () => { if (!String(q[st]).startsWith('rgba')) f(); }; } };
+  const at = i => mode === 'pp' ? period * (-.25 + .5 * i / (n - 1)) + (id === 'armR_02' ? 0 : period * .25) : mode === 'r' ? [.02, .31, .47, .74, .93][i] * 1.3 : period * i / n, W0 = mode === 'w' ? 1e-6 : 0;
+  const draws = Array.from({ length: n }, (_, i) => q => DRAW[slot][series](q, PAL[series], mode === 'w' ? 0 : at(i), mode === 'w' ? at(i) + (i ? 0 : W0) : 0));
+  if (blink && mode === 'w') draws.push(q => DRAW[slot][series](q, PAL[series], 0, 0)); else if (blink) draws.push(q => DRAW[slot][series](q, { ...PAL[series], eye: series === 5 ? '#24356c' : '#2b3a47' }, 0, 0));
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1200; const c = cv.getContext('2d', { willReadFrequently: true }), K = 5; soft(c); c.translate(600, 700); c.scale(K, K); for (const d of draws) d(c);
+  const d = c.getImageData(0, 0, 1200, 1200).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < 1200; y++) for (let x = 0; x < 1200; x++) if (d[(y * 1200 + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const box = [(x0 - 600) / K - 1, (y0 - 700) / K - 1, (x1 + 1 - 600) / K + 1, (y1 + 1 - 700) / K + 1], w = box[2] - box[0], h = box[3] - box[1], k = S * .8 / Math.max(w, h), ox = S / 2 - (box[0] + w / 2) * k, oy = S / 2 - (box[1] + h / 2) * k;
+  return { box, view: [ox, oy, k], png: draws.map(dr => { const o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); soft(g); g.fillStyle = bg; g.fillRect(0, 0, S, S); g.translate(ox, oy); g.scale(k, k); dr(g); return o.toDataURL('image/png').split(',')[1]; }) };
+}'''
 BGJS = '''([fn, wide]) => { W = wide ? 1240 : 694; V = { scroll: 60 }; const o = document.createElement('canvas'); o.width = wide ? 2688 : 1376; o.height = 768; const g = o.getContext('2d'); const k = 768 / 344; g.scale(k, k); g.translate(0, 10); window[fn](g, 1); return o.toDataURL('image/png').split(',')[1]; }'''
 
 
@@ -97,6 +114,17 @@ def main():
             for slot in SLOT:
                 name = f'{slot}_0{n}'; bg, box = guide(name, 'part', slot, n)
                 add(name, 'part', '1:1', f'{STYLE}\nロボットの部品を1つだけ描く：{SLOT[slot]}。{DESC[name]}。シリーズの雰囲気：{sdesc}。\n画風は参照画像 output/style_0.png にそろえる。{keep}ほかの部品は描かない。\n{bgtxt(bg)}正方形（1:1）。', ['output/style_0.png'], box=box, chroma=bg)
+        # コマ絵の下絵（paint.py 用）。最後に、頭は目を消した「まばたき」、歩く脚は止まっているときのコマを付ける
+        (refs / 'anim').mkdir(); anim = {}
+        for n in range(6):
+            for slot in SLOT:
+                name = f'{slot}_0{n}'
+                if name not in ANIM and slot != 'head': continue
+                period, cnt, mode = ANIM.get(name, (1, 1, 't')); bg = MAGENTA if n == 3 else GREEN
+                r = p.evaluate(FRAMEJS, [name, slot, n, bg, 768, period, cnt, mode, slot == 'head' or mode == 'w'])
+                for i, png in enumerate(r['png']): (refs / 'anim' / f'{name}_{i}.png').write_bytes(base64.b64decode(png))
+                anim[name] = {'n': cnt, 'period': period, 'mode': mode, 'blink': slot == 'head' or mode == 'w', 'chroma': bg, 'view': r['view']}
+        (refs / 'anim/anim.json').write_text(json.dumps(anim), encoding='utf-8')
         for n in range(1, 6):
             name = f'mob_{n}'; bg, box = guide(name, 'mob', None, n)
             add(name, 'mob', '1:1', f'{STYLE}\nザコ敵を1体だけ描く：{DESC[name]}。\n画風は参照画像 output/style_0.png にそろえる。{keep}\n{bgtxt(bg)}正方形（1:1）。', ['output/style_0.png'], box=box, chroma=bg)

@@ -1,0 +1,65 @@
+// 攻撃の動きと演出。戦闘の結果（40_battle.js）が決まったあとに、見せ方だけを作る
+//   act:{ kind, slot, t, hit（当たる時刻）, dur, dist（相手までの距離。ロボの座標） }
+const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), seg = (t, a, b) => ease((t - a) / (b - a));
+const KIND = { armR_02: 'swing', armR_03: 'saw', armR_01: 'drill', armL_01: 'swing', armR_04: 'bolt', armL_04: 'orb', armL_05: 'laser', armR_05: 'rocket', armL_00: 'shot', armL_02: 'shot', armL_03: 'shot', head_00: 'headbutt', head_05: 'missile', body_00: 'tackle', body_01: 'charge', body_02: 'ball', body_03: 'flurry', body_04: 'thunder' };
+const kindOf = (slot, series) => KIND[slot + '_0' + series] || (slot === 'armR' ? 'punch' : 'cast');
+const HIT_AT = { punch: .24, swing: .26, drill: .24, saw: .2, headbutt: .24, tackle: .32, charge: .34, ball: .46, flurry: .2, bolt: .18, orb: .26, laser: .14, rocket: .36, shot: .24, missile: .42, thunder: .26, cast: .16, hop: .26 };
+const MELEE = ['punch', 'swing', 'drill', 'saw', 'headbutt', 'tackle', 'charge', 'flurry', 'hop'];
+function makeAct(kind, slot, dist) { const hit = HIT_AT[kind]; return { kind, slot, dist, t: 0, hit, dur: hit + (MELEE.includes(kind) ? .3 : .22) + (kind === 'flurry' ? .28 : 0) }; }
+// 攻撃の途中の姿勢
+function poseOf(a) {
+  if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s }, back = 1 - seg(t, h + (kind === 'flurry' ? .32 : .07), d);
+  if (MELEE.includes(kind)) {
+    const go = seg(t, h * .35, h) * back, wind = seg(t, 0, h * .35) * (1 - seg(t, h * .35, h)); p.x = go * a.dist - wind * 12; p.y = -Math.sin(Math.min(1, t / h) * 3.14) * (kind === 'hop' ? 34 : 7) - Math.sin(seg(t, h + .07, d) * 3.14) * 8; p.lean = go * .1 - wind * .1;
+    if (kind === 'punch') { p.rot[s] = .22 + wind * .9 - go * .42; p.push[s] = go * 16 - wind * 9; }
+    if (kind === 'swing') p.rot[s] = .22 - wind * 1.7 - (t < h ? seg(t, h * .35, h * .6) * .9 : 0) + (t >= h * .8 ? go * .75 : 0);
+    if (kind === 'drill') { p.rot[s] = .22 - go * .5; p.push[s] = go * 14 - wind * 8; p.shake = go * 1.6; }
+    if (kind === 'saw') { p.rot[s] = .22 - wind * 1.1 + go * (.2 + Math.sin(t * 60) * .14); p.shake = go * 1.2; }
+    if (kind === 'headbutt') { p.rot.head = go * .5 - wind * .35; p.lean = go * .3 - wind * .22; }
+    if (kind === 'tackle' || kind === 'charge') { p.lean = go * .3 - wind * .2; p.shake = go * 1.2; p.rot.armR = p.rot.armL = kind === 'charge' ? -.35 * go + .22 : .22 - go * .8; p.spin = 'armR'; }
+    if (kind === 'flurry') { p.rot.armR = .22 + go * Math.sin(t * 46) * .95; p.rot.armL = .22 - go * Math.sin(t * 46) * .8; p.shake = go; p.spin = 'armR'; }
+  } else {
+    const aim = seg(t, 0, h * .4) * (1 - seg(t, d - .1, d)), k = Math.max(0, 1 - Math.abs(t - h * .45) / .09);
+    if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * .16; p.push[s] = -k * 9; p.x = -k * (kind === 'rocket' ? 13 : 5); p.lean = -k * (kind === 'rocket' ? .1 : .04); }
+    else { p.y = -Math.sin(Math.min(1, t / d) * 3.14) * 13; p.rot.armR = .22 - aim * .75; p.rot.armL = .22 - aim * 1.7; p.rot.head = -aim * .14; }
+  }
+  return p;
+}
+// 演出。k は 0→1
+const FX = {
+  add(dur, draw, delay = 0) { V.fx.push({ t: -delay, dur, draw }); },
+  ring(x, y, col, r = 60) { FX.add(.35, (c, k) => { c.strokeStyle = col; c.globalAlpha = 1 - k; c.lineWidth = 7 * (1 - k) + 1; c.beginPath(); c.arc(x, y, 8 + r * k, 0, 7); c.stroke(); }); },
+  star(x, y, r = 34, col = '#fff') { const a0 = Math.random() * 3; FX.add(.16, (c, k) => { c.save(); c.translate(x, y); c.rotate(a0); c.scale(1 + k * .5, 1 + k * .5); c.globalAlpha = 1 - k * k; c.fillStyle = col; c.beginPath(); for (let i = 0; i < 16; i++) { const q = i % 2 ? r * .38 : r; c.lineTo(Math.cos(i * .3927) * q, Math.sin(i * .3927) * q); } c.fill(); c.restore(); }); },
+  slash(x, y, dir, delay = 0) { const a = -.9 + Math.random() * .7; FX.add(.17, (c, k) => { c.save(); c.translate(x, y); c.scale(dir, 1); c.rotate(a); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, 0, 62 * (.4 + k * .8), 9 * (1 - k) + 1, 0, 0, 7); c.fill(); c.restore(); }, delay); },
+  smoke(x, y, n = 6, col = '120,120,128', sp = 26) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, r = 6 + Math.random() * 9, v = sp * (.4 + Math.random()); FX.add(.5 + Math.random() * .3, (c, k) => { c.fillStyle = `rgba(${col},${.6 * (1 - k)})`; c.beginPath(); c.arc(x + Math.cos(a) * v * k, y + Math.sin(a) * v * k - 24 * k, r * (.6 + k), 0, 7); c.fill(); }); } },
+  boom(x, y, r = 46, delay = 0) { FX.add(.34, (c, k) => { for (const [q, col] of [[1, '#ff7a2c'], [.72, '#ffc247'], [.42, '#fff6d0']]) { c.globalAlpha = 1 - k * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * q * Math.sqrt(Math.min(1, k * 2.4 + .15)), 0, 7); c.fill(); } }, delay); },
+  zig(c, x0, y0, x1, y1, amp, col, w) { const n = 9, s = Math.floor(V.t * 32); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= n; i++) { const e = i && i < n ? (Math.sin((i + s) * 78.2) * 43758.5 % 1) * amp : 0; c.lineTo(x0 + (x1 - x0) * i / n - e * .4, y0 + (y1 - y0) * i / n + e); } c.stroke(); },
+  // 弾：発射口から当たる場所へ飛ばす
+  fly(x0, y0, x1, y1, dur, delay, arc, draw) { FX.add(dur, (c, k) => { const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * 3.14) * arc, a = Math.atan2(y1 - y0 - Math.cos(k * 3.14) * 3.14 * arc, x1 - x0); c.save(); c.translate(x, y); c.rotate(a); draw(c, k); c.restore(); }, delay); },
+};
+// 攻撃の演出。from=発射口 to=当たる場所（画面の座標） dir=向き
+function attackFx(a, series, from, tos, dir) {
+  const [x0, y0] = from, h = a.hit, at = h * .45, [x1, y1] = tos[0] || [x0 + dir * 300, y0];
+  if (a.kind === 'shot') {
+    const go = h - at; FX.add(.09, c => { c.fillStyle = '#fff3b0'; pg(c, [[x0, y0 - 7], [x0 + dir * 30, y0], [x0, y0 + 7]], '#fff3b0', null); glow(c, x0 + dir * 8, y0, 40, '255,220,120', .9); }, at); FX.add(.02, () => FX.smoke(x0, y0, 3, '230,230,230', 14), at);
+    if (series === 2) FX.add(go + .12, (c, k) => { const q = Math.min(1, k * (go + .12) / go), r = k > go / (go + .12) ? 1 - (k - go / (go + .12)) / (1 - go / (go + .12)) : 1, x = x0 + (x1 - x0) * q * r, y = y0 + (y1 - y0) * q * r; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([7, 4]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.stroke(); c.setLineDash([]); c.save(); c.translate(x, y); c.scale(dir * 1.3, 1.3); c.lineCap = 'round'; for (const [col, w] of [[INK, 9], ['#e8edf0', 4.5]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-14, 0); c.lineTo(6, 0); c.moveTo(-4, -13); c.quadraticCurveTo(10, -10, 6, 0); c.quadraticCurveTo(10, 10, -4, 13); c.stroke(); } c.restore(); }, at);
+    else for (let i = 0; i < (series === 3 ? 3 : 1); i++) FX.fly(x0, y0, x1, y1 + (i - 1) * (series === 3 ? 9 : 0), go * .9, at + i * .03, 0, c => { if (series === 3) { rr(c, -15, -2.5, 26, 5, 1, '#e8edf0', INK, 1.5); rr(c, -17, -5, 4, 10, 1, '#bcc4b2', INK, 1.5); } else { cc(c, 0, 0, 7, '#a7e05f', INK, 2.5); cc(c, -2, -2, 2, '#fff', null); } });
+  }
+  if (a.kind === 'rocket') { FX.boom(x0, y0, 24, at); FX.fly(x0, y0, x1, y1, h - at, at, 26, (c, k) => { pg(c, [[-26, -6], [-46 - Math.random() * 14, 0], [-26, 6]], '#ffb347', null); rr(c, -24, -8, 34, 16, 4, '#eef1f7', INK, 2.5); pg(c, [[10, -8], [26, 0], [10, 8]], '#e0484f', INK, 2.5); if (Math.random() < .6) { const q = .5; FX.smoke(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * 3.14) * 26, 1, '235,235,240', 8); } }); }
+  if (a.kind === 'bolt') FX.add(.24, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w, m] of [['rgba(89,224,255,.45)', 15, 34], ['#59e0ff', 7, 30], ['#fff', 3, 30]]) FX.zig(c, x0, y0, x1, y1, m, col, w); glow(c, x1, y1, 80, '89,224,255', .8 * (1 - k)); }, h * .8);
+  if (a.kind === 'orb') { FX.add(at, (c, k) => glow(c, x0, y0, 14 + 34 * k, '89,224,255', .9)); FX.fly(x0, y0, x1, y1, h - at, at, 18, (c, k) => { glow(c, 0, 0, 40, '89,224,255', .9); cc(c, 0, 0, 11 + Math.sin(k * 40) * 2, '#e4fbff', '#59e0ff', 4); }); }
+  if (a.kind === 'laser') FX.add(.24, (c, k) => { const w = Math.sin(Math.min(1, k * 1.4) * 3.14); c.lineCap = 'round'; for (const [col, l] of [['rgba(255,95,148,.35)', 30], ['#ff5f94', 15], ['#fff', 6]]) { c.strokeStyle = col; c.lineWidth = Math.max(.5, l * w); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + dir * 26, y1); c.stroke(); } c.lineCap = 'butt'; }, h * .7);
+  if (a.kind === 'missile') tos.forEach(([x, y], i) => FX.fly(x0 - dir * 20 + (i % 3) * 9, y0 - 40, x, y, h * .8, h * .2 * (i / tos.length), 90 + i % 3 * 22, (c, k) => { pg(c, [[-12, -4], [-26, 0], [-12, 4]], '#ffb347', null); rr(c, -12, -5, 20, 10, 4, '#e0484f', INK, 2); if (Math.random() < .3) FX.smoke(x0 + (x - x0) * k, y0 - 40 + (y - y0 + 40) * k - Math.sin(k * 3.14) * 90, 1, '235,235,240', 6); }));
+  if (a.kind === 'ball') FX.add(h + .2, (c, k) => { const q = Math.min(1, k * (h + .2) / h), y = -70 + (y1 + 60) * q * q; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([8, 5]); c.beginPath(); c.moveTo(x1, -40); c.lineTo(x1, y - 40); c.stroke(); c.setLineDash([]); cc(c, x1, y, 44, '#4a515b', INK, 5); cc(c, x1 - 14, y - 15, 11, 'rgba(255,255,255,.35)', null); });
+  if (a.kind === 'thunder') { FX.add(h, (c, k) => glow(c, x0 - dir * 40, y0, 60 + 60 * k, '89,224,255', .8)); tos.forEach(([x, y], i) => FX.add(.26, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w] of [['rgba(89,224,255,.45)', 13], ['#bff4ff', 5]]) FX.zig(c, x + (i - 2) * 16, -20, x, y, 30, col, w); }, h * .8 + i * .025)); FX.add(.12, (c, k) => { if (!CALM) { c.fillStyle = `rgba(220,245,255,${.35 * (1 - k)})`; c.fillRect(-20, -20, W + 40, H + 40); } }, h * .8); }
+}
+// ステージごとの、ただよう小物。位置は時刻だけで決める
+function ambient(c, st, t, front) {
+  if (CALM) return; const h = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5) % 1, sx = V.scroll;
+  const wrap = (v, m) => ((v % m) + m) % m;
+  if (st === 1 && !front) for (let i = 0; i < 16; i++) { const x = wrap(h(i, 1) * 1000 + t * (22 + h(i, 2) * 30) - sx * .8, W + 40) - 20, y = 150 + h(i, 3) * 150 + Math.sin(t * 1.4 + i) * 9; c.fillStyle = `rgba(255,236,190,${.25 + h(i, 4) * .35})`; c.fillRect(x, y, 2 + h(i, 5) * 3, 2 + h(i, 5) * 2); }
+  if (st === 2 && !front) for (let i = 0; i < 5; i++) { const x = wrap(h(i, 1) * 1400 - t * (26 + i * 5) - sx * .3, W + 160) - 80, y = 84 + i * 15 + Math.sin(t + i) * 8, f = Math.sin(t * 7 + i * 2) * 7; c.strokeStyle = '#fff5e6'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 13, y - f); c.quadraticCurveTo(x - 5, y - 5, x, y); c.quadraticCurveTo(x + 5, y - 5, x + 13, y - f); c.stroke(); c.lineCap = 'butt'; }
+  if (st === 3) for (let i = front ? 0 : 5; i < (front ? 5 : 18); i++) { const v = 26 + h(i, 2) * 26, y = wrap(h(i, 1) * 400 + t * v, 330) - 20, x = wrap(h(i, 3) * 1100 + Math.sin(t * 1.3 + i) * 34 - t * 16 - sx * .9, W + 60) - 30; c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2 + i) * 1.2); c.scale(1, Math.cos(t * 3 + i) * .6 + .4); c.fillStyle = ['#9ccc5a', '#d6c04a', '#6fae4a'][i % 3]; c.beginPath(); c.ellipse(0, 0, front ? 9 : 6, front ? 4.5 : 3, 0, 0, 7); c.fill(); c.restore(); }
+  if (st === 4 && front) { c.strokeStyle = 'rgba(190,215,245,.42)'; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i < 60; i++) { const v = 620 + h(i, 2) * 260, y = wrap(h(i, 1) * 500 + t * v, 430) - 30, x = wrap(h(i, 3) * 1100 - t * 130 - sx, W + 60) - 20; c.moveTo(x, y); c.lineTo(x - 5, y + 24); } c.stroke(); for (let i = 0; i < 9; i++) { const q = (t * 1.7 + h(i, 6)) % 1, x = h(i + Math.floor(t * 1.7 + h(i, 6)) * 9, 7) * W; c.globalAlpha = 1 - q; c.beginPath(); c.ellipse(x, FLOOR + 8 + h(i, 8) * 60, 12 * q, 3.5 * q, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; }
+  if (st === 5 && !front) { const q = (t % 4.2) / .7; if (q < 1) { const s = Math.floor(t / 4.2), x = W * (.25 + h(s, 1) * .6) - q * 190, y = 30 + h(s, 2) * 60 + q * 62; const g = c.createLinearGradient(x, y, x + 70, y - 23); g.addColorStop(0, `rgba(255,255,255,${1 - q})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = g; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 70, y - 23); c.stroke(); } for (let i = 0; i < 10; i++) { const y = 300 - wrap(h(i, 1) * 300 + t * (12 + h(i, 2) * 14), 240), x = wrap(h(i, 3) * 1000 - sx * .5, W); c.fillStyle = `rgba(255,214,235,${.5 * Math.abs(Math.sin(t * 2 + i))})`; c.beginPath(); c.arc(x, y, 2 + h(i, 4) * 2, 0, 7); c.fill(); } }
+}

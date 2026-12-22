@@ -18,7 +18,7 @@ JOBS = {j['name']: j for j in json.loads((ROOT / 'tools/art_kit/jobs.json').read
 ADJUST = {}
 
 
-def cut(path, chroma):
+def cut(path, chroma, trim=True):
     a = np.array(Image.open(path).convert('RGB')).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     key = g - np.maximum(r, b) if chroma == '#00ff00' else np.minimum(r, b) - g
     alpha = np.clip((150 - key) / 90, 0, 1)                       # 背景に近いほど透明
@@ -31,8 +31,19 @@ def cut(path, chroma):
     if chroma == '#00ff00': a[..., 1] = np.where(near, np.minimum(g, np.maximum(r, b) * 1.02), g)
     else:
         lim = g * 1.15 + 12; a[..., 0] = np.where(near & (key > 20), np.minimum(r, lim), r); a[..., 2] = np.where(near & (key > 20), np.minimum(b, lim), b)
-    ys, xs = np.where(alpha > .4); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    return Image.fromarray(np.dstack([a, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA').crop((x0, y0, x1, y1))
+    im = Image.fromarray(np.dstack([a, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+    if not trim: return im
+    ys, xs = np.where(alpha > .4); return im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def strip(folder, name, m, out):
+    """コマ絵を横に並べた1枚にする。戻り値は art.json の1行：[ファイル, x, y, 幅, 高さ, コマ数, 周期, 進め方, まばたき]"""
+    ims = [cut(folder / f'{name}_{i}.png', m['chroma'], False) for i in range(m['n'] + m['blink'])]; bb = [i.getbbox() for i in ims]
+    x0, y0, x1, y1 = min(b[0] for b in bb) - 2, min(b[1] for b in bb) - 2, max(b[2] for b in bb) + 2, max(b[3] for b in bb) + 2; k = min(1, 320 / max(x1 - x0, y1 - y0)); w, h = round((x1 - x0) * k), round((y1 - y0) * k)
+    sheet = Image.new('RGBA', (w * len(ims), h))
+    for i, im in enumerate(ims): sheet.paste(im.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS), (w * i, 0))
+    sheet.save(ROOT / out, quality=84, method=6); ox, oy, s = m['view']
+    return [out.as_posix()] + [round(v, 2) for v in ((x0 - ox) / s, (y0 - oy) / s, (x1 - x0) / s, (y1 - y0) / s)] + [m['n'], m['period'], m['mode'], int(m['blink'])]
 
 
 def main():
@@ -43,6 +54,8 @@ def main():
         out = Path('assets') / {'part': 'parts', 'mob': 'mobs', 'bg': 'bg'}[j['kind']] / f'{name}.webp'; (ROOT / out).parent.mkdir(parents=True, exist_ok=True)
         if j['kind'] == 'bg':
             im = Image.open(f).convert('RGB'); im = im.resize((round(im.width * 720 / im.height), 720), Image.LANCZOS); im.save(ROOT / out, quality=82, method=6); table[name] = [out.as_posix()]; continue
+        an = f.parent / 'anim/anim.json'; meta = json.loads(an.read_text(encoding='utf-8')) if an.exists() else {}
+        if name in meta: table[name] = strip(an.parent, name, meta[name], out); continue
         im = cut(f, j['chroma']); bx = j['box']; bw, bh = bx[2] - bx[0], bx[3] - bx[1]; dx, dy, k = ADJUST.get(name, (0, 0, 1))
         s = (bw * bh / (im.width * im.height)) ** .5 * k; w, h = im.width * s, im.height * s
         ratio = (im.width / im.height) / (bw / bh)
