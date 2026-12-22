@@ -3,6 +3,7 @@ let gSlot = 'armR', gSel = 0;
 const worn = slot => itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
 const goldOf = its => Object.fromEntries(SLOTS.map(s => [s, its[s].t >= 5])), tintsOf = its => Object.fromEntries(SLOTS.map(s => [s, tintOf(its[s])]));
 const kaiSet = its => Object.fromEntries(SLOTS.map(s => [s, !!its[s].k]));
+const costOf = it => costFor(S, it);
 const SORTS = ['系列順', '新しい順', '育てた順'];
 function openGarage(slot) {
   if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
@@ -18,7 +19,7 @@ function drawGarage(anim) {
   }
   drawList(); drawSet(its); drawDetail(); drawLoad(its);
   const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); };
-  $('screws').textContent = `ネジ ${S.screws}`; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
+  $('totown').hidden = !townOpen(S); $('totown').classList.toggle('new', townOpen(S) && townHint()); $('screws').textContent = `ネジ ${S.screws}`; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
 }
 // 手持ちの一覧。系列順のときは、同じ名前でまとめて見出しを付ける
 const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
@@ -82,7 +83,7 @@ function openStages(sel) {
   const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ' + Math.max(...a.map(q => q.t)) + '凸' : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
   if (mv) card.append(el('p', 'sub cnt mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
-  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}ネジ${d.screws}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
+  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}ネジ${d.screws}　${MATS[st]}${matGain(stHard, false)}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
   const bt = el('div', 'btns'), hd = stHard; bt.append(button('出撃', () => startBattle(st, false, hd), 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
@@ -92,6 +93,7 @@ function bindUI() {
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   $('stack').onclick = () => { audioOn(); SE.tap(); openFuse(itemOf(S, gSel)); }; $('tidy').onclick = () => { audioOn(); SE.tap(); openTidy(); }; $('book').onclick = () => { audioOn(); SE.tap(); openBook(); };
   $('lock').onclick = () => { audioOn(); SE.tap(); const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }; $('sort').onclick = () => { audioOn(); SE.tap(); S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); };
+  $('totown').onclick = () => { audioOn(); SE.tap(); guideDone('town'); guideHide(); openTown(); }; $('fromtown').onclick = () => { audioOn(); SE.tap(); openGarage(); };
   $('cfg').onclick = () => { audioOn(); SE.tap(); openSettings(); }; $('help').onclick = () => { audioOn(); SE.tap(); openHelp(); }; $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
   $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { if (!B || !lastRun.tower) { openGarage(); return; } if ($('quit').dataset.arm) { quitArm(false); B.state = 'lose'; endTower(false, true); } else { quitArm(true); setTimeout(() => quitArm(false), 3500); } };
   $('tower').onclick = () => { audioOn(); SE.tap(); openTower(); }; $('hard').onclick = () => { audioOn(); SE.tap(); stHard = !stHard; openStages(stSel); };

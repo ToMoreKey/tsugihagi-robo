@@ -154,6 +154,29 @@ with sync_playwright() as pw:
     s = strong(); s['items'] += [item(21, 'armR_01', 'moody', k=1, r='wild'), item(22, 'armR_01', 'neat'), item(23, 'armR_01', 'neat'), item(24, 'armR_01', 'sharp', k=1, r='tough')]; put(s); p.tap('#slots button:nth-child(2)'); fits('garage', '#garage button,#garage button b,#garage button small,#detail,#detail *,#load *'); p.tap('.pc[data-u="22"]'); p.tap('#stack'); assert p.locator('.grid button').count() == 1; p.tap('.close')
     p.tap('.pc[data-u="21"]'); shot('kai'); p.tap('#stack'); assert p.locator('.grid button').count() == 3; p.tap('#pick-raw'); p.tap('#pick-go'); p.wait_for_timeout(100); s = get(); x = next(i for i in s['items'] if i['u'] == 21); assert (x['t'], x['f'], x['k'], x['r']) == (1, 1, 1, 'wild') and any(i['u'] == 24 for i in s['items'])
     p.tap('#cfg'); p.locator('.opts button', has_text='書き出し').tap(); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert sum(1 for i in get()['items'] if i.get('k') and i.get('r')) == 2
+    # 街：ステージ1をクリアするまで出ない。これまでの分の資材をもらい、建てて、使う
+    put(robo(0)); assert not p.is_visible('#totown')
+    put(robo(5, 5, cleared=5, screws=9000, kills={'1': 12, '2': 11, '3': 10, '4': 10, '5': 6, 'h1': 1}, picked={str(i): 1 for i in range(1, 5)})); assert get().get('mats') is None or get()['mats']['1'] == 28
+    p.tap('#totown'); assert '28' not in p.inner_text('#tname') and '102' in p.inner_text('#mbox'), p.inner_text('#mbox'); p.tap('.close'); shot('town0'); fits('town', '#town button,#town h2,#town p,#town b,#town small,#town span')
+    for k in ('craft', 'scrap', 'mill', 'shop', 'lab', 'gate'):
+        p.tap(f'.lot[data-k={k}]'); assert p.is_enabled('#build'), k; p.tap('#build'); p.wait_for_timeout(60)
+    s = get(); assert s['town'] == {k: 1 for k in ('craft', 'scrap', 'mill', 'shop', 'lab', 'gate')} and s['screws'] == 9000 - 360 and s['mats'] == {'1': 26, '2': 20, '3': 18, '4': 18, '5': 8}, s['mats']; shot('town1')
+    p.tap('.lot[data-k=shop]'); assert p.locator('.goods button').count() == 2; n = len(s['items']); p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n; p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n + 1 and p.is_disabled('.goods button:nth-child(1)'); p.tap('.close')
+    town = {**get(), 'town': {k: 5 for k in s['town']}, 'mats': {str(i): 99 for i in range(1, 6)}, 'millAt': 1000, 'opt': {'auto': True, 'speed': 2}, 'shop': None}; put(town); p.tap('#totown'); p.wait_for_timeout(300); shot('town5'); fits('town', '#town button,#town h2,#town p,#town b,#town small,#town span'); assert '大工業都市' in p.inner_text('#tname')
+    for w, h in SIZES:
+        p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(100)
+        for k in ('shop', 'mill', 'craft'):
+            p.tap(f'.lot[data-k={k}]'); p.wait_for_timeout(60); r = p.evaluate("(()=>{const a=document.querySelector('#mbox').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect();return a.top>=g.top&&a.bottom<=g.bottom&&[...document.querySelectorAll('.goods b,.goods small')].every(e=>e.scrollWidth<=e.parentNode.clientWidth)})()"); assert r, ('街の窓', k, w, h); p.tap('.close')
+    p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(100); k = get()['screws']; p.tap('.lot[data-k=mill]'); p.tap('#mill-take'); p.wait_for_timeout(60); assert get()['screws'] == k + 328 * 8 and p.is_disabled('#mill-take'), get()['screws'] - k; p.tap('.close')
+    p.tap('#fromtown'); p.tap('#cfg'); p.locator('.opts button', has_text='書き出し').tap(); code = p.input_value('#save-out'); a = get(); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert all(get()[k] == a[k] for k in ('town', 'mats', 'screws'))
+    # クセ研究所：候補が出たら選べる。選んだほうが残る
+    for i in range(9):
+        p.tap('#go'); p.tap('#stlist button[data-st="1"]'); p.locator('.card .btns button').last.tap(); p.wait_for_selector('#result:not([hidden])', timeout=60000); p.wait_for_timeout(150)
+        if p.locator('.qpick').count(): break
+        p.locator('#resbox .btns button', has_text='ガレージへ').tap()
+    assert p.locator('.qpick button').count() == 2; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('lab'); want = p.inner_text('.qpick button:last-child b'); p.tap('.qpick button:last-child'); x = get()['items'][-1]; assert p.evaluate('1') and x['q'] in get()['book'][x['p']]; p.locator('#resbox .btns button', has_text='ガレージへ').tap(); p.tap(f'#slots button:nth-child({SLOTS.index(x["p"][:-3]) + 1})'); p.tap(f'.pc[data-u="{x["u"]}"]'); assert want in p.inner_text('#detail'); print('研究所 |', want)
+    # 塔の案内所：候補が増え、選び直せる。資材も持ち帰る
+    p.tap('#go'); p.tap('#tower'); p.tap('.go2'); p.wait_for_selector('.helps button', timeout=120000); p.wait_for_timeout(150); assert p.locator('.helps button').count() >= 4; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('tower_many'); m = get()['mats']; [p.tap('#tower-re') for _ in range(3)]; assert p.locator('#tower-re').count() == 0; p.tap('#tower-home'); assert sum(get()['mats'].values()) == sum(m.values()) + 3
     # はてなしの塔：ボスのあとに助けを選び、閉じても続きから遊べる。持って帰ると全部、途中でやめると半分
     put(strong()); p.tap('#go'); p.tap('#tower'); shot('tower'); p.tap('.go2')
     p.wait_for_selector('.helps button', timeout=120000); p.wait_for_timeout(200); shot('tower_help'); assert p.is_disabled('#tower-go') and p.locator('.helps button').count() == 3; fits('result', '#resbox,#resbox button,#resbox p')

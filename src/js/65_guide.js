@@ -11,6 +11,7 @@ const GUIDE = {
   guard: { text: '大技が来る！ いま「ガード」！', allow: ['guard'], hl: ['#a-guard'] },
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
   equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
+  town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
   again: { text: '落ちるパーツは、1個ずつ「クセ」がちがう。\n重ねて「凸」を上げるか、別々に育てるかは自由！', hl: ['#go'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
@@ -38,5 +39,5 @@ function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target
 function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
 function guideGarage() {
   guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
 }

@@ -9,6 +9,7 @@ const DEF = {
   kai: {}, // 手に入れたことのある改
   tower: 0, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
+  mats: null, town: {}, millAt: 0, shop: null, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）
   seen: {}, // 見終わった案内
   opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0 },
 };
@@ -21,9 +22,9 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; // 案内ができる前から遊んでいる人には出さない
-      return { ...d, ...s, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }; }
+      return ensureTown({ ...d, ...s, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
-  return d;
+  return ensureTown(d);
 }
 // 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {

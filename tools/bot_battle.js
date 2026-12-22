@@ -1,6 +1,6 @@
 // 戦闘をBOTに自動で戦わせて勝率を測る:  node tools/bot_battle.js [回数]
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const src = ['10_data', '12_item', '40_battle', '42_modes', '50_drop'].map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
+const src = ['10_data', '12_item', '40_battle', '42_modes', '50_drop', '52_town'].map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
 const G = vm.runInNewContext(src + ';({Battle,PARTS,SLOTS,hardDef,newRun,towerDef,passRun,rollHelps,HELPS,floorsOf})', { Math });
 const N = +process.argv[2] || 400;
 let seed = 1; const rng = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

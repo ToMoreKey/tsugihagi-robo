@@ -11,6 +11,7 @@
 python3 tools/build.py           # src/ から index.html を作る（--variant dev でテスト版）
 python3 tools/test_smoke.py      # 画面を操作する基本動作テスト（playwright が必要）
 python3 tools/test_app.py        # ホーム画面への追加とオフライン対応のテスト
+node tools/test_town.js          # 街の計算のテスト
 node tools/bot_battle.js 400     # BOTで勝率を測る
 ```
 
