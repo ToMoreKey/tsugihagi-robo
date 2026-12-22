@@ -142,6 +142,24 @@ with sync_playwright() as pw:
     full = {**get(), 'cleared': 5, 'kills': {'1': 5, '2': 5}}; put(full)
     # AUTO・×2・ボス直行
     put({**get(), 'picked': {'1': 9, '2': 9}}); go(2, True); p.tap('#auto'); p.tap('#spd'); p.wait_for_selector('#result:not([hidden])', timeout=90000); print('AUTO |', p.inner_text('#resbox h2'))
+    # ハード：全クリア後だけ選べる。改が落ち、ふつうのパーツを重ねられる。撃破数は別に数える
+    strong = lambda **k: {**robo(5, 5, {x: {'hp': 10} if x in ('body', 'head') else {'power': 10} if x[:3] == 'arm' else {'spd': 10} for x in SLOTS}, cleared=5, kills={'1': 3}, opt={'auto': True, 'speed': 2}), **k}
+    put(robo(0, cleared=4)); p.tap('#go'); assert not p.is_visible('#hard') and not p.is_visible('#tower')
+    put(strong()); p.tap('#go'); p.tap('#hard')
+    for i in range(1, 6): p.tap(f'#stlist button[data-st="{i}"]'); fits('stage', '#stage button,.card,.card h3,.card p,.card dd'); shot(f'hard{i}')
+    for st in (1, 2):
+        p.tap(f'#stlist button[data-st="{st}"]'); assert p.locator('.card .btns button').count() == 1; p.tap('.card .btns button'); p.wait_for_selector('#result:not([hidden])', timeout=120000); p.wait_for_timeout(200); shot(f'hard_result{st}')
+        s = get(); x = s['items'][-1]; assert s['kills'] == {'1': 3, **{f'h{i}': 1 for i in range(1, st + 1)}} and x['k'] == 1 and x['q'] != x['r'] and s['kai'][x['p']] == 1, x; assert '改' in p.inner_text('#resbox h2'); print('ハード |', p.inner_text('#resbox h2')); p.locator('#resbox .btns button').last.tap(); p.tap('#go')
+    p.tap('#back')
+    s = strong(); s['items'] += [item(21, 'armR_01', 'moody', k=1, r='wild'), item(22, 'armR_01', 'neat'), item(23, 'armR_01', 'neat'), item(24, 'armR_01', 'sharp', k=1, r='tough')]; put(s); p.tap('#slots button:nth-child(2)'); fits('garage', '#garage button,#garage button b,#garage button small,#detail,#detail *,#load *'); p.tap('.pc[data-u="22"]'); p.tap('#stack'); assert p.locator('.grid button').count() == 1; p.tap('.close')
+    p.tap('.pc[data-u="21"]'); shot('kai'); p.tap('#stack'); assert p.locator('.grid button').count() == 3; p.tap('#pick-raw'); p.tap('#pick-go'); p.wait_for_timeout(100); s = get(); x = next(i for i in s['items'] if i['u'] == 21); assert (x['t'], x['f'], x['k'], x['r']) == (1, 1, 1, 'wild') and any(i['u'] == 24 for i in s['items'])
+    p.tap('#cfg'); p.locator('.opts button', has_text='書き出し').tap(); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert sum(1 for i in get()['items'] if i.get('k') and i.get('r')) == 2
+    # はてなしの塔：ボスのあとに助けを選び、閉じても続きから遊べる。持って帰ると全部、途中でやめると半分
+    put(strong()); p.tap('#go'); p.tap('#tower'); shot('tower'); p.tap('.go2')
+    p.wait_for_selector('.helps button', timeout=120000); p.wait_for_timeout(200); shot('tower_help'); assert p.is_disabled('#tower-go') and p.locator('.helps button').count() == 3; fits('result', '#resbox,#resbox button,#resbox p')
+    hp = get()['run']['hp']; p.reload(); p.wait_for_timeout(400); p.tap('#go'); assert 'つづき' in p.inner_text('#tower'); p.tap('#tower'); assert get()['run']['hp'] == hp; p.locator('.helps button').last.tap(); shot('tower_rest'); fits('result', '#resbox,#resbox button,#resbox p'); p.tap('#tower-go')
+    p.wait_for_selector('.helps button', timeout=120000); s = get(); n = len(s['items']); assert s['run']['b'] == 2 and s['tower'] == 10; p.tap('#tower-home'); p.wait_for_timeout(200); shot('tower_home'); a = get(); assert a['run'] is None and a['screws'] == s['run']['screws'] and len(a['items']) == n + 1 and a['items'][-1]['k'] == 1, a['screws']
+    p.tap('#resbox .btns .main'); p.wait_for_selector('#battle:not([hidden])'); p.wait_for_timeout(500); p.tap('#quit'); assert p.is_visible('#battle'); p.tap('#quit'); p.wait_for_timeout(200); shot('tower_end'); assert p.is_visible('#result') and get()['run'] is None and get()['tower'] == 10
     # 負けたとき：初期装備で挑む
     put(robo(0, cleared=1, kills={'1': 1}, opt={'auto': True, 'speed': 2})); go(2); p.wait_for_selector('#result:not([hidden])', timeout=120000); shot('lose'); print('初期装備でS2 |', p.inner_text('#resbox'). replace('\n', ' ')[:90])
     p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); p.tap('#rot'); p.wait_for_timeout(300); shot('rot')

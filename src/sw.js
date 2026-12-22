@@ -1,0 +1,17 @@
+// オフライン対応（Service Worker）。tools/build.py の --pwa が、版とファイル一覧を入れて公開用に書き出す
+const PREFIX = '__PREFIX__', CACHE = PREFIX + '__VERSION__', FILES = __FILES__;
+const BASE = new URL('./', self.location).href;
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+// 自分の古い版だけを消す（本番とテスト版は、同じ場所を共有しているため）
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = e.request.url; if (e.request.method !== 'GET' || !u.startsWith(BASE) || u.startsWith(BASE + 'dev/')) return; // 本番は、テスト版に手を出さない
+  if (e.request.mode === 'navigate') { e.respondWith(page(e.request)); return; }
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request)).then(r => r || fetch(e.request)));
+});
+// ページは新しいものを優先し、つながらないか遅いときは、とっておいたものを出す
+async function page(req) {
+  const c = await caches.open(CACHE), saved = await c.match('./'); if (!saved) return fetch(req);
+  const net = fetch(req).then(r => r.ok ? r : saved.clone()).catch(() => saved.clone());
+  return Promise.race([net, new Promise(ok => setTimeout(() => ok(saved.clone()), 3000))]);
+}

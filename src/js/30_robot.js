@@ -126,6 +126,7 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
     if (s === 'armR' || s === 'armL') { const d = s === 'armR' ? 1 : -1; c.rotate(rot[s] != null ? rot[s] : .22 + (w ? Math.sin(w * 7) * .2 * d : Math.sin(t * 2.4 + d * .8) * .035)); c.translate(push[s] || 0, 0); }
     else if (s === 'head') c.rotate((rot.head || 0) + (w ? Math.sin(w * 7) * .03 : Math.sin(t * 1.1) * .022)); else if (s === 'body') { c.rotate(rot.body || 0); if (!w) c.scale(1 - br * .006, 1 + br * .01); } else if (!w && ser.legs === 3) c.scale(1 - br * .02, 1 + br * .035);
     if (st.pop && st.pop.slot === s) { const k = 1 + Math.sin(st.pop.k * 3.14) * .3; c.scale(k, k); }
+    if (st.kai && st.kai[s]) glow(c, 0, s === 'head' ? -26 : s === 'legs' ? 26 : 0, 34, '255,206,90', .26 + .14 * Math.sin(t * 3 + jx));
     const fast = ps.spin === s ? t * 2.6 : t; drawPart(c, s, ser[s], fast, w, st.tint && st.tint[s]);
     if (st.flash === s) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawPart(c, s, ser[s], fast, w); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     if (st.gold && st.gold[s]) { c.strokeStyle = '#ffdf6b'; c.lineWidth = 2; c.setLineDash([5, 3]); c.lineDashOffset = -t * 9; c.beginPath(); c.arc(0, 0, 13, 0, 7); c.stroke(); c.setLineDash([]); }

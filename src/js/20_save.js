@@ -6,6 +6,8 @@ const DEF = {
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
   book: Object.fromEntries(SLOTS.map(s => [s + '_00', ['plain']])), // 見つけたクセ
+  kai: {}, // 手に入れたことのある改
+  tower: 0, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   seen: {}, // 見終わった案内
   opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0 },
@@ -29,7 +31,7 @@ function migrate(s) {
   if (typeof s.kills === 'number') { const n = s.kills; s.kills = { 1: n }; s.picked = { 1: s.picked || 0 }; s.cleared = n > 0 ? 1 : 0; s.screws = (s.scrap || 0) * 15; delete s.scrap; } // v1：ステージ1だけの試作
   // v2：同じパーツは1つにまとまり、チューニングはロボ全体だった。凸を上げた1個と、重ねる前の1個ずつに分け、使ったネジは全額もどす
   let back = 0; for (let i = 0; i < (s.lv || 0); i++) back += Math.round(60 * 1.45 ** i);
-  const old = s.parts || {}, eq = s.equip || {}; s.v = 3; s.screws = (s.screws || 0) + back; s.items = []; s.nid = 0; s.book = {}; s.equip = {}; s.refund = back;
+  const old = s.parts || {}, eq = s.equip || {}; s.v = 3; s.screws = (s.screws || 0) + back; s.items = []; s.nid = 0; s.book = {}; s.kai = {}; s.equip = {}; s.refund = back;
   for (const slot of SLOTS) if (!old[slot + '_00']) old[slot + '_00'] = {};
   for (const id in old) { if (!PARTS[id]) continue; const p = old[id], it = addItem(s, id, 'plain', { t: p.t || 0, f: p.fill || 0 }); if (eq[PARTS[id].slot] === id) s.equip[PARTS[id].slot] = it.u; for (let i = 0; i < (p.stock || 0); i++) addItem(s, id, rollQuirk(PARTS[id].slot), { w: 1 }); }
   for (const slot of SLOTS) if (!s.equip[slot]) s.equip[slot] = s.items.find(x => x.p === slot + '_00').u;

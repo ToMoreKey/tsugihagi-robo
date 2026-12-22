@@ -2,12 +2,13 @@
 """src/ から単一の index.html を生成する。標準ライブラリのみ。
 
 使い方: python3 tools/build.py [出力先(省略時 index.html)] [--variant prod|dev]
+  --pwa <フォルダ>  index.html と assets を置いたフォルダに、アプリ用の manifest.webmanifest と sw.js を書き出す
   dev: テスト版。セーブを本番と分け、「TEST版」と更新日時を表示する
 """
-import argparse, json, sys
+import argparse, hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-JS_ORDER = ['10_data', '12_item', '20_save', '25_audio', '26_bgm', '28_art', '30_robot', '40_battle', '45_fx', '50_drop', '60_garage', '62_workshop', '65_guide', '70_ui', '80_menu', '99_main']
+JS_ORDER = ['10_data', '12_item', '20_save', '25_audio', '26_bgm', '28_art', '30_robot', '40_battle', '42_modes', '45_fx', '50_drop', '60_garage', '62_workshop', '64_tower', '65_guide', '70_ui', '80_menu', '85_app', '99_main']
 PROD_KEY, DEV_KEY = "'tsugihagi-v1'", "'tsugihagi-dev-v1'"
 # __BUILD_VER__ は公開時に tools/make_site.py が「コミットID・日時」に置き換える
 BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;background:#ff5c8a;color:#fff;'
@@ -28,6 +29,9 @@ def build(variant):
         lost = [v[0] for v in table.values() if not (ROOT / v[0]).exists()]
         if lost:
             sys.exit(f'assets/art.json にあるのに、ファイルがありません: {lost}')
+        # 絵を描きかえたら名前も変わるようにして、古い絵が残らないようにする
+        for v in table.values():
+            v[0] += '?v=' + hashlib.sha256((ROOT / v[0]).read_bytes()).hexdigest()[:8]
         js = js.replace('const ART = {};', 'const ART = ' + json.dumps(table, ensure_ascii=False) + ';')
     html = (ROOT / 'src/index.template.html').read_text(encoding='utf-8').replace('{{JS}}', js)
     if html.count(PROD_KEY) != 1 or html.count('<!--BADGE-->') != 1:
@@ -37,10 +41,37 @@ def build(variant):
     return html
 
 
+def pwa(site, variant):
+    """公開するフォルダの中身から、オフライン用の一覧と版を作る"""
+    site, dev = Path(site), variant == 'dev'
+    name = 'ツギハギロボ！' + ('（TEST）' if dev else '')
+    icon = lambda s, p='any': {'src': f'assets/icons/icon-{s}{"-mask" if p == "maskable" else ""}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p}
+    man = {'name': name, 'short_name': 'TESTロボ' if dev else 'ツギハギロボ', 'lang': 'ja', 'id': './', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'landscape',
+           'background_color': '#1a1d24', 'theme_color': '#1a1d24', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
+    (site / 'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False), encoding='utf-8', newline='\n')
+    html = (site / 'index.html').read_text(encoding='utf-8')
+    art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()]
+    files, h = ['./', 'manifest.webmanifest'], hashlib.sha256(html.encode() + (site / 'manifest.webmanifest').read_bytes())
+    for f in art + [f'assets/icons/icon-{s}.png' for s in (180, 192, 512)]:
+        data = (site / f).read_bytes()
+        h.update(data)
+        files.append(f + ('?v=' + hashlib.sha256(data).hexdigest()[:8] if f in art else ''))
+    lost = [f for f in files if '?v=' in f and f not in html]
+    if lost:
+        sys.exit(f'index.html と絵の版が合いません。先にビルドしてください: {lost[:3]}')
+    sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8').replace('__PREFIX__', f'tsugihagi-{variant}-').replace('__VERSION__', h.hexdigest()[:12]).replace('__FILES__', json.dumps(files))
+    (site / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
+    print(f'pwa {variant}: {len(files)} files')
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('out', nargs='?', default=str(ROOT / 'index.html'))
     ap.add_argument('--variant', choices=['prod', 'dev'], default='prod')
+    ap.add_argument('--pwa')
     a = ap.parse_args()
+    if a.pwa:
+        pwa(a.pwa, a.variant)
+        sys.exit()
     Path(a.out).write_text(build(a.variant), encoding='utf-8', newline='\n')
     print(f'built {a.variant}: {a.out}')

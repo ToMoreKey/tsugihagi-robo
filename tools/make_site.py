@@ -35,6 +35,10 @@ def main():
     for src, dst in ((a.main, out), (a.dev, out / 'dev')):
         if (Path(src) / 'assets').is_dir():
             shutil.copytree(Path(src) / 'assets', dst / 'assets')
+    # アプリ用のファイル。まだ対応していない版（src/sw.js がない）では作らない
+    for src, dst, variant in ((a.main, out, 'prod'), (a.dev, out / 'dev', 'dev')):
+        if (Path(src) / 'src/sw.js').exists():
+            subprocess.check_call([sys.executable, str(Path(src) / 'tools/build.py'), '--pwa', str(dst), '--variant', variant])
     print('site built:', out)
 
 

@@ -159,3 +159,23 @@ const STAGES = {
   },
 };
 const LAST_STAGE = 5;                   // 最後のステージ
+// ---- ハードモード（全クリア後）。値はステージの上書き。move=ボスに増える動き（need の部位を壊すと止まる）
+//   when=[a, b]：行動の回数を a で割って b あまるときに使う
+const HARD = {
+  1: { core: 5000, part: 850, atk: 74, mobHp: 330, mobAtk: 34, screws: 300, move: { k: 'chain', name: '二段突進', need: 'legs', text: '大技のすぐ後に、もう1発来る' } },
+  2: { core: 6800, part: 1100, atk: 118, mobHp: 400, mobAtk: 42, screws: 340, move: { k: 'heavy', name: 'おもり', need: 'armR', when: [4, 1], sec: 7, slow: .75, text: 'こちらの速さを7秒間25%下げる' } },
+  3: { core: 8600, part: 1400, atk: 84, mobHp: 480, mobAtk: 42, screws: 380, move: { k: 'twin', name: '回転刃', need: 'armL', rate: .6, text: 'ふつうの攻撃が2か所に当たる' } },
+  4: { core: 9800, part: 1500, atk: 124, mobHp: 540, mobAtk: 56, screws: 430, move: { k: 'shield', name: '電磁バリア', need: 'armL', when: [6, 1], rate: .07, text: '攻撃を防ぐ壁を張る' } },
+  5: { core: 11500, part: 1800, atk: 122, mobHp: 620, mobAtk: 60, screws: 500, move: { k: 'repair', name: '自己修理', need: 'head', when: [5, 1], rate: .05, text: 'コアを5%直す' } },
+};
+const KAI = { series: 5, wt: 1.2, load: 1.2 };   // 改：基礎の強さをこのシリーズまで引き上げる。重さと積載も増える
+// ---- はてなしの塔（全クリア後）。5階で1区切り。f=1区切りごとの敵の伸び
+const TOWER = { step: 5, waves: [1, 2, 2, 2], base: .5, up: 1.15, moveFrom: 2, screws: 180, screwUp: 1.12, kaiEvery: 10 };
+const HELPS = {
+  heal: { name: '応急手当', text: '壊れていない部位の耐久を35%回復', ok: r => SLOTS.some(s => r.hp[s] > 0 && r.hp[s] < 1), go: r => { for (const s of SLOTS) if (r.hp[s] > 0) r.hp[s] = Math.min(1, r.hp[s] + .35); } },
+  fix: { name: '部位の修理', text: '壊れた部位を1つ、耐久60%で直す', ok: r => SLOTS.some(s => r.hp[s] <= 0), go: r => { const s = ['armR', 'legs', 'armL', 'head'].find(q => r.hp[q] <= 0); r.hp[s] = .6; } },
+  atk: { name: '出力アップ', text: 'この挑戦のあいだ、威力＋12%', ok: () => true, go: r => { r.up.atk *= 1.12; } },
+  cut: { name: '装甲板', text: 'この挑戦のあいだ、受けるダメージ−10%', ok: () => true, go: r => { r.up.cut *= .9; } },
+  spd: { name: '注油', text: 'この挑戦のあいだ、速さ＋6%', ok: () => true, go: r => { r.up.spd *= 1.06; } },
+  sp: { name: '予備電源', text: '必殺ゲージを満タンにし、耐久を15%回復', ok: r => r.sp < 1, go: r => { r.sp = 1; for (const s of SLOTS) if (r.hp[s] > 0) r.hp[s] = Math.min(1, r.hp[s] + .15); } },
+};

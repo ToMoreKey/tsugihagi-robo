@@ -1,15 +1,15 @@
 // 戦闘の計算だけを行う（描画なし）。画面とBOT（tools/bot_battle.js）の両方が使う
 class Battle {
-  // items: { slot: 個体 }
-  constructor(items, { stage = 1, direct = false, rng = Math.random } = {}) {
-    this.rng = rng; this.stage = stage; this.def = STAGES[stage]; this.st = {}; const robo = this.robo = {};
+  // items: { slot: 個体 }, def: ハードや塔の敵, keep: 持ちこす耐久とゲージ（割合）, up: 塔の助け
+  constructor(items, { stage = 1, direct = false, rng = Math.random, def = null, keep = null, up = null } = {}) {
+    this.rng = rng; this.stage = stage; this.def = def || STAGES[stage]; this.up = { atk: 1, cut: 1, spd: 1, ...up }; this.heavy = 0; this.st = {}; const robo = this.robo = {};
     for (const s of SLOTS) { const it = items[s]; this.st[s] = statsOf(it); robo[s] = { part: PARTS[it.p], t: it.t || 0, it }; }
     this.load = loadOf(this.st);
     this.hp = {}; this.max = {};
-    for (const s of SLOTS) this.hp[s] = this.max[s] = this.st[s].hp;
+    for (const s of SLOTS) { this.max[s] = this.st[s].hp; this.hp[s] = this.max[s] * (keep ? keep.hp[s] : 1); }
     this.sets = {}; for (const s of SLOTS) { const n = robo[s].part.series; this.sets[n] = (this.sets[n] || 0) + 1; }
     this.spNeed = this.st.body.need;
-    this.sp = 0; this.cool = 0; this.sure = 0; this.half = 0; this.slow = 0; this.slowK = 1; this.boost = 0; this.guard = false;
+    this.sp = keep ? keep.sp * this.spNeed : 0; this.cool = 0; this.sure = 0; this.half = 0; this.slow = 0; this.slowK = 1; this.boost = 0; this.guard = false;
     this.wait = 2; this.left = 2 * (1 - RULE.startGauge);
     this.time = 0; this.turns = 0; this.state = 'run'; this.ev = [];
     this.land = robo.legs.part.land[this.def.land]; this.wave = direct ? this.def.waves.length : 0; this.spawn();
@@ -34,7 +34,7 @@ class Battle {
     this.left = Math.min(this.left, 1); this.guard = false;
   }
   alive(i) { return this.foes[i] && this.foes[i].hp.body > 0; }
-  speed() { return TERRAIN_UP[this.land] * this.st.legs.spd / 100 * this.load.k * (this.hp.legs > 0 ? 1 : RULE.legBroken) * (this.set(3, 3) ? 1.08 : 1) * (this.boost > 0 ? 2 : 1); }
+  speed() { return TERRAIN_UP[this.land] * this.st.legs.spd / 100 * this.load.k * this.up.spd * (this.heavy > 0 ? this.heavyK : 1) * (this.hp.legs > 0 ? 1 : RULE.legBroken) * (this.set(3, 3) ? 1.08 : 1) * (this.boost > 0 ? 2 : 1); }
   setTarget(e, p) { if (this.alive(e) && this.foes[e].hp[p] > 0) { this.target = { e, p }; return true; } return false; }
   fixTarget() {
     if (!this.alive(this.target.e)) this.target = { e: Math.max(0, this.foes.findIndex(f => f.hp.body > 0)), p: 'body' };
@@ -45,7 +45,7 @@ class Battle {
   step(dt) {
     if (this.state !== 'run') return;
     this.time += dt; this.cool = Math.max(0, this.cool - dt); this.left -= dt * this.speed();
-    const fdt = dt * (this.slow > 0 ? this.slowK : 1); this.slow = Math.max(0, this.slow - dt); this.boost = Math.max(0, this.boost - dt);
+    const fdt = dt * (this.slow > 0 ? this.slowK : 1); this.slow = Math.max(0, this.slow - dt); this.heavy = Math.max(0, this.heavy - dt); this.boost = Math.max(0, this.boost - dt);
     for (const f of this.foes) {
       if (f.hp.body <= 0) continue;
       f.left -= fdt; if (f.left <= 0) { this.foeAct(f); if (this.state !== 'run') return; }
@@ -59,20 +59,30 @@ class Battle {
       f.left = f.big ? f.d.bigCharge : f.hp.legs > 0 ? f.d.interval : f.d.intervalNoLegs;
       if (f.fire) f.left *= f.d.fire;
     } else f.left = f.d.interval;
+    // ハードで増える動き
+    const mv = f.d.move, on = mv && f.hp[mv.need] > 0, again = f.again; f.again = false;
+    if (on && mv.k === 'chain' && big && !again) { f.again = true; f.big = true; f.left = 1.9; }
+    if (on && mv.when && !big && f.n % mv.when[0] === mv.when[1]) {
+      if (mv.k === 'heavy') { this.heavy = mv.sec; this.heavyK = mv.slow; } else if (mv.k === 'shield') f.shield = f.max.body * mv.rate; else f.hp.body = Math.min(f.max.body, f.hp.body + f.max.body * mv.rate);
+      this.ev.push({ t: 'move', i, k: mv.k, name: mv.name }); return;
+    }
     if (f.d.stall && !big && f.n % 3 === 2 && f.hp.head > 0) { this.left += f.d.stall * this.speed(); this.ev.push({ t: 'stall', i, sec: f.d.stall }); return; }
     const evade = this.hp.legs > 0 ? this.st.legs.eva / 100 : 0;
     if (!big && this.rng() < evade) { this.ev.push({ t: 'foe', i, big, miss: true }); return; }
     let d = f.d.atk * AFF[f.d.type][this.robo.body.part.armor] * (0.9 + 0.2 * this.rng());
     if (f.boss) {
       d *= 1 - (f.hp.armR <= 0 ? f.d.armCut.armR : 0) - (f.hp.armL <= 0 ? f.d.armCut.armL : 0);
-      if (big) d *= f.hp.head > 0 ? f.d.bigMul : f.d.bigMulNoHead;
+      if (big) d *= f.hp.head > 0 ? f.d.bigMul : f.d.bigMulNoHead; if (again) d *= .6;
     }
     if (this.guard) d *= RULE.guardCut;
-    if (this.set(2, 3)) d *= .92; d *= 1 - this.st.body.def / 100;
+    if (this.set(2, 3)) d *= .92; d *= (1 - this.st.body.def / 100) * this.up.cut;
     const r = this.rng(); let p = r < 0.4 ? 'body' : ['head', 'armR', 'armL', 'legs'][Math.min(3, Math.floor((r - 0.4) / 0.15))];
     if (this.hp[p] <= 0) p = 'body';
     this.hp[p] = Math.max(0, this.hp[p] - d); this.addSp(RULE.spHurt);
     this.ev.push({ t: 'foe', i, big, p, d: Math.round(d), guard: this.guard, broke: this.hp[p] <= 0 });
+    if (on && mv.k === 'twin' && !big && this.hp.body > 0) { // 2か所目
+      const a = SLOTS.filter(s => s !== p && this.hp[s] > 0), q = a[Math.floor(this.rng() * a.length)], x = d * mv.rate; if (q) { this.hp[q] = Math.max(0, this.hp[q] - x); this.ev.push({ t: 'extra', i, p: q, d: Math.round(x), guard: this.guard, broke: this.hp[q] <= 0 }); }
+    }
     if (this.hp.body <= 0) { this.state = 'lose'; this.ev.push({ t: 'lose' }); }
   }
   addSp(n) { if (this.set(5, 3)) n *= 1.15; this.sp = Math.min(this.spNeed, this.sp + n); }
@@ -86,7 +96,7 @@ class Battle {
   }
   // 今の相手に対する相性の倍率（腕の攻撃だけにかかる）
   aff(slot) { const f = this.foes[this.target.e] || this.foes[0]; return AFF[this.robo[slot].part.type][f.d.armor]; }
-  power(slot) { return this.st[slot].power; }
+  power(slot) { return this.st[slot].power * this.up.atk; }
   command(a) {
     if (this.state !== 'command' || !this.can(a)) return false;
     this.fixTarget(); this.turns++; this.state = 'run';
@@ -135,6 +145,7 @@ class Battle {
   hit(e, i, p, pow, aff, crit) {
     const f = this.foes[i]; if (!(f.hp[p] > 0)) p = 'body';
     const d = pow * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (0.9 + 0.2 * this.rng());
+    if (f.shield > 0) { f.shield -= d; e.hits.push({ i, p, d: Math.round(d), aff, crit, shield: f.shield > 0 ? 1 : 2 }); return; }
     f.hp[p] = Math.max(0, f.hp[p] - d);
     e.hits.push({ i, p, d: Math.round(d), aff, crit, broke: f.hp[p] <= 0 });
   }
