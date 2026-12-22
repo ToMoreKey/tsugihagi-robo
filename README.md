@@ -3,7 +3,7 @@
 ボスのパーツを狙って壊し、うばって付け替える、横画面のパーツ収集ロボットバトル。全5ステージを通して遊べる試作。
 
 - テスト版（`dev`）: https://tomorekey.github.io/tsugihagi-robo/dev/
-- 本番（`main`）: https://tomorekey.github.io/tsugihagi-robo/（まだ公開していない）
+- 本番（`main`）: https://tomorekey.github.io/tsugihagi-robo/（2026-12-22 公開）
 - 仕様の正本：`docs/spec.md`（数値の正本は `src/js/10_data.js`）
 - `index.html` はビルドで作るので、直接編集しない
 
