@@ -25,3 +25,4 @@ _site/
 # イラスト生成キットの下絵と出力（tools/art/make_kit.py で作り直せる）
 tools/art_kit/refs/
 tools/art_kit/output/
+tools/art_kit/painted/

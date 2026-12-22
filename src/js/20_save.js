@@ -7,12 +7,15 @@ const DEF = {
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   opt: { se: true, auto: false, speed: 1 },
 };
+// まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
+// 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す
+let fresh = true;
 let S = load();
 function load() {
   const d = JSON.parse(JSON.stringify(DEF));
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (s) { migrate(s); return { ...d, ...s, parts: { ...d.parts, ...s.parts }, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }; }
+    if (s) { fresh = false; migrate(s); return { ...d, ...s, parts: { ...d.parts, ...s.parts }, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }; }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return d;
 }
@@ -22,4 +25,6 @@ function migrate(s) {
   const n = s.kills; s.kills = { 1: n }; s.picked = { 1: s.picked || 0 }; s.cleared = n > 0 ? 1 : 0;
   s.screws = (s.scrap || 0) * OVER_SCREW; s.v = 2;
 }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 同上 */ } }
+// 読み直して、保存データが見つかったら true
+function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; return true; }
+function save() { if (recover()) return; fresh = false; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 同上 */ } }

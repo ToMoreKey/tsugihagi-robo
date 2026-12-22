@@ -54,7 +54,9 @@ BG_FN = {1: 'scrapyard', 2: 'harbor', 3: 'forest', 4: 'dam', 5: 'rocketBase'}
 
 JS = '''([kind, id, slot, series, bg, S]) => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1200; const c = cv.getContext('2d', { willReadFrequently: true });
-  const draw = q => { if (kind === 'part') DRAW[slot][series](q, PAL[series], 0, 0); else if (kind === 'mob') { if (series === 1) { q.scale(-1, 1); drawMob(q, 0, 0, 1, {}, 1); } else { q.translate(0, -8); MOB_ART[series](q, 0); } }
+  // 湯気や光など半透明のものは、背景色とまざるので下絵に描かない
+  const soft = q => { if (!['head_02', 'armL_04', 'armL_05', 'legs_04'].includes(id)) return; for (const [fn, st] of [['fill', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = q[fn].bind(q); q[fn] = () => { if (!String(q[st]).startsWith('rgba')) f(); }; } };
+  const draw = q => { soft(q); if (kind === 'part') DRAW[slot][series](q, PAL[series], 0, 0); else if (kind === 'mob') { if (series === 1) { q.scale(-1, 1); drawMob(q, 0, 0, 1, {}, 1); } else { q.translate(0, -8); MOB_ART[series](q, 0); } }
     else { q.translate(0, -GROUND); for (const s of ['armL', 'legs', 'body', 'head', 'armR']) { q.save(); q.translate(...JOINT[s]); if (s[0] === 'a') q.rotate(.22); DRAW[s][series](q, PAL[series], 0, 0); q.restore(); } } };
   // 1) 大きさを測る（影は除く）
   const K = 5; c.save(); c.translate(600, 860); c.scale(K, K); const el = c.ellipse; if (kind === 'mob') { const f = c.fill.bind(c); c.fill = () => { if (c.fillStyle !== 'rgba(0, 0, 0, 0.28)') f(); }; } draw(c); c.restore();
@@ -64,7 +66,7 @@ JS = '''([kind, id, slot, series, bg, S]) => {
   const o = document.createElement('canvas'); o.width = o.height = S; const g = o.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, S, S); const w = box[2] - box[0], h = box[3] - box[1], k = S * .8 / Math.max(w, h);
   if (kind === 'mob') { const f = g.fill.bind(g); g.fill = () => { if (g.fillStyle !== 'rgba(0, 0, 0, 0.28)') f(); }; } g.translate(S / 2 - (box[0] + w / 2) * k, S / 2 - (box[1] + h / 2) * k); g.scale(k, k); draw(g); return { box: box.map(v => Math.round(v * 100) / 100), png: o.toDataURL('image/png').split(',')[1] };
 }'''
-BGJS = '''fn => { W = 694; V = { scroll: 60 }; const o = document.createElement('canvas'); o.width = 1376; o.height = 768; const g = o.getContext('2d'); const k = 768 / 344; g.scale(k, k); g.translate(0, 10); window[fn](g, 1); return o.toDataURL('image/png').split(',')[1]; }'''
+BGJS = '''([fn, wide]) => { W = wide ? 1240 : 694; V = { scroll: 60 }; const o = document.createElement('canvas'); o.width = wide ? 2688 : 1376; o.height = 768; const g = o.getContext('2d'); const k = 768 / 344; g.scale(k, k); g.translate(0, 10); window[fn](g, 1); return o.toDataURL('image/png').split(',')[1]; }'''
 
 
 def main():
@@ -99,7 +101,7 @@ def main():
             name = f'mob_{n}'; bg, box = guide(name, 'mob', None, n)
             add(name, 'mob', '1:1', f'{STYLE}\nザコ敵を1体だけ描く：{DESC[name]}。\n画風は参照画像 output/style_0.png にそろえる。{keep}\n{bgtxt(bg)}正方形（1:1）。', ['output/style_0.png'], box=box, chroma=bg)
         for n, desc in BG.items():
-            name = f'bg_{n}'; (refs / f'{name}.png').write_bytes(base64.b64decode(p.evaluate(BGJS, BG_FN[n])))
+            name = f'bg_{n}'; (refs / f'{name}.png').write_bytes(base64.b64decode(p.evaluate(BGJS, [BG_FN[n], False]))); (refs / f'wide_{name}.png').write_bytes(base64.b64decode(p.evaluate(BGJS, [BG_FN[n], True])))  # wide は paint.py 用
             add(name, 'bg', '16:9', f'横スクロールゲームの背景イラスト。{desc}。\n下絵の構図と配色をもとに、奥行きのある絵に描き直す。輪郭線は細め、色はややうすくおだやかにして、手前に立つロボットが目立つようにする。\n画面の下4分の1は遠くの地面か水面だけにし、大事なものを置かない。人物・ロボット・文字・ロゴは入れない。左右の端に、途中で切れる目立つものを置かない。横長（16:9）。', [])
         b.close()
     (KIT / 'jobs.json').write_text(json.dumps(jobs, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

@@ -1,11 +1,13 @@
-"""画面を実際に操作する基本動作テスト:  python3 tools/test_smoke.py [画像の保存先]"""
+"""画面を実際に操作する基本動作テスト:  python3 tools/test_smoke.py [画像の保存先] [--quick]
+--quick は画面サイズの確認を2種類だけにする"""
 import json, sys, shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+QUICK = '--quick' in sys.argv; args = [a for a in sys.argv[1:] if a != '--quick']
+out = Path(args[0]) if args else None
 KEY = 'tsugihagi-v1'
-SIZES = ((667, 375), (740, 360), (844, 390), (932, 430), (844, 600))
+SIZES = ((667, 375), (740, 360), (844, 390), (932, 430), (844, 600))[::3 if QUICK else 1]
 SLOTS = ('head', 'armR', 'armL', 'body', 'legs')
 
 with sync_playwright() as pw:
@@ -18,14 +20,18 @@ with sync_playwright() as pw:
     get = lambda: json.loads(p.evaluate(f"localStorage.getItem('{KEY}')"))
 
     def put(s):
-        p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300)
+        for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
+            p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300)
+            if p.evaluate(f"localStorage.getItem('{KEY}')"): return
 
     def go(stage, direct=False):
+        if stage > 1: assert get()['cleared'] >= stage - 1, ('セーブが読めていない', get())
         p.tap('#go'); p.tap(f'#stlist button[data-st="{stage}"]'); p.tap(f'.card[data-st="{stage}"] .btns button:' + ('last-child' if direct else 'first-child'))
 
     def fight(tag):
         """手で操作して最後まで戦う。ボス戦に入ったら、みぎうでを狙う"""
         n = boss = 0
+        if tag != 's1': p.tap('#spd')
         while p.is_visible('#battle') and n < 120:
             try: p.wait_for_selector('#stop:not([hidden])', timeout=6000)
             except Exception: continue

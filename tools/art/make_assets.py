@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""生成されたイラスト（art_src/）を、ゲーム用の素材（assets/）にする。numpy / opencv-python / pillow が必要。
+"""イラストの原本を、ゲーム用の素材（assets/）にする。numpy / opencv-python / pillow が必要。
 
-  python3 tools/art/make_assets.py [元画像のフォルダ（省略時 art_src）]
+  python3 tools/art/make_assets.py [元画像のフォルダ]
+
+フォルダを省くと、art_src/（画像生成AIや手描きの絵）を優先し、無いものは paint.py が描いた絵を使う。
 
 背景色を抜き、余白を切り、いまのコードの絵と同じ位置・大きさに合わせて assets/art.json に書く。
 そろっていない絵はコードの絵のまま動くので、できた分から少しずつ入れられる。
@@ -34,9 +36,9 @@ def cut(path, chroma):
 
 
 def main():
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'art_src'; table = {}
+    srcs = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT / 'art_src', ROOT / 'tools/art_kit/painted']; table = {}
     for name, j in JOBS.items():
-        f = next((src / (name + e) for e in ('.png', '.jpg', '.jpeg', '.webp') if (src / (name + e)).exists()), None)
+        f = next((q for src in srcs for e in ('.png', '.jpg', '.jpeg', '.webp') if (q := src / (name + e)).exists()), None)
         if not f or j['kind'] == 'style': continue
         out = Path('assets') / {'part': 'parts', 'mob': 'mobs', 'bg': 'bg'}[j['kind']] / f'{name}.webp'; (ROOT / out).parent.mkdir(parents=True, exist_ok=True)
         if j['kind'] == 'bg':
