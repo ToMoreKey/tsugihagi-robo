@@ -1,7 +1,7 @@
 // セーブ
 const SAVE_KEY = 'tsugihagi-v1';
 const DEF = {
-  v: 3, screws: 0, nid: 5,
+  v: 3, screws: 0, nid: 5, rl: 1, xp: 0, trip: null, // rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
@@ -22,10 +22,12 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; // 案内ができる前から遊んでいる人には出さない
-      return ensureTown({ ...d, ...s, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }); }
+      return ensureLv(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } })); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
 }
+// ロボLvができる前のセーブに、倒した回数に応じたLvを付ける
+function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? 1 + LEVEL.perStage * s.cleared + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ROBO.lv = s.rl; return s; }
 // 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {
   if (s.v >= 3) return false;

@@ -1,7 +1,7 @@
 // 街の画面。計算は 52_town.js、絵は 32_town_art.js と assets/town/
 const LOTS = Object.keys(TOWN), LOT_Y = 300, lotW = () => (W - 24) / LOTS.length, lotX = i => 12 + lotW() * (i + .5);
 const townHint = () => !!S.gift || millFull(S) || LOTS.some(k => buildOk(S, k));   // 街でできることがあるか
-const TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'] };
+const TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'], 6: ['ここの土、ほりがいがあるね', '海の底は、しずかだったよ', 'チョキチョキ'] };
 function openTown() {
   B = null; bgm('garage'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
   T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: residents(S).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, wait: i % 3 })) };
@@ -24,7 +24,7 @@ function openLot(k) {
       const g = el('div', 'goods'), put = () => { g.innerHTML = ''; (S.shop || []).forEach((x, i) => { const b = el('button', arm === i ? 'arm' : ''), cv = el('canvas'), pr = priceOf(S, x), have = S.items.filter(y => y.p === x.p && !!y.k === !!x.k).length; b.append(cv, el('b', '', partName(x)), el('small', '', quirkName(x)), el('small', '', `${have}個持っている`), el('em', '', x.sold ? '売り切れ' : arm === i ? '押すと買う' : `ネジ${pr}`)); partIcon(cv, x.p, 44); b.disabled = !!x.sold || S.screws < pr; b.onclick = () => { audioOn(); if (arm !== i) { arm = i; SE.tap(); put(); return; } arm = -1; if (buy(S, i)) { save(); SE.equip(); buzz(25); drawTownInfo(); put(); } }; g.append(b); }); }; put(); d.append(g);
     }
     const e = el('dl', 'eff'); if (v) e.append(el('dt', '', `いま Lv${v}`), el('dd', '', d0.text(v, S))); if (c) e.append(el('dt', '', `次 Lv${v + 1}`), el('dd', 'up', d0.text(v + 1, S))); else e.append(el('dt', '', ''), el('dd', 'up', 'いちばん大きくなった！')); d.append(e);
-    if (k === 'gate' && !extraOpen(S)) d.append(el('p', 'sub', '「はてなしの塔」は、全ステージをクリアすると開く。'));
+    if (k === 'gate' && !extraOpen(S)) d.append(el('p', 'sub', '「はてなしの塔」は、1章（ステージ5）をクリアすると開く。'));
     if (!c) return null;
     const n = el('div', 'need'), one = (t, have, need) => n.append(el('span', have < need ? 'lack' : '', `${t} ${have}/${need}`)); one('ネジ', S.screws, c.screws); for (const m in c.mats) one(MATS[m], S.mats[m] || 0, c.mats[m]); d.append(n);
     if (!ok) { const m = Object.keys(c.mats).find(q => (S.mats[q] || 0) < c.mats[q]); if (m) d.append(el('p', 'sub', `${MATS[m]}は、ステージ${m}${unlocked(S, +m) ? `「${STAGES[m].name}」` : ''}のボスを倒すと手に入る。`)); }

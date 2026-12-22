@@ -1,6 +1,6 @@
 # ツギハギロボ！（仮）
 
-ボスのパーツを狙って壊し、うばって付け替える、横画面のパーツ収集ロボットバトル。全5ステージを通して遊べる試作。
+ボスのパーツを狙って壊し、うばって付け替える、横画面のパーツ収集ロボットバトル。1章（ステージ1〜5）と、2章の最初のステージ6まで遊べる試作。目標は、エンディングまで20時間・全20ステージ。
 
 - テスト版（`dev`）: https://tomorekey.github.io/tsugihagi-robo/dev/
 - 本番（`main`）: https://tomorekey.github.io/tsugihagi-robo/（2026-12-22 公開）
@@ -13,6 +13,8 @@ python3 tools/test_smoke.py      # 画面を操作する基本動作テスト（
 python3 tools/test_app.py        # ホーム画面への追加とオフライン対応のテスト
 node tools/test_town.js          # 街の計算のテスト
 node tools/bot_battle.js 400     # BOTで勝率を測る
+node tools/bot_parts.js          # 全パーツの強さに差がないかを測る
+node tools/playtime.js           # クリアまでの時間を見積もる
 ```
 
 イラスト素材の作り方は `docs/art_pipeline.md`。

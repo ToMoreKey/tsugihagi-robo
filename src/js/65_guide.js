@@ -12,7 +12,7 @@ const GUIDE = {
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
   equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
   town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
-  again: { text: '落ちるパーツは、1個ずつ「クセ」がちがう。\n重ねて「凸」を上げるか、別々に育てるかは自由！', hl: ['#go'] },
+  again: { text: 'パーツに強い弱いはない。ちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
 const seen = id => S.seen.all || S.seen[id];
@@ -27,7 +27,7 @@ function guidePick() {
   else {
     if (f.big && !seen('guard') && f.left <= B.guardWait() / sp + .02) return 'guard';
     if (!seen('aim')) return 'aim';
-    if (f.big && !seen('big')) return 'big'; if (!seen('sp') && B.can('body')) return 'sp';
+    if (f.big && !seen('big') && B.can('armL')) return 'big'; if (!seen('sp') && B.can('body')) return 'sp';
   }
   return null;
 }

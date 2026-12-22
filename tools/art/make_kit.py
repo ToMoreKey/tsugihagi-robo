@@ -25,6 +25,7 @@ SERIES = [
     ('ザクリ系', '林業の機械がモチーフ。深い緑の塗装、木の切り株と若葉、おがくずの汚れ'),
     ('ボルト系', '発電機がモチーフ。黄色の塗装、銅の巻き線、水色に光る電気'),
     ('スター系', '宇宙ロケットがモチーフ。白い機体に紺と赤のライン、つやのあるなめらかな装甲'),
+    ('マリン系', '潜水服と潜水艇がモチーフ。青緑の塗装、真ちゅうの金具、海の泡でついた白いしみ'),
 ]
 SLOT = {'head': 'あたま（首まで。胴体は描かない）', 'armR': '手前側のうで（肩の丸い関節から先まで。胴体は描かない）', 'armL': '奥側のうで（肩の丸い関節から先まで。胴体は描かない）',
         'body': 'どうたい（頭・うで・脚は描かない）', 'legs': 'きゃくぶ（腰の接続部から足先まで。胴体は描かない）'}
@@ -44,13 +45,17 @@ DESC = {
     'mob_1': 'スクラップの箱でできた小さなザコロボ。横長の黒いバイザーに赤い目が2つ、上にとがった鉄くず、下に小さな車輪が2つ', 'mob_2': '港に浮く、赤と白のブイの小さなザコロボ。上に黄色いランプ、水色の一つ目、紺色の浮き輪',
     'mob_3': '木の切り株の小さなザコロボ。上に年輪と若葉、黒いバイザーに黄色い目が2つ、根っこの足が2本', 'mob_4': '丸い小鳥の形をした、黄色い電池の小さなザコロボ。大きな丸い目、茶色のくちばし、体に稲妻の印、細い脚が2本',
     'mob_5': '小さな人工衛星のザコロボ。白い箱形の体にピンクの一つ目、左右に青い太陽電池パネル、上に赤いランプ',
+    'head_06': '潜水ヘルメットの丸い頭。真ちゅうの丸窓の中に黄緑の目が2つ。上に水色のレンズの潜望鏡', 'armR_06': '丸い肩、青緑の太い筒。先から黄色い魚雷が顔を出している',
+    'body_06': '丸い潜水艇の胴体。中央に真ちゅう枠の丸窓、左に赤いバルブ', 'armL_06': '丸い肩、タコのようにふくらんだうで。先は墨を噴く黒い口', 'legs_06': '真ちゅうの短い2本脚に、青緑の大きな水かき',
+    'mob_6': '海底を掘る小さなカニのザコロボ。朱色の甲ら、黒いバイザーに水色の目が2つ、左にはさみ、右に小さなドリル',
 }
 BG = {
     1: '夕方前の、青緑から淡い黄色へ変わる空。大きな白い太陽。機械のがれきが山のように積もった、広いスクラップ置き場', 2: '紫からオレンジへ変わる夕焼けの港。沈む大きな太陽と海、遠くに並ぶ大型の港湾クレーンの影、手前に積まれた色とりどりのコンテナ',
     3: '木もれ日がななめに差す、深い緑の森。遠くに針葉樹の列、手前に太い大木の幹', 4: '夜の雷雲の下の、大きなコンクリートのダム。いくつもの水門から水が落ちる。手前に送電の鉄塔',
     5: '雲の上の星空。紺から桃色へ変わる空、大きな月、発射台に立つ白いロケットと赤い整備塔、ふわふわの雲海',
+    6: '海の底の、ガラス天井のトンネル。青緑の海に差す光のすじ、魚の影、ゆれる海藻、壁に並んだ丸い灯り',
 }
-BG_FN = {1: 'scrapyard', 2: 'harbor', 3: 'forest', 4: 'dam', 5: 'rocketBase'}
+BG_FN = {1: 'scrapyard', 2: 'harbor', 3: 'forest', 4: 'dam', 5: 'rocketBase', 6: 'seaTunnel'}
 
 JS = '''([kind, id, slot, series, bg, S]) => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 1200; const c = cv.getContext('2d', { willReadFrequently: true });
@@ -70,7 +75,7 @@ JS = '''([kind, id, slot, series, bg, S]) => {
 ANIM = {
     'armR_01': (.423, 6, 't'), 'armR_02': (2.856, 7, 'pp'), 'armR_03': (.267, 4, 't'), 'armR_04': (.5, 5, 'r'),
     'head_04': (.6, 4, 'r'), 'head_05': (3.927, 6, 'pp'), 'body_03': (.5236, 6, 't'),
-    'legs_00': (.8976, 8, 'w'), 'legs_01': (.5236, 6, 'w'), 'legs_02': (1.047, 5, 'pp'), 'legs_03': (.8976, 8, 'w'), 'legs_05': (.2094, 4, 't'),
+    'legs_00': (.8976, 8, 'w'), 'legs_01': (.5236, 6, 'w'), 'legs_02': (1.047, 5, 'pp'), 'legs_03': (.8976, 8, 'w'), 'legs_05': (.2094, 4, 't'), 'legs_06': (.8976, 8, 'w'),
 }
 FRAMEJS = '''([id, slot, series, bg, S, period, n, mode, blink]) => {
   // t をずらして n コマ描く。大きさと位置は全コマ共通
@@ -116,7 +121,7 @@ def main():
                 add(name, 'part', '1:1', f'{STYLE}\nロボットの部品を1つだけ描く：{SLOT[slot]}。{DESC[name]}。シリーズの雰囲気：{sdesc}。\n画風は参照画像 output/style_0.png にそろえる。{keep}ほかの部品は描かない。\n{bgtxt(bg)}正方形（1:1）。', ['output/style_0.png'], box=box, chroma=bg)
         # コマ絵の下絵（paint.py 用）。最後に、頭は目を消した「まばたき」、歩く脚は止まっているときのコマを付ける
         (refs / 'anim').mkdir(); anim = {}
-        for n in range(6):
+        for n in range(len(SERIES)):
             for slot in SLOT:
                 name = f'{slot}_0{n}'
                 if name not in ANIM and slot != 'head': continue
@@ -125,7 +130,7 @@ def main():
                 for i, png in enumerate(r['png']): (refs / 'anim' / f'{name}_{i}.png').write_bytes(base64.b64decode(png))
                 anim[name] = {'n': cnt, 'period': period, 'mode': mode, 'blink': slot == 'head' or mode == 'w', 'chroma': bg, 'view': r['view']}
         (refs / 'anim/anim.json').write_text(json.dumps(anim), encoding='utf-8')
-        for n in range(1, 6):
+        for n in range(1, len(SERIES)):
             name = f'mob_{n}'; bg, box = guide(name, 'mob', None, n)
             add(name, 'mob', '1:1', f'{STYLE}\nザコ敵を1体だけ描く：{DESC[name]}。\n画風は参照画像 output/style_0.png にそろえる。{keep}\n{bgtxt(bg)}正方形（1:1）。', ['output/style_0.png'], box=box, chroma=bg)
         for n, desc in BG.items():

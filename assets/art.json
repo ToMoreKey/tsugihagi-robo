@@ -273,6 +273,49 @@
   "t",
   0
  ],
+ "head_06": [
+  "assets/parts/head_06.webp",
+  -28.43,
+  -62.69,
+  53.17,
+  66.38,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_06": [
+  "assets/parts/armR_06.webp",
+  -33.42,
+  -14.59,
+  99.04,
+  52.98
+ ],
+ "armL_06": [
+  "assets/parts/armL_06.webp",
+  -15.58,
+  -13.62,
+  67.16,
+  56.64
+ ],
+ "body_06": [
+  "assets/parts/body_06.webp",
+  -37.62,
+  -36.58,
+  79.24,
+  69.17
+ ],
+ "legs_06": [
+  "assets/parts/legs_06.webp",
+  -37.82,
+  -3.81,
+  90.64,
+  48.62,
+  8,
+  0.8976,
+  "w",
+  1
+ ],
  "mob_1": [
   "assets/mobs/mob_1.webp",
   -26.61,
@@ -308,6 +351,13 @@
   93.25,
   55.17
  ],
+ "mob_6": [
+  "assets/mobs/mob_6.webp",
+  -47.63,
+  -67.58,
+  95.07,
+  65.35
+ ],
  "bg_1": [
   "assets/bg/bg_1.webp"
  ],
@@ -322,6 +372,9 @@
  ],
  "bg_5": [
   "assets/bg/bg_5.webp"
+ ],
+ "bg_6": [
+  "assets/bg/bg_6.webp"
  ],
  "bld_craft_1": [
   "assets/town/craft_1.webp",

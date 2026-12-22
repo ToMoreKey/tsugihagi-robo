@@ -7,7 +7,7 @@ const costOf = it => costFor(S, it);
 const SORTS = ['系列順', '新しい順', '育てた順'];
 function openGarage(slot) {
   if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
-  B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage(); if (S.refund != null) openNews();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
 }
 function drawGarage(anim) {
   if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll();
@@ -19,7 +19,7 @@ function drawGarage(anim) {
   }
   drawList(); drawSet(its); drawDetail(); drawLoad(its);
   const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); };
-  $('totown').hidden = !townOpen(S); $('totown').classList.toggle('new', townOpen(S) && townHint()); $('screws').textContent = `ネジ ${S.screws}`; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
+  $('totown').hidden = !townOpen(S); $('totown').classList.toggle('new', townOpen(S) && townHint()); $('rl').textContent = `ロボLv${S.rl}`; $('rl').style.setProperty('--x', (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'); $('screws').textContent = `ネジ ${S.screws}`; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
 }
 // 手持ちの一覧。系列順のときは、同じ名前でまとめて見出しを付ける
 const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
@@ -50,7 +50,7 @@ function drawLoad(its) {
 function drawDetail() {
   const x = itemOf(S, gSel), p = PARTS[x.p], c = worn(gSlot), same = x.u === c.u, a = statsOf(c), b = statsOf(x), d = $('detail'), lv = tuneLv(x), mx = tuneMax(x), mates = mateOf(S, x); d.innerHTML = ''; d.scrollTop = 0;
   d.append(el('h3', '', nameOf(x)), el('p', 'totsu', `${p.series ? `${x.t}凸${x.t < 5 ? `（あと${TOTSU_COST[x.t] - x.f}個）` : '「金ツギ」'}　` : ''}Lv${lv}/${mx}`), el('p', 'sub', `クセ「${quirkName(x)}」 ${modText(x)}`));
-  if (p.desc) d.append(el('p', 'sub', (p.act ? p.act + '：' : '') + p.desc));
+  if (p.desc) d.append(el('p', 'sub', (p.act ? p.act + '：' : '') + p.desc)); const ft = featOf(x); if (ft) d.append(el('p', 'sub feat', `${ft.name}：${ft.text}`));
   const as = p.type && AFF[p.type]; if (as) d.append(el('p', 'sub hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`));
   if (p.armor) d.append(el('p', 'sub hi', `${p.armor}：${Object.keys(AFF).find(k => AFF[k][p.armor] < 1)}に強い／${Object.keys(AFF).find(k => AFF[k][p.armor] > 1)}に弱い`));
   if (p.land) d.append(el('p', 'sub hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')));
@@ -69,10 +69,10 @@ function drawDetail() {
 let stSel = 0, stHard = false;
 const quitArm = on => { $('quit').dataset.arm = on ? 1 : ''; $('quit').textContent = on ? '終わる？' : 'やめる'; $('quit').classList.toggle('danger', on); };
 function openStages(sel) {
-  const more = extraOpen(S), top = Math.min(LAST_STAGE, S.cleared + 1); if (!more) stHard = false; stSel = typeof sel === 'number' ? sel : stSel && stSel <= S.cleared ? stSel : top; show('stage');
+  if (stHard && sel > CHAPTER1) sel = CHAPTER1; const more = extraOpen(S), top = Math.min(LAST_STAGE, S.cleared + 1); if (!more) stHard = false; stSel = typeof sel === 'number' ? sel : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = more && S.trip.hard; if (stHard) stSel = Math.min(stSel, CHAPTER1); show('stage');
   $('again').hidden = $('tower').hidden = $('hard').hidden = !more; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard); $('tower').textContent = S.run && S.run.b ? '塔のつづき' : 'はてなしの塔';
   const list = $('stlist'); list.innerHTML = '';
-  for (let st = 1; st <= LAST_STAGE; st++) {
+  for (let st = 1; st <= (stHard ? CHAPTER1 : LAST_STAGE); st++) {
     const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock')); b.dataset.st = st;
     b.append(el('b', '', `${st}　${open ? STAGES[st].name : '？？？'}`), el('small', '', open ? (n ? `撃破 ${n}回` : 'まだ倒していない') : `ステージ${st - 1}を倒すと開く`)); b.disabled = !open; if (picksOwed(S, key) > 0) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
@@ -83,8 +83,8 @@ function openStages(sel) {
   const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ' + Math.max(...a.map(q => q.t)) + '凸' : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
   if (mv) card.append(el('p', 'sub cnt mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
-  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}ネジ${d.screws}　${MATS[st]}${matGain(stHard, false)}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
-  const bt = el('div', 'btns'), hd = stHard; bt.append(button('出撃', () => startBattle(st, false, hd), 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
+  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}${lvAim(st, stHard) > S.rl ? `目安 Lv${lvAim(st, stHard) - 2}〜　` : ''}ネジ${d.screws}　${MATS[st] || '資材'}${matGain(stHard, false)}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
+  const bt = el('div', 'btns'), hd = stHard, on = tripHere(st, hd); if (on) bt.append(button(on.a >= AREAS ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {

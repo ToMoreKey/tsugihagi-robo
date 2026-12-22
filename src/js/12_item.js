@@ -1,3 +1,8 @@
+// ロボLv。UI と BOT が、いまのLvをここに入れて使う
+const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => 1 + LEVEL.up * (lv - 1);
+const lvAim = (st, hard) => hard ? LEVEL.perStage * (CHAPTER1 + 1 + st) + 1 : LEVEL.perStage * st + 1;  // そのステージを終えるころのLvの目安
+// 目安より上がりすぎると、もらえる経験値が減る。戻り値は上がったLvの数
+function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
 // パーツ1個ずつの計算。個体 = { u:番号, p:パーツID, q:クセ, k:改なら1, r:改の2つめのクセ, t:凸, f:次の凸までに重ねた数, n:{ 項目:伸ばした回数 }, l:鍵, w:新しい }
 const mul = t => 1 + TOTSU_UP * t;
 const quirksOf = slot => Object.keys(QUIRKS).filter(q => QUIRKS[q].at.includes(slot));
@@ -7,7 +12,6 @@ const rollKai = (slot, rng = Math.random) => { const a = quirksOf(slot).filter(q
 const quirkList = it => [it.q || 'plain', it.r].filter(Boolean), quirkName = it => quirkList(it).map(q => QUIRKS[q].name).join('・');
 // 1個についているクセの合計
 function modOf(it) { const m = {}, slot = PARTS[it.p].slot; for (const q of quirkList(it)) { const o = quirkMod(q, slot); for (const k in o) m[k] = +((m[k] || 0) + o[k]).toFixed(3); } return m; }
-const rankOf = it => it.k ? KAI.series : PARTS[it.p].series, kaiMul = it => it.k ? SERIES_UP ** (KAI.series - PARTS[it.p].series) : 1; // ネジの費用や基礎の強さに使うシリーズ
 const tuneLv = it => Object.values(it.n || {}).reduce((a, b) => a + b, 0);
 const tuneMax = it => TUNE_BASE + (it.t || 0);
 // 1個の性能。シリーズ効果はふくまない
@@ -15,12 +19,12 @@ function statsOf(it) {
   const p = PARTS[it.p], t = it.t || 0, m = modOf(it), n = it.n || {}, r = {};
   for (const k of SLOT_STATS[p.slot]) {
     const d = STAT[k], base = k === 'eff' || k === 'sp' ? 1 : k === 'aim' ? p.aim * 100 : p[k]; let v = base;
-    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * kaiMul(it); if (it.k && KAI[k]) v *= KAI[k]; if (k === 'load') v *= 1 + .06 * t; }
+    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * lvMul(); if (k === 'eff') v *= it.k ? 1.15 : 1; if (k === 'load') v *= 1 + .06 * t; }
     else v += (m[k] || 0) + (n[k] || 0) * d.tune;
     if (t >= TRAIT_AT) { if (k === 'cool') v -= 3; if (k === 'aim' && p.slot === 'armR') v += 10; if (k === 'eva') v += 5; if (k === 'need') v *= .85; }
     r[k] = Math.max(d.min || 0, Math.min(d.max || 1e9, v));
   }
-  if (p.slot === 'head' || p.slot === 'body') r.power = p.power * mul(t) * kaiMul(it) * (r.eff || r.sp);
+  if (p.slot === 'head' || p.slot === 'body') r.power = p.power * mul(t) * lvMul() * (r.eff || r.sp);
   return r;
 }
 // 積みすぎると遅く、余裕があると少し速い。きゃくぶの重さは数えない
@@ -37,9 +41,13 @@ const canTune = (it, k) => { const d = STAT[k], v = statsOf(it)[k]; return tuneL
 function statText(it, k, v) {
   const p = PARTS[it.p], d = STAT[k];
   if (k === 'wait') return v.toFixed(2) + '秒'; if (k === 'cool') return v.toFixed(1) + '秒';
-  if (k === 'eff' || k === 'sp') { if (p.power) return String(Math.round(p.power * mul(it.t || 0) * kaiMul(it) * v)); const x = p.stun || p.sec || p.boost; return x ? (x * v).toFixed(1) + '秒' : ((p.times || 3) * v).toFixed(1) + '回'; }
+  if (k === 'eff' || k === 'sp') { if (p.power) return String(Math.round(p.power * mul(it.t || 0) * lvMul() * v)); const x = p.stun || p.sec || p.boost; return x ? (x * v).toFixed(1) + '秒' : ((p.times || 4) * v).toFixed(1) + '回'; }
   return (k === 'hp' || k === 'load' || k === 'power' ? Math.round(v) : +v.toFixed(1)) + (d.unit || '');
 }
+// わざ（腕）と特徴（どうたい・きゃくぶ）の、強さと説明
+const featDef = p => p.art ? ARTS[p.art] : p.pas ? TRAITS[p.pas] : null, featV = (d, it) => it.k ? d.kv != null ? d.kv : d.v * KAI : d.v;
+const hitsOf = it => (PARTS[it.p].n || 1) + (it.k && PARTS[it.p].art === 'multi' ? 1 : 0);
+function featOf(it) { const p = PARTS[it.p], d = featDef(p); if (!d) return null; const v = featV(d, it); return { name: d.name, text: d.text.replace('{v}', +(d.pc ? v * 100 : v).toFixed(d.v < 3 && !d.pc ? 2 : 1)).replace('{n}', hitsOf(it)) }; }
 const statName = (it, k) => (k === 'eff' || k === 'sp') && PARTS[it.p].power ? (k === 'sp' ? '必殺威力' : '威力') : STAT[k].name;
 // クセの中身。例：「次まで−8%　威力−5%」
 const modText = it => Object.entries(modOf(it)).filter(e => e[1]).map(([k, v]) => `${STAT[k].name}${v > 0 ? '＋' : '−'}${Math.abs(STAT[k].mul ? Math.round(v * 100) : v)}${STAT[k].mul || STAT[k].unit === '%' ? '%' : ''}`).join('　') || '目立つ特徴はない';
