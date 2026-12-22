@@ -1,0 +1,23 @@
+# 環境変数・機密情報
+.env
+.env.*
+*.key
+*.pem
+
+# デバッグ出力・一時ファイル
+*_debug.png
+*_debug.jpg
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Python / Node 共通
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# ビルドの一時出力
+_site/
+.tmp_*
