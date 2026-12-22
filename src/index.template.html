@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ツギハギロボ！</title>
+<meta name="claude:search" content="スマホを横にして遊ぶ、パーツ収集ロボットバトルの試作版。ゲージがたまると時間が止まり、5つの部位から行動を選ぶ。ボスの部位を狙って壊し、落ちたパーツをガレージで付け替え、同じパーツを重ねて強化する。Robot parts hack and slash RPG prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#1a1d24;--steel:#2c3a44;--plate:#3b4d59;--line:#5f7582;--or:#f28c28;--cream:#fff3d6;--sky:#8fd0ee}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font:700 13px/1.4 "Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#safe{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#game{position:absolute;left:50%;top:50%;width:844px;height:390px;overflow:hidden;border-radius:6px;background:var(--steel)}
+.scr{position:absolute;inset:0}button{font:inherit;color:inherit;border:0;border-radius:10px;background:var(--plate);cursor:pointer;padding:0}button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}h2,h3,p,dl,dd{margin:0}canvas{display:block}
+#garage{display:grid;grid-template-columns:230px 128px minmax(0,1fr) 218px;gap:12px;padding:12px 16px;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.16) 118px 120px),linear-gradient(#31434f 0 74%,#5b4433 74%)}
+#garage>div{display:flex;flex-direction:column;gap:8px;min-height:0}
+h1{margin:0;font-size:25px;font-weight:900;line-height:1.1}#kills{font-size:12px;min-height:34px;color:#dfe9ee}#go{height:52px;background:#d8431f;color:#fff;font-size:21px;font-weight:900;box-shadow:0 4px 0 #8d260d;margin-top:auto}
+#slots button{flex:1;position:relative;text-align:left;padding:4px 10px;border:2px solid transparent;background:var(--ink)}#slots b{display:block;font-size:14px}#slots small{font-size:11.5px;color:#b9c8d0;white-space:nowrap}
+#slots .sel,#plist .sel{border-color:var(--or);background:#4a3a2c}.dot{position:absolute;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:#6fd08c}
+#plist{display:grid;grid-template-columns:1fr 1fr;gap:8px}#plist button{height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid transparent;background:var(--ink);gap:2px}#plist b{font-size:13px}#plist small{font-size:11.5px;color:#9fe0b4}#plist .no{opacity:.6}#plist em{font:900 40px/64px inherit;font-size:40px;font-style:normal}
+.set{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.set>span{font-size:12px;width:100%}.set button{height:40px;padding:0 13px}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}#reset{background:none;font-size:11.5px;color:#d8c9b4;padding:0 6px}
+#detail{background:var(--ink);border-radius:12px;padding:10px 14px;flex:1;overflow:hidden}#detail h3{font-size:17px;font-weight:900}.totsu{color:#ffd34d;font-size:17px;font-weight:900}.sub{font-size:12px;color:#c4d2da}dl{display:grid;grid-template-columns:52px 1fr;gap:1px 8px;margin:6px 0!important;font-size:14px}dt{color:#b9c8d0}.up{color:#7fe39c}.down{color:#ff9b85}
+#stack,#equip,#pick{height:46px;font-size:15px;font-weight:900}#stack{background:var(--or);color:var(--ink)}#equip{background:#2f7fb8}#stack:disabled,#equip:disabled{background:var(--plate);color:#93a5af}#pick{background:#ffd34d;color:var(--ink)}
+#cv{position:absolute;inset:0}#mine{position:absolute;left:12px;top:10px;width:190px;background:rgba(26,29,36,.8);border-radius:12px;padding:6px 10px}.hp{display:grid;grid-template-columns:60px 1fr 28px;gap:6px;align-items:center;font-size:11.5px;line-height:16px}.hp i,.tg i{display:block;height:7px;border-radius:4px;background:#0c0e12;overflow:hidden}.hp u,.tg u{display:block;height:100%;background:#ff7a45}.hp span{text-align:right}.hp b{white-space:nowrap}
+#top{position:absolute;right:10px;top:8px;display:flex;gap:6px}#top button{height:40px;min-width:46px;padding:0 9px;background:rgba(26,29,36,.86);font-size:12.5px}
+#wave{position:absolute;left:12px;top:110px;font-size:12.5px;background:rgba(26,29,36,.8);border-radius:8px;padding:2px 10px}
+.tg{position:absolute;width:150px;height:40px;background:rgba(26,29,36,.86);border:2px solid transparent;padding:2px 8px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center}.tg b{font-size:12px;white-space:nowrap}.tg small{font-size:10.5px;color:#ffd98a}.tg i{grid-column:1/3}.tg.sel{border-color:#fff3b0;background:#5a3d1e}.tg.dead{opacity:.6}.tg.dead small{color:#9fe0b4}
+.hot{position:absolute;width:48px;height:48px;background:none;border-radius:50%}
+#stop{position:absolute;left:0;right:0;bottom:102px;text-align:center;pointer-events:none}#stop span{background:#ffd34d;color:var(--ink);font-size:14px;font-weight:900;border-radius:20px;padding:4px 18px}
+#bar{position:absolute;left:10px;right:10px;bottom:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.act{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.35);line-height:1.3;color:#fff}.act b{font-size:16px;font-weight:900;white-space:nowrap}.act small{font-size:11px}.act .d{font-size:11px;white-space:nowrap}.act .w{font-size:11px;opacity:.9}
+.armR{--c:#c2411f}.armL{--c:#a8590c}.head{--c:#6a4fa3}.body{--c:#2c7a55}.guard{--c:#2a6c9e}.act:disabled{background:#333e46;color:#94a4ad;box-shadow:none}.act.full:not(:disabled){outline:3px solid #ffd34d}
+#result{display:grid;place-items:center;background:linear-gradient(#31434f 0 74%,#5b4433 74%)}#resbox{width:min(720px,94%);background:var(--ink);border-radius:18px;padding:18px 26px;text-align:center}#resbox h2{font-size:26px;font-weight:900;color:#ffd34d;margin-bottom:8px}.got{display:flex;gap:26px;align-items:center;justify-content:center;text-align:left;margin:8px 0 14px;font-size:15px}.got>canvas{background:var(--plate);border-radius:16px;flex:none}.big{font-size:18px;font-weight:900}
+.btns{display:flex;gap:12px;justify-content:center;margin-top:14px}.btns button{height:50px;padding:0 30px;font-size:17px;font-weight:900}.btns .main{background:#d8431f;color:#fff}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.picks button{padding:8px 2px;display:flex;flex-direction:column;align-items:center;background:var(--plate)}.picks b{font-size:12.5px}.picks small{font-size:11.5px;color:#9fe0b4}
+#turn{position:fixed;inset:0;z-index:9;background:var(--or);color:var(--ink);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px;font-size:16px}#turn h2{font-size:30px;font-weight:900;line-height:1.25}#turn i{width:120px;height:64px;border:7px solid var(--ink);border-radius:14px;background:var(--cream)}#turn button{background:var(--ink);color:var(--cream);height:54px;padding:0 26px;font-size:16px}
+</style></head><body>
+<div id="safe"><main id="game">
+<section id="garage" class="scr">
+ <div><h1>ツギハギロボ！</h1><canvas id="gcv" style="width:230px;height:236px;margin:-6px 0 -4px"></canvas><button id="go">出撃</button></div>
+ <div id="slots"></div>
+ <div><div id="plist"></div><p id="kills"></p>
+  <div class="set" id="lv"><span>ボスの強さ（試作用。落ちるパーツは同じ）</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button></div>
+  <div class="set" style="margin-top:auto"><button id="direct">ボス直行</button><button id="se">効果音</button><button id="reset">データを消す</button></div></div>
+ <div><div id="detail"></div><button id="pick" hidden>ごほうびを選ぶ</button><button id="stack"></button><button id="equip"></button></div>
+</section>
+<section id="battle" class="scr" hidden><canvas id="cv"></canvas><div id="mine"></div><div id="wave"></div><div id="targets"></div>
+ <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">やめる</button></div>
+ <div id="stop" hidden><span>時間停止中　行動を選んでね</span></div><div id="bar"></div></section>
+<section id="result" class="scr" hidden><div id="resbox"></div></section>
+<!--BADGE--></main></div>
+<div id="turn" hidden><i></i><h2>スマホを<br>横にしてね</h2><p>画面の向きを固定しているときは、<br>下のボタンで横向き表示にできます。</p><button id="rot">このまま横向きで表示</button></div>
+<script>
+{{JS}}
+</script></body></html>
