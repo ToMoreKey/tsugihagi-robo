@@ -13,11 +13,11 @@ function layout() {
   g.style.width = W + 'px'; g.classList.toggle('slim', W < 840); g.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${k})`;
   MEPOS[0] = Math.max(150, 205 - Math.max(0, 844 - W) * .38); // 幅のせまい画面では、自分のロボを左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
-  if (B) placeTargets();
+  if (B) placeTargets(); if (E) E.c = null;
 }
-function show(name) { for (const s of ['garage', 'stage', 'battle', 'result']) $(s).hidden = s !== name; screen = name; }
+function show(name) { for (const s of ['garage', 'stage', 'battle', 'result', 'ending']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
-let screen = 'garage', B = null, V = null;
+let screen = 'garage', B = null, V = null, E = null;
 
 // ---- 戦闘 ----
 const seriesOf = () => Object.fromEntries(SLOTS.map(s => [s, PARTS[S.equip[s]].series]));
@@ -66,12 +66,12 @@ function refresh() {
   $('stop').hidden = !(cmd && !S.opt.auto);
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
-    b.disabled = !cmd || S.opt.auto || !(B.can(a) || strug); let d, w = ((a === 'guard' ? RULE.guardWait : strug ? RULE.struggleWait : part.wait) / B.speed()).toFixed(1) + '秒';
+    b.disabled = !cmd || S.opt.auto || !(B.can(a) || strug); let d, w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : part.wait * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒';
     if (a === 'guard') d = '70%カット'; else if (strug) d = '体当たり'; else if (B.hp[a] <= 0) { d = '故障中'; w = ''; }
     else if (a === 'head') { d = part.act; if (B.cool > 0) w = `あと${Math.ceil(B.cool)}秒`; }
-    else if (a === 'body') { d = '必殺'; if (B.sp < 100) w = `${Math.round(B.sp)}%`; b.style.setProperty('--sp', B.sp + '%'); }
+    else if (a === 'body') { d = '必殺'; const v = Math.min(100, B.sp / B.spNeed * 100); if (v < 100) w = `${Math.floor(v)}%`; b.style.setProperty('--sp', v + '%'); }
     else { const k = B.aff(a); d = `威力${Math.round(B.power(a) * k)}${k > 1 ? '▲' : k < 1 ? '▼' : ''}`; }
-    b.children[1].textContent = d; b.children[2].textContent = arm && B.hp[a] > 0 ? `狙い${B.sure > 0 ? 100 : Math.round(part.aim * 100)}%` : ''; b.children[3].textContent = w; b.classList.toggle('full', a === 'body' && B.sp >= 100);
+    b.children[1].textContent = d; b.children[2].textContent = arm && B.hp[a] > 0 ? `狙い${Math.round(B.aimOf(a) * 100)}%` : ''; b.children[3].textContent = w; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
   }
   const rate = boss ? dropRates(B.broken()) : null;
   document.querySelectorAll('.tg').forEach(b => {
@@ -80,7 +80,7 @@ function refresh() {
     if (boss && v <= 0) b.children[0].textContent = SLOT_NAME[p] + ' ✕';
   });
   SLOTS.forEach(s => { const v = B.hp[s] / B.max[s], u = $('hp-' + s); u.style.width = v * 100 + '%'; u.style.background = v > .5 ? '#6fd08c' : v > .25 ? '#ffc247' : '#ff5a3c'; u.parentNode.nextSibling.textContent = v <= 0 ? '故障' : Math.ceil(B.hp[s]); });
-  $('wave').textContent = (boss ? B.def.boss.name : `ザコ戦 ${B.wave + 1}/${B.def.waves.length}`) + `｜${B.foes[0].d.armor}`; $('land').textContent = `${B.def.land}　脚 ${B.land}`;
+  $('wave').textContent = (boss ? B.def.boss.name : `ザコ戦 ${B.wave + 1}/${B.def.waves.length}`) + `｜${B.foes[0].d.armor}`; $('land').textContent = B.boost > 0 ? `速さ2倍 あと${Math.ceil(B.boost)}秒` : B.slow > 0 ? `敵がおそい あと${Math.ceil(B.slow)}秒` : `${B.def.land}　脚 ${B.land}`;
 }
 function toggles() { $('auto').setAttribute('aria-pressed', S.opt.auto); $('spd').setAttribute('aria-pressed', S.opt.speed > 1); }
 function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { consume(); refresh(); } }
@@ -91,7 +91,7 @@ function consume() {
     if (e.t === 'ready' && !S.opt.auto) SE.ready();
     if (e.t === 'act') {
       if (e.a === 'guard') { SE.guard(); label(MEPOS[0], 130, 'ガード！', '#9fdcff'); V.hold = .25; continue; }
-      V.me.lunge = { slot: e.a === 'struggle' ? 'body' : e.a, k: 1 }; V.hold = .5; if (!e.hits.length) { SE.up(); if (e.stun) { V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); label(x, y - 40, `${e.stun}秒おくれた！`, '#9fdcff'); v.recoil = 1; } }); } else label(MEPOS[0], 110, '狙い 100%！', '#fff3b0'); }
+      V.me.lunge = { slot: e.a === 'struggle' ? 'body' : e.a, k: 1 }; V.hold = .5; if (e.say || e.foeSay) SE.up(); if (e.say) label(MEPOS[0] + 60, 122, e.say, '#fff3b0'); if (e.foeSay) V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); label(x, y - (B.isBoss ? 40 : 4), e.foeSay, '#9fdcff', B.isBoss ? 20 : 14); v.recoil = 1; } }); if (e.again) label(MEPOS[0], 88, 'すぐ動ける！', '#9fe0b4');
       for (const h of e.hits) {
         const [x, y] = zone(h.i, h.p);
         if (h.miss) { SE.miss(); label(x, y - 20, 'はずれ', '#c9d3da', 17); continue; }
@@ -101,6 +101,8 @@ function consume() {
         if (h.broke && h.p === 'body') { SE.brk(); spark(x, y, 40, '#ff8a3c', 320); v.dying = true; }
       }
     }
+    if (e.t === 'stall') { V.foes[e.i].lunge = { slot: 'head', k: 1 }; V.hold = .4; SE.warn(); spark(MEPOS[0], 190, 18, '#59e0ff'); label(MEPOS[0], 130, `しびれた！ ＋${e.sec}秒`, '#59e0ff'); }
+    if (e.t === 'fire') { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); }
     if (e.t === 'foe') {
       V.foes[e.i].lunge = { slot: e.big ? 'armR' : 'armL', k: 1 }; V.hold = Math.max(V.hold, e.big ? .55 : .3); const [x, y] = meZone(e.p || 'body');
       if (e.miss) { SE.miss(); label(x, y - 60, 'よけた！', '#9fdcff', 18); continue; }
@@ -116,6 +118,7 @@ function consume() {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (screen === 'ending') { drawEnding(raw); return; }
   if (screen !== 'battle' || !B || !$('turn').hidden) return; const dt = raw * S.opt.speed; tick(dt); render();
 }
 function tick(dt) {
@@ -141,21 +144,49 @@ function scrapyard(c) {
 // さびた港：夕焼けの海、遠くのクレーン、積まれたコンテナ、足元は浅い水
 function harbor(c, t) {
   sky(c, '#4b4a78', '#d98a7a', '#ffd79a', 'rgba(255,226,160,.9)'); const sea = FLOOR - 46; c.fillStyle = '#3f6f86'; c.fillRect(-20, sea, W + 40, 90); c.fillStyle = 'rgba(255,226,160,.45)'; for (let i = 0; i < 6; i++) { const w = 74 - i * 9 + Math.sin(t * 2 + i) * 6; c.fillRect(W * .52 - w / 2, sea + 3 + i * 6, w, 2.5); }
-  const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
   loop(.2, 260, (x, n) => { c.strokeStyle = '#6b5a7c'; c.lineWidth = 7; c.beginPath(); c.moveTo(x + 40, sea); c.lineTo(x + 52, sea - 104); c.moveTo(x + 92, sea); c.lineTo(x + 80, sea - 104); c.moveTo(x - 34, sea - 96); c.lineTo(x + 136, sea - 104 - n % 2 * 8); c.moveTo(x + 66, sea - 136); c.lineTo(x - 30, sea - 97); c.moveTo(x + 66, sea - 136); c.lineTo(x + 66, sea - 100); c.stroke(); });
   loop(.5, 190, (x, n) => { const col = ['#8f4a52', '#4f7288', '#a07845', '#5c7a63']; for (let q = 0; q < 3; q++) { if (q === 2 && n % 2) continue; const cx = x + (q === 2 ? 26 : q * 58), cy = FLOOR - 36 - (q === 2 ? 26 : 0); c.fillStyle = col[(n + q) % 4]; c.fillRect(cx, cy, 55, 26); c.fillStyle = 'rgba(0,0,0,.18)'; for (let r = 0; r < 6; r++) c.fillRect(cx + 5 + r * 8.5, cy + 3, 3, 20); } });
   c.fillStyle = '#5d6b73'; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = '#4b90a3'; c.fillRect(-20, FLOOR + 2, W + 40, H); c.fillStyle = '#3a7488'; c.fillRect(-20, FLOOR + 40, W + 40, H);
   c.strokeStyle = 'rgba(225,245,250,.6)'; c.lineWidth = 2.5; loop(1, 96, (x, n) => { const y = FLOOR + 10 + n % 4 * 15, k = Math.sin(t * 2 + n) * 5; c.beginPath(); c.moveTo(x + k, y); c.quadraticCurveTo(x + 9 + k, y - 5, x + 18 + k, y); c.quadraticCurveTo(x + 27 + k, y + 5, x + 36 + k, y); c.stroke(); });
 }
+const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
+const ground = (c, a, b, y = 14) => { c.fillStyle = a; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = b; c.fillRect(-20, FLOOR + y, W + 40, H); };
+// まよいの森：木もれ日と大きな木、でこぼこの根っこ道
+function forest(c, t) {
+  sky(c, '#1f5a4e', '#6fae6e', '#e6ee9c', 'rgba(255,255,210,.55)');
+  c.fillStyle = 'rgba(255,255,200,.13)'; for (let i = 0; i < 4; i++) { const x = W * (.2 + i * .22); c.beginPath(); c.moveTo(x, -10); c.lineTo(x + 34, -10); c.lineTo(x - 60, FLOOR); c.lineTo(x - 130, FLOOR); c.fill(); }
+  loop(.2, 120, (x, n) => { c.fillStyle = '#4d8f63'; const h = 120 + n % 3 * 26; for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(x - 44 + q * 7, FLOOR - 12 - q * h * .27); c.lineTo(x, FLOOR - h * .5 - q * h * .27); c.lineTo(x + 44 - q * 7, FLOOR - 12 - q * h * .27); c.fill(); } });
+  loop(.5, 230, (x, n) => { c.fillStyle = '#5a4028'; c.beginPath(); c.moveTo(x - 24, FLOOR - 8); c.quadraticCurveTo(x - 8, FLOOR - 70, x - 12, -10); c.lineTo(x + 18, -10); c.quadraticCurveTo(x + 14, FLOOR - 70, x + 34, FLOOR - 8); c.fill(); c.fillStyle = '#2c6b46'; for (const [a, b, r] of [[-40, 8, 40], [6, 0, 50], [54, 12, 36]]) { c.beginPath(); c.arc(x + a, b, r, 0, 7); c.fill(); } if (n % 2) { cc(c, x + 2, 150, 9, '#3a2817', null); cc(c, x + 4, 150, 2.5, '#ffe27a', null); } });
+  ground(c, '#5f7f3c', '#4a3a24', 6); loop(1, 84, (x, n) => { c.fillStyle = n % 2 ? '#6b5434' : '#38522a'; c.beginPath(); c.ellipse(x, FLOOR + 6 + n % 3 * 17, 24, 8, 0, 3.14, 6.28); c.fill(); c.fillStyle = '#86b552'; pg(c, [[x + 30, FLOOR + 4], [x + 33, FLOOR - 9], [x + 37, FLOOR + 4]], '#86b552', null); });
+}
+// 雷鳴ダム：夜の雷雲、放水するダム、水路
+function dam(c, t) {
+  sky(c, '#1c2140', '#3c4a75', '#7f86a8', 'rgba(220,225,255,.25)'); const fl = !CALM && Math.sin(t * .9) > .985;
+  if (fl) { c.fillStyle = 'rgba(230,235,255,.35)'; c.fillRect(-20, -20, W + 40, H); } if (Math.sin(t * .9) > .95) { c.strokeStyle = '#fff6b8'; c.lineWidth = 3; c.beginPath(); c.moveTo(W * .3, 20); c.lineTo(W * .27, 74); c.lineTo(W * .31, 80); c.lineTo(W * .26, 150); c.stroke(); }
+  loop(.12, 170, (x, n) => { c.fillStyle = '#2a3055'; for (const [a, b, r] of [[0, 26, 40], [44, 14, 48], [92, 28, 38]]) { c.beginPath(); c.arc(x + a, b + n % 2 * 8, r, 0, 7); c.fill(); } });
+  loop(.3, 330, x => { c.fillStyle = '#5b6480'; c.fillRect(x, 142, 330, FLOOR - 150); c.fillStyle = '#6f7996'; c.fillRect(x, 132, 330, 14); for (let i = 0; i < 3; i++) { const q = x + 30 + i * 104; c.fillStyle = '#454d68'; c.fillRect(q, 164, 50, FLOOR - 170); c.fillStyle = 'rgba(170,215,240,.75)'; c.fillRect(q + 9, 178, 32, FLOOR - 184); c.fillStyle = 'rgba(255,255,255,.55)'; for (let r = 0; r < 4; r++) c.fillRect(q + 12 + r * 8, 180 + (t * 120 + r * 37) % (FLOOR - 214), 3, 24); } });
+  loop(.6, 260, x => { c.strokeStyle = '#23283f'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, FLOOR - 10); c.lineTo(x + 14, 96); c.lineTo(x + 28, FLOOR - 10); c.moveTo(x - 22, 112); c.lineTo(x + 50, 112); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 50, 112); c.quadraticCurveTo(x + 144, 146, x + 238, 112); c.stroke(); });
+  ground(c, '#4c5570', '#2f5d80', 2); c.strokeStyle = 'rgba(200,230,250,.55)'; c.lineWidth = 2.5; loop(1, 92, (x, n) => { const y = FLOOR + 12 + n % 4 * 15, k = Math.sin(t * 3 + n) * 6; c.beginPath(); c.moveTo(x + k, y); c.quadraticCurveTo(x + 10 + k, y - 6, x + 20 + k, y); c.quadraticCurveTo(x + 30 + k, y + 6, x + 40 + k, y); c.stroke(); });
+}
+// 天空ロケット基地：雲の上の星空、発射台のロケット、宙に浮く足場
+function rocketBase(c, t) {
+  sky(c, '#141a44', '#5a4f9c', '#f2a3b0', 'rgba(255,240,230,.85)'); for (let i = 0; i < 46; i++) { const x = (i * 97.3) % W, y = (i * 53.7) % 150; c.fillStyle = `rgba(255,255,255,${.35 + .45 * Math.abs(Math.sin(t + i))})`; c.fillRect(x, y, i % 5 ? 1.8 : 3, i % 5 ? 1.8 : 3); }
+  loop(.3, 380, x => { c.strokeStyle = '#8b3f55'; c.lineWidth = 5; c.beginPath(); c.moveTo(x + 116, FLOOR); c.lineTo(x + 116, 84); c.moveTo(x + 142, FLOOR); c.lineTo(x + 142, 84); for (let i = 0; i < 7; i++) { c.moveTo(x + 116, 100 + i * 28); c.lineTo(x + 142, 114 + i * 28); } c.stroke(); pg(c, [[x + 60, 150], [x + 80, 92], [x + 100, 150], [x + 100, FLOOR], [x + 60, FLOOR]], '#d9deee', null); c.fillStyle = '#5b6cb0'; c.fillRect(x + 60, 206, 40, 12); pg(c, [[x + 60, 236], [x + 42, FLOOR], [x + 60, FLOOR]], '#b8495a', null); pg(c, [[x + 100, 236], [x + 118, FLOOR], [x + 100, FLOOR]], '#b8495a', null); cc(c, x + 80, 166, 9, '#5b6cb0', null); });
+  for (const [k, y, col] of [[.4, FLOOR - 4, 'rgba(255,215,220,.6)'], [.8, FLOOR + 66, 'rgba(255,235,235,.85)']]) loop(k, 150, (x, n) => { c.fillStyle = col; for (const [a, b, r] of [[0, 0, 30], [40, -9, 38], [84, 2, 30]]) { c.beginPath(); c.arc(x + a, y + b + n % 2 * 6 + 12, r, 0, 7); c.fill(); } });
+  c.fillStyle = '#55608a'; c.fillRect(-20, FLOOR - 10, W + 40, 34); c.fillStyle = '#7e8bb8'; c.fillRect(-20, FLOOR - 14, W + 40, 6); c.fillStyle = '#39426a'; c.fillRect(-20, FLOOR + 24, W + 40, 6); loop(1, 88, (x, n) => { c.fillStyle = n % 2 ? '#ffd34d' : '#39426a'; c.fillRect(x, FLOOR + 6, 38, 5); });
+}
+const SCENE = { 1: scrapyard, 2: harbor, 3: forest, 4: dam, 5: rocketBase };
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
-  (B.stage === 2 ? harbor : scrapyard)(c, t);
+  SCENE[B.stage](c, t);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
   B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0 }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, lunge: v.lunge ? v.lunge.k : 0 }, B.stage); c.globalAlpha = 1;
     if (f.big && !enter && f.hp.body > 0) { c.strokeStyle = `rgba(255,70,40,${.55 + .4 * Math.sin(t * 12)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y - 108, 104, 116, 0, 0, 7); c.stroke(); } });
   if (B.isBoss && !enter && B.foes[0].hp.body > 0) { const [x, y] = zone(0, B.target.p), r = 25 + Math.sin(t * 5) * 2; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = '#fff3b0'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.setLineDash([]); }
   drawRobot(c, ...MEPOS, seriesOf(), { ...V.me, t, walk: V.walk > 0 ? t : 0, gold: Object.fromEntries(SLOTS.map(s => [s, B.robo[s].t >= 5])) });
   if (B.guard) { c.strokeStyle = 'rgba(170,225,255,.9)'; c.lineWidth = 4; c.fillStyle = 'rgba(140,210,255,.22)'; c.beginPath(); c.ellipse(MEPOS[0] + 8, MEPOS[1] - 82, 86, 98, 0, 0, 7); c.fill(); c.stroke(); }
+  if (B.foes[0].fire && B.foes[0].hp.body > 0) { const [x, y] = foePos(0); for (let q = 0; q < 7; q++) { const a = (t * 1.6 + q / 7) % 1; cc(c, x + Math.sin(q * 9 + t * 5) * 62, y - 10 - a * 170, 12 * (1 - a), `rgba(255,${110 + q * 20},40,${.7 * (1 - a)})`, null); } }
+  if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = 170 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
   if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, B.stage); c.restore(); }
   for (const p of V.parts) { c.globalAlpha = Math.min(1, p.l * 2.5); c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${p.z}px ${FONT}`; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } c.globalAlpha = 1; c.restore();
@@ -183,8 +214,8 @@ function finish(win) {
     inf.append(el('p', '', how === 'new' ? 'はじめて手に入れたパーツ。ガレージで付けられる。' : how === 'max' ? `5凸なので、ネジ${OVER_SCREW}個になった。` : n.t > p.t ? `重ねると ${p.t}凸 → ${n.t}凸 に上がる！` : `いま${p.t}凸。${p.t + 1}凸まであと${TOTSU_COST[p.t] - n.fill}個。`));
     inf.append(el('p', 'sub', `壊した部位：${broken.length ? broken.map(s => SLOT_NAME[s]).join('・') : 'なし（どうたいが落ちやすい）'}`));
     inf.append(el('p', 'sub', `${def.boss.name}を撃破 ${killsOf(S, st)}回。${picksOwed(S, st) ? '好きなパーツを1個選べる！' : `あと${PICK_EVERY - killsOf(S, st) % PICK_EVERY}回で、好きなパーツを1個選べる。`}`)); row.append(inf); box.append(row);
-    if (first) box.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」が開いた！` : 'ここまでクリア！ 続きのステージは準備中')); setTimeout(SE.up, 250);
-    if (first && st < LAST_STAGE) bt.append(button('ステージ選択へ', openStages, 'main'));
+    if (first) box.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」が開いた！` : 'すべてのボスを倒した！')); setTimeout(SE.up, 250);
+    if (first) bt.append(st < LAST_STAGE ? button('ステージ選択へ', openStages, 'main') : button('エンディングへ', openEnding, 'main'));
   } else {
     save(); box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[S.equip[a]].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
@@ -196,4 +227,18 @@ function finish(win) {
 function pickScreen(st) {
   const box = $('resbox'); show('result'); box.innerHTML = ''; box.append(el('h2', '', `${STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
   for (const s of SLOTS) { const id = s + '_0' + st, p = S.parts[id], b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name), el('small', '', p ? `${stackPreview(p).t}凸ぶん` : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, st)) return; S.picked[st] = (S.picked[st] || 0) + 1; gainPart(S, id); save(); audioOn(); SE.up(); picksOwed(S, st) ? pickScreen(st) : openGarage(s); }; r.append(b); } box.append(r);
+}
+// ---- エンディング ----
+const END_TEXT = ['スターブースターの点火が止まり、', '空にひびいていた暴走の警報も、しずかになった。', '',
+  '目を覚ました機械たちは、', 'ひとつ、またひとつと、自分の持ち場へ帰っていく。', '',
+  '帰る場所をさがしていた小さなブリキのロボは、', '自分の体を見て、ふと気がついた。', '',
+  'この腕も、この足も、みんなからもらったものだ。', '継ぎはぎの体の、どこを取っても、ともだちがいる。', '', 'もう、ひとりじゃない。', '', '', 'ツギハギロボ！', '', 'あそんでくれて ありがとう'];
+function openEnding() { B = null; E = { t: 0 }; V = { scroll: 0 }; show('ending'); SE.win(); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.parts).length}/${Object.keys(PARTS).length}　チューニング Lv${S.lv}`; }
+function drawEnding(dt) {
+  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t; rocketBase(c, t);
+  for (let i = 1; i <= 5; i++) drawRobot(c, W * .33 + i * 92 - 20, FLOOR + 3, .62, Object.fromEntries(SLOTS.map(s => [s, i])), { t: t + i, walk: t + i * .3 });
+  drawRobot(c, W * .2, FLOOR + 4, .92, seriesOf(), { t, walk: t }); const y0 = 190 - t * 22;
+  c.textAlign = 'center'; c.lineJoin = 'round'; const end = END_TEXT.length - 3, stop = 104 - end * 27; const y = Math.max(stop, y0);
+  END_TEXT.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (186 - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
+  $('endstat').hidden = y > stop + 1;
 }

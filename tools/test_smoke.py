@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300)
 
     def go(stage, direct=False):
-        p.tap('#go'); p.tap(f'.card[data-st="{stage}"] .btns button:' + ('last-child' if direct else 'first-child'))
+        p.tap('#go'); p.tap(f'#stlist button[data-st="{stage}"]'); p.tap(f'.card[data-st="{stage}"] .btns button:' + ('last-child' if direct else 'first-child'))
 
     def fight(tag):
         """手で操作して最後まで戦う。ボス戦に入ったら、みぎうでを狙う"""
@@ -43,14 +43,15 @@ with sync_playwright() as pw:
     def fits(root, sel):
         """つぶれ・はみ出し・重なりがないか"""
         for w, h in SIZES:
-            p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(250); shot(f'{root}_{w}x{h}')
-            bad = p.evaluate('''([root,sel])=>{const g=document.getElementById(root).getBoundingClientRect(),list=document.getElementById('plist');return [...document.querySelectorAll(sel)].filter(e=>{if(!e.offsetParent)return false;const r=e.getBoundingClientRect(),inList=list.contains(e)&&e!==list;return (!inList&&r.bottom>g.bottom+1)||r.right>g.right+1||e.scrollWidth>e.clientWidth+1||(!inList&&e!==list&&e.scrollHeight>e.clientHeight+2)||r.width<30}).map(e=>e.id||e.textContent)}''', [root, sel])
+            p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(110); shot(f'{root}_{w}x{h}')
+            bad = p.evaluate('''([root,sel])=>{const g=document.getElementById(root).getBoundingClientRect(),list=document.getElementById('plist');return [...document.querySelectorAll(sel)].filter(e=>{if(!e.offsetParent)return false;const r=e.getBoundingClientRect(),inList=list.contains(e)&&e!==list;return (!inList&&r.bottom>g.bottom+1)||r.right>g.right+1||e.scrollWidth>e.clientWidth+1||(!inList&&e!==list&&e.scrollHeight>e.clientHeight+2)||(e.tagName==='BUTTON'&&r.width<30)}).map(e=>e.id||e.textContent)}''', [root, sel])
             assert not bad, (root, w, h, bad)
         p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(150)
 
+    p.on('console', lambda m: errs.append('console ' + m.text) if m.type in ('error', 'warning') and 'willReadFrequently' not in m.text else None)
     p.goto((R / 'index.html').as_uri()); p.wait_for_timeout(300)
     # はじめから：ステージ2は閉じている
-    p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('.card[data-st="2"] button').count() == 0; p.tap('#back')
+    p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
     go(1); p.wait_for_selector('#stop:not([hidden])', timeout=9000)
     a = p.inner_text('#mine'); p.wait_for_timeout(1500); assert a == p.inner_text('#mine'), '停止中に時間が進んだ'
     fight('s1'); s = get(); assert s['screws'] > 0
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
     old = {'v': 1, 'scrap': 2, 'kills': 11, 'picked': 1, 'best': 3, 'tut': True, 'equip': {'head': 'head_00', 'armR': 'armR_01', 'armL': 'armL_01', 'body': 'body_01', 'legs': 'legs_00'},
            'parts': {**{x + '_00': {'t': 0, 'fill': 0, 'stock': 0} for x in SLOTS}, 'armR_01': {'t': 3, 'fill': 2, 'stock': 1}, 'armL_01': {'t': 1, 'fill': 0, 'stock': 0}, 'body_01': {'t': 1, 'fill': 0, 'stock': 0}}, 'opt': {'level': 3, 'direct': True, 'se': True}}
     put(old); p.tap('#slots button:nth-child(2)'); p.tap('#go'); p.wait_for_timeout(150); shot('stage_open')
-    assert p.locator('.card[data-st="1"] .btns button').count() == 2 and p.locator('.card[data-st="2"] .btns button').count() == 1; fits('stage', '#stage button,.card,.card h3,.card p,.card dd'); p.tap('#back')
+    assert p.locator('.card[data-st="2"] .btns button').count() == 1; p.tap('#stlist button[data-st="1"]'); assert p.locator('.card[data-st="1"] .btns button').count() == 2; p.tap('#back')
     # チューニング
     p.evaluate('S0=>0', 0); s = {'v': 2, 'screws': 500, 'lv': 0, 'kills': {'1': 11, '2': 10}, 'picked': {'1': 1}, 'cleared': 2, 'parts': old['parts'], 'equip': old['equip']}
     put(s); p.tap('#tune'); p.tap('#tune'); p.wait_for_timeout(250); s = get(); assert (s['lv'], s['screws']) == (2, 500 - 60 - 87), s; assert s['parts']['armR_01']['t'] == 3
@@ -67,12 +68,21 @@ with sync_playwright() as pw:
     p.tap('#pick'); p.wait_for_timeout(200); shot('pick'); p.tap('.picks button:nth-child(2)'); p.wait_for_timeout(200)
     s = get(); assert s['picked']['2'] == 1 and 'armR_02' in s['parts']; p.tap('#plist button:nth-child(3)'); p.wait_for_timeout(150); shot('garage_hook'); p.tap('#equip'); p.wait_for_timeout(250); assert get()['equip']['armR'] == 'armR_02'
     # ガレージの全部位・全サイズ（パーツをすべて持ち、ごほうびも出ている状態）
-    full = {**get(), 'picked': {}, 'parts': {f'{x}_0{i}': {'t': 4 if i else 0, 'fill': 0, 'stock': 9 if i else 0} for x in SLOTS for i in (0, 1, 2)}}; put(full)
+    full = {**get(), 'picked': {}, 'parts': {f'{x}_0{i}': {'t': 4 if i else 0, 'fill': 0, 'stock': 9 if i else 0} for x in SLOTS for i in range(6)}}; put(full)
     for i in range(1, 6):
-        p.tap(f'#slots button:nth-child({i})'); p.wait_for_timeout(50); p.tap('#plist button:nth-child(3)'); fits('garage', '#garage button,#detail,#plist')
+        p.tap(f'#slots button:nth-child({i})'); p.wait_for_timeout(50); p.wait_for_timeout(50)
+        for n in (range(1, 7) if i in (1, 4) else (3, 6)): p.tap(f'#plist button:nth-child({n})'); fits('garage', '#garage button,#garage button b,#garage button small,#detail,#plist,#setfx,#setfx *')
         shot(f'slot{i}')
-    # ステージ2を手で操作して勝ち負けまで
-    full['equip'] = {x: f'{x}_02' for x in SLOTS}; full['parts'] = {k: {'t': 1 if k[-1] != '0' else 0, 'fill': 0, 'stock': 0} for k in full['parts']}; put(full); shot('garage_crane'); go(2); fight('s2')
+    # ステージ選択：全ステージ・全サイズ
+    put({**full, 'cleared': 5, 'kills': {str(i): 12 for i in range(1, 6)}}); p.tap('#go')
+    for i in range(1, 6): p.tap(f'#stlist button[data-st="{i}"]'); fits('stage', '#stage button,.card,.card h3,.card p,.card dd'); shot(f'stage{i}')
+    p.tap('#back')
+    # ステージ2〜5を、そのステージのシリーズ1凸で手で操作して戦う
+    for st in range(2, 6):
+        full['equip'] = {x: f'{x}_0{st}' for x in SLOTS}; full['parts'] = {k: {'t': 1 if k[-1] != '0' else 0, 'fill': 0, 'stock': 0} for k in full['parts']}
+        put({**full, 'lv': 14, 'cleared': st - 1, 'kills': {str(i): 1 for i in range(1, st)}, 'picked': {}}); shot(f'garage_s{st}'); go(st); fight(f's{st}')
+    assert get()['cleared'] == 5, get(); p.tap('#resbox .btns .main'); p.wait_for_timeout(6000); shot('end1'); p.wait_for_timeout(9000); shot('end2'); p.wait_for_selector('#endstat:not([hidden])', timeout=30000); p.wait_for_timeout(300); shot('end3'); p.tap('#endback')
+    full = {**get(), 'cleared': 5, 'kills': {'1': 5, '2': 5}}; put(full)
     # AUTO・×2・ボス直行
     put({**get(), 'picked': {'1': 9, '2': 9}}); go(2, True); p.tap('#auto'); p.tap('#spd'); p.wait_for_selector('#result:not([hidden])', timeout=90000); print('AUTO |', p.inner_text('#resbox h2'))
     # 負けたとき：初期装備で挑む

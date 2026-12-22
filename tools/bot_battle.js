@@ -19,15 +19,14 @@ const PLANS = [[], ['armR'], ['armR', 'armL']];
 const show = (n, ...a) => { for (const d of [true, false]) console.log(d ? '直行' : '通し', PLANS.map(p => run(...a, p, d)).join(' ｜ '), ' ', n); };
 console.log('　　（コアだけ ｜ みぎうで狙い ｜ 両腕狙い）');
 show('S1 初期装備 Lv0', '00000', 0, 0, 1);
-show('S1 ガリガ5種 Lv2', '11111', 0, 2, 1);
-show('S2 新1個（腕） Lv0', '01000', 0, 0, 2);
-show('S2 新1個（脚） Lv0', '00001', 0, 0, 2);
-show('S2 新3種 Lv2', '01110', 0, 2, 2);
-show('S2 5種0凸・脚ブリキ Lv2', '11110', 0, 2, 2);
-show('S2 5種1凸・脚ブリキ Lv3', '11110', 1, 3, 2);
-show('S2 5種1凸・脚キャタピラ Lv3', '11111', 1, 3, 2);
-show('S2 5種2凸・脚ブリキ Lv5', '11110', 2, 5, 2);
-show('S2 クレーン1個（右腕） 残り1凸 Lv4', '12110', 1, 4, 2);
-show('S2 クレーン5種0凸 Lv4', '22222', 0, 4, 2);
-show('S2 クレーン腕＋ガリガ 混成1凸 Lv5', '12212', 1, 5, 2);
-show('S1 クレーン5種0凸 Lv4', '22222', 0, 4, 1);
+for (let st = 2; st <= 5; st++) {
+  const n = String(st - 1), o = String(st - 2), lv = 2 * st - 4, t = st > 2 ? 1 : 0;
+  show(`S${st} 直後：前の前のシリーズ1凸＋新しい右腕 Lv${lv}`, o + n + o + o + o, t, lv, st);
+  show(`S${st} 5回ほど：新3種0凸＋残り前の前 Lv${lv + 1}`, o + n + n + n + o, 0, lv + 1, st);
+  show(`S${st} 前のシリーズ5種1凸 Lv${lv + 2}`, n.repeat(5), 1, lv + 2, st);
+  show(`S${st} 前のシリーズ5種2凸 Lv${lv + 4}`, n.repeat(5), 2, lv + 4, st);
+  show(`S${st} 同じステージのシリーズ5種0凸 Lv${lv + 4}`, String(st).repeat(5), 0, lv + 4, st);
+}
+show('S3 混成（キャタピラ＋クレーン）1凸 Lv5', '22221', 1, 5, 3);
+show('S4 混成（ザクリ＋スクリュー）1凸 Lv7', '33332', 1, 7, 4);
+show('S5 全スター3凸 Lv12', '55555', 3, 12, 5);
