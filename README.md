@@ -12,3 +12,7 @@ python3 tools/build.py           # src/ から index.html を作る（--variant 
 python3 tools/test_smoke.py      # 画面を操作する基本動作テスト（playwright が必要）
 node tools/bot_battle.js 400     # BOTで勝率を測る
 ```
+
+## 公開
+`dev` か `main` に push すると、GitHub Actions が本番とテスト版をまとめて公開する。
+初回だけ、GitHub の Settings → Environments → github-pages → Deployment branches and tags に `dev` を追加する（追加するまで `dev` の push では公開されない。そのあいだは Actions の Deploy Pages を `main` で手動実行する）。

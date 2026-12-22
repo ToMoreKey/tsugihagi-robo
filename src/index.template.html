@@ -20,6 +20,8 @@ h1{margin:0;font-size:25px;font-weight:900;line-height:1.1}#kills{font-size:12px
 .set{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.set>span{font-size:12px;width:100%}.set button{height:40px;padding:0 13px}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}#reset{background:none;font-size:11.5px;color:#d8c9b4;padding:0 6px}
 #detail{background:var(--ink);border-radius:12px;padding:10px 14px;flex:1;overflow:hidden}#detail h3{font-size:17px;font-weight:900}.totsu{color:#ffd34d;font-size:17px;font-weight:900}.sub{font-size:12px;color:#c4d2da}dl{display:grid;grid-template-columns:52px 1fr;gap:1px 8px;margin:6px 0!important;font-size:14px}dt{color:#b9c8d0}.up{color:#7fe39c}.down{color:#ff9b85}
 #stack,#equip,#pick{height:46px;font-size:15px;font-weight:900}#stack{background:var(--or);color:var(--ink)}#equip{background:#2f7fb8}#stack:disabled,#equip:disabled{background:var(--plate);color:#93a5af}#pick{background:#ffd34d;color:var(--ink)}
+.slim #garage{grid-template-columns:176px 112px minmax(0,1fr) 180px;gap:10px}.slim h1{font-size:21px}.slim #gcv{align-self:center}.slim #plist{gap:6px}.slim #plist button{height:112px}.slim #plist b{font-size:12px}.slim #plist small{font-size:10.5px}.slim #slots button{padding:4px 7px}.slim #slots small{font-size:10.5px}.slim #detail{padding:10px}.slim #detail h3{font-size:15px}.slim #stack,.slim #equip,.slim #pick{font-size:13.5px}.slim .set button{padding:0 10px;font-size:12px}
+#lv button{min-width:44px}
 #cv{position:absolute;inset:0}#mine{position:absolute;left:12px;top:10px;width:190px;background:rgba(26,29,36,.8);border-radius:12px;padding:6px 10px}.hp{display:grid;grid-template-columns:60px 1fr 28px;gap:6px;align-items:center;font-size:11.5px;line-height:16px}.hp i,.tg i{display:block;height:7px;border-radius:4px;background:#0c0e12;overflow:hidden}.hp u,.tg u{display:block;height:100%;background:#ff7a45}.hp span{text-align:right}.hp b{white-space:nowrap}
 #top{position:absolute;right:10px;top:8px;display:flex;gap:6px}#top button{height:40px;min-width:46px;padding:0 9px;background:rgba(26,29,36,.86);font-size:12.5px}
 #wave{position:absolute;left:12px;top:110px;font-size:12.5px;background:rgba(26,29,36,.8);border-radius:8px;padding:2px 10px}
@@ -37,7 +39,7 @@ h1{margin:0;font-size:25px;font-weight:900;line-height:1.1}#kills{font-size:12px
  <div><h1>ツギハギロボ！</h1><canvas id="gcv" style="width:230px;height:236px;margin:-6px 0 -4px"></canvas><button id="go">出撃</button></div>
  <div id="slots"></div>
  <div><div id="plist"></div><p id="kills"></p>
-  <div class="set" id="lv"><span>ボスの強さ（試作用。落ちるパーツは同じ）</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button></div>
+  <div class="set" id="lv"><span>ボスの強さ（試作用）</span><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button></div>
   <div class="set" style="margin-top:auto"><button id="direct">ボス直行</button><button id="se">効果音</button><button id="reset">データを消す</button></div></div>
  <div><div id="detail"></div><button id="pick" hidden>ごほうびを選ぶ</button><button id="stack"></button><button id="equip"></button></div>
 </section>

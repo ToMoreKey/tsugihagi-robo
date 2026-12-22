@@ -40,4 +40,10 @@ with sync_playwright() as pw:
     p.tap('#direct'); p.tap('#go'); p.tap('#auto'); p.tap('#spd'); p.wait_for_selector('#result:not([hidden])', timeout=90000); print('AUTO |', p.inner_text('#resbox h2'))
     p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); shot(p, 'portrait'); p.tap('#rot'); p.wait_for_timeout(300); shot(p, 'rot')
     p.set_viewport_size({'width': 667, 'height': 331}); p.wait_for_timeout(300); shot(p, 'small')
+    # どの画面比率でも、ガレージの文字やボタンがつぶれたり、はみ出したりしないか
+    p.evaluate('S=>localStorage.setItem("%s",S)' % KEY, json.dumps({**s, 'picked': 0}))
+    for w, h in ((667, 375), (740, 360), (844, 390), (932, 430), (844, 600)):
+        p.set_viewport_size({'width': w, 'height': h}); p.reload(); p.wait_for_timeout(250); p.tap('#slots button:nth-child(2)'); shot(p, f'garage_{w}x{h}')
+        bad = p.evaluate('''()=>{const g=document.querySelector('#garage').getBoundingClientRect();return [...document.querySelectorAll('#garage button,#detail,#kills')].filter(e=>{if(!e.offsetParent)return false;const r=e.getBoundingClientRect();return r.bottom>g.bottom+1||r.right>g.right+1||e.scrollWidth>e.clientWidth+1||r.width<30}).map(e=>e.id||e.textContent)}''')
+        assert not bad, (w, h, bad)
     assert not errs, errs; print('RESULT: OK'); b.close()
