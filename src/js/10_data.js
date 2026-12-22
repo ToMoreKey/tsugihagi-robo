@@ -62,7 +62,7 @@ const RULE = {
   acc: 0.92, accNoHead: 0.75, evade: 0.10, legBroken: 0.6,
   guardWait: 1.6, guardCut: 0.3,
   spHit: 10, spHurt: 7, spMax: 100,
-  waveHeal: 0.20, struggle: 12, struggleWait: 2.4, startGauge: 0.5,
+  struggle: 12, struggleWait: 2.4, startGauge: 0.5,
 };
 const SERIES = ['ブリキ', 'ガリガ', 'クレーン', 'ザクリ', 'ボルト', 'スター'];
 // シリーズ効果（同じシリーズを3つ・5つ付けたとき）。効果の中身は 40_battle.js
@@ -92,13 +92,13 @@ const STAGES = {
   3: {
     name: 'まよいの森', land: '悪路', screws: 102, waves: [2, 2, 2],
     boss: { ...BOSS_BASE, name: 'ザクリーパー', armor: '軽装', type: '格闘', core: 1750, part: 330, atk: 30, interval: 2.0, intervalNoLegs: 3.2, bigEvery: 5, big: '乱れ切り' },
-    mob: { name: 'キリカブン', armor: '軽装', type: '格闘', hp: 150, atk: 17, interval: 2.8 },
+    mob: { name: 'キリカブン', armor: '軽装', type: '格闘', hp: 120, atk: 10, interval: 3.0 },
   },
   4: {
     name: '雷鳴ダム', land: '水辺', screws: 164, waves: [2, 2, 2],
     // stall: 3回に1回、こちらのゲージをおくらせる（あたまを壊すと止まる）
     boss: { ...BOSS_BASE, name: 'ボルトダイナモ', armor: 'バリア', type: 'ビーム', core: 3500, part: 560, atk: 78, interval: 3.0, intervalNoLegs: 3.8, stall: 1.5, big: '大放電' },
-    mob: { name: 'デンチュン', armor: 'バリア', type: 'ビーム', hp: 230, atk: 32, interval: 3.4 },
+    mob: { name: 'デンチュン', armor: 'バリア', type: 'ビーム', hp: 215, atk: 26, interval: 3.4 },
   },
   5: {
     name: '天空ロケット基地', land: '空中', screws: 262, waves: [2, 2, 2],

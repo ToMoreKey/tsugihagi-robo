@@ -97,7 +97,10 @@ const DRAW = {
     (c, p, t) => { // ブースター：噴射する二本足
       for (const x of [15, -16]) { const f = 12 + Math.sin(t * 30 + x) * 4; pg(c, [[x - 6, 32], [x + 8, 32], [x + 1, 32 + f]], '#ffb347', null); pg(c, [[x - 3, 32], [x + 5, 32], [x + 1, 32 + f * .6]], '#fff3b0', null); rr(c, x - 7, -2, 15, 16, 5, p.m); rr(c, x - 11, 9, 24, 19, 7, p.a); rr(c, x - 8, 26, 18, 8, 2, p.d); pg(c, [[x - 11, 14], [x - 19, 28], [x - 11, 27]], '#e0484f', INK, 2); } }],
 };
-function drawPart(c, slot, series, t = 0, w = 0) { DRAW[slot][series](c, PAL[series], t, w); }
+function drawPart(c, slot, series, t = 0, w = 0) {
+  const id = slot + '_0' + series; if (!IMG[id]) { DRAW[slot][series](c, PAL[series], t, w); return; }
+  c.save(); if (slot === 'legs' && w) { c.translate(0, -Math.abs(Math.sin(w * 7)) * 3); c.rotate(Math.sin(w * 7) * .05); } drawArt(c, id); c.restore();
+}
 // st: { gone:{slot:bool}, flash, lunge:{slot,k}, walk, t, gold:{slot} }
 function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   const t = st.t || 0, w = st.walk || 0, bob = w ? Math.abs(Math.sin(w * 7)) * 3 : Math.sin(t * 2.4) * 1.3, g = st.gone || {}, lg = st.lunge || {};
@@ -116,6 +119,10 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   c.restore();
 }
 function drawMob(c, x, y, k, st = {}, kind = 1) {
+  if (IMG['mob_' + kind]) {
+    const t = st.t || 0, fly = kind === 1 || kind === 3 ? 0 : 1; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y); c.scale(-k, k);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 28, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)'; c.translate(0, fly ? Math.sin(t * 3) * 4 - 4 : Math.sin(t * 5) * .8); c.rotate(Math.sin(t * 2) * .05); drawArt(c, 'mob_' + kind); c.restore(); return;
+  }
   if (kind > 1) return drawMobBox(c, x, y, k, st, kind);
   const b = Math.sin((st.t || 0) * 5) * 2; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y + b * .3); c.scale(-k, k);
   c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 30, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)';

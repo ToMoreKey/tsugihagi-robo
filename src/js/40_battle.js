@@ -135,7 +135,6 @@ class Battle {
   }
   nextWave() {
     this.wave++;
-    for (const s of SLOTS) if (this.hp[s] > 0) this.hp[s] = Math.min(this.max[s], this.hp[s] + this.max[s] * RULE.waveHeal);
     this.state = 'run'; this.spawn();
   }
   // AUTOの判断。plan = 先に壊したい部位の順

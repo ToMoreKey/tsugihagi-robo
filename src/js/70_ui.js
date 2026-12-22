@@ -176,9 +176,14 @@ function rocketBase(c, t) {
   c.fillStyle = '#55608a'; c.fillRect(-20, FLOOR - 10, W + 40, 34); c.fillStyle = '#7e8bb8'; c.fillRect(-20, FLOOR - 14, W + 40, 6); c.fillStyle = '#39426a'; c.fillRect(-20, FLOOR + 24, W + 40, 6); loop(1, 88, (x, n) => { c.fillStyle = n % 2 ? '#ffd34d' : '#39426a'; c.fillRect(x, FLOOR + 6, 38, 5); });
 }
 const SCENE = { 1: scrapyard, 2: harbor, 3: forest, 4: dam, 5: rocketBase };
+// 背景のイラストがあれば空と遠景を差し替え、地面はコードの絵を重ねる
+function scene(c, st, t) {
+  if (!IMG['bg_' + st]) { SCENE[st](c, t); return; }
+  drawBgArt(c, 'bg_' + st, V.scroll); c.save(); c.beginPath(); c.rect(-20, FLOOR - 14, W + 40, H); c.clip(); SCENE[st](c, t); c.restore();
+}
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
-  SCENE[B.stage](c, t);
+  scene(c, B.stage, t);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
   B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0 }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, lunge: v.lunge ? v.lunge.k : 0 }, B.stage); c.globalAlpha = 1;
     if (f.big && !enter && f.hp.body > 0) { c.strokeStyle = `rgba(255,70,40,${.55 + .4 * Math.sin(t * 12)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y - 108, 104, 116, 0, 0, 7); c.stroke(); } });
@@ -235,7 +240,7 @@ const END_TEXT = ['スターブースターの点火が止まり、', '空にひ
   'この腕も、この足も、みんなからもらったものだ。', '継ぎはぎの体の、どこを取っても、ともだちがいる。', '', 'もう、ひとりじゃない。', '', '', 'ツギハギロボ！', '', 'あそんでくれて ありがとう'];
 function openEnding() { B = null; E = { t: 0 }; V = { scroll: 0 }; show('ending'); SE.win(); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.parts).length}/${Object.keys(PARTS).length}　チューニング Lv${S.lv}`; }
 function drawEnding(dt) {
-  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t; rocketBase(c, t);
+  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t; scene(c, 5, t);
   for (let i = 1; i <= 5; i++) drawRobot(c, W * .33 + i * 92 - 20, FLOOR + 3, .62, Object.fromEntries(SLOTS.map(s => [s, i])), { t: t + i, walk: t + i * .3 });
   drawRobot(c, W * .2, FLOOR + 4, .92, seriesOf(), { t, walk: t }); const y0 = 190 - t * 22;
   c.textAlign = 'center'; c.lineJoin = 'round'; const end = END_TEXT.length - 3, stop = 104 - end * 27; const y = Math.max(stop, y0);

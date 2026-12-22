@@ -21,3 +21,7 @@ node_modules/
 # ビルドの一時出力
 _site/
 .tmp_*
+
+# イラスト生成キットの下絵と出力（tools/art/make_kit.py で作り直せる）
+tools/art_kit/refs/
+tools/art_kit/output/

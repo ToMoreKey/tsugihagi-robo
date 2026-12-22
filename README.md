@@ -1,6 +1,6 @@
 # ツギハギロボ！（仮）
 
-ボスのパーツを狙って壊し、うばって付け替える、横画面のパーツ収集ロボットバトル。全5ステージを通して遊べる試作（絵は仮）。
+ボスのパーツを狙って壊し、うばって付け替える、横画面のパーツ収集ロボットバトル。全5ステージを通して遊べる試作（絵はイラストに差し替え中）。
 
 - テスト版（`dev`）: https://tomorekey.github.io/tsugihagi-robo/dev/
 - 本番（`main`）: https://tomorekey.github.io/tsugihagi-robo/（まだ公開していない）
@@ -12,6 +12,8 @@ python3 tools/build.py           # src/ から index.html を作る（--variant 
 python3 tools/test_smoke.py      # 画面を操作する基本動作テスト（playwright が必要）
 node tools/bot_battle.js 400     # BOTで勝率を測る
 ```
+
+イラスト素材の作り方は `docs/art_pipeline.md`。
 
 ## 公開
 `dev` か `main` に push すると、GitHub Actions が本番とテスト版をまとめて公開する。
