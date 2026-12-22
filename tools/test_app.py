@@ -28,10 +28,13 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
         p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status >= 400 else None); p.goto(url); p.wait_for_timeout(900); return p
 
     p = load(base); assert p.evaluate(ready) == base; q = load(base + 'dev/'); assert q.evaluate(ready) == base + 'dev/'
+    ids = set()
     for x, name in ((p, 'ツギハギロボ！'), (q, 'ツギハギロボ！（TEST）')):  # アプリの設定ファイル
         cdp = c.new_cdp_session(x); m = cdp.send('Page.getAppManifest'); assert not m['errors'] and json.loads(m['data'])['name'] == name, m
         e = cdp.send('Page.getInstallabilityErrors')['installabilityErrors']; e = [i for i in e if i['errorId'] != 'in-incognito']; assert not e, e
+        ids.add(cdp.send('Page.getAppId')['appId'])
         for i in json.loads(m['data'])['icons']: assert (site / i['src']).exists()
+    assert ids == {base, base + 'dev/'}, ('本番とテスト版が同じアプリになっている', ids)
     keys = p.evaluate('caches.keys()'); assert len(keys) == 2, keys; print('とっておいた版', keys)
     # 電波なしで、最初から開ける。絵も出る。本番とテスト版が混ざらない
     p.close(); q.close(); c.set_offline(True); srv.shutdown(); srv.server_close(); port = srv.server_port
