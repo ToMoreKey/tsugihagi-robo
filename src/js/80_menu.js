@@ -1,6 +1,6 @@
 // 設定・遊び方・セーブの書き出しと読み込み
-function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); fill(body); b.append(body); const x = button('とじる', closeModal, 'close'); b.append(x); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); if (screen === 'garage') { drawGarage(); guideGarage(); } }
+function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); const x = button('とじる', closeModal, 'close'); b.append(x); $('modal').hidden = false; }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'garage') { drawGarage(a || null); guideGarage(); } }
 function openSettings() {
   modal('設定', d => {
     const g = el('div', 'opts'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };
@@ -18,13 +18,18 @@ function importSave(text) {
   try {
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)))), n = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), d = JSON.parse(JSON.stringify(DEF));
     // 知らない項目や、ありえない値は受け取らない
-    for (const id in PARTS) { const p = (raw.parts || {})[id]; if (p) d.parts[id] = { t: n(p.t, 0, 5), fill: n(p.fill, 0, 9), stock: n(p.stock, 0, 9999) }; }
-    for (const s of SLOTS) { const id = (raw.equip || {})[s]; if (d.parts[id] && PARTS[id].slot === s) d.equip[s] = id; }
-    d.screws = n(raw.screws, 0, 1e7); d.lv = n(raw.lv, 0, 99); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (let i = 1; i <= LAST_STAGE; i++) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
+    migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.nid = 0;
+    for (const r of (Array.isArray(raw.items) ? raw.items : []).slice(0, 5000)) {
+      if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', t: PARTS[r.p].series ? n(r.t, 0, 5) : 0, f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
+      for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.w) it.w = 1; its.push(it); note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
+    }
+    if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
+    d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
+    d.screws = n(raw.screws, 0, 1e7); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (let i = 1; i <= LAST_STAGE; i++) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
     for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; d.opt = { ...d.opt, ...S.opt }; return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
-const about = s => `ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${Object.keys(s.parts).length}個／チューニング Lv${s.lv}`;
+const about = s => `ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種`;
 function openBackup() {
   modal('セーブの書き出し・読み込み', d => {
     d.append(el('p', 'sub', 'データはこのブラウザの中だけに保存されています。機種変更の前や、ときどき、下の文字をメモ帳などに保存しておくと安心です。'));
@@ -41,7 +46,10 @@ function openHelp() {
     h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。全5ステージ。');
     h('戦い方', 'ゲージがたまると時間が止まる。行動を1つ選ぶと、時間が動く。強い攻撃ほど、次に動けるまでが長い。', '上の「いま」の線は、自分と敵がいつ動くかの予定。赤い「大」はボスの大技なので、直前にガードを合わせる。', 'どうたいが壊れると負け。ステージの途中では回復しない。');
     h('ドロップ', 'ボスを倒すと、必ずパーツが1個落ちる。壊した部位は3倍落ちやすい。1か所だけ壊すのがいちばん狙いやすい。何も壊さずに倒すと、どうたいが落ちやすい。', '同じボスを10回倒すごとに、好きなパーツを1個選べる。');
-    h('強くなる', '同じパーツを重ねると「凸」が上がる（必要な数は 1・2・3・5・10個）。3凸で特性が付く。同じシリーズを3つ、5つとそろえると効果が付く。ネジを使うと、ロボ全体をチューニングできる。負けてもネジはもらえる。');
+    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「凸」が上がる（必要な数は 1・2・3・5・10個）。凸ごとに威力や耐久が伸び、3凸で特性が付く。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋凸の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「整理」でネジにできる。');
+    h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
+    h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
+    h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
   });

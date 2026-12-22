@@ -1,12 +1,14 @@
 // セーブ
 const SAVE_KEY = 'tsugihagi-v1';
 const DEF = {
-  v: 2, screws: 0, lv: 0,
-  parts: { head_00: { t: 0, fill: 0, stock: 0 }, armR_00: { t: 0, fill: 0, stock: 0 }, armL_00: { t: 0, fill: 0, stock: 0 }, body_00: { t: 0, fill: 0, stock: 0 }, legs_00: { t: 0, fill: 0, stock: 0 } },
-  equip: { head: 'head_00', armR: 'armR_00', armL: 'armL_00', body: 'body_00', legs: 'legs_00' },
+  v: 3, screws: 0, nid: 5,
+  // 手持ちのパーツ。中身の意味は 12_item.js
+  items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
+  equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
+  book: Object.fromEntries(SLOTS.map(s => [s + '_00', ['plain']])), // 見つけたクセ
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   seen: {}, // 見終わった案内
-  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1 },
+  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0 },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
 // 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す
@@ -16,16 +18,22 @@ function load() {
   const d = JSON.parse(JSON.stringify(DEF));
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (s) { fresh = false; migrate(s); if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; // 案内ができる前から遊んでいる人には出さない
-      return { ...d, ...s, parts: { ...d.parts, ...s.parts }, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }; }
+    if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; // 案内ができる前から遊んでいる人には出さない
+      return { ...d, ...s, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }; }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return d;
 }
-// 古い形式（v1：ステージ1だけの試作）を今の形にする。パーツ・凸・撃破数はそのまま残す
+// 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {
-  if (typeof s.kills !== 'number') return;
-  const n = s.kills; s.kills = { 1: n }; s.picked = { 1: s.picked || 0 }; s.cleared = n > 0 ? 1 : 0;
-  s.screws = (s.scrap || 0) * OVER_SCREW; s.v = 2;
+  if (s.v >= 3) return false;
+  if (typeof s.kills === 'number') { const n = s.kills; s.kills = { 1: n }; s.picked = { 1: s.picked || 0 }; s.cleared = n > 0 ? 1 : 0; s.screws = (s.scrap || 0) * 15; delete s.scrap; } // v1：ステージ1だけの試作
+  // v2：同じパーツは1つにまとまり、チューニングはロボ全体だった。凸を上げた1個と、重ねる前の1個ずつに分け、使ったネジは全額もどす
+  let back = 0; for (let i = 0; i < (s.lv || 0); i++) back += Math.round(60 * 1.45 ** i);
+  const old = s.parts || {}, eq = s.equip || {}; s.v = 3; s.screws = (s.screws || 0) + back; s.items = []; s.nid = 0; s.book = {}; s.equip = {}; s.refund = back;
+  for (const slot of SLOTS) if (!old[slot + '_00']) old[slot + '_00'] = {};
+  for (const id in old) { if (!PARTS[id]) continue; const p = old[id], it = addItem(s, id, 'plain', { t: p.t || 0, f: p.fill || 0 }); if (eq[PARTS[id].slot] === id) s.equip[PARTS[id].slot] = it.u; for (let i = 0; i < (p.stock || 0); i++) addItem(s, id, rollQuirk(PARTS[id].slot), { w: 1 }); }
+  for (const slot of SLOTS) if (!s.equip[slot]) s.equip[slot] = s.items.find(x => x.p === slot + '_00').u;
+  delete s.parts; delete s.lv; delete s.best; delete s.tut; return true;
 }
 // 読み直して、保存データが見つかったら true
 function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; return true; }

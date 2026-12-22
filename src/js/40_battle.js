@@ -1,13 +1,14 @@
 // 戦闘の計算だけを行う（描画なし）。画面とBOT（tools/bot_battle.js）の両方が使う
-const mul = t => 1 + TOTSU_UP * t;
 class Battle {
-  // robo: { slot: {part, t} }, lv: チューニングLv
-  constructor(robo, { stage = 1, direct = false, lv = 0, rng = Math.random } = {}) {
-    this.rng = rng; this.stage = stage; this.def = STAGES[stage]; this.k = 1 + TUNE_UP * lv; this.robo = robo;
+  // items: { slot: 個体 }
+  constructor(items, { stage = 1, direct = false, rng = Math.random } = {}) {
+    this.rng = rng; this.stage = stage; this.def = STAGES[stage]; this.st = {}; const robo = this.robo = {};
+    for (const s of SLOTS) { const it = items[s]; this.st[s] = statsOf(it); robo[s] = { part: PARTS[it.p], t: it.t || 0, it }; }
+    this.load = loadOf(this.st);
     this.hp = {}; this.max = {};
-    for (const s of SLOTS) this.hp[s] = this.max[s] = robo[s].part.hp * mul(robo[s].t) * this.k;
+    for (const s of SLOTS) this.hp[s] = this.max[s] = this.st[s].hp;
     this.sets = {}; for (const s of SLOTS) { const n = robo[s].part.series; this.sets[n] = (this.sets[n] || 0) + 1; }
-    this.spNeed = this.trait('body') ? 85 : RULE.spMax;
+    this.spNeed = this.st.body.need;
     this.sp = 0; this.cool = 0; this.sure = 0; this.half = 0; this.slow = 0; this.slowK = 1; this.boost = 0; this.guard = false;
     this.wait = 2; this.left = 2 * (1 - RULE.startGauge);
     this.time = 0; this.turns = 0; this.state = 'run'; this.ev = [];
@@ -16,7 +17,10 @@ class Battle {
   set(series, n) { return (this.sets[series] || 0) >= n; }        // シリーズ効果が付いているか
   trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // 3凸の特性が付いているか
   guardWait() { return RULE.guardWait * (this.set(2, 5) ? .5 : 1); }
-  aimOf(slot) { return this.sure > 0 ? 1 : this.robo[slot].part.aim + (slot === 'armR' && this.trait('armR') ? .1 : 0); }
+  aimOf(slot) { return this.sure > 0 ? 1 : this.st[slot].aim / 100; }
+  hitOf(slot) { return this.sure > 0 ? 1 : Math.max(.3, Math.min(1, (this.st[slot].hit + (this.hp.head > 0 ? this.st.head.sens : -RULE.noHead)) / 100)); }
+  waitOf(slot) { return this.st[slot].wait || this.robo[slot].part.wait; }
+  times(n) { return Math.floor(n) + (this.rng() < n % 1 ? 1 : 0); }  // 3.4回 → 40%で4回
   get isBoss() { return this.wave >= this.def.waves.length; }
   spawn() {
     const { boss: b, mob: m } = this.def;
@@ -30,7 +34,7 @@ class Battle {
     this.left = Math.min(this.left, 1); this.guard = false;
   }
   alive(i) { return this.foes[i] && this.foes[i].hp.body > 0; }
-  speed() { return TERRAIN_UP[this.land] * (this.hp.legs > 0 ? 1 : RULE.legBroken) * (this.set(3, 3) ? 1.08 : 1) * (this.boost > 0 ? 2 : 1); }
+  speed() { return TERRAIN_UP[this.land] * this.st.legs.spd / 100 * this.load.k * (this.hp.legs > 0 ? 1 : RULE.legBroken) * (this.set(3, 3) ? 1.08 : 1) * (this.boost > 0 ? 2 : 1); }
   setTarget(e, p) { if (this.alive(e) && this.foes[e].hp[p] > 0) { this.target = { e, p }; return true; } return false; }
   fixTarget() {
     if (!this.alive(this.target.e)) this.target = { e: Math.max(0, this.foes.findIndex(f => f.hp.body > 0)), p: 'body' };
@@ -56,7 +60,7 @@ class Battle {
       if (f.fire) f.left *= f.d.fire;
     } else f.left = f.d.interval;
     if (f.d.stall && !big && f.n % 3 === 2 && f.hp.head > 0) { this.left += f.d.stall * this.speed(); this.ev.push({ t: 'stall', i, sec: f.d.stall }); return; }
-    const evade = this.hp.legs > 0 ? RULE.evade + (this.trait('legs') ? .05 : 0) : 0;
+    const evade = this.hp.legs > 0 ? this.st.legs.eva / 100 : 0;
     if (!big && this.rng() < evade) { this.ev.push({ t: 'foe', i, big, miss: true }); return; }
     let d = f.d.atk * AFF[f.d.type][this.robo.body.part.armor] * (0.9 + 0.2 * this.rng());
     if (f.boss) {
@@ -64,14 +68,14 @@ class Battle {
       if (big) d *= f.hp.head > 0 ? f.d.bigMul : f.d.bigMulNoHead;
     }
     if (this.guard) d *= RULE.guardCut;
-    if (this.set(2, 3)) d *= .92;
+    if (this.set(2, 3)) d *= .92; d *= 1 - this.st.body.def / 100;
     const r = this.rng(); let p = r < 0.4 ? 'body' : ['head', 'armR', 'armL', 'legs'][Math.min(3, Math.floor((r - 0.4) / 0.15))];
     if (this.hp[p] <= 0) p = 'body';
     this.hp[p] = Math.max(0, this.hp[p] - d); this.addSp(RULE.spHurt);
     this.ev.push({ t: 'foe', i, big, p, d: Math.round(d), guard: this.guard, broke: this.hp[p] <= 0 });
     if (this.hp.body <= 0) { this.state = 'lose'; this.ev.push({ t: 'lose' }); }
   }
-  addSp(n) { if (this.set(5, 3)) n *= 1.15; this.sp = Math.min(RULE.spMax, this.sp + n); }
+  addSp(n) { if (this.set(5, 3)) n *= 1.15; this.sp = Math.min(this.spNeed, this.sp + n); }
   can(a) {
     if (a === 'guard') return true;
     if (a === 'struggle') return this.hp.armR <= 0 && this.hp.armL <= 0;
@@ -82,31 +86,31 @@ class Battle {
   }
   // 今の相手に対する相性の倍率（腕の攻撃だけにかかる）
   aff(slot) { const f = this.foes[this.target.e] || this.foes[0]; return AFF[this.robo[slot].part.type][f.d.armor]; }
-  power(slot) { const r = this.robo[slot]; return r.part.power * mul(r.t) * this.k; }
+  power(slot) { return this.st[slot].power; }
   command(a) {
     if (this.state !== 'command' || !this.can(a)) return false;
     this.fixTarget(); this.turns++; this.state = 'run';
     const part = this.robo[a] && this.robo[a].part, e = { t: 'act', a, hits: [] };
     let wait;
     if (a === 'guard') { this.guard = true; wait = this.guardWait(); }
-    else if (a === 'struggle') { wait = RULE.struggleWait; this.strike(e, RULE.struggle * this.k * SERIES_UP ** this.robo.body.part.series, 0.5, false); }
+    else if (a === 'struggle') { wait = RULE.struggleWait; this.strike(e, RULE.struggle * SERIES_UP ** this.robo.body.part.series, 0.5, false); }
     else if (a === 'head') {
-      wait = part.wait; this.cool = part.cool - (this.trait('head') ? 3 : 0) - (this.set(4, 3) ? 2 : 0); if (this.set(4, 5)) this.addSp(20);
-      if (part.skill === 'search') { this.sure = 3; e.say = '狙い 100%！'; }
-      else if (part.skill === 'half') { this.half = part.times; e.say = `次の${part.times}回 待ち半分！`; }
-      else if (part.skill === 'slow') { this.slow = part.sec; this.slowK = part.slow; e.foeSay = 'おそくなった！'; }
-      else if (part.skill === 'stun') { for (const f of this.foes) f.left += part.stun; e.foeSay = `${part.stun}秒おくれた！`; }
+      wait = part.wait; this.cool = this.st.head.cool - (this.set(4, 3) ? 2 : 0); const eff = this.st.head.eff; if (this.set(4, 5)) this.addSp(20);
+      if (part.skill === 'search') { this.sure = this.times(3 * eff); e.say = `次の${this.sure}回 必ず命中！`; }
+      else if (part.skill === 'half') { this.half = this.times(part.times * eff); e.say = `次の${this.half}回 待ち半分！`; }
+      else if (part.skill === 'slow') { this.slow = part.sec * eff; this.slowK = part.slow; e.foeSay = 'おそくなった！'; }
+      else if (part.skill === 'stun') { for (const f of this.foes) f.left += part.stun * eff; e.foeSay = `${(part.stun * eff).toFixed(1)}秒おくれた！`; }
       else if (part.all) this.strikeAll(e, this.power('head'));
       else this.strike(e, this.power('head'), 1, true);
     } else if (a === 'body') {
       const up = this.set(5, 5) ? 1.3 : 1, pow = this.power('body') * up; wait = part.wait; this.sp = 0;
-      if (part.boost) { this.boost = part.boost * up; e.say = 'ゲージの速さ2倍！'; }
+      if (part.boost) { this.boost = part.boost * up * this.st.body.sp; e.say = 'ゲージの速さ2倍！'; }
       else if (part.all) this.strikeAll(e, pow);
       else if (part.multi) { for (let i = 0; i < part.multi && this.foes[this.target.e].hp.body > 0; i++) this.strike(e, pow, 0, true); }
       else this.strike(e, pow, 1, true, 1, part.partMul || 1);
     } else {
-      wait = part.wait; const n = this.set(3, 5) && this.rng() < .15 ? 2 : 1, aim = this.aimOf(a), s = this.sure > 0; if (s) this.sure--;
-      for (let i = 0; i < n && this.foes[this.target.e].hp.body > 0; i++) this.strike(e, this.power(a), aim, s, this.aff(a));
+      wait = this.waitOf(a); const n = this.set(3, 5) && this.rng() < .15 ? 2 : 1, aim = this.aimOf(a), s = this.sure > 0; if (s) this.sure--;
+      for (let i = 0; i < n && this.foes[this.target.e].hp.body > 0; i++) this.strike(e, this.power(a), aim, s, this.aff(a), this.st[a].brk / 100, a);
       if (e.hits.some(h => h.d)) this.addSp(RULE.spHit + (a === 'armL' && this.trait('armL') ? 5 : 0));
     }
     if (this.half > 0 && a !== 'head' && a !== 'guard') { this.half--; wait /= 2; }
@@ -119,19 +123,20 @@ class Battle {
     }
     return true;
   }
-  strike(e, pow, aim, sure, aff = 1, partMul = 1) {
+  strike(e, pow, aim, sure, aff = 1, partMul = 1, arm = null) {
     const { e: i } = this.target, f = this.foes[i]; let { p } = this.target;
-    if (!sure && this.rng() >= (this.hp.head > 0 ? RULE.acc : RULE.accNoHead)) { e.hits.push({ i, p, miss: true }); return; }
+    if (!sure && this.rng() >= (arm ? this.hitOf(arm) : this.hp.head > 0 ? .92 : .75)) { e.hits.push({ i, p, miss: true }); return; }
     if (f.boss && this.rng() >= aim) p = SLOTS[Math.floor(this.rng() * 5)];
-    this.hit(e, i, p, pow * aff * (p === 'body' ? 1 : partMul), aff); this.fixTarget();
+    const crit = !!arm && this.rng() < this.st[arm].crit / 100;
+    this.hit(e, i, p, pow * aff * (crit ? RULE.critMul : 1) * (p === 'body' || !f.boss ? 1 : partMul), aff, crit); this.fixTarget();
   }
   // 敵すべての、残っている部位すべてに当てる
   strikeAll(e, pow) { this.foes.forEach((f, i) => { if (f.hp.body > 0) for (const p of Object.keys(f.hp).filter(q => f.hp[q] > 0)) this.hit(e, i, p, pow, 1); }); this.fixTarget(); }
-  hit(e, i, p, pow, aff) {
+  hit(e, i, p, pow, aff, crit) {
     const f = this.foes[i]; if (!(f.hp[p] > 0)) p = 'body';
     const d = pow * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (0.9 + 0.2 * this.rng());
     f.hp[p] = Math.max(0, f.hp[p] - d);
-    e.hits.push({ i, p, d: Math.round(d), aff, broke: f.hp[p] <= 0 });
+    e.hits.push({ i, p, d: Math.round(d), aff, crit, broke: f.hp[p] <= 0 });
   }
   nextWave() {
     this.wave++;
@@ -149,7 +154,7 @@ class Battle {
     const R = this.can('armR'), L = this.can('armL');
     if (!R && !L) return 'struggle';
     if (R && L) {
-      const pw = a => this.power(a) * this.aff(a), wt = a => this.robo[a].part.wait, left = this.foes[this.target.e].hp[this.target.p];
+      const pw = a => this.power(a) * this.aff(a), wt = a => this.waitOf(a), left = this.foes[this.target.e].hp[this.target.p];
       // 重いほうを使うと大技のガードが間に合わないなら、軽いほうにする
       if (f.boss && f.big && f.left < wt('armR') / sp && f.left > wt('armL') / sp) return 'armL';
       if (left <= pw('armL') * 0.9) return 'armL';

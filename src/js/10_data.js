@@ -7,9 +7,11 @@ const TOTSU_COST = [1, 2, 3, 5, 10];    // 0→1凸, 1→2凸 … に必要な�
 const PICK_EVERY = 10;                  // 何回倒すごとに好きなパーツを選べるか
 const DIRECT_AFTER = 3;                 // 何回倒すとボス直行できるか
 const BREAK_WEIGHT = 3;                 // 壊した部位の選ばれやすさ
-const TUNE_UP = 0.03;                   // チューニング1Lvごとの性能の伸び
-const tuneCost = lv => Math.round(60 * 1.45 ** lv);
-const OVER_SCREW = 15;                  // 5凸を超えたパーツ1個がなるネジの数
+const TUNE_BASE = 5;                    // チューニングの上限は、これ＋凸の数
+const SCREW_UP = 1.6;                   // シリーズが1つ進むごとの、ネジの入手量と費用の伸び
+const tuneCost = (series, lv) => Math.round(15 * SCREW_UP ** Math.max(0, series - 1) * 1.35 ** lv);
+const scrapOf = series => series ? Math.round(10 * SCREW_UP ** (series - 1)) : 0; // 分解でもらえるネジ
+const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と色が変わる
 
 // 相性。攻撃タイプ → 装甲タイプ
 const AFF = {
@@ -56,10 +58,59 @@ const PARTS = {
   body_05: { slot: 'body', series: 5, name: 'ロケットコア', armor: '重装', act: 'フルブースト', desc: '8秒間、ゲージの速さが2倍', power: 0, wait: 0.6, boost: 8 },
   legs_05: { slot: 'legs', series: 5, name: 'ブースター', desc: '平地と空中で速い', land: terrain('◎', '○', '△', '◎') },
 };
-for (const id in PARTS) { PARTS[id].id = id; PARTS[id].hp = hpOf(PARTS[id].slot, PARTS[id].series); }
+// パーツごとの細かいステータス。hit=命中 crit=会心 brk=破壊力（部位への強さ） wt=重さ sens=索敵（腕の命中に足す） need=必殺に要るゲージ def=防御 spd=速さ eva=回避 load=積載
+const SPEC = {
+  armR: [{ hit: 84, crit: 5, brk: 100, wt: 10 }, { hit: 82, crit: 5, brk: 120, wt: 14 }, { hit: 80, crit: 10, brk: 110, wt: 20 }, { hit: 86, crit: 12, brk: 100, wt: 14 }, { hit: 88, crit: 8, brk: 90, wt: 16 }, { hit: 80, crit: 10, brk: 120, wt: 26 }],
+  armL: [{ hit: 86, crit: 5, brk: 90, wt: 7 }, { hit: 84, crit: 5, brk: 110, wt: 10 }, { hit: 84, crit: 8, brk: 105, wt: 14 }, { hit: 86, crit: 15, brk: 85, wt: 9 }, { hit: 88, crit: 8, brk: 90, wt: 12 }, { hit: 90, crit: 10, brk: 90, wt: 15 }],
+  head: [{ sens: 8, wt: 6 }, { sens: 12, wt: 8 }, { sens: 8, wt: 10 }, { sens: 10, wt: 7 }, { sens: 7, wt: 10 }, { sens: 10, wt: 14 }],
+  body: [{ need: 100, def: 0, wt: 20 }, { need: 100, def: 4, wt: 26 }, { need: 110, def: 8, wt: 36 }, { need: 90, def: 2, wt: 24 }, { need: 105, def: 5, wt: 32 }, { need: 100, def: 8, wt: 40 }],
+  legs: [{ spd: 100, eva: 10, load: 60 }, { spd: 96, eva: 6, load: 105 }, { spd: 100, eva: 8, load: 88 }, { spd: 106, eva: 14, load: 74 }, { spd: 104, eva: 12, load: 84 }, { spd: 104, eva: 10, load: 105 }],
+};
+for (const id in PARTS) { const p = PARTS[id]; Object.assign(p, SPEC[p.slot][p.series], { id, hp: hpOf(p.slot, p.series) }); }
+
+// ステータスの決まり。mul=割合で伸びる add=そのまま足す。tune=チューニング1回の伸び。title と col は、3回伸ばしたときの呼び名と色
+const STAT = {
+  power: { name: '威力', mul: 1, tune: .05, title: '剛力', col: '#e2402a' },
+  wait: { name: '次まで', mul: 1, tune: -.035, less: 1, title: '早業', col: '#f2b01e' },
+  aim: { name: '狙い', tune: 4, max: 100, unit: '%', title: '必中', col: '#2f8fe0' },
+  hit: { name: '命中', tune: 4, max: 110, unit: '%', title: '百発', col: '#38b6c8' },
+  crit: { name: '会心', tune: 6, max: 70, unit: '%', title: '一撃', col: '#8a3fd1' },
+  brk: { name: '破壊力', tune: 12, unit: '%', title: '解体', col: '#8c5a2b' },
+  eff: { name: '効果', mul: 1, tune: .06, title: '冴えた', col: '#8a3fd1' },
+  cool: { name: '再使用', mul: 1, tune: -.05, less: 1, unit: '秒', title: '早口', col: '#f2b01e' },
+  sens: { name: '索敵', tune: 2, max: 30, title: '千里眼', col: '#2f8fe0' },
+  sp: { name: '必殺', mul: 1, tune: .06, title: '豪快', col: '#e2402a' },
+  need: { name: '必要ゲージ', tune: -4, min: 50, less: 1, title: '気合', col: '#f2b01e' },
+  def: { name: '防御', tune: 2.5, max: 45, unit: '%', title: '鉄壁', col: '#5d6f86' },
+  spd: { name: '速さ', tune: 2.5, unit: '%', title: '俊足', col: '#f2b01e' },
+  eva: { name: '回避', tune: 2.5, max: 45, unit: '%', title: '身軽', col: '#38b6c8' },
+  load: { name: '積載', mul: 1, tune: .08, title: '力持ち', col: '#e2402a' },
+  hp: { name: '耐久', mul: 1, tune: .06, title: '頑丈', col: '#3f9e58' },
+  wt: { name: '重さ', mul: 1, tune: -.08, less: 1, title: '軽量', col: '#d9dfe4' },
+};
+const SLOT_STATS = {
+  armR: ['power', 'wait', 'aim', 'hit', 'crit', 'brk', 'hp', 'wt'], armL: ['power', 'wait', 'aim', 'hit', 'crit', 'brk', 'hp', 'wt'],
+  head: ['eff', 'cool', 'sens', 'hp', 'wt'], body: ['sp', 'need', 'def', 'hp', 'wt'], legs: ['spd', 'eva', 'load', 'hp'],
+};
+// クセ。落ちた時点で1つ付く。mul の項目は割合、add の項目は足す数
+const ARM = ['armR', 'armL'];
+const QUIRKS = {
+  plain: { name: 'すなお', at: SLOTS, m: {} },
+  tough: { name: 'がんこ', at: SLOTS, m: { hp: .15, wt: .15 }, legs: { hp: .15, eva: -3 } },
+  light: { name: 'みがる', at: [...ARM, 'head', 'body'], m: { wt: -.25, hp: -.08 } },
+  hasty: { name: 'せっかち', at: SLOTS, m: { wait: -.08, power: -.05 }, head: { cool: -.12, eff: -.06 }, body: { need: -10, sp: -.06 }, legs: { spd: 4, load: -.1 } },
+  strong: { name: 'ちからもち', at: [...ARM, 'body', 'legs'], m: { power: .08, wt: .15 }, body: { sp: .12, need: 5 }, legs: { load: .15, spd: -2 } },
+  neat: { name: 'きちょうめん', at: ARM, m: { aim: 8, power: -.03 } },
+  sharp: { name: 'めざとい', at: [...ARM, 'head'], m: { hit: 7, hp: -.1 }, head: { sens: 4, hp: -.1 } },
+  moody: { name: 'むらっけ', at: ARM, m: { crit: 14, hit: -4 } },
+  wild: { name: 'こわしや', at: ARM, m: { brk: 20, power: -.03 } },
+  smart: { name: 'ものしり', at: ['head'], m: { eff: .12, cool: .08 } },
+  careful: { name: 'ようじん', at: ['body', 'legs'], m: { def: 4, sp: -.06 }, legs: { eva: 4, hp: -.1 } },
+};
 
 const RULE = {
-  acc: 0.92, accNoHead: 0.75, evade: 0.10, legBroken: 0.6,
+  noHead: 9, legBroken: 0.6,            // あたまが壊れると、索敵がなくなり、さらに命中がこれだけ下がる
+  critMul: 1.75, overStep: 0.012, overMin: 0.6, spareStep: 0.003, spareMax: 0.08, // 会心の倍率、積みすぎ1につき遅くなる割合とその下限、余裕1につき速くなる割合とその上限
   guardWait: 1.6, guardCut: 0.3,
   spHit: 10, spHurt: 7, spMax: 100,
   struggle: 12, struggleWait: 2.4, startGauge: 0.5,
@@ -75,7 +126,7 @@ const SET_TEXT = {
 };
 // 3凸で付く特性（部位ごとに共通）
 const TRAIT_AT = 3;
-const TRAIT_TEXT = { head: 'スキル再使用−3秒', armR: '狙い＋10%', armL: '当てると必殺＋5', body: '必殺が85%で使える', legs: '回避＋5%' };
+const TRAIT_TEXT = { head: 'スキル再使用−3秒', armR: '狙い＋10%', armL: '当てると必殺＋5', body: '必要ゲージ−15%', legs: '回避＋5%' };
 const BOSS_BASE = { interval: 2.8, intervalNoLegs: 3.6, bigEvery: 4, bigCharge: 4.0, bigMul: 2.5, bigMulNoHead: 2.0, armCut: { armR: 0.2, armL: 0.2 } };
 // ステージ。番号は 1 から。落ちるパーツのシリーズ番号はステージ番号と同じ
 const STAGES = {
@@ -86,24 +137,24 @@ const STAGES = {
   },
   2: {
     name: 'さびた港', land: '水辺', screws: 64, waves: [2, 2, 2],
-    boss: { ...BOSS_BASE, name: 'グランクレーン', armor: 'バリア', type: '格闘', core: 1200, part: 240, atk: 36, interval: 3.6, intervalNoLegs: 4.6, bigCharge: 4.4, armCut: { armR: 0.35, armL: 0.1 }, big: '鉄球落とし' },
+    boss: { ...BOSS_BASE, name: 'グランクレーン', armor: 'バリア', type: '格闘', core: 1300, part: 250, atk: 38, interval: 3.6, intervalNoLegs: 4.6, bigCharge: 4.4, armCut: { armR: 0.35, armL: 0.1 }, big: '鉄球落とし' },
     mob: { name: 'ブイブイ', armor: 'バリア', type: '射撃', hp: 95, atk: 12, interval: 3.6 },
   },
   3: {
     name: 'まよいの森', land: '悪路', screws: 102, waves: [2, 2, 2],
-    boss: { ...BOSS_BASE, name: 'ザクリーパー', armor: '軽装', type: '格闘', core: 1750, part: 330, atk: 30, interval: 2.0, intervalNoLegs: 3.2, bigEvery: 5, big: '乱れ切り' },
+    boss: { ...BOSS_BASE, name: 'ザクリーパー', armor: '軽装', type: '格闘', core: 1850, part: 340, atk: 31, interval: 2.0, intervalNoLegs: 3.2, bigEvery: 5, big: '乱れ切り' },
     mob: { name: 'キリカブン', armor: '軽装', type: '格闘', hp: 120, atk: 10, interval: 3.0 },
   },
   4: {
     name: '雷鳴ダム', land: '水辺', screws: 164, waves: [2, 2, 2],
     // stall: 3回に1回、こちらのゲージをおくらせる（あたまを壊すと止まる）
-    boss: { ...BOSS_BASE, name: 'ボルトダイナモ', armor: 'バリア', type: 'ビーム', core: 3500, part: 560, atk: 78, interval: 3.0, intervalNoLegs: 3.8, stall: 1.5, big: '大放電' },
+    boss: { ...BOSS_BASE, name: 'ボルトダイナモ', armor: 'バリア', type: 'ビーム', core: 3600, part: 570, atk: 80, interval: 3.0, intervalNoLegs: 3.8, stall: 1.5, big: '大放電' },
     mob: { name: 'デンチュン', armor: 'バリア', type: 'ビーム', hp: 215, atk: 26, interval: 3.4 },
   },
   5: {
     name: '天空ロケット基地', land: '空中', screws: 262, waves: [2, 2, 2],
     // fire: 残りコア50%で点火し、攻撃の間隔がこの倍率になる
-    boss: { ...BOSS_BASE, name: 'スターブースター', armor: '重装', type: '射撃', core: 5000, part: 800, atk: 90, fire: 0.75, big: '流星落とし' },
+    boss: { ...BOSS_BASE, name: 'スターブースター', armor: '重装', type: '射撃', core: 5000, part: 800, atk: 86, fire: 0.75, big: '流星落とし' },
     mob: { name: 'サテライン', armor: '重装', type: '射撃', hp: 320, atk: 38, interval: 3.4 },
   },
 };

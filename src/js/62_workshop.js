@@ -1,0 +1,58 @@
+// 工房：重ねる（凸）・調整・整理（分解）・図鑑
+// パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
+function openPicker(title, cands, o) {
+  const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
+  modal(title, d => {
+    const info = el('p', 'msg'), quick = el('div', 'opts'), g = el('div', 'grid'), go = el('button', 'main'); go.id = 'pick-go';
+    const put = () => { const m = picked(); info.textContent = o.info(m); go.disabled = !m.length; go.textContent = arm ? '育てたパーツも消えます。もう一度押すと決定' : m.length ? o.act(m) : '使うパーツを選んでね'; go.classList.toggle('danger', arm); for (const b of g.children) b.setAttribute('aria-pressed', on.has(+b.dataset.u)); };
+    const flip = u => { arm = false; if (on.has(u)) on.delete(u); else if (!o.full || !o.full(picked())) on.add(u); }, set = list => { on.clear(); arm = false; for (const x of list) { if (o.full && o.full(picked())) break; on.add(x.u); } put(); SE.tap(); };
+    const a = button('だぶったクセだけ選ぶ', () => set(spare(cands, o.keep))), b = button('手つかずを全部選ぶ', () => set(cands.filter(isRaw))); a.id = 'pick-dup'; b.id = 'pick-raw'; quick.append(a, b);
+    for (const x of cands) { const c = el('button'), cv = el('canvas'), t = el('span'); c.dataset.u = x.u; t.append(el('b', '', o.names ? nameOf(x) : titleOf(x) ? STAT[titleOf(x)].title : QUIRKS[x.q].name), el('small', '', `${o.names || titleOf(x) ? QUIRKS[x.q].name + ' ' : ''}${isRaw(x) ? o.names ? '' : '手つかず' : `${x.t}凸 Lv${tuneLv(x)}`}`)); c.append(cv, t); partIcon(cv, x.p, 34, tintOf(x)); c.onclick = () => { SE.tap(); flip(x.u); put(); }; g.append(c); }
+    go.onclick = () => { const m = picked(); if (!m.length) return; if (!arm && m.some(x => !isRaw(x))) { arm = true; put(); return; } o.go(m); }; put(); d.append(info, quick, g); return go;
+  });
+}
+// 手つかずのうち、同じ名前で同じクセのものがほかに残る分
+function spare(cands, keep) { const have = new Set(S.items.filter(x => !cands.includes(x) || !isRaw(x)).concat(keep || []).map(x => x.p + x.q)); return cands.filter(x => { if (!isRaw(x)) return false; const k = x.p + x.q; if (have.has(k)) return true; have.add(k); return false; }); }
+const doneShop = anim => { $('modal').hidden = true; drawGarage(anim); guideGarage(); };
+function openFuse(it) {
+  const c = mateOf(S, it).sort((a, b) => grown(a) - grown(b) || (a.q < b.q ? -1 : 1));
+  openPicker(`${nameOf(it)}に重ねる`, c, {
+    keep: [it], full: m => fusePreview(it, m).t >= 5, act: m => `${m.length}個を使って重ねる`,
+    info: m => { const n = fusePreview(it, m); return `クセ「${QUIRKS[it.q].name}」の1個に重ねる。使ったパーツはなくなる。　${it.t}凸${n.t > it.t ? ` → ${n.t}凸` : ''}${n.t >= 5 ? '（最大）' : `（${n.t + 1}凸まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
+    go: m => { const a = it.t; fuse(S, it, m); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); },
+  });
+}
+function openTidy() {
+  const c = S.items.filter(x => PARTS[x.p].slot === gSlot && PARTS[x.p].series && !x.l && !wearing(S, x.u)).sort((a, b) => PARTS[a.p].series - PARTS[b.p].series || grown(a) - grown(b)), worth = m => m.reduce((a, x) => a + scrapOf(PARTS[x.p].series) * copiesOf(x), 0);
+  if (!c.length) { modal('整理', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
+  openPicker(`整理：${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
+}
+// 調整（チューニング）。戻せないので、変化を見せてから、もう一度押して決める
+function openTune(it) {
+  let arm = null, did = false; const p = PARTS[it.p];
+  const draw = () => modal(`調整：${nameOf(it)}`, d => {
+    const lv = tuneLv(it), mx = tuneMax(it), cost = costOf(it), poor = S.screws < cost, st = statsOf(it), g = el('div', 'tunes');
+    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${p.series && it.t < 5 ? '凸を上げると、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
+    for (const k of SLOT_STATS[p.slot]) {
+      const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
+      const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
+      b.append(el('b', '', statName(it, k)), el('em', '', ok ? `${statText(it, k, st[k])} → ${statText(it, k, t[k])}` : `${statText(it, k, st[k])}${lv < mx ? ' 最大' : ''}`), el('small', '', arm === k ? 'もう一度押すと決定' : n < TITLE_AT ? `「${STAT[k].title}」まで あと${TITLE_AT - n}` : titleOf(it) === k ? `「${STAT[k].title}」になった！` : `${n}回`), pip);
+      b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
+    }
+    d.append(g); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
+  });
+  draw();
+}
+// 図鑑：見つけたクセ
+const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * LAST_STAGE, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] && PARTS[id].series ? s.book[id].length : 0), 0);
+function openBook() {
+  modal(`図鑑　クセ ${bookNow(S)} / ${bookAll}`, d => {
+    for (let i = 1; i <= LAST_STAGE; i++) { d.append(el('h3', '', unlocked(S, i) ? `${STAGES[i].boss.name}のパーツ` : `ステージ${i}のボスのパーツ`));
+      for (const s of SLOTS) { const id = s + '_0' + i, b = S.book[id] || [], r = el('div', 'bk'); r.append(el('b', '', b.length ? PARTS[id].name : '？？？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r); } }
+  });
+}
+// 古いセーブを今の形に直したあとの、1回だけのお知らせ
+function openNews() {
+  const back = S.refund; delete S.refund; save();
+  modal('ガレージが新しくなりました', d => { for (const t of ['同じパーツを何個でも持てるようになり、1個ずつ「クセ」が付きました。', '凸を上げていたパーツは、そのまま1個として残っています。重ねる前のパーツは、クセちがいの1個ずつになりました。', `チューニングは、パーツごとに伸ばす項目を選ぶ形になりました。${back ? `これまで使ったネジ ${back}個は、すべてお返ししました。` : ''}`, 'パーツに「重さ」ができました。きゃくぶの「積載」をこえると遅くなり、余裕があると少し速くなります。']) d.append(el('p', '', t)); });
+}

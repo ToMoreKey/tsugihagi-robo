@@ -11,8 +11,8 @@ const GUIDE = {
   guard: { text: '大技が来る！ いま「ガード」！', allow: ['guard'], hl: ['#a-guard'] },
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
   equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
-  again: { text: '同じパーツを重ねると「凸」が上がって強くなる。\n何度も倒して、集めよう！', hl: ['#go'] },
-  tune: { text: 'ネジがたまった！\n「チューニング」で、ロボ全体が強くなる', hl: ['#tune'] },
+  again: { text: '落ちるパーツは、1個ずつ「クセ」がちがう。\n重ねて「凸」を上げるか、別々に育てるかは自由！', hl: ['#go'] },
+  tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
@@ -35,8 +35,8 @@ function guideBattle(cmd) { gNow = cmd ? guidePick() : null; if (!gNow) { if (!$
 function guideAct(a) { if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
 function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
 // ガレージで出す案内
-function newPart() { return Object.keys(S.parts).find(id => PARTS[id].series > 0 && S.equip[PARTS[id].slot] !== id); }
+function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
 function guideGarage() {
-  guideHide(); const got = Object.keys(S.parts).some(id => PARTS[id].series > 0);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= tuneCost(S.lv)) guideShow('tune');
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
 }

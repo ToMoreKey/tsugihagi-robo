@@ -16,8 +16,17 @@ function artFrame(a, t, w) {
   if (mode === 'r') return Math.floor(Math.abs(Math.sin(Math.floor(t * 14) * 12.9898) * 43758.5) % 1 * n);
   return Math.floor(u * n);
 }
-function drawArt(c, id, t = 0, w = 0) {
-  const im = IMG[id]; if (!im) return false; const a = ART[id], f = artFrame(a, t, w);
+// 育てたパーツの塗り替え。陰影を残して色を変え、白で縁どった斜めの帯を入れた絵を作り、使い回す
+const TINTED = new Map();
+function tinted(id, col) {
+  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const im = IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = .62; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  const a = ART[id], fw = im.width / ((a[5] || 1) + (a[8] || 0)), h = im.height, bw = Math.min(fw, h) * .13; g.globalCompositeOperation = 'source-atop'; g.lineCap = 'butt';
+  for (let x = 0; x < im.width - 1; x += fw) { g.save(); g.beginPath(); g.rect(x, 0, fw, h); g.clip(); for (const [w, c, al] of [[bw * 1.9, '#fff', .8], [bw, col, .9]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x + fw * .5 - h * .28, h * 1.05); g.lineTo(x + fw * .5 + h * .28, -h * .05); g.stroke(); } g.restore(); }
+  if (TINTED.size > 30) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
+}
+function drawArt(c, id, t = 0, w = 0, col = null) {
+  let im = IMG[id]; if (!im) return false; if (col) im = tinted(id, col); const a = ART[id], f = artFrame(a, t, w);
   if (f < 0) c.drawImage(im, a[1], a[2], a[3], a[4]); else { const fw = im.width / (a[5] + a[8]); c.drawImage(im, f * fw, 0, fw, im.height, a[1], a[2], a[3], a[4]); }
   return true;
 }
