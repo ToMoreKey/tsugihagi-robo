@@ -32,8 +32,8 @@ function openGarage(slot, from) {
   ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
 }
 function drawGarage(anim) {
-  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = slim ? 270 : 316, back = $('gback');
-  bot = { c: fitCanvas($('gcv'), w, 290), w, h: 290, x: w / 2 + (slim ? 8 : 10), y: 272, s: slim ? 1.42 : 1.55, max: slim ? 188 : 172, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
+  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(330, H - 456)) : 290, back = $('gback');
+  $('garage').style.setProperty('--bh', bh + 'px'); bot = { c: fitCanvas($('gcv'), w, bh), w, h: bh, x: tall ? 156 : w / 2 + (slim ? 8 : 10), y: bh - (tall ? 26 : 18), s: tall ? Math.min(1.6, (bh - 58) / 158) : slim ? 1.42 : 1.55, max: tall || slim ? 188 : 172, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
@@ -48,7 +48,7 @@ function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
   for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
-  const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 60);
+  const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - Math.min(60, Math.max(4, (list.clientHeight - 100) / 2)));
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u; if (isGuest(PARTS[x.p].series)) b.classList.add('guest');
@@ -107,15 +107,15 @@ function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
   const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh], slim = W < 840; show('stage'); drawChapters();
   $('again').hidden = $('hard').hidden = !more; $('again').textContent = stCh < CHAPTERS.length - 1 ? slim ? 'お話' : `${stCh}章のお話` : slim ? 'お話' : 'エンディング'; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard);
-  const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5; list.innerHTML = '';
+  const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5, ch2 = tall ? H - 210 : 234, pw = (W - 24) * (tall ? .46 : .3); list.innerHTML = '';
   for (let st = ch.from; st <= ch.to; st++) {
     const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock') + (n ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.st = st;
-    b.append(cv, el('b', '', `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
+    b.append(cv, el('b', '', tall ? `${st}` : `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
-  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, 234, st, .8);
-  port = { c: fitCanvas(cv, cw * .3, 234), w: cw * .3, h: 234, x: cw * .15 + (S.sets.some(e => e) ? 18 : 0), y: 222, s: slim ? 1.14 : 1.27, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
+  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch2, st, .8);
+  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
-  inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
+  inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
   inf.append(fitRows(d)); if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
@@ -132,7 +132,7 @@ function fitRows(d) {
 // 章のタブ。クリアした章と、いまの章だけ出る
 function drawChapters() {
   const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
-  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isSp(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
+  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) || (tall && last < 3) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isSp(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
@@ -144,6 +144,5 @@ function bindUI() {
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
   $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { audioOn(); SE.tap(); openPause(); };
-  $('rot').onclick = () => { forceRotate = true; layout(); };
   addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle' && $('modal').hidden) { e.preventDefault(); $('a-' + a).click(); } });
 }

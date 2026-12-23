@@ -1,5 +1,5 @@
 // 攻撃の動きと演出。戦闘の結果（40_battle.js）が決まったあとに、見せ方だけを作る
-//   act:{ kind, slot, t, hit（当たる時刻）, dur, dist（相手までの距離。ロボの座標） }
+//   act:{ kind, slot, t, hit（当たる時刻）, dur, dist（相手までの距離。ロボの座標）, up（縦画面で、相手の段まで上がる高さ） }
 const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), seg = (t, a, b) => ease((t - a) / (b - a));
 const KIND = { armR_02: 'swing', armR_03: 'saw', armR_01: 'drill', armL_01: 'swing', armR_04: 'bolt', armL_04: 'orb', armL_05: 'laser', armR_05: 'rocket', armL_00: 'shot', armL_02: 'shot', armL_03: 'shot', head_00: 'headbutt', head_05: 'missile', body_00: 'tackle', body_01: 'charge', body_02: 'ball', body_03: 'flurry', body_04: 'thunder', armR_06: 'homing', armL_06: 'shot', body_06: 'laser',
   armR_07: 'punch', armL_07: 'shot', body_07: 'charge', armR_08: 'saw', armL_08: 'shot', body_08: 'tackle', armR_09: 'drill', armL_09: 'orb', body_09: 'flurry', armR_010: 'orb', armL_010: 'laser', body_010: 'thunder', armR_011: 'swing', armL_011: 'rocket', body_011: 'charge', armR_012: 'swing', armL_012: 'shot', body_012: 'missile', head_012: 'missile',
@@ -14,14 +14,16 @@ const kindOf = (slot, series) => KIND[slot + '_0' + series] || (slot === 'armR' 
 const HIT_AT = { punch: .5, swing: .52, drill: .5, saw: .48, headbutt: .5, tackle: .48, charge: .5, ball: .5, flurry: .46, bolt: .32, orb: .62, laser: .38, rocket: .72, shot: .46, missile: .8, thunder: .34, cast: .16, hop: .56, homing: .3 };
 const MELEE = ['punch', 'swing', 'drill', 'saw', 'headbutt', 'tackle', 'charge', 'flurry', 'hop'], WIND = .11, STRIKE = .13, FIRE = .34; // かまえ・打つ動きの秒数、発射の時刻（当たるまでの割合）
 const stayOf = kind => kind === 'flurry' ? .34 : kind === 'drill' || kind === 'saw' ? .2 : .1;
-function makeAct(kind, slot, dist) { const hit = HIT_AT[kind]; return { kind, slot, dist, t: 0, hit, dur: hit + (MELEE.includes(kind) ? stayOf(kind) + .36 : .22) }; }
+function makeAct(kind, slot, dist, up = 0) { const hit = HIT_AT[kind]; return { kind, slot, dist, up, t: 0, hit, dur: hit + (MELEE.includes(kind) ? stayOf(kind) + .36 : .22) }; }
 // 攻撃の途中の姿勢
 function poseOf(a) {
   if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s };
   if (MELEE.includes(kind)) {
     const r = h - STRIKE, e = h + stayOf(kind), far = Math.min(1, Math.max(0, (t - WIND) / (r - WIND))), out = seg(t, e, d), bk = Math.min(1, Math.max(0, (t - e) / (d - e))), crouch = seg(t, 0, WIND) * (1 - seg(t, WIND, WIND + .07));
     const run = far > 0 && far < 1, wind = seg(t, WIND, r) * (1 - seg(t, r, h)), go = seg(t, r, h) * (1 - out);
-    p.x = (far * far * (1.6 - .6 * far)) * (1 - out) * a.dist - crouch * 14 + go * 8; p.y = crouch * 5 - Math.sin(bk * 3.14) * 40 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
+    const way = far * far * (1.6 - .6 * far) * (1 - out);
+    if (a.up) { p.gy = -way * a.up; p.gs = Math.max(0, Math.abs(way * 2 - 1) * 3 - 2); }   // 段を移る間は、足元の影を消す
+    p.x = way * a.dist - crouch * 14 + go * 8; p.y = -way * a.up + crouch * 5 - Math.sin(bk * 3.14) * 40 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
     p.lean = (run ? .2 : 0) - crouch * .14 + go * .1 - Math.sin(bk * 3.14) * .2; if (run) p.run = t * 2.2;
     if (kind === 'punch') { p.rot[s] = .22 + wind * 1.1 - go * .42; p.push[s] = go * 18 - wind * 11; }
     if (kind === 'swing') p.rot[s] = .22 - wind * 2.4 + go * .75;
@@ -59,6 +61,7 @@ const FX = {
 const torpedo = c => { pg(c, [[-22, -5], [-38 - Math.random() * 12, 0], [-22, 5]], '#ffb347', null); rr(c, -22, -8, 32, 16, 6, '#f2c62e', INK, 2.5); pg(c, [[10, -8], [24, 0], [10, 8]], '#d6433c', INK, 2.5); cc(c, 5, -2, 2, INK, null); };
 // 攻撃の演出。from=発射口 to=当たる場所（画面の座標） dir=向き
 //   miss=よけられた弾は、相手を通りこして飛んでいく
+const skyOf = y => tall && y > BAND.y ? BAND.y - 10 : -20;   // 上から落ちてくるものの始まり。縦画面では、その段の上端
 function attackFx(a, series, from, tos, dir, miss = false) {
   const [x0, y0] = from, h = a.hit, at = h * FIRE, over = miss && tos[0] ? 1 + 330 / Math.max(80, Math.abs(tos[0][0] - x0)) : 1; if (miss) tos = tos.map(([x, y]) => [x0 + (x - x0) * over, y0 + (y - y0) * over - 70]);
   const [x1, y1] = tos[0] || [x0 + dir * 300, y0], tail = (c, l, w, col) => { const g = c.createLinearGradient(-l, 0, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, col); c.fillStyle = g; c.beginPath(); c.moveTo(-l, 0); c.lineTo(0, -w); c.lineTo(0, w); c.fill(); };
@@ -73,8 +76,8 @@ function attackFx(a, series, from, tos, dir, miss = false) {
   if (a.kind === 'orb') { FX.add(at, (c, k) => glow(c, x0, y0, 14 + 34 * k, '89,224,255', .9)); FX.fly(x0, y0, x1, y1, (h - at) * over, at, 22, (c, k) => { c.scale(1.2, 1.2); tail(c, 70, 9, (BEAM_COL[series] || '#59e0ff') + '99'); glow(c, 0, 0, 40, series === 19 ? '255,190,70' : series === 10 ? '124,240,192' : '89,224,255', .9); cc(c, 0, 0, 11 + Math.sin(k * 40) * 2, '#f4fdff', BEAM_COL[series] || '#59e0ff', 4); }); }
   if (a.kind === 'laser') { FX.add(h * .7, (c, k) => { glow(c, x0, y0, 10 + 34 * k, '255,240,220', .9 * k); c.strokeStyle = BEAM_COL[series] || '#ff5f94'; c.lineWidth = 3; c.globalAlpha = k; c.beginPath(); c.arc(x0, y0, 44 * (1 - k) + 4, 0, 7); c.stroke(); }); FX.add(.3, (c, k) => { const w = Math.sin(Math.min(1, k * 1.4) * 3.14); c.lineCap = 'round'; for (const [col, l] of BEAM_COL[series] ? [[BEAM_COL[series] + '66', 42], [BEAM_COL[series], 23], ['#fff', 9]] : [['rgba(255,95,148,.35)', 30], ['#ff5f94', 15], ['#fff', 6]]) { c.strokeStyle = col; c.lineWidth = Math.max(.5, l * w); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + dir * 26, y1); c.stroke(); } c.lineCap = 'butt'; }, h * .7); }
   if (a.kind === 'missile') tos.forEach(([x, y], i) => FX.fly(x0 - dir * 20 + (i % 3) * 9, y0 - 40, x, y, h * .8, h * .2 * (i / tos.length), 130 + i % 3 * 26, (c, k) => { pg(c, [[-12, -4], [-26, 0], [-12, 4]], '#ffb347', null); rr(c, -12, -5, 20, 10, 4, '#e0484f', INK, 2); if (Math.random() < .3) FX.smoke(x0 + (x - x0) * k, y0 - 40 + (y - y0 + 40) * k - Math.sin(k * 3.14) * 130, 1, '235,235,240', 6); }));
-  if (a.kind === 'ball') FX.add(h + .2, (c, k) => { const q = Math.min(1, k * (h + .2) / h), y = -70 + (y1 + 60) * q * q; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([8, 5]); c.beginPath(); c.moveTo(x1, -40); c.lineTo(x1, y - 40); c.stroke(); c.setLineDash([]); cc(c, x1, y, 44, '#4a515b', INK, 5); cc(c, x1 - 14, y - 15, 11, 'rgba(255,255,255,.35)', null); });
-  if (a.kind === 'thunder') { FX.add(h, (c, k) => glow(c, x0 - dir * 40, y0, 60 + 60 * k, '89,224,255', .8)); tos.forEach(([x, y], i) => FX.add(.26, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w] of [['rgba(89,224,255,.45)', 13], ['#bff4ff', 5]]) FX.zig(c, x + (i - 2) * 16, -20, x, y, 30, col, w); }, h * .8 + i * .025)); FX.add(.12, (c, k) => { if (!CALM) { c.fillStyle = `rgba(220,245,255,${.35 * (1 - k)})`; c.fillRect(-20, -20, W + 40, H + 40); } }, h * .8); }
+  if (a.kind === 'ball') FX.add(h + .2, (c, k) => { const q = Math.min(1, k * (h + .2) / h), top = skyOf(y1), y = top - 50 + (y1 - top + 40) * q * q; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([8, 5]); c.beginPath(); c.moveTo(x1, top - 20); c.lineTo(x1, y - 40); c.stroke(); c.setLineDash([]); cc(c, x1, y, 44, '#4a515b', INK, 5); cc(c, x1 - 14, y - 15, 11, 'rgba(255,255,255,.35)', null); });
+  if (a.kind === 'thunder') { FX.add(h, (c, k) => glow(c, x0 - dir * 40, y0, 60 + 60 * k, '89,224,255', .8)); tos.forEach(([x, y], i) => FX.add(.26, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w] of [['rgba(89,224,255,.45)', 13], ['#bff4ff', 5]]) FX.zig(c, x + (i - 2) * 16, skyOf(y), x, y, 30, col, w); }, h * .8 + i * .025)); FX.add(.12, (c, k) => { if (!CALM) { c.fillStyle = `rgba(220,245,255,${.35 * (1 - k)})`; c.fillRect(-20, -20, W + 40, H + 40); } }, h * .8); }
 }
 // ステージごとの、ただよう小物。位置は時刻だけで決める
 function ambient(c, st, t, front) {

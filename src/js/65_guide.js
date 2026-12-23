@@ -20,7 +20,7 @@ const GUIDE = {
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
 function guideHide() { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; }
-function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
+function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; $('guide').classList.toggle('boss', !!B && B.isBoss); $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
 // 戦闘で時間が止まったときに、出す案内を決める
 function guidePick() {
   if (S.opt.auto) return null; const f = B.foes[0], sp = B.speed();

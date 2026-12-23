@@ -48,7 +48,7 @@ def pwa(site, variant):
     name = 'ツギハギロボ！' + ('（TEST）' if dev else '')
     icon = lambda s, p='any': {'src': f'assets/icons/icon-{s}{"-mask" if p == "maskable" else ""}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p}
     # id は書かない。書くとサイトの先頭からの場所になり、ほかのアプリと同じものと見なされる（省くと start_url になる）
-    man = {'name': name, 'short_name': 'TESTロボ' if dev else 'ツギハギロボ', 'lang': 'ja', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'landscape',
+    man = {'name': name, 'short_name': 'TESTロボ' if dev else 'ツギハギロボ', 'lang': 'ja', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'any',
            'background_color': '#16212b', 'theme_color': '#16212b', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
     (site / 'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False), encoding='utf-8', newline='\n')
     html = (site / 'index.html').read_text(encoding='utf-8')

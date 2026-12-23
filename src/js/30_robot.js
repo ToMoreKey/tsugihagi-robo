@@ -125,7 +125,7 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   const t = st.t || 0, ps = st.pose || {}, w = st.walk || ps.run || 0, g = st.gone || {}, rot = ps.rot || {}, push = ps.push || {};
   const br = Math.sin(t * 2.4), bob = w ? Math.abs(Math.sin(w * 7)) * 3.4 : br * 1.4, lag = w ? Math.abs(Math.sin(w * 7 - .7)) * 3.4 : Math.sin(t * 2.4 - .6) * 1.7;
   c.save(); c.translate(x, y); c.scale(flip ? -scale : scale, scale);
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2 + (ps.x || 0), 0, 52 * (1 + (ps.y || 0) / 260), 8, 0, 0, 7); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); const gy = ps.gy || 0; c.ellipse(2 + (ps.x || 0), gy, Math.max(0, 52 * (1 + ((ps.y || 0) - gy) / 260) * (ps.gs ?? 1)), 8, 0, 0, 7); c.fill();
   c.translate((ps.x || 0) - (st.recoil || 0) * 12, -GROUND + (ps.y || 0)); c.translate(0, GROUND); c.rotate((ps.lean || 0) + (w ? .035 : 0) - (st.recoil || 0) * .09 + (st.tired ? .05 + Math.sin(t * 5) * .012 : 0)); c.translate(0, -GROUND);
   if (ps.shake) c.translate(Math.sin(t * 90) * ps.shake, Math.cos(t * 77) * ps.shake * .6);
   const J = jointsOf(ser);
@@ -150,7 +150,7 @@ function drawMob(c, x, y, k, st = {}, kind = 1) {
   if (IMG['mob_' + kind]) {
     // 歩くとき・攻撃のときに、のび縮みしながら跳ねる
     const t = st.t || 0, ps = st.pose || {}, fly = kind === 2 || kind === 4 || kind === 5 || kind === 9 || kind === 10 || kind === 19, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
-    c.save(); c.translate(x, y); c.scale(-k, k); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(ps.x || 0, 0, 28 - hop * .6, 6, 0, 0, 7); c.fill();
+    c.save(); c.translate(x, y); c.scale(-k, k); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(ps.x || 0, ps.gy || 0, (28 - hop * .6) * (ps.gs ?? 1), 6, 0, 0, 7); c.fill();
     c.translate((ps.x || 0) - (st.recoil || 0) * 12, (ps.y || 0) - hop + (fly ? Math.sin(t * 3) * 4 - 4 : 0)); c.rotate((ps.lean || 0) + Math.sin(t * 2) * .05 - (st.recoil || 0) * .2); c.scale(1 - sq, 1 + sq); drawArt(c, 'mob_' + kind, t);
     if (st.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawArt(c, 'mob_' + kind, t); }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 1, -66, 20, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 13 || kind === 19) glow(c, 0, kind === 13 ? -52 : -32, 34, '255,170,70', .4 + .2 * Math.sin(t * 7)); if (kind === 5) glow(c, 0, -64, 16, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, -10, -28, 24, '89,224,255', .6);

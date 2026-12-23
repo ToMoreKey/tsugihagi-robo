@@ -95,7 +95,7 @@ with sync_playwright() as pw:
         """つぶれ・はみ出し・重なりがないか"""
         for w, h in SIZES:
             p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(110); shot(f'{root}_{w}x{h}')
-            bad = p.evaluate('''([root,sel])=>{const g=document.getElementById(root).getBoundingClientRect(),list=document.getElementById('plist'),bay=0;return [...document.querySelectorAll(sel)].filter(e=>{if(!e.offsetParent||e.closest('svg')||e.tagName==='CANVAS')return false;const r=e.getBoundingClientRect(),inList=(list.contains(e)&&e!==list)||(e.closest('.mbody')&&!e.matches('.mbody')),roll=e===list;return (!inList&&r.bottom>g.bottom+1)||r.right>g.right+1||e.scrollWidth>e.clientWidth+1||(!inList&&!roll&&!e.matches('#stlist button,.back')&&e.scrollHeight>e.clientHeight+2)||(e.tagName==='BUTTON'&&r.width<30)}).map(e=>e.id||e.textContent)}''', [root, sel])
+            bad = p.evaluate('''([root,sel])=>{const g=document.getElementById(root).getBoundingClientRect(),list=document.getElementById('plist'),bay=0;return [...document.querySelectorAll(sel)].filter(e=>{if(!e.offsetParent||e.closest('svg')||e.tagName==='CANVAS')return false;const r=e.getBoundingClientRect(),inList=(list.contains(e)&&e!==list)||(e.closest('.mbody')&&!e.matches('.mbody')),roll=e===list;return (!inList&&r.bottom>g.bottom+1)||r.right>g.right+1||e.scrollWidth>e.clientWidth+1||(!inList&&!roll&&!e.matches('#stlist button,#splist button,.back')&&e.scrollHeight>e.clientHeight+2)||(e.tagName==='BUTTON'&&r.width<30)}).map(e=>e.id||e.textContent)}''', [root, sel])
             assert not bad, (root, w, h, bad)
         p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(150)
 
@@ -263,5 +263,14 @@ with sync_playwright() as pw:
     put({**robo(29, cleared=8), 'kills': {'c29': 3}}); shot('collab_home'); menu('save'); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); s = get(); assert s['kills']['c29'] == 3 and any(x['p'] == 'armR_029' for x in s['items'])
     menu('book'); shot('collab_book')
     put(robo(0, 2)); slot(1); assert '★★' in p.inner_text('#detail'); p.tap('#gback')
-    p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); p.tap('#rot'); p.wait_for_timeout(300); shot('rot')
+    # 縦画面：どの画面もはみ出さず、続きから遊べる。横に持ち替えると、いつでも横画面になる
+    LAND = SIZES; SIZES = ((390, 600), (390, 664), (360, 640), (390, 844), (430, 932), (768, 1024)); view = lambda w, h: (p.set_viewport_size({'width': w, 'height': h}), p.wait_for_timeout(250)); isTall = lambda: p.evaluate("document.querySelector('#game').classList.contains('tall')")
+    view(390, 664); put(robo(0, 2)); assert isTall(); fits('home', '#home *'); view(390, 664); slot(2); fits('garage', '#garage>div,#slots *,#side,#side button,#gsets *,#mid,.set.top *,#plist'); view(390, 664); p.tap('#gback')
+    put({**strong2(trip=trip), 'sets': [None, {x: i + 1 for i, x in enumerate(SLOTS)}, None, None, None]}); p.tap('#go'); fits('stage', '#stage .bar>*,#chaps *,#stlist *,#card,#card *'); view(390, 664); p.tap('#back'); sp('collab', 25); spfit(); view(390, 664); p.tap('#sptabs [data-tab="rival"]'); spfit(); view(390, 664); p.tap('#rback')
+    p.tap('#totown'); p.tap('.close') if p.is_visible('.close') else 0; fits('town', '#town button,#town h2,#town p,#town b,#town small,#town span'); view(390, 664); p.tap('.lot[data-k=gate]'); fits('town', '#mbox,#mbox *'); view(390, 664); p.tap('.close'); p.tap('#fromtown')
+    for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); fits('menu', '#mtabs *,#mpane'); view(390, 664)
+    put({**strong2(), 'opt': {'auto': False, 'speed': 1}}); sp('collab', 28); p.tap('#spcard .main'); p.wait_for_selector('#stop:not([hidden])', timeout=20000); fits('battle', '#battle button,#mine,#mine *,#wave,#land,#stop span'); view(390, 664); hit = p.evaluate("[...document.querySelectorAll('.act')].map(b=>b.getBoundingClientRect()).every((a,i,l)=>l.every((b,j)=>i<=j||Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)>=(a.width+b.width)/2-1))"); assert hit, '縦の行動ボタンが重なっている'
+    p.tap('#a-armR'); p.wait_for_timeout(300); view(844, 390); assert not isTall() and p.is_visible('#battle'); p.wait_for_selector('#stop:not([hidden])', timeout=20000); view(390, 664); assert isTall(); p.tap('#a-armL'); shot('tall_battle')
+    for tab, n in (('rival', 22), ('collab', 26)): put(strong2(kills={'5': 1, f'{"s" if n < 24 else "c"}{n}': 9})); sp(tab, n); won(); fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); view(390, 664); p.locator('#resbox .btns button', has_text='ごほうび').tap(); fits('result', '#resbox,#resbox *'); view(390, 664); p.locator('.picks button').last.tap()
+    menu('set'); p.tap('#opt-turn'); assert not isTall() and get()['opt']['turn']; shot('rot'); p.tap('#opt-turn'); assert isTall() and not get()['opt']['turn']; SIZES = LAND
     assert not errs, errs; print('RESULT: OK'); b.close()
