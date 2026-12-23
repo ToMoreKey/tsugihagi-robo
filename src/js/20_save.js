@@ -32,7 +32,7 @@ function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduc
 function migrate(s) {
   if (s.v >= 3) return false;
   if (typeof s.kills === 'number') { const n = s.kills; s.kills = { 1: n }; s.picked = { 1: s.picked || 0 }; s.cleared = n > 0 ? 1 : 0; s.screws = (s.scrap || 0) * 15; delete s.scrap; } // v1：ステージ1だけの試作
-  // v2：同じパーツは1つにまとまり、チューニングはロボ全体だった。凸を上げた1個と、重ねる前の1個ずつに分け、使ったネジは全額もどす
+  // v2：同じパーツは1つにまとまり、チューニングはロボ全体だった。★を増やした1個と、重ねる前の1個ずつに分け、使ったネジは全額もどす
   let back = 0; for (let i = 0; i < (s.lv || 0); i++) back += Math.round(60 * 1.45 ** i);
   const old = s.parts || {}, eq = s.equip || {}; s.v = 3; s.screws = (s.screws || 0) + back; s.items = []; s.nid = 0; s.book = {}; s.kai = {}; s.equip = {}; s.refund = back;
   for (const slot of SLOTS) if (!old[slot + '_00']) old[slot + '_00'] = {};

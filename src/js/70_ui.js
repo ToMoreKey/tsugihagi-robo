@@ -299,7 +299,7 @@ function finish(win) {
     box.append(el('h2', '', partName(it) + ' を手に入れた！')); const row = el('div', 'got'), cv = el('canvas'); row.append(cv); partIcon(cv, id, 120);
     const inf = el('div'), slot = PARTS[id].slot, n = S.items.filter(x => x.p === id).length; if (it.k) row.classList.add('kai'); inf.append(el('p', 'big', `${SLOT_NAME[slot]}　＋ネジ${screws}　＋${matText(st, mats).replace('・', '・＋')}`)); inf.append(xpLine(xp));
     const qp = el('p', '', `クセ「${quirkName(it)}」 ${modText(it)}`); if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめてのパーツ！' : 'はじめてのクセ！')); if (alt) inf.append(quirkPick(it, alt)); else inf.append(qp);
-    if (n > 1) inf.append(el('p', '', `同じ名前は${n}個。重ねて凸にするか、別に育てるか選べる。`));
+    if (n > 1) inf.append(el('p', '', `同じ名前は${n}個。重ねて★を増やすか、別に育てるか選べる。`));
     inf.append(el('p', 'sub', `壊した部位：${broken.length ? broken.map(s => SLOT_NAME[s]).join('・') : 'なし（どうたいが落ちやすい）'}`));
     inf.append(el('p', 'sub', `${def.boss.name}を撃破 ${killsOf(S, key)}回。${picksOwed(S, key) ? '好きなパーツを1個選べる！' : `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回で、好きなパーツを1個選べる。`}`)); row.append(inf); box.append(row);
     if (first) box.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と、ガレージの「街」' : st === CHAPTER1 ? '、ハード、「はてなしの塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！` : 'さいごのボスを倒した！　4章のハードが開いた！')); setTimeout(SE.up, 250);

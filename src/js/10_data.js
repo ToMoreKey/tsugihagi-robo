@@ -1,12 +1,12 @@
 // 数値・定義データ（数値の正本）
 const SLOTS = ['head', 'armR', 'armL', 'body', 'legs'];
 const SLOT_NAME = { head: 'あたま', armR: 'みぎうで', armL: 'ひだりうで', body: 'どうたい', legs: 'きゃくぶ' };
-const TOTSU_UP = 0.06;                  // 1凸ごとの性能の伸び
-const TOTSU_COST = [1, 2, 3, 5, 10];    // 0→1凸, 1→2凸 … に必要な数
+const TOTSU_UP = 0.06;                  // ★1ごとの性能の伸び
+const TOTSU_COST = [1, 2, 3, 5, 10];    // ★0→★1, ★1→★2 … に必要な数
 const PICK_EVERY = 10;                  // 何回倒すごとに好きなパーツを選べるか
 const DIRECT_AFTER = 3;                 // 何回倒すとボス直行できるか
 const BREAK_WEIGHT = 3;                 // 壊した部位の選ばれやすさ
-const TUNE_BASE = 5;                    // チューニングの上限は、これ＋凸の数
+const TUNE_BASE = 5;                    // チューニングの上限は、これ＋★の数
 const tuneCost = lv => Math.round(20 * 1.35 ** lv);  // どのパーツも同じ
 const SCRAP = 12;                       // 分解1個でもらえるネジ
 const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と色が変わる
@@ -166,7 +166,7 @@ const SET_TEXT = {
   5: ['必殺ゲージ＋15%', '必殺の効果＋30%'],
   6: ['回避＋6%', 'よけると、次の攻撃が会心'],
 };
-// 3凸で付く特性（部位ごとに共通）
+// ★3で付く特性（部位ごとに共通）
 const TRAIT_AT = 3;
 const TRAIT_TEXT = { head: 'スキル再使用−3秒', armR: '狙い＋10%', armL: '当てると必殺＋5', body: '必要ゲージ−15%', legs: '回避＋5%' };
 const BOSS_BASE = { interval: 2.8, intervalNoLegs: 3.6, bigEvery: 4, bigCharge: 4.0, bigMul: 2.5, bigMulNoHead: 2.0, armCut: { armR: 0.2, armL: 0.2 } };

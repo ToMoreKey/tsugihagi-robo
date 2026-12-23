@@ -1,4 +1,4 @@
-// 工房：重ねる（凸）・調整・整理（分解）・図鑑
+// 工房：重ねる（★）・調整・整理（分解）・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
 function openPicker(title, cands, o) {
   const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
@@ -7,7 +7,7 @@ function openPicker(title, cands, o) {
     const put = () => { const m = picked(); info.textContent = o.info(m); go.disabled = !m.length; go.textContent = arm ? '改や育てたパーツも消えます。もう一度押すと決定' : m.length ? o.act(m) : '使うパーツを選んでね'; go.classList.toggle('danger', arm); for (const b of g.children) b.setAttribute('aria-pressed', on.has(+b.dataset.u)); };
     const flip = u => { arm = false; if (on.has(u)) on.delete(u); else if (!o.full || !o.full(picked())) on.add(u); }, set = list => { on.clear(); arm = false; for (const x of list) { if (o.full && o.full(picked())) break; on.add(x.u); } put(); SE.tap(); };
     const a = button('だぶったクセだけ選ぶ', () => set(spare(cands, o.keep))), b = button('手つかずを全部選ぶ', () => set(cands.filter(isRaw))); a.id = 'pick-dup'; b.id = 'pick-raw'; quick.append(a, b);
-    for (const x of cands) { const c = el('button'), cv = el('canvas'), t = el('span'); c.dataset.u = x.u; t.append(el('b', '', o.names ? nameOf(x) : titleOf(x) ? STAT[titleOf(x)].title : quirkName(x) + (x.k ? ' 改' : '')), el('small', '', `${o.names || titleOf(x) ? quirkName(x) + ' ' : ''}${isRaw(x) ? o.names ? '' : '手つかず' : `${x.t}凸 Lv${tuneLv(x)}`}`)); c.append(cv, t); partIcon(cv, x.p, 34, tintOf(x)); c.onclick = () => { SE.tap(); flip(x.u); put(); }; g.append(c); }
+    for (const x of cands) { const c = el('button'), cv = el('canvas'), t = el('span'); c.dataset.u = x.u; t.append(el('b', '', o.names ? nameOf(x) : titleOf(x) ? STAT[titleOf(x)].title : quirkName(x) + (x.k ? ' 改' : '')), el('small', '', `${o.names || titleOf(x) ? quirkName(x) + ' ' : ''}${isRaw(x) ? o.names ? '' : '手つかず' : `★${x.t} Lv${tuneLv(x)}`}`)); c.append(cv, t); partIcon(cv, x.p, 34, tintOf(x)); c.onclick = () => { SE.tap(); flip(x.u); put(); }; g.append(c); }
     go.onclick = () => { const m = picked(); if (!m.length) return; if (!arm && m.some(x => !isRaw(x))) { arm = true; put(); return; } o.go(m); }; put(); d.append(info, quick, g); return go;
   });
 }
@@ -18,7 +18,7 @@ function openFuse(it) {
   const c = mateOf(S, it).sort((a, b) => grown(a) - grown(b) || (a.q < b.q ? -1 : 1));
   openPicker(`${nameOf(it)}に重ねる`, c, {
     keep: [it], full: m => fusePreview(it, m).t >= 5, act: m => `${m.length}個を使って重ねる`,
-    info: m => { const n = fusePreview(it, m); return `クセ「${quirkName(it)}」の1個に重ねる。使ったパーツはなくなる。　${it.t}凸${n.t > it.t ? ` → ${n.t}凸` : ''}${n.t >= 5 ? '（最大）' : `（${n.t + 1}凸まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
+    info: m => { const n = fusePreview(it, m); return `クセ「${quirkName(it)}」の1個に重ねる。使ったパーツはなくなる。　★${it.t}${n.t > it.t ? ` → ★${n.t}` : ''}${n.t >= 5 ? '（最大）' : `（★${n.t + 1}まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
     go: m => { const a = it.t; fuse(S, it, m); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); },
   });
 }
@@ -32,7 +32,7 @@ function openTune(it) {
   let arm = null, did = false; const p = PARTS[it.p];
   const draw = () => modal(`調整：${nameOf(it)}`, d => {
     const lv = tuneLv(it), mx = tuneMax(it), cost = costOf(it), poor = S.screws < cost, st = statsOf(it), g = el('div', 'tunes');
-    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${p.series && it.t < 5 ? '凸を上げると、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
+    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${p.series && it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
     for (const k of SLOT_STATS[p.slot]) {
       const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
       const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
@@ -52,9 +52,9 @@ function openBook() {
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
-function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '凸・調整・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
+function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '★（重ねた段階）・調整・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
 // 古いセーブを今の形に直したあとの、1回だけのお知らせ
 function openNews() {
   const back = S.refund; delete S.refund; save();
-  modal('ガレージが新しくなりました', d => { for (const t of ['同じパーツを何個でも持てるようになり、1個ずつ「クセ」が付きました。', '凸を上げていたパーツは、そのまま1個として残っています。重ねる前のパーツは、クセちがいの1個ずつになりました。', `チューニングは、パーツごとに伸ばす項目を選ぶ形になりました。${back ? `これまで使ったネジ ${back}個は、すべてお返ししました。` : ''}`, 'パーツに「重さ」ができました。きゃくぶの「積載」をこえると遅くなり、余裕があると少し速くなります。']) d.append(el('p', '', t)); });
+  modal('ガレージが新しくなりました', d => { for (const t of ['同じパーツを何個でも持てるようになり、1個ずつ「クセ」が付きました。', '重ねて強くしていたパーツは、そのまま1個として残っています。重ねる前のパーツは、クセちがいの1個ずつになりました。', `チューニングは、パーツごとに伸ばす項目を選ぶ形になりました。${back ? `これまで使ったネジ ${back}個は、すべてお返ししました。` : ''}`, 'パーツに「重さ」ができました。きゃくぶの「積載」をこえると遅くなり、余裕があると少し速くなります。']) d.append(el('p', '', t)); });
 }

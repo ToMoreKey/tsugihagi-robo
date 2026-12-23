@@ -1,4 +1,5 @@
-// ガレージ（付け替え・凸・調整・出撃）。gSel は選んでいるパーツの番号
+// ガレージ（付け替え・★・調整・出撃）。gSel は選んでいるパーツの番号
+const withStars = (e, x) => { if (PARTS[x.p].series) e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける（初期装備は重ねられないので付けない）
 let gSlot = 'armR', gSel = 0;
 const worn = slot => itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
 const goldOf = its => Object.fromEntries(SLOTS.map(s => [s, its[s].t >= 5])), tintsOf = its => Object.fromEntries(SLOTS.map(s => [s, tintOf(its[s])]));
@@ -14,7 +15,7 @@ function drawGarage(anim) {
   bot = { c: fitCanvas($('gcv'), 230, 236), w: 230, h: 236, x: 112, y: 224, s: 1.36, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
-    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''); b.append(el('b', '', SLOT_NAME[s]), el('small', '', partName(it)), el('em', '', `${PARTS[it.p].series ? it.t + '凸 ' : ''}Lv${tuneLv(it)}`));
+    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''); b.append(el('b', '', SLOT_NAME[s]), el('small', '', partName(it)), withStars(el('em', '', `Lv${tuneLv(it)}`), it));
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
   drawList(); drawSet(its); drawDetail(); drawLoad(its);
@@ -32,7 +33,7 @@ function drawList() {
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u;
-  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), el('small', '', `${PARTS[x.p].series ? x.t + '凸 ' : ''}Lv${tuneLv(x)}`)); if (k) b.children[1].style.color = '#ffd34d';
+  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffd34d';
   if (on) b.append(el('u', 'tag on', '装備')); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
   if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 38 : 50, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
@@ -49,7 +50,7 @@ function drawLoad(its) {
 }
 function drawDetail() {
   const x = itemOf(S, gSel), p = PARTS[x.p], c = worn(gSlot), same = x.u === c.u, a = statsOf(c), b = statsOf(x), d = $('detail'), lv = tuneLv(x), mx = tuneMax(x), mates = mateOf(S, x); d.innerHTML = ''; d.scrollTop = 0;
-  d.append(el('h3', '', nameOf(x)), el('p', 'totsu', `${p.series ? `${x.t}凸${x.t < 5 ? `（あと${TOTSU_COST[x.t] - x.f}個）` : '「金ツギ」'}　` : ''}Lv${lv}/${mx}`), el('p', 'sub', `クセ「${quirkName(x)}」 ${modText(x)}`));
+  d.append(el('h3', '', nameOf(x)), el('p', 'totsu', `${p.series ? `${stars(x.t)}${x.t < 5 ? `（あと${TOTSU_COST[x.t] - x.f}個）` : '「金ツギ」'}　` : ''}Lv${lv}/${mx}`), el('p', 'sub', `クセ「${quirkName(x)}」 ${modText(x)}`));
   if (p.desc) d.append(el('p', 'sub', (p.act ? p.act + '：' : '') + p.desc)); const ft = featOf(x); if (ft) d.append(el('p', 'sub feat', `${ft.name}：${ft.text}`));
   const as = p.type && AFF[p.type]; if (as) d.append(el('p', 'sub hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`));
   if (p.armor) d.append(el('p', 'sub hi', `${p.armor}：${Object.keys(AFF).find(k => AFF[k][p.armor] < 1)}に強い／${Object.keys(AFF).find(k => AFF[k][p.armor] > 1)}に弱い`));
@@ -61,8 +62,8 @@ function drawDetail() {
     const i = el('i'), u = el('u'); u.style.width = Math.min(100, STAT[k].max ? vb / STAT[k].max * 100 : less ? Math.min(va, vb) / (vb || 1) * 82 : vb / top * 82) + '%'; i.append(u);
     t.append(el('span', '', statName(x, k)), i, el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', (cmp && va !== vb ? up ? '▲' : '▼' : '') + statText(x, k, b[k])));
   }
-  d.append(t); if (p.series) d.append(el('p', 'sub' + (x.t >= TRAIT_AT ? ' up' : ''), `3凸：${TRAIT_TEXT[p.slot]}`));
-  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').textContent = x.t >= 5 ? '5凸' : mates.length ? `重ねる ${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整 上限' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  d.append(t); if (p.series) d.append(el('p', 'sub' + (x.t >= TRAIT_AT ? ' up' : ''), `★3：${TRAIT_TEXT[p.slot]}`));
+  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる ${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整 上限' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
@@ -82,7 +83,7 @@ function openStages(sel) {
   const inf = el('div', 'inf'), fit = el('dl'), row = (a, b, v) => fit.append(el('dt', '', a), el('dd', v > 1 ? 'up' : v < 1 ? 'down' : '', b)), wd = v => v > 1 ? '有利' : v < 1 ? '不利' : 'ふつう';
   inf.append(el('h3', '', d.boss.name)); row('装甲', d.boss.armor, 1.0); for (const a of ['armR', 'armL']) { const ty = PARTS[worn(a).p].type, v = AFF[ty][d.boss.armor]; row(SLOT_NAME[a], `${ty} ${wd(v)}`, v); }
   const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
-  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ' + Math.max(...a.map(q => q.t)) + '凸' : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
+  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
   if (mv) card.append(el('p', 'sub cnt mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
   card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}${lvAim(st, stHard) > S.rl ? `目安 Lv${lvAim(st, stHard) - 2}〜　` : ''}ネジ${d.screws}　${matText(st, matGain(stHard, false))}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
   const bt = el('div', 'btns'), hd = stHard, on = tripHere(st, hd); if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);

@@ -1,4 +1,4 @@
-// ドロップ・凸
+// ドロップ・★
 function dropWeights(broken) {
   const w = {}; for (const s of SLOTS) w[s] = broken.includes(s) ? BREAK_WEIGHT : 1;
   if (!broken.length) w.body = BREAK_WEIGHT;
@@ -24,7 +24,7 @@ function gainPart(save, id, rng = Math.random, kai = false) {
   const slot = PARTS[id].slot, [q, r] = kai ? rollKai(slot, rng) : [rollQuirk(slot, rng)], had = save.book[id] || [], first = kai ? !save.kai[id] : !had.length, newQ = !had.includes(q) || (!!r && !had.includes(r));
   return { it: addItem(save, id, q, kai ? { k: 1, r, w: 1 } : { w: 1 }), first, newQ };
 }
-// ---- 凸：同じ名前のパーツを材料にする。凸を上げた材料は、使った数のぶんに数える
+// ---- ★：同じ名前のパーツを材料にする。★を増やした材料は、使った数のぶんに数える
 const copiesOf = it => 1 + TOTSU_COST.slice(0, it.t).reduce((a, b) => a + b, 0) + (it.f || 0);
 const mateOf = (save, it) => save.items.filter(x => x.p === it.p && x.u !== it.u && (it.k || !x.k) && !x.l && !wearing(save, x.u));
 const isRaw = x => !x.t && !x.f && !x.k && !tuneLv(x);            // まだ手を加えていない（改は「まとめて選ぶ」に入れない）

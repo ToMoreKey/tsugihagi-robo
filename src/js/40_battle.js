@@ -26,7 +26,7 @@ class Battle {
   puts(buf, sec) { for (const k in buf) this.put(k, sec, buf[k]); }
   setN(series) { return this.sets[series] || 0; }
   set(series, n) { return (this.sets[series] || 0) >= n; }        // シリーズ効果が付いているか
-  trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // 3凸の特性が付いているか
+  trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // ★3の特性が付いているか
   guardWait() { return RULE.guardWait * (this.set(2, 5) ? .5 : 1); }
   aimOf(slot) { return this.sure > 0 ? 1 : Math.min(1, this.st[slot].aim / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.set(14, 3) ? .08 : 0)); }
   critOf(slot) { return this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) ? .08 : 0) + this.extra; }
