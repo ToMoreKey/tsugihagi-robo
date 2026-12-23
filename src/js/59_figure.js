@@ -19,7 +19,7 @@ function chooseStart() {
 // ---- ライバル
 function openRival() { B = null; bgm('garage'); show('rival'); drawRival(); guideDone('rival'); }
 function drawRival() {
-  const box = $('rivals'); box.innerHTML = ''; figs = []; putScrews();
+  const box = $('rivals'); box.innerHTML = ''; figs = []; putScrews(); $('rsets').replaceChildren(setBar(drawRival)); $('rnote').hidden = S.sets.some(e => e);
   for (const n of rivalOrder(S)) {
     const f = FIGURES[n], open = rivalOpen(S, n), key = rivalKey(n), k = killsOf(S, key), d = open ? rivalDef(S, n) : null, b = figCard(box, n, 134, open ? '' : 'lock'), own = el('div', 'own'), aim = lvAim(CHAPTERS[rivalCh(S, n)].to);
     b.append(el('b', '', open ? f.boss : '？？？'), el('p', '', open ? `${f.kind}` : `${rivalCh(S, n)}章をクリアすると現れる`)); if (!open) continue;

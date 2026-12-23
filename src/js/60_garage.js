@@ -8,6 +8,22 @@ const costOf = it => costFor(S, it);
 const SORTS = ['系列順', '新しい順', '育てた順'];
 // from：エリアの途中から付け替えに来たときは 'trip'。左上のボタンで、そのまま道のりへ戻る
 let gFrom = '';
+// 装備セットのボタン。done は切り替えたあとの描き直し。ガレージの外では、作ってあるセットだけを出す
+let toastT = 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+function setBar(done, all) {
+  const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
+  for (const i of use) { const b = el('button', (i === S.set ? 'sel' : '') + (setHas(S, i) ? '' : ' none'), setHas(S, i) ? i + 1 : '＋'); b.dataset.set = i; b.setAttribute('aria-label', `装備セット${i + 1}${setHas(S, i) ? '' : '（空）'}`); b.setAttribute('aria-current', i === S.set);
+    b.onclick = () => { audioOn(); if (i === S.set) { SE.tap(); if (all) openSet(i); return; } const copy = useSet(S, i); save(); SE.equip(); buzz(30); toast(copy ? `セット${i + 1}を作った。いまの装備から付け替えよう` : `セット${i + 1}に切り替えた`); done(); }; box.append(b); }
+  return box;
+}
+function openSet(i) {
+  modal(`装備セット${i + 1}`, d => {
+    const g = el('div', 'goods setview'); for (const s of SLOTS) { const it = worn(s), x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), withStars(el('small', '', `Lv${tuneLv(it)}`), it)); partIcon(cv, it.p, 54, tintOf(it)); g.append(x); } d.append(g);
+    d.append(el('p', 'sub', '付け替えると、このセットに自動で残る。セットに入っているパーツは、材料や分解の一覧に出てこない。'));
+    const b = button('このセットを空にする', () => { clearSet(S, i); save(); closeModal(); toast(`セット${i + 1}を空にして、セット${S.set + 1}に切り替えた`); }, 'danger'); b.id = 'set-clear'; b.disabled = !S.sets.some((e, n) => n !== i && e); d.append(b); if (b.disabled) d.append(el('p', 'sub', 'ほかのセットを作ると、空にできる。'));
+  });
+}
 function openGarage(slot, from) {
   gFrom = from === 'trip' && S.trip ? 'trip' : ''; if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
   ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
@@ -20,7 +36,7 @@ function drawGarage(anim) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
-  drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
+  $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); guideGarage(); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
   const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
 }
 // 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
@@ -34,7 +50,7 @@ function drawList() {
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u;
   b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a'; else if (!x.k && quirkName(x).length > 5) b.children[1].style.fontSize = '11px';
-  if (on) b.append(el('u', 'tag on', '装備中')); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
+  const ns = on ? [] : setsOf(S, x.u); if (on) b.append(el('u', 'tag on', '装備中')); else if (ns.length) b.append(el('u', 'tag inset', `セット${ns.join('')}`)); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
   if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 42 : 52, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
 function drawSet(its) {
@@ -94,7 +110,7 @@ function openStages(sel) {
     b.append(cv, el('b', '', `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
   const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, 234, st, .8);
-  port = { c: fitCanvas(cv, cw * .3, 234), w: cw * .3, h: 234, x: cw * .15, y: 222, s: slim ? 1.14 : 1.27, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
+  port = { c: fitCanvas(cv, cw * .3, 234), w: cw * .3, h: 234, x: cw * .15 + (S.sets.some(e => e) ? 18 : 0), y: 222, s: slim ? 1.14 : 1.27, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
   const inf = el('div', 'inf'), rt = el('div', 'rt'), fit = el('dl'), row = (a, b, v) => { const r = el('div'); r.append(el('dt', '', a), el('dd', v > 1 ? 'up' : v < 1 ? 'down' : '', b)); fit.append(r); }, wd = v => v > 1 ? '有利' : v < 1 ? '不利' : 'ふつう', aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`)); for (const a of ['armR', 'armL']) { const ty = PARTS[worn(a).p].type, v = AFF[ty][d.boss.armor]; row(`${SLOT_NAME[a]}の${ty}`, wd(v), v); }
   const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(`脚と${d.land}`, l, TERRAIN_UP[l]); row(`敵の${d.boss.type}`, h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう', 2 - h); inf.append(fit); if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
@@ -102,7 +118,7 @@ function openStages(sel) {
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
   rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
   if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
-  if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt);
+  if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt, setBar(() => openStages(stSel)));
 }
 // 章のタブ。クリアした章と、いまの章だけ出る
 function drawChapters() {

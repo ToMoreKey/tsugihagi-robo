@@ -233,6 +233,12 @@ with sync_playwright() as pw:
     # 負けたとき：同じ所からもう一度挑める。入ったときの耐久から始まる
     put(robo(6, cleared=5, rl=3, kills={'5': 1}, opt={'auto': True, 'speed': 2})); go(6); auto(); shot('lose'); t = get()['trip']; print('Lv3でS6 |', p.inner_text('#resbox').replace('\n', ' ')[:90])
     assert t['st'] == 6 and get()['cleared'] == 5 and t['a'] <= 4, (t, get()['screws']); fits('result', '#resbox,#resbox button,#resbox p'); p.locator('#resbox .btns button', has_text='もう一度').tap(); p.wait_for_selector('#battle:not([hidden])'); assert get()['trip'] == t
+    # 装備セット：空を押すと写しができ、付け替えはそのセットだけに残る。ほかの画面でも切り替えられ、入っているパーツは守られる
+    base2 = {**robo(1, 1, cleared=2, rl=12, kills={'1': 4}), 'items': [*robo(1, 1)['items'], item(21, 'armR_02'), item(22, 'armR_01')], 'nid': 30}; put(base2); p.tap('#go'); assert not p.is_visible('#card .sets'); p.tap('#back')
+    slot(2); p.tap('[data-set="1"]'); assert 'セット2' in p.inner_text('#toast'); p.tap('#plist .pc[data-u="21"]'); p.tap('#equip'); assert get()['equip']['armR'] == 21; p.tap('[data-set="0"]'); s = get(); assert s['equip']['armR'] == 2 and s['sets'][1]['armR'] == 21 and s['set'] == 0, s['sets']
+    p.tap('#tidy'); assert p.locator('.grid button').count() == 1; p.tap('.close'); fits('garage', '#garage button,#garage button b,#garage button small,#detail,#detail *,#plist,#gsets *'); p.tap('#gback'); p.tap('#go'); fits('stage', '#card,#card *'); p.tap('#card [data-set="1"]'); assert get()['equip']['armR'] == 21 and p.is_visible('#card'); p.tap('#back')
+    menu('save'); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); s2 = get(); pid = lambda s, u: next(x['p'] for x in s['items'] if x['u'] == u); assert s2['set'] == 1 and pid(s2, s2['equip']['armR']) == 'armR_02' and pid(s2, s2['sets'][0]['armR']) == 'armR_01'
+    slot(2); p.tap('[data-set="1"]'); shot('set'); p.tap('#set-clear'); s = get(); assert s['set'] == 0 and s['sets'] == [None] * 5 and pid(s, s['equip']['armR']) == 'armR_01'; p.tap('#gback')
     # ライバル：1章のあとに現れる。倒すとそのパーツが落ち、途中のステージは消えない。姿を選べる前のセーブはブリキ始まりになる
     put(robo(0, cleared=4)); assert p.is_disabled('#torival')
     trip = {'st': 6, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: 1 for x in SLOTS}, 'sp': 0}

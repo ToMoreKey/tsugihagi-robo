@@ -122,7 +122,7 @@ function drawPart(c, slot, series, t = 0, w = 0, col = null) {
 //   gone:{部位:true} flash:部位 recoil:0〜1 walk:歩きの時刻 t:時刻 gold:{部位} pop:{slot,k}
 //   pose:{ x, y, lean, rot:{部位:角度}, push:{部位:前へ}, spin }（攻撃の動き。45_fx.js が作る） tired:弱っている
 function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
-  const t = st.t || 0, w = st.walk || 0, g = st.gone || {}, ps = st.pose || {}, rot = ps.rot || {}, push = ps.push || {};
+  const t = st.t || 0, ps = st.pose || {}, w = st.walk || ps.run || 0, g = st.gone || {}, rot = ps.rot || {}, push = ps.push || {};
   const br = Math.sin(t * 2.4), bob = w ? Math.abs(Math.sin(w * 7)) * 3.4 : br * 1.4, lag = w ? Math.abs(Math.sin(w * 7 - .7)) * 3.4 : Math.sin(t * 2.4 - .6) * 1.7;
   c.save(); c.translate(x, y); c.scale(flip ? -scale : scale, scale);
   c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2 + (ps.x || 0), 0, 52 * (1 + (ps.y || 0) / 260), 8, 0, 0, 7); c.fill();

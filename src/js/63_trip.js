@@ -17,6 +17,6 @@ function drawTrip(gain) {
   if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 40); r.append(d); }
   if (t.a < AREAS) for (const k of t.opts || [t.route]) { const q = ROUTES[k], b = el('button', 'way ' + k); b.dataset.k = k; b.append(el('b', '', q.name), el('small', '', q.text || '')); b.onclick = () => { audioOn(); SE.tap(); t.route = k; t.opts = null; startArea(); }; r.append(b); }
   else { const d = stageDef(t.st, t.hard), mv = d.boss.move, b = el('button', 'way boss'); b.dataset.k = 'boss'; b.append(el('b', '', `ボスにいどむ：${d.boss.name}`), el('small', '', mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`)); b.onclick = () => { audioOn(); SE.tap(); startArea(); }; r.append(b); }
-  box.append(row); const bt = el('div', 'btns'); bt.append(button('ガレージで付け替える', () => openGarage(null, 'trip')), button('ホームへ', openHome)); box.append(bt, el('p', 'sub', 'ここまでは保存ずみ。いつでも続きから進める。'));
+  box.append(row); const bt = el('div', 'btns'); bt.append(setBar(() => drawTrip(gain))); bt.append(button('ガレージで付け替える', () => openGarage(null, 'trip')), button('ホームへ', openHome)); box.append(bt, el('p', 'sub', 'ここまでは保存ずみ。いつでも続きから進める。'));
 }
 const tripHere = (st, hard) => S.trip && S.trip.st === st && !!S.trip.hard === !!hard && (S.trip.a > 0 || S.trip.route !== 'gate') ? S.trip : null;

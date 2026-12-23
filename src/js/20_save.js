@@ -6,6 +6,7 @@ const DEF = {
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
+  sets: [null, null, null, null, null], set: 0, // 装備セット。使っているセットの中身は equip。sets にはほかのセットだけが入る（切り替えるときに入れかえる）
   book: Object.fromEntries(SLOTS.map(s => [s + '_00', ['plain']])), // 見つけたクセ
   kai: {}, // 手に入れたことのある改
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）

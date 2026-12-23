@@ -1,5 +1,5 @@
 // クリアまでの時間を見積もる:  node tools/playtime.js [人数]
-//   はじめから通して遊ぶ人をまねる。1戦の実時間は、画面で計った式「ゲージの時間＋1行動0.6秒＋演出12.5秒」に、考える時間と画面の操作を足す
+//   はじめから通して遊ぶ人をまねる。1戦の実時間は、画面で計った式「ゲージの時間＋1行動1秒＋演出12.5秒」に、考える時間と画面の操作を足す
 const { G, trip, fight, med } = require('./sim'), S5 = G.SLOTS, N = +process.argv[2] || 40;
 const fresh = () => G.ensureTown({ v: 3, screws: 0, nid: 5, rl: 1, xp: 0, items: S5.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })), equip: Object.fromEntries(S5.map((s, i) => [s, i + 1])), book: {}, kai: {}, kills: {}, picked: {}, cleared: 0 });
 const worn = (S, s) => S.items.find(x => x.u === S.equip[s]), gearOf = S => Object.fromEntries(S5.map(s => [s, worn(S, s)]));
@@ -17,7 +17,7 @@ function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageD
 function go(S, st, P, hard) {
   G.ROBO.lv = S.rl; gear(S, st, hard); S.runs++; const def = G.stageDef(st, hard);
   const r = trip(gearOf(S), st, { hard, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });
-  S.T += (r.t + r.c * .6 + 12.5 * r.n) / P.speed + r.c * P.think + (r.n - 1) * P.area + P.menu;
+  S.T += (r.t + r.c * 1 + 12.5 * r.n) / P.speed + r.c * P.think + (r.n - 1) * P.area + P.menu;
   if (r.win) { G.addXp(S, G.XP.boss, st, hard); reward(S, st, hard, r.b); } else { S.lost++; G.addXp(S, G.XP.boss * G.XP.lose * (r.area >= G.areasOf(st) ? 1 - r.left : 0), st, hard); S.screws += Math.round(def.screws * .5 * (r.area >= G.areasOf(st) ? 1 : 0)); } return r.win;
 }
 const TYPES = { '急ぐ人（×2速・ほぼAUTO）': { speed: 2, think: .1, area: 3, menu: 15, min: 1 }, 'ふつうの人（×1速・手で選ぶ）': { speed: 1, think: 1.5, area: 7, menu: 45, min: 1 }, 'じっくりの人（各ボス5回以上）': { speed: 1, think: 2, area: 9, menu: 60, min: 5 } };

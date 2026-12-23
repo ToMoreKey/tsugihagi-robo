@@ -9,27 +9,39 @@ const KIND = { armR_02: 'swing', armR_03: 'saw', armR_01: 'drill', armL_01: 'swi
 // 弾や光線の色（シリーズごと）
 const SHOT_COL = { 6: '#232a3d', 7: '#dff2ff', 8: '#ffffff', 12: '#d8ff7a', 13: '#ff6a3a', 16: '#c8fff0', 17: '#ff9fc4', 18: '#ffd34d', 21: '#8fe6ff', 22: '#fff3d6' }, BEAM_COL = { 6: '#7fd0ff', 10: '#7cf0c0', 13: '#ff7a2c', 14: '#c79bff', 19: '#ffc83c', 20: '#ff8a9a', 9: '#8ff0ff', 15: '#59e0ff', 23: '#ffd86b' };
 const kindOf = (slot, series) => KIND[slot + '_0' + series] || (slot === 'armR' ? 'punch' : 'cast');
-const HIT_AT = { punch: .24, swing: .26, drill: .24, saw: .2, headbutt: .24, tackle: .32, charge: .34, ball: .46, flurry: .2, bolt: .18, orb: .26, laser: .14, rocket: .36, shot: .24, missile: .42, thunder: .26, cast: .16, hop: .26, homing: .2 };
-const MELEE = ['punch', 'swing', 'drill', 'saw', 'headbutt', 'tackle', 'charge', 'flurry', 'hop'];
-function makeAct(kind, slot, dist) { const hit = HIT_AT[kind]; return { kind, slot, dist, t: 0, hit, dur: hit + (MELEE.includes(kind) ? .3 : .22) + (kind === 'flurry' ? .28 : 0) }; }
+// 当たるまでの秒数。格闘は「かまえ → 走る → 打つ → バックステップで戻る」、射撃は「かまえ → 発射 → 弾が飛ぶ」
+const HIT_AT = { punch: .5, swing: .52, drill: .5, saw: .48, headbutt: .5, tackle: .48, charge: .5, ball: .5, flurry: .46, bolt: .32, orb: .62, laser: .38, rocket: .72, shot: .46, missile: .8, thunder: .34, cast: .16, hop: .56, homing: .3 };
+const MELEE = ['punch', 'swing', 'drill', 'saw', 'headbutt', 'tackle', 'charge', 'flurry', 'hop'], WIND = .11, STRIKE = .13, FIRE = .34; // かまえ・打つ動きの秒数、発射の時刻（当たるまでの割合）
+const stayOf = kind => kind === 'flurry' ? .34 : kind === 'drill' || kind === 'saw' ? .2 : .1;
+function makeAct(kind, slot, dist) { const hit = HIT_AT[kind]; return { kind, slot, dist, t: 0, hit, dur: hit + (MELEE.includes(kind) ? stayOf(kind) + .36 : .22) }; }
 // 攻撃の途中の姿勢
 function poseOf(a) {
-  if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s }, back = 1 - seg(t, h + (kind === 'flurry' ? .32 : .07), d);
+  if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s };
   if (MELEE.includes(kind)) {
-    const go = seg(t, h * .35, h) * back, wind = seg(t, 0, h * .35) * (1 - seg(t, h * .35, h)); p.x = go * a.dist - wind * 12; p.y = -Math.sin(Math.min(1, t / h) * 3.14) * (kind === 'hop' ? 34 : 7) - Math.sin(seg(t, h + .07, d) * 3.14) * 8; p.lean = go * .1 - wind * .1;
-    if (kind === 'punch') { p.rot[s] = .22 + wind * .9 - go * .42; p.push[s] = go * 16 - wind * 9; }
-    if (kind === 'swing') p.rot[s] = .22 - wind * 1.7 - (t < h ? seg(t, h * .35, h * .6) * .9 : 0) + (t >= h * .8 ? go * .75 : 0);
-    if (kind === 'drill') { p.rot[s] = .22 - go * .5; p.push[s] = go * 14 - wind * 8; p.shake = go * 1.6; }
-    if (kind === 'saw') { p.rot[s] = .22 - wind * 1.1 + go * (.2 + Math.sin(t * 60) * .14); p.shake = go * 1.2; }
-    if (kind === 'headbutt') { p.rot.head = go * .5 - wind * .35; p.lean = go * .3 - wind * .22; }
-    if (kind === 'tackle' || kind === 'charge') { p.lean = go * .3 - wind * .2; p.shake = go * 1.2; p.rot.armR = p.rot.armL = kind === 'charge' ? -.35 * go + .22 : .22 - go * .8; p.spin = 'armR'; }
-    if (kind === 'flurry') { p.rot.armR = .22 + go * Math.sin(t * 46) * .95; p.rot.armL = .22 - go * Math.sin(t * 46) * .8; p.shake = go; p.spin = 'armR'; }
+    const r = h - STRIKE, e = h + stayOf(kind), far = Math.min(1, Math.max(0, (t - WIND) / (r - WIND))), out = seg(t, e, d), bk = Math.min(1, Math.max(0, (t - e) / (d - e))), crouch = seg(t, 0, WIND) * (1 - seg(t, WIND, WIND + .07));
+    const run = far > 0 && far < 1, wind = seg(t, WIND, r) * (1 - seg(t, r, h)), go = seg(t, r, h) * (1 - out);
+    p.x = (far * far * (1.6 - .6 * far)) * (1 - out) * a.dist - crouch * 14 + go * 8; p.y = crouch * 5 - Math.sin(bk * 3.14) * 40 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
+    p.lean = (run ? .2 : 0) - crouch * .14 + go * .1 - Math.sin(bk * 3.14) * .2; if (run) p.run = t * 2.2;
+    if (kind === 'punch') { p.rot[s] = .22 + wind * 1.1 - go * .42; p.push[s] = go * 18 - wind * 11; }
+    if (kind === 'swing') p.rot[s] = .22 - wind * 2.4 + go * .75;
+    if (kind === 'drill') { p.rot[s] = .22 - Math.max(wind, go) * .5; p.push[s] = go * 16 - wind * 9; p.shake = go * 1.8; }
+    if (kind === 'saw') { p.rot[s] = .22 - wind * 1.3 + go * (.2 + Math.sin(t * 60) * .16); p.shake = go * 1.4; }
+    if (kind === 'headbutt') { p.rot.head = go * .5 - wind * .4; p.lean += go * .26 - wind * .2; }
+    if (kind === 'tackle' || kind === 'charge') { p.lean += go * .22 + wind * .06; p.shake = go * 1.4; p.rot.armR = p.rot.armL = kind === 'charge' ? .22 - .35 * Math.max(wind, go) : .22 - Math.max(wind, go) * .8; p.spin = 'armR'; }
+    if (kind === 'flurry') { p.rot.armR = .22 - wind * 1.2 + go * Math.sin(t * 46) * .95; p.rot.armL = .22 + wind * .8 - go * Math.sin(t * 46) * .8; p.shake = go; p.spin = 'armR'; }
   } else {
-    const aim = seg(t, 0, h * .4) * (1 - seg(t, d - .1, d)), k = Math.max(0, 1 - Math.abs(t - h * .45) / .09);
-    if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * .16; p.push[s] = -k * 9; p.x = -k * (kind === 'rocket' ? 13 : 5); p.lean = -k * (kind === 'rocket' ? .1 : .04); }
-    else { p.y = -Math.sin(Math.min(1, t / d) * 3.14) * 13; p.rot.armR = .22 - aim * .75; p.rot.armL = .22 - aim * 1.7; p.rot.head = -aim * .14; }
+    const heavy = kind === 'rocket' || kind === 'homing', f = h * FIRE, aim = seg(t, 0, f * .8) * (1 - seg(t, d - .14, d)), k = t < f ? 0 : Math.max(0, 1 - (t - f) / .2);
+    if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * (heavy ? .34 : .2); p.push[s] = -k * 13; p.x = -k * (heavy ? 26 : 11) - aim * 4; p.lean = -aim * .03 - k * (heavy ? .17 : .08); }
+    else { p.y = -Math.sin(Math.min(1, t / d) * 3.14) * 16; p.rot.armR = .22 - aim * .75; p.rot.armL = .22 - aim * 1.7; p.rot.head = -aim * .14; p.x = -k * 12; }
   }
   return p;
+}
+// よける動き。back=うしろへ跳ぶ、jump=跳びこえる。もとの場所には残像が残る（70_ui.js の actor）
+const DODGE = .62, dodgeOf = melee => melee || Math.random() < .5 ? 'back' : 'jump';
+function dodgePose(k, kind) {
+  if (k < 0 || k >= 1) return null; const s = seg(k, 0, .26) * (1 - seg(k, .6, 1)), leap = q => Math.sin(Math.min(1, Math.max(0, q)) * 3.14);
+  if (kind === 'jump') return { x: -s * 14, y: -leap(k) * 78, lean: -s * .12, rot: { armR: .22 - s * .9, armL: .22 - s * 1.5, head: s * .1 } };
+  return { x: -s * 58, y: -leap(k / .34) * 24 - leap((k - .6) / .4) * 14, lean: -s * .24, rot: { armR: .22 + s * .5, armL: .22 - s * .5 }, run: k > .6 ? k * 1.2 : 0 };
 }
 // 演出。k は 0→1
 const FX = {
@@ -45,19 +57,21 @@ const FX = {
 };
 const torpedo = c => { pg(c, [[-22, -5], [-38 - Math.random() * 12, 0], [-22, 5]], '#ffb347', null); rr(c, -22, -8, 32, 16, 6, '#f2c62e', INK, 2.5); pg(c, [[10, -8], [24, 0], [10, 8]], '#d6433c', INK, 2.5); cc(c, 5, -2, 2, INK, null); };
 // 攻撃の演出。from=発射口 to=当たる場所（画面の座標） dir=向き
-function attackFx(a, series, from, tos, dir) {
-  const [x0, y0] = from, h = a.hit, at = h * .45, [x1, y1] = tos[0] || [x0 + dir * 300, y0];
+//   miss=よけられた弾は、相手を通りこして飛んでいく
+function attackFx(a, series, from, tos, dir, miss = false) {
+  const [x0, y0] = from, h = a.hit, at = h * FIRE, over = miss && tos[0] ? 1 + 330 / Math.max(80, Math.abs(tos[0][0] - x0)) : 1; if (miss) tos = tos.map(([x, y]) => [x0 + (x - x0) * over, y0 + (y - y0) * over - 70]);
+  const [x1, y1] = tos[0] || [x0 + dir * 300, y0], tail = (c, l, w, col) => { const g = c.createLinearGradient(-l, 0, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, col); c.fillStyle = g; c.beginPath(); c.moveTo(-l, 0); c.lineTo(0, -w); c.lineTo(0, w); c.fill(); };
   if (a.kind === 'shot') {
-    const go = h - at; FX.add(.09, c => { c.fillStyle = '#fff3b0'; pg(c, [[x0, y0 - 7], [x0 + dir * 30, y0], [x0, y0 + 7]], '#fff3b0', null); glow(c, x0 + dir * 8, y0, 40, '255,220,120', .9); }, at); FX.add(.02, () => FX.smoke(x0, y0, 3, '230,230,230', 14), at);
+    const go = (h - at) * over; FX.add(.09, c => { c.fillStyle = '#fff3b0'; pg(c, [[x0, y0 - 7], [x0 + dir * 30, y0], [x0, y0 + 7]], '#fff3b0', null); glow(c, x0 + dir * 8, y0, 40, '255,220,120', .9); }, at); FX.add(.02, () => FX.smoke(x0, y0, 3, '230,230,230', 14), at);
     if (series === 2) FX.add(go + .12, (c, k) => { const q = Math.min(1, k * (go + .12) / go), r = k > go / (go + .12) ? 1 - (k - go / (go + .12)) / (1 - go / (go + .12)) : 1, x = x0 + (x1 - x0) * q * r, y = y0 + (y1 - y0) * q * r; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([7, 4]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.stroke(); c.setLineDash([]); c.save(); c.translate(x, y); c.scale(dir * 1.3, 1.3); c.lineCap = 'round'; for (const [col, w] of [[INK, 9], ['#e8edf0', 4.5]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-14, 0); c.lineTo(6, 0); c.moveTo(-4, -13); c.quadraticCurveTo(10, -10, 6, 0); c.quadraticCurveTo(10, 10, -4, 13); c.stroke(); } c.restore(); }, at);
-    else for (let i = 0; i < (series === 3 ? 3 : 1); i++) FX.fly(x0, y0, x1, y1 + (i - 1) * (series === 3 ? 9 : 0), go * .9, at + i * .03, 0, c => { if (series === 3) { rr(c, -15, -2.5, 26, 5, 1, '#e8edf0', INK, 1.5); rr(c, -17, -5, 4, 10, 1, '#bcc4b2', INK, 1.5); } else { cc(c, 0, 0, series > 5 ? 9 : 7, SHOT_COL[series] || '#a7e05f', INK, 2.5); cc(c, -2, -2, 2, '#fff', null); } });
+    else for (let i = 0, n = series === 3 ? 3 : Math.min(5, Math.max(1, tos.length)); i < n; i++) FX.fly(x0, y0, (tos[i] || tos[0] || [x1])[0], (series === 3 ? y1 : (tos[i] || [0, y1])[1]) + (series === 3 ? (i - 1) * 9 : 0), go, at + i * .05, 0, c => { tail(c, 62, 6, 'rgba(255,240,180,.75)'); if (series === 3) { rr(c, -15, -2.5, 26, 5, 1, '#e8edf0', INK, 1.5); rr(c, -17, -5, 4, 10, 1, '#bcc4b2', INK, 1.5); } else { cc(c, 0, 0, series > 5 ? 11 : 9, SHOT_COL[series] || '#a7e05f', INK, 2.5); cc(c, -2, -2, 2, '#fff', null); } });
   }
-  if (a.kind === 'rocket') { FX.boom(x0, y0, 24, at); FX.fly(x0, y0, x1, y1, h - at, at, 26, (c, k) => { pg(c, [[-26, -6], [-46 - Math.random() * 14, 0], [-26, 6]], '#ffb347', null); rr(c, -24, -8, 34, 16, 4, '#eef1f7', INK, 2.5); pg(c, [[10, -8], [26, 0], [10, 8]], '#e0484f', INK, 2.5); if (Math.random() < .6) { const q = .5; FX.smoke(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * 3.14) * 26, 1, '235,235,240', 8); } }); }
+  if (a.kind === 'rocket') { FX.boom(x0, y0, 34, at); for (let i = 0; i < 3; i++) FX.add(.01, () => FX.smoke(x0 - dir * 14, y0, 4, '225,225,230', 46), at + i * .03); FX.fly(x0, y0, x1, y1, (h - at) * over, at, 30, (c, k) => { c.scale(1.25, 1.25); tail(c, 78, 7, 'rgba(255,180,80,.7)'); pg(c, [[-26, -6], [-46 - Math.random() * 14, 0], [-26, 6]], '#ffb347', null); rr(c, -24, -8, 34, 16, 4, '#eef1f7', INK, 2.5); pg(c, [[10, -8], [26, 0], [10, 8]], '#e0484f', INK, 2.5); if (Math.random() < .6) { const q = .5; FX.smoke(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * 3.14) * 30, 1, '235,235,240', 10); } }); }
   if (a.kind === 'homing') { FX.smoke(x0, y0, 6, '225,235,240', 24); FX.boom(x0, y0, 20, at); FX.fly(x0, y0, x0 + dir * 130, -60, .5, at, 0, c => torpedo(c)); }
   if (a.kind === 'bolt') FX.add(.24, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w, m] of [['rgba(89,224,255,.45)', 15, 34], ['#59e0ff', 7, 30], ['#fff', 3, 30]]) FX.zig(c, x0, y0, x1, y1, m, col, w); glow(c, x1, y1, 80, '89,224,255', .8 * (1 - k)); }, h * .8);
-  if (a.kind === 'orb') { FX.add(at, (c, k) => glow(c, x0, y0, 14 + 34 * k, '89,224,255', .9)); FX.fly(x0, y0, x1, y1, h - at, at, 18, (c, k) => { glow(c, 0, 0, 40, series === 19 ? '255,190,70' : series === 10 ? '124,240,192' : '89,224,255', .9); cc(c, 0, 0, 11 + Math.sin(k * 40) * 2, '#f4fdff', BEAM_COL[series] || '#59e0ff', 4); }); }
-  if (a.kind === 'laser') FX.add(.24, (c, k) => { const w = Math.sin(Math.min(1, k * 1.4) * 3.14); c.lineCap = 'round'; for (const [col, l] of BEAM_COL[series] ? [[BEAM_COL[series] + '66', 42], [BEAM_COL[series], 23], ['#fff', 9]] : [['rgba(255,95,148,.35)', 30], ['#ff5f94', 15], ['#fff', 6]]) { c.strokeStyle = col; c.lineWidth = Math.max(.5, l * w); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + dir * 26, y1); c.stroke(); } c.lineCap = 'butt'; }, h * .7);
-  if (a.kind === 'missile') tos.forEach(([x, y], i) => FX.fly(x0 - dir * 20 + (i % 3) * 9, y0 - 40, x, y, h * .8, h * .2 * (i / tos.length), 90 + i % 3 * 22, (c, k) => { pg(c, [[-12, -4], [-26, 0], [-12, 4]], '#ffb347', null); rr(c, -12, -5, 20, 10, 4, '#e0484f', INK, 2); if (Math.random() < .3) FX.smoke(x0 + (x - x0) * k, y0 - 40 + (y - y0 + 40) * k - Math.sin(k * 3.14) * 90, 1, '235,235,240', 6); }));
+  if (a.kind === 'orb') { FX.add(at, (c, k) => glow(c, x0, y0, 14 + 34 * k, '89,224,255', .9)); FX.fly(x0, y0, x1, y1, (h - at) * over, at, 22, (c, k) => { c.scale(1.2, 1.2); tail(c, 70, 9, (BEAM_COL[series] || '#59e0ff') + '99'); glow(c, 0, 0, 40, series === 19 ? '255,190,70' : series === 10 ? '124,240,192' : '89,224,255', .9); cc(c, 0, 0, 11 + Math.sin(k * 40) * 2, '#f4fdff', BEAM_COL[series] || '#59e0ff', 4); }); }
+  if (a.kind === 'laser') { FX.add(h * .7, (c, k) => { glow(c, x0, y0, 10 + 34 * k, '255,240,220', .9 * k); c.strokeStyle = BEAM_COL[series] || '#ff5f94'; c.lineWidth = 3; c.globalAlpha = k; c.beginPath(); c.arc(x0, y0, 44 * (1 - k) + 4, 0, 7); c.stroke(); }); FX.add(.3, (c, k) => { const w = Math.sin(Math.min(1, k * 1.4) * 3.14); c.lineCap = 'round'; for (const [col, l] of BEAM_COL[series] ? [[BEAM_COL[series] + '66', 42], [BEAM_COL[series], 23], ['#fff', 9]] : [['rgba(255,95,148,.35)', 30], ['#ff5f94', 15], ['#fff', 6]]) { c.strokeStyle = col; c.lineWidth = Math.max(.5, l * w); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + dir * 26, y1); c.stroke(); } c.lineCap = 'butt'; }, h * .7); }
+  if (a.kind === 'missile') tos.forEach(([x, y], i) => FX.fly(x0 - dir * 20 + (i % 3) * 9, y0 - 40, x, y, h * .8, h * .2 * (i / tos.length), 130 + i % 3 * 26, (c, k) => { pg(c, [[-12, -4], [-26, 0], [-12, 4]], '#ffb347', null); rr(c, -12, -5, 20, 10, 4, '#e0484f', INK, 2); if (Math.random() < .3) FX.smoke(x0 + (x - x0) * k, y0 - 40 + (y - y0 + 40) * k - Math.sin(k * 3.14) * 130, 1, '235,235,240', 6); }));
   if (a.kind === 'ball') FX.add(h + .2, (c, k) => { const q = Math.min(1, k * (h + .2) / h), y = -70 + (y1 + 60) * q * q; c.strokeStyle = '#3a4048'; c.lineWidth = 5; c.setLineDash([8, 5]); c.beginPath(); c.moveTo(x1, -40); c.lineTo(x1, y - 40); c.stroke(); c.setLineDash([]); cc(c, x1, y, 44, '#4a515b', INK, 5); cc(c, x1 - 14, y - 15, 11, 'rgba(255,255,255,.35)', null); });
   if (a.kind === 'thunder') { FX.add(h, (c, k) => glow(c, x0 - dir * 40, y0, 60 + 60 * k, '89,224,255', .8)); tos.forEach(([x, y], i) => FX.add(.26, (c, k) => { c.globalAlpha = 1 - k * k; for (const [col, w] of [['rgba(89,224,255,.45)', 13], ['#bff4ff', 5]]) FX.zig(c, x + (i - 2) * 16, -20, x, y, 30, col, w); }, h * .8 + i * .025)); FX.add(.12, (c, k) => { if (!CALM) { c.fillStyle = `rgba(220,245,255,${.35 * (1 - k)})`; c.fillRect(-20, -20, W + 40, H + 40); } }, h * .8); }
 }
