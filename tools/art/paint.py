@@ -66,6 +66,15 @@ def paint(img, chroma, seed):
     out = np.where(sil[..., None] > 0, out, hexc(chroma)); s = cv2.dilate(sil, np.ones((3, 3), np.uint8)); return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def smooth_face(img, out, name):
+    """人型の顔（白い面）だけは、傷やはげを出さず、なめらかにする"""
+    if name not in ('head_021', 'head_022'): return out
+    m = (np.abs(img.astype(int) - (243, 245, 251)).sum(2) < 14).astype(np.uint8); ys = np.nonzero(m)[0]
+    if not len(ys): return out
+    t = np.clip((np.arange(img.shape[0]) - ys.min()) / (np.ptp(ys) + 1), 0, 1)[:, None, None]; q = blur(cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32), 1.2)[..., None] * .88
+    return np.clip(out * (1 - q) + img * (1 - .1 * t ** 2) * q, 0, 255).astype(np.uint8)
+
+
 def background(img, seed):
     rng = np.random.default_rng(seed); h, w = img.shape[:2]; a = img.astype(np.float32); n = max(h, w); z = lambda s: noise(rng, n, s)[:h, :w]
     dx, dy = z(9) * 1.0, z(9) * 1.0; gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); a = cv2.remap(a, gx + dx, gy + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)  # 筆のゆらぎ
@@ -82,13 +91,13 @@ def main():
     out = Path(args[0]) if args else KIT / 'painted'; out.mkdir(parents=True, exist_ok=True)
     for j in json.loads((KIT / 'jobs.json').read_text(encoding='utf-8')):
         if num(j['name']) < first: continue
-        img = cv2.cvtColor(cv2.imread(str(KIT / j['base_image'].replace('bg_', 'wide_bg_'))), cv2.COLOR_BGR2RGB); seed = zlib.crc32(j['name'].encode()); r = background(img, seed) if j['kind'] == 'bg' else paint(img, j['chroma'], seed); cv2.imwrite(str(out / (j['name'] + '.png')), cv2.cvtColor(r, cv2.COLOR_RGB2BGR))
+        img = cv2.cvtColor(cv2.imread(str(KIT / j['base_image'].replace('bg_', 'wide_bg_'))), cv2.COLOR_BGR2RGB); seed = zlib.crc32(j['name'].encode()); r = background(img, seed) if j['kind'] == 'bg' else smooth_face(img, paint(img, j['chroma'], seed), j['name']); cv2.imwrite(str(out / (j['name'] + '.png')), cv2.cvtColor(r, cv2.COLOR_RGB2BGR))
     # コマ絵。傷や塗装のはげが動かないよう、同じ部品は全コマ同じ乱数で描く
     meta = json.loads((KIT / 'refs/anim/anim.json').read_text(encoding='utf-8')); (out / 'anim').mkdir(exist_ok=True)
     for name, m in meta.items():
         if num(name) < first: continue
         for i in range(m['n'] + m['blink']):
-            img = cv2.cvtColor(cv2.imread(str(KIT / f'refs/anim/{name}_{i}.png')), cv2.COLOR_BGR2RGB); cv2.imwrite(str(out / f'anim/{name}_{i}.png'), cv2.cvtColor(paint(img, m['chroma'], zlib.crc32(name.encode())), cv2.COLOR_RGB2BGR))
+            img = cv2.cvtColor(cv2.imread(str(KIT / f'refs/anim/{name}_{i}.png')), cv2.COLOR_BGR2RGB); cv2.imwrite(str(out / f'anim/{name}_{i}.png'), cv2.cvtColor(smooth_face(img, paint(img, m['chroma'], zlib.crc32(name.encode())), name), cv2.COLOR_RGB2BGR))
     (out / 'anim/anim.json').write_text(json.dumps(meta), encoding='utf-8')
     print('OK', out)
 

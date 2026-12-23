@@ -25,7 +25,9 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     art = "new Promise(o=>{const l=performance.getEntriesByType('resource').filter(e=>e.name.includes('.webp'));o(l.length)})"
 
     def load(url):
-        p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status >= 400 else None); p.goto(url); p.wait_for_timeout(900); return p
+        p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status >= 400 else None); p.goto(url); p.wait_for_timeout(900)
+        if p.is_visible('#start'): p.locator('.pickme').first.click(); p.click('#startgo'); p.wait_for_timeout(100)
+        return p
 
     p = load(base); assert p.evaluate(ready) == base; q = load(base + 'dev/'); assert q.evaluate(ready) == base + 'dev/'
     ids = set()
@@ -48,5 +50,5 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     x.click('#cfg'); assert x.locator('#test-open').count() == 0; x.click('#mback'); y = load(base + 'dev/'); y.click('#cfg'); y.click('#test-open'); assert y.is_enabled('#tower'); y.click('#go'); assert y.locator('#stlist button:disabled').count() == 0; y.click('#chaps button:nth-child(3)'); assert y.is_visible('#hard'); y.close()
     # 案内の窓
     x.click('#cfg'); x.click('[data-tab=app]'); assert 'ホーム画面' in x.inner_text('#mpane')
-    ios = b.new_context(viewport={'width': 667, 'height': 375}, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1').new_page(); ios.goto(base); ios.wait_for_timeout(500); ios.click('#cfg'); ios.click('[data-tab=app]'); assert '書き出' in ios.inner_text('#mpane'); ios.screenshot(path=sys.argv[1] + '/ios.png') if len(sys.argv) > 1 else None
+    ios = b.new_context(viewport={'width': 667, 'height': 375}, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1').new_page(); ios.goto(base); ios.wait_for_timeout(500); ios.locator('.pickme').first.click(); ios.click('#startgo'); ios.click('#cfg'); ios.click('[data-tab=app]'); assert '書き出' in ios.inner_text('#mpane'); ios.screenshot(path=sys.argv[1] + '/ios.png') if len(sys.argv) > 1 else None
     assert not errs, errs; print('RESULT: OK'); b.close()

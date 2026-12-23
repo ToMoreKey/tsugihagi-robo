@@ -30,8 +30,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 #hright{position:absolute;right:16px;top:12px;display:flex;align-items:center;gap:12px}#cfg{height:44px;padding:0 16px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}#cfg::before{content:'';width:16px;height:14px;background:linear-gradient(var(--cream) 0 3px,transparent 3px 5.5px,var(--cream) 5.5px 8.5px,transparent 8.5px 11px,var(--cream) 11px)}
 #goal{position:absolute;right:16px;top:68px;width:416px;height:176px;border-radius:16px;overflow:hidden;background:var(--ink)}#goal canvas{position:absolute;top:0}#gport{right:0}#goal .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,30,.92) 38%,rgba(15,23,30,0) 78%)}
 #gtext{position:absolute;left:16px;top:13px;width:250px;line-height:1.35}#gtext b{display:block;font-size:22px;font-weight:900;line-height:1.25;white-space:nowrap}#gtext span{color:var(--or)}#go{position:absolute;left:16px;bottom:16px;width:224px;height:60px;border-radius:14px;font-size:26px}
-#hnav{position:absolute;right:16px;top:256px;width:416px;height:118px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#hnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 9px;border-radius:14px;line-height:1.35}#hnav b{font-size:15px;font-weight:900}#hnav small{font-size:12px;color:var(--dim);white-space:nowrap}#hnav .new small{color:var(--or)}#hnav button:disabled{background:#26343e;color:#9fb0ba}#hnav button:disabled canvas{filter:grayscale(1) brightness(.6)}#hnav button:disabled small{color:#9fb0ba}#hnav svg{margin-bottom:4px}
-.slim #hbay{right:394px}.slim #goal,.slim #hnav{width:374px}.slim #hnav{gap:8px}.slim h1{font-size:21px}.slim #go{width:200px}.slim #hnav small{font-size:11px}
+#hnav{position:absolute;right:16px;top:256px;width:416px;height:118px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#hnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 9px;border-radius:14px;line-height:1.35}#hnav b{font-size:15px;font-weight:900}#hnav small{font-size:12px;color:var(--dim);white-space:nowrap}#hnav .new small{color:var(--or)}#hnav button:disabled{background:#26343e;color:#9fb0ba}#hnav button:disabled canvas{filter:grayscale(1) brightness(.6)}#hnav button:disabled small{color:#9fb0ba}#hnav svg{margin-bottom:4px}
+.slim #hbay{right:394px}.slim #goal,.slim #hnav{width:374px}.slim #hnav{gap:6px}.slim #hnav b{font-size:14px}.slim h1{font-size:21px}.slim #go{width:200px}.slim #hnav small{font-size:10.5px}
+/* はじめの姿・ライバル */
+#start{text-align:center}#start h2{font-size:22px;font-weight:900;margin-top:8px}.figs{position:absolute;left:12px;right:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#figs{top:66px;height:252px}#rivals{top:62px;height:318px}#startgo{position:absolute;left:50%;bottom:10px;width:330px;height:50px;margin-left:-165px;border-radius:14px;font-size:18px}#rival .nj{margin-left:auto}
+.fig{position:relative;border:3px solid transparent;border-radius:16px;background:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;overflow:hidden}.fig canvas{flex:none}.fig>canvas{background:radial-gradient(62px 11px at 50% calc(100% - 9px),#57473a 98%,transparent)}.fig b{font-size:15px;font-weight:900;line-height:1.35}.fig p{font-size:12px;line-height:1.4;white-space:pre-line;padding:0 5px}.pickme{cursor:pointer}.pickme.sel{border-color:var(--or);background:var(--sel)}.fig.lock{background:#26343e}.fig.lock>canvas{background:none;filter:brightness(0) opacity(.55)}.fig.lock p{margin-top:8px;color:var(--dim)}.fig p.sub{font-size:11.5px;white-space:nowrap}.fig .own{gap:2px;margin:3px 0}.fig .own span{background:none;padding:0;font-size:11px;line-height:1.2}.fig .main{position:absolute;left:8px;right:8px;bottom:9px;height:44px;font-size:17px}
 /* ガレージ */
 #garage{display:grid;grid-template-columns:316px minmax(0,1fr) 224px;gap:12px;padding:10px 12px}#garage>div{position:relative;min-height:0;display:flex;flex-direction:column}
 #bay .beam{left:12px;right:18px;top:-10px;height:300px}#bay .stand{left:34px;right:34px;top:244px;height:36px}#gcv{position:absolute;left:0;top:-10px}#gback{position:absolute;left:0;top:0}#gback.trip{width:auto;padding:0 14px;font-size:15px;font-weight:900;background:var(--red);display:block}#gback.trip::before{display:none}
@@ -103,8 +106,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
  <div id="hinfo"><h1>ツギハギロボ！</h1><p id="hlv" class="lv"></p></div>
  <div id="hright"><b class="nj"></b><button id="cfg">メニュー</button></div>
  <div id="goal"><canvas id="gbg"></canvas><div class="shade"></div><canvas id="gport"></canvas><p id="gtext"></p><button id="go" class="main">出撃</button></div>
- <nav id="hnav"><button id="togarage"></button><button id="totown"></button><button id="tower"></button><button id="book"></button></nav>
+ <nav id="hnav"><button id="togarage"></button><button id="totown"></button><button id="tower"></button><button id="torival"></button><button id="book"></button></nav>
 </section>
+<section id="start" class="scr wall" hidden><h2>どのロボで始める？</h2><p class="sub">強さはどれも同じ。選ばなかったロボは、あとで「ライバル」として現れ、倒すとパーツがもらえる</p><div id="figs" class="figs"></div><button id="startgo" class="main"></button></section>
+<section id="rival" class="scr wall" hidden><header class="bar"><button id="rback" class="back">ホームへ</button><h2>ライバル</h2><p class="sub">1対1の勝負。倒すとパーツが1個もらえる</p><b class="nj"></b></header><div id="rivals" class="figs"></div></section>
 <section id="garage" class="scr hangar" hidden>
  <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><div id="slots"></div><div id="load"></div></div>
  <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
@@ -489,10 +494,11 @@ const NEW_SPEC = {
   17: [[84, 12, 100, 13], [100, 8, 95, 10], [9, 7], [98, 2, 23], [101, 17, 64]], 18: [[84, 10, 110, 19], [92, 12, 90, 9], [10, 9], [100, 5, 32], [100, 9, 82]],
   19: [[86, 8, 95, 17], [90, 8, 90, 11], [9, 10], [98, 3, 27], [102, 12, 76]], 20: [[86, 12, 100, 15], [90, 12, 95, 10], [11, 8], [100, 5, 27], [99, 12, 80]],
 };
-for (const n in NEW_PARTS) {
+function addSeries(n, parts) {
   const [aR, aL, he, bo, le] = NEW_SPEC[n], sp = { head: { sens: he[0], wt: he[1] }, armR: { hit: aR[0], crit: aR[1], brk: aR[2], wt: aR[3] }, armL: { hit: aL[0], crit: aL[1], brk: aL[2], wt: aL[3] }, body: { need: bo[0], def: bo[1], wt: bo[2] }, legs: { spd: le[0], eva: le[1], load: le[2] } };
-  SLOTS.forEach((s, i) => { const id = `${s}_0${n}`, p = PARTS[id] = { slot: s, series: +n, power: 0, ...NEW_PARTS[n][i], ...sp[s], id, hp: HP_BASE[s] }; if (p.art) p.act = ARTS[p.art].name; });
+  SLOTS.forEach((s, i) => { const id = `${s}_0${n}`, p = PARTS[id] = { slot: s, series: +n, power: 0, ...parts[i], ...sp[s], id, hp: HP_BASE[s] }; if (p.art) p.act = ARTS[p.art].name; });
 }
+for (const n in NEW_PARTS) addSeries(n, NEW_PARTS[n]);
 SERIES.push('コオリ', 'ユキカキ', 'ツララ', 'オーロラ', 'トロッコ', 'キノコ', 'マグマ', 'スイショウ', 'イセキ', 'カザグルマ', 'ユウエンチ', 'トケイ', 'タイヨウ', 'ハジマリ');
 Object.assign(SET_TEXT, {
   7: ['受けるダメージ−7%', '耐久7割以上で威力＋20%'], 8: ['耐久＋8%', '大技のダメージ−35%'], 9: ['会心＋8%', '会心が2.15倍になる'], 10: ['スキル再使用−2秒', '敵の速さ−10%'],
@@ -525,6 +531,59 @@ stage(20, 'はじまりの工場', '空中', { name: 'ハジマリ', armor: '重
 const CHAPTERS = [null, { name: '地上', from: 1, to: 5, areas: 3, lv: 3 }, { name: '海と雪', from: 6, to: 10, areas: 4, lv: 4 }, { name: '地の底', from: 11, to: 15, areas: 4, lv: 4 }, { name: '天空', from: 16, to: 20, areas: 5, lv: 5 }];
 const chapterOf = st => CHAPTERS.findIndex((c, i) => i && st <= c.to), areasOf = st => CHAPTERS[chapterOf(st)].areas;
 const partIdsOf = st => SLOTS.map(s => `${s}_0${st}`);
+
+// 人型のシリーズ（21〜23）と、ライバル（とくべつなボス）のデータ。形は 11_data2.js と同じ
+Object.assign(ARTS, {
+  drip: { name: 'あまだれ', v: .07, pc: 1, text: '当てるたび、その敵への会心＋{v}%（5回まで）' },
+  parry: { name: '受け流し', v: .55, pc: 1, text: '当てると、次に受ける攻撃を2割軽くして、{v}%の力で打ち返す' },
+  swift: { name: 'つばめ返し', v: .3, pc: 1, text: '{v}%の確率で、もう1度攻撃する' },
+  express: { name: '速達', v: .3, pc: 1, text: '当てると、次の行動のあとの待ち−{v}%' },
+  dazzle: { name: 'まぶしい光', v: .3, pc: 1, text: '当てると{v}%の確率で、敵の次の攻撃がはずれる（大技はのぞく）' },
+  bash: { name: '盾うち', v: .35, pc: 1, text: 'どうたいの耐久が多いほど強い（最大＋{v}%）' },
+});
+Object.assign(TRAITS, {
+  rhythm: { name: 'リズム', v: .14, pc: 1, text: '前とちがう行動を選ぶと、威力＋{v}%' },
+  tail: { name: '尾羽', v: .1, pc: 1, text: '攻撃をよけるたび、威力＋{v}%（5回まで）' },
+  vow: { name: '守りのちかい', v: .3, pc: 1, text: 'ガードすると5秒間、受けるダメージ−{v}%' },
+  waltz: { name: 'ワルツ', v: .27, pc: 1, text: '3回動くごとに、次までの待ちが{v}%ちぢむ' },
+  dart: { name: 'ひるがえし', v: .3, pc: 1, text: '攻撃をよけると4秒間、速さ＋{v}%' },
+  beacon: { name: '道しるべ', v: .25, pc: 1, text: '戦いが始まってから12秒間、受けるダメージ−{v}%' },
+});
+const HUMAN_PARTS = {
+  21: [{ name: 'あまがさヘッド', skill: 'buf', act: '雨やどり', desc: '7秒間、受けるダメージ−30%、速さ＋15%', buf: { cut: .3, haste: .15 }, sec: 7, wait: .5, cool: 14 },
+    { name: 'かさの槍', type: '格闘', art: 'drip', power: 59, wait: 3.0, aim: .65 }, { name: 'ひらいた傘', type: '射撃', art: 'parry', power: 31, wait: 2.0, aim: .9 },
+    { name: 'おどりこボディ', armor: '軽装', pas: 'rhythm', act: 'かさの舞', desc: 'ランダムな部位に5連撃。6秒間、受けるダメージ−25%', power: 52, wait: 2.4, multi: 5, buf: { cut: .25 }, sec: 6 }, { name: 'しずくのあし', pas: 'waltz', land: terrain('○', '◎', '△', '○') }],
+  22: [{ name: 'ツバメぼうし', skill: 'buf', act: '追い風', desc: '7秒間、速さ＋25%、威力＋15%', buf: { haste: .25, power: .15 }, sec: 7, wait: .4, cool: 15.5 },
+    { name: 'つばさブレード', type: '格闘', art: 'swift', power: 50, wait: 3.0, aim: .65 }, { name: 'そくたつ便', type: '射撃', art: 'express', power: 32, wait: 2.0, aim: .9 },
+    { name: 'ゆうびんボディ', armor: '軽装', pas: 'tail', act: '急降下', desc: '大ダメージ。6秒間、速さ＋25%', power: 140, wait: 2.4, buf: { haste: .25 }, sec: 6 }, { name: 'ツバメのあし', pas: 'dart', land: terrain('◎', '△', '○', '◎') }],
+  23: [{ name: 'とうだいヘルム', skill: 'buf', act: '灯台の光', desc: '7秒間、敵が受けるダメージ＋15%、敵の攻撃−20%', buf: { vuln: .15, weak: .2 }, sec: 7, wait: .5, cool: 11.5 },
+    { name: 'ランプの槍', type: 'ビーム', art: 'dazzle', power: 50, wait: 3.0, aim: .65 }, { name: 'とうだいの盾', type: '格闘', art: 'bash', power: 37, wait: 2.0, aim: .9 },
+    { name: 'きしのよろい', armor: '重装', pas: 'vow', act: '大灯台', desc: '敵の全部位にダメージ。6秒間、敵の攻撃−25%', power: 98, wait: 2.4, all: true, buf: { weak: .25 }, sec: 6 }, { name: '見はりのあし', pas: 'beacon', land: terrain('○', '○', '◎', '△') }],
+};
+Object.assign(NEW_SPEC, {
+  21: [[86, 10, 100, 13], [90, 8, 95, 9], [9, 7], [98, 4, 24], [101, 14, 74]], 22: [[88, 10, 95, 11], [92, 10, 90, 7], [11, 6], [98, 2, 21], [103, 15, 66]], 23: [[86, 8, 100, 18], [88, 6, 105, 12], [10, 10], [98, 8, 29], [99, 8, 90]],
+});
+for (const n in HUMAN_PARTS) addSeries(n, HUMAN_PARTS[n]);
+SERIES.push('アマガサ', 'ツバメ', 'トウダイ');
+Object.assign(SET_TEXT, { 21: ['耐久＋8%', '威力＋6%　ガードで必殺＋20'], 22: ['回避＋6%', 'よけると威力＋25% 5秒'], 23: ['受けるダメージ−7%', '大技をためる敵へ＋30%'] });
+// ---- はじめに選べる姿。選ばなかった姿は、章をクリアするごとに「ライバル」として現れる
+//   move・scene（背景のステージ番号）・land は、ライバルとして戦うときのもの
+const FIGURES = {
+  0: { name: 'ブリキ', kind: 'ブリキのおもちゃ', note: 'パンチと豆鉄砲。\n1度だけ倒れずにねばる', boss: 'ムカシブリキ', armor: '軽装', type: '格闘', land: '平地', scene: 1, big: '全力タックル', move: { k: 'grow', name: 'まけんき', need: 'head', when: [3, 1], rate: .1, text: '攻撃力がだんだん上がる' } },
+  21: { name: 'アマガサ', kind: '雨傘の踊り子', note: '傘で受け流して打ち返す。\nちがう行動を続けると強い', boss: 'レイニーナ', armor: 'バリア', type: '格闘', land: '水辺', scene: 12, big: 'かさの舞', move: { k: 'reflect', name: '受け流し', need: 'armL', when: [5, 1], sec: 4, rate: .1, text: '4秒間、与えたダメージの一部がはね返る' } },
+  22: { name: 'ツバメ', kind: 'ツバメの郵便屋', note: 'すばやくよけて、\n続けて攻撃する', boss: 'ツバメール', armor: '軽装', type: '射撃', land: '空中', scene: 16, big: '急降下', move: { k: 'quick', name: '速達', need: 'legs', when: [4, 1], sec: 5, rate: .65, text: '5秒間、攻撃の間隔が短くなる' } },
+  23: { name: 'トウダイ', kind: '灯台の騎士', note: '光で敵の攻撃をそらし、\n盾で守る', boss: 'トーダイン', armor: '重装', type: 'ビーム', land: '悪路', scene: 2, big: '大灯台', move: { k: 'glare', name: 'まぶしい光', need: 'head', when: [4, 1], sec: 6, rate: .22, text: 'こちらの命中を6秒間22%下げる' } },
+};
+const EASE = { 21: .8, 22: .8 };   // はじめのステージ1だけ、受けるダメージを軽くして、どの姿でも勝ちやすさをそろえる
+const FIG = [0, 21, 22, 23], isFig = n => FIG.includes(+n), rivalKey = n => 's' + n;
+// 現れる順番。選んだ姿は、最後（4章のあと）に出る
+const rivalOrder = save => [...FIG.filter(n => n !== (save.start || 0)), save.start || 0], rivalCh = (save, n) => rivalOrder(save).indexOf(+n) + 1, rivalOpen = (save, n) => save.cleared >= CHAPTERS[rivalCh(save, n)].to;
+// 強さは、その章の最後のボスをもとにする。エリアはなく、1対1で戦う
+const RIVAL = { core: [0, 1.65, 1.4, 1.45, 1.3], part: 1.2, atk: 1.1, screws: 1.6 };
+function rivalDef(save, n) {
+  const f = FIGURES[n], st = CHAPTERS[rivalCh(save, n)].to, d = STAGES[st], b = d.boss, R = Math.round;
+  return { ...d, name: f.kind, land: f.land, rival: +n, scene: f.scene, waves: [], screws: R(d.screws * RIVAL.screws), boss: { ...BOSS_BASE, interval: 2.8, name: f.boss, armor: f.armor, type: f.type, big: f.big, core: R(b.core * RIVAL.core[rivalCh(save, n)]), part: R(b.part * RIVAL.part), atk: R(b.atk * RIVAL.atk), move: f.move } };
+}
 
 // ロボLv。UI と BOT が、いまのLvをここに入れて使う
 const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
@@ -670,11 +729,11 @@ document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? 
 // イラスト素材。ビルド時に assets/art.json の中身が入る。無いものは 30_robot.js のコードの絵で描く
 //   パーツとザコ: { 'armR_01': [ファイル, x, y, 幅, 高さ] }（関節を原点とした位置）、背景: { 'bg_1': [ファイル] }
 //   コマ絵は続けて [コマ数, 周期, 進め方, おまけのコマ]。進め方は t=いつも w=歩くとき pp=行って戻る r=ちらつき
-const ART = {"head_00": ["assets/parts/head_00.webp?v=adafa819", -24.66, -56.18, 49.33, 59.86, 1, 1, "t", 1], "armR_00": ["assets/parts/armR_00.webp?v=eb1c750e", -13.58, -13.63, 44.15, 55.26], "armL_00": ["assets/parts/armL_00.webp?v=a3fdb383", -11.61, -11.6, 55.21, 40.19], "body_00": ["assets/parts/body_00.webp?v=c62359f2", -32.6, -33.6, 65.2, 65.2], "legs_00": ["assets/parts/legs_00.webp?v=3fe69f2a", -36.81, -1.78, 76.62, 45.57, 8, 0.8976, "w", 1], "head_01": ["assets/parts/head_01.webp?v=231ce3b0", -27.73, -54.7, 55.46, 58.4, 1, 1, "t", 1], "armR_01": ["assets/parts/armR_01.webp?v=78ae2342", -15.7, -15.77, 75.39, 56.54, 6, 0.423, "t", 0], "armL_01": ["assets/parts/armL_01.webp?v=a475baf5", -13.61, -13.59, 68.62, 50.58], "body_01": ["assets/parts/body_01.webp?v=f60bfb6e", -39.63, -35.58, 81.26, 67.15], "legs_01": ["assets/parts/legs_01.webp?v=cbd9f040", -46.78, -3.89, 95.55, 47.78, 6, 0.5236, "w", 1], "head_02": ["assets/parts/head_02.webp?v=0bdb53af", -29.68, -56.18, 59.35, 59.86, 1, 1, "t", 1], "armR_02": ["assets/parts/armR_02.webp?v=f3f705d2", -15.8, -15.8, 77.28, 66.6, 7, 2.856, "pp", 0], "armL_02": ["assets/parts/armL_02.webp?v=36fef410", -13.58, -13.61, 70.57, 50.22], "body_02": ["assets/parts/body_02.webp?v=d522cd47", -38.65, -34.56, 79.3, 66.12], "legs_02": ["assets/parts/legs_02.webp?v=41335922", -55.61, -3.83, 113.43, 48.67, 5, 1.047, "pp", 0], "head_03": ["assets/parts/head_03.webp?v=70ab4d8f", -29.76, -63.48, 59.52, 67.27, 1, 1, "t", 1], "armR_03": ["assets/parts/armR_03.webp?v=1f7d0fde", -14.77, -14.76, 80.48, 51.52, 4, 0.267, "t", 0], "armL_03": ["assets/parts/armL_03.webp?v=5cfecacd", -13.63, -13.57, 68.67, 54.15], "body_03": ["assets/parts/body_03.webp?v=1b43da4c", -41.8, -34.76, 77.6, 66.52, 6, 0.5236, "t", 0], "legs_03": ["assets/parts/legs_03.webp?v=0a493912", -29.74, -4.76, 62.49, 49.32, 8, 0.8976, "w", 1], "head_04": ["assets/parts/head_04.webp?v=aa7a3314", -23.77, -64.78, 47.53, 68.55, 4, 0.6, "r", 1], "armR_04": ["assets/parts/armR_04.webp?v=ffbb6b1e", -15.7, -15.78, 75.39, 59.56, 5, 0.5, "r", 0], "armL_04": ["assets/parts/armL_04.webp?v=7b537fec", -14.21, -13.59, 65.23, 56.78], "body_04": ["assets/parts/body_04.webp?v=f40cdd65", -36.6, -34.6, 73.2, 66.2], "legs_04": ["assets/parts/legs_04.webp?v=75c75627", -47.71, -3.55, 99.42, 40.11], "head_05": ["assets/parts/head_05.webp?v=2580a1db", -27.42, -61.51, 51.14, 65.21, 6, 3.927, "pp", 1], "armR_05": ["assets/parts/armR_05.webp?v=01fa6b0b", -32.68, -15.56, 102.35, 49.93], "armL_05": ["assets/parts/armL_05.webp?v=55c3bbf7", -13.65, -13.57, 77.1, 41.15], "body_05": ["assets/parts/body_05.webp?v=816c0159", -53.64, -34.57, 93.28, 66.14], "legs_05": ["assets/parts/legs_05.webp?v=a1006144", -36.21, -3.76, 65.91, 51.71, 4, 0.2094, "t", 0], "head_06": ["assets/parts/head_06.webp?v=d15c43a7", -28.43, -62.69, 53.17, 66.38, 1, 1, "t", 1], "armR_06": ["assets/parts/armR_06.webp?v=e7f57383", -33.42, -14.59, 99.04, 52.98], "armL_06": ["assets/parts/armL_06.webp?v=6cc8026c", -15.58, -13.62, 67.16, 56.64], "body_06": ["assets/parts/body_06.webp?v=33e1199e", -37.62, -36.58, 79.24, 69.17], "legs_06": ["assets/parts/legs_06.webp?v=1fbf2466", -37.82, -3.81, 90.64, 48.62, 8, 0.8976, "w", 1], "head_07": ["assets/parts/head_07.webp?v=e7a14462", -28.76, -62.21, 60.51, 65.91, 1, 1, "t", 1], "armR_07": ["assets/parts/armR_07.webp?v=799eba02", -15.65, -15.56, 77.31, 59.92], "armL_07": ["assets/parts/armL_07.webp?v=eda35d9e", -13.61, -13.59, 70.23, 45.18], "body_07": ["assets/parts/body_07.webp?v=ae6c89ea", -39.63, -34.58, 83.26, 66.16], "legs_07": ["assets/parts/legs_07.webp?v=cfc00fad", -50.01, -3.6, 112.02, 49.59], "head_08": ["assets/parts/head_08.webp?v=c828315e", -27.16, -57.76, 54.31, 61.51, 1, 1, "t", 1], "armR_08": ["assets/parts/armR_08.webp?v=8e4729ef", -14.69, -14.69, 66.38, 64.38, 4, 0.5, "t", 0], "armL_08": ["assets/parts/armL_08.webp?v=6bc5dc81", -12.62, -12.59, 66.64, 43.18], "body_08": ["assets/parts/body_08.webp?v=5c1bbba0", -37.62, -34.58, 76.23, 66.17], "legs_08": ["assets/parts/legs_08.webp?v=ee20d39d", -47.91, -3.88, 99.82, 47.77, 4, 0.25, "w", 1], "head_09": ["assets/parts/head_09.webp?v=309c023e", -28.73, -61.22, 57.45, 64.93, 1, 1, "t", 1], "armR_09": ["assets/parts/armR_09.webp?v=4cf29ed2", -14.61, -14.59, 82.22, 56.59], "armL_09": ["assets/parts/armL_09.webp?v=fcc643bc", -13.64, -13.57, 73.68, 54.94], "body_09": ["assets/parts/body_09.webp?v=b60f8df9", -39.64, -31.57, 79.28, 65.13], "legs_09": ["assets/parts/legs_09.webp?v=f334fdb0", -37.39, -3.75, 87.64, 48.09, 6, 0.8976, "w", 1], "head_010": ["assets/parts/head_010.webp?v=e1243b7e", -29.73, -63.79, 59.47, 67.58, 1, 1, "t", 1], "armR_010": ["assets/parts/armR_010.webp?v=41c607be", -15.63, -15.58, 76.46, 62.15], "armL_010": ["assets/parts/armL_010.webp?v=d265de78", -13.63, -13.58, 70.67, 40.96], "body_010": ["assets/parts/body_010.webp?v=871f5e6f", -37.62, -34.58, 76.23, 66.17], "legs_010": ["assets/parts/legs_010.webp?v=8220c7ad", -45.63, -3.59, 106.66, 48.57], "head_011": ["assets/parts/head_011.webp?v=5855c4f6", -32.7, -50.73, 65.41, 54.47, 1, 1, "t", 1], "armR_011": ["assets/parts/armR_011.webp?v=bd6da44b", -14.61, -14.59, 76.21, 60.19], "armL_011": ["assets/parts/armL_011.webp?v=91ad475c", -13.59, -13.61, 74.58, 47.62], "body_011": ["assets/parts/body_011.webp?v=d954de5d", -43.67, -47.14, 87.33, 78.68], "legs_011": ["assets/parts/legs_011.webp?v=6ff883da", -43.83, -3.84, 89.66, 48.69, 4, 0.2618, "w", 1], "head_012": ["assets/parts/head_012.webp?v=86d4bd40", -34.94, -59.7, 71.8, 61.41, 1, 1, "t", 1], "armR_012": ["assets/parts/armR_012.webp?v=1819a746", -14.63, -14.57, 79.26, 64.15], "armL_012": ["assets/parts/armL_012.webp?v=f003ca70", -12.61, -12.59, 61.22, 45.18], "body_012": ["assets/parts/body_012.webp?v=b45dd3a3", -38.81, -35.59, 79.42, 67.18], "legs_012": ["assets/parts/legs_012.webp?v=8c05decf", -38.7, -3.85, 81.4, 47.71, 6, 0.8976, "w", 1], "head_013": ["assets/parts/head_013.webp?v=6be02c4d", -32.77, -60.67, 69.06, 64.46, 1, 1, "t", 1], "armR_013": ["assets/parts/armR_013.webp?v=045f9399", -23.6, -15.6, 86.21, 60.6], "armL_013": ["assets/parts/armL_013.webp?v=2613eb57", -13.64, -13.58, 67.27, 42.95], "body_013": ["assets/parts/body_013.webp?v=bd4621f7", -39.65, -34.56, 79.3, 66.12], "legs_013": ["assets/parts/legs_013.webp?v=7f2b21b8", -42.85, -3.76, 86.71, 48.52, 4, 0.4189, "w", 1], "head_014": ["assets/parts/head_014.webp?v=c53ca3af", -26.67, -61.7, 55.34, 65.41, 1, 1, "t", 1], "armR_014": ["assets/parts/armR_014.webp?v=0e876b94", -32.5, -14.55, 102.19, 48.91], "armL_014": ["assets/parts/armL_014.webp?v=d4f3405c", -13.61, -13.59, 68.83, 46.98], "body_014": ["assets/parts/body_014.webp?v=a523ed18", -40.62, -35.59, 83.23, 68.17], "legs_014": ["assets/parts/legs_014.webp?v=92caabdb", -38.68, -4.84, 83.36, 49.69, 6, 0.8976, "w", 1], "head_015": ["assets/parts/head_015.webp?v=0aca1640", -31.71, -62.49, 64.41, 66.18, 1, 1, "t", 1], "armR_015": ["assets/parts/armR_015.webp?v=01331a29", -15.6, -15.6, 73.2, 59.2], "armL_015": ["assets/parts/armL_015.webp?v=c7f6f2a4", -12.58, -12.61, 63.16, 49.23], "body_015": ["assets/parts/body_015.webp?v=24512347", -40.62, -35.58, 82.24, 67.16], "legs_015": ["assets/parts/legs_015.webp?v=ee58c8dd", -38.64, -4.75, 80.27, 49.5, 6, 0.8976, "w", 1], "head_016": ["assets/parts/head_016.webp?v=38057eb2", -25.44, -58.44, 51.87, 62.19, 1, 1, "t", 1], "armR_016": ["assets/parts/armR_016.webp?v=4e2531b0", -14.77, -14.69, 80.15, 56.98, 6, 1.0472, "t", 0], "armL_016": ["assets/parts/armL_016.webp?v=7479cc3e", -12.6, -12.6, 65.0, 46.2], "body_016": ["assets/parts/body_016.webp?v=58337355", -35.72, -38.85, 73.44, 70.62, 6, 2.0944, "t", 0], "legs_016": ["assets/parts/legs_016.webp?v=2fc19d9d", -51.5, -3.87, 105.14, 47.54, 4, 0.5236, "t", 0], "head_017": ["assets/parts/head_017.webp?v=0a2159c5", -30.71, -70.24, 55.74, 73.95, 1, 1, "t", 1], "armR_017": ["assets/parts/armR_017.webp?v=2d875279", -14.67, -14.55, 81.35, 53.1], "armL_017": ["assets/parts/armL_017.webp?v=115dcde6", -14.42, -13.58, 76.05, 56.97], "body_017": ["assets/parts/body_017.webp?v=3e144194", -41.65, -44.56, 85.29, 76.12], "legs_017": ["assets/parts/legs_017.webp?v=e078c0c9", -41.68, -3.55, 85.36, 50.51], "head_018": ["assets/parts/head_018.webp?v=529a746a", -30.7, -62.21, 61.39, 65.91, 1, 1, "t", 1], "armR_018": ["assets/parts/armR_018.webp?v=1e9e8fc9", -14.63, -14.58, 83.27, 54.16], "armL_018": ["assets/parts/armL_018.webp?v=60a64a7f", -12.57, -12.62, 74.14, 43.43], "body_018": ["assets/parts/body_018.webp?v=3e0534c2", -36.71, -35.73, 74.41, 67.47, 5, 1.0, "t", 0], "legs_018": ["assets/parts/legs_018.webp?v=c02f5751", -35.72, -3.83, 79.43, 48.66, 6, 0.8976, "w", 1], "head_019": ["assets/parts/head_019.webp?v=1b8217d3", -38.01, -62.12, 76.23, 65.85, 1, 1, "t", 1], "armR_019": ["assets/parts/armR_019.webp?v=ff9679ac", -21.61, -15.59, 74.62, 58.58], "armL_019": ["assets/parts/armL_019.webp?v=a364f00a", -12.58, -12.61, 67.16, 49.63], "body_019": ["assets/parts/body_019.webp?v=99ccee2f", -36.62, -35.58, 74.24, 67.16], "legs_019": ["assets/parts/legs_019.webp?v=ca0d710f", -52.72, -3.55, 107.44, 46.5], "head_020": ["assets/parts/head_020.webp?v=e35ae81c", -24.73, -59.73, 49.45, 63.46, 1, 1, "t", 1], "armR_020": ["assets/parts/armR_020.webp?v=deea942e", -14.66, -14.56, 86.32, 53.92], "armL_020": ["assets/parts/armL_020.webp?v=330f0cb1", -12.62, -12.59, 79.64, 46.58], "body_020": ["assets/parts/body_020.webp?v=baf82ab9", -36.62, -35.58, 74.24, 67.16], "legs_020": ["assets/parts/legs_020.webp?v=23f7d906", -36.72, -3.83, 79.43, 48.66, 6, 0.8976, "w", 1], "mob_1": ["assets/mobs/mob_1.webp?v=5cafab02", -26.61, -67.58, 53.23, 69.16], "mob_2": ["assets/mobs/mob_2.webp?v=8f2f433b", -27.57, -73.63, 57.14, 67.27], "mob_3": ["assets/mobs/mob_3.webp?v=e4e0c504", -24.55, -77.08, 49.1, 78.76], "mob_4": ["assets/mobs/mob_4.webp?v=9753367a", -37.59, -66.61, 72.18, 67.22], "mob_5": ["assets/mobs/mob_5.webp?v=12430d8a", -46.62, -77.59, 93.25, 55.17], "mob_6": ["assets/mobs/mob_6.webp?v=fc70a8e5", -47.63, -67.58, 95.07, 65.35], "mob_7": ["assets/mobs/mob_7.webp?v=379ebe56", -37.58, -64.62, 71.16, 65.23], "mob_8": ["assets/mobs/mob_8.webp?v=281249de", -35.2, -75.6, 70.61, 76.19], "mob_9": ["assets/mobs/mob_9.webp?v=491e6ef4", -45.56, -71.42, 91.13, 57.44], "mob_10": ["assets/mobs/mob_10.webp?v=31a8e486", -29.38, -77.63, 50.96, 73.26], "mob_11": ["assets/mobs/mob_11.webp?v=f557fcd3", -37.39, -64.61, 74.77, 63.22], "mob_12": ["assets/mobs/mob_12.webp?v=4ae08d17", -30.81, -69.59, 63.41, 67.19], "mob_13": ["assets/mobs/mob_13.webp?v=2198cb0c", -27.57, -79.64, 56.14, 78.28], "mob_14": ["assets/mobs/mob_14.webp?v=2af0efce", -33.59, -75.61, 68.17, 71.23], "mob_15": ["assets/mobs/mob_15.webp?v=a8a6dfb9", -34.04, -74.36, 70.07, 71.92], "mob_16": ["assets/mobs/mob_16.webp?v=dae037b0", -32.01, -77.99, 64.02, 80.57], "mob_17": ["assets/mobs/mob_17.webp?v=5249e91f", -35.4, -76.0, 72.21, 74.39], "mob_18": ["assets/mobs/mob_18.webp?v=79578770", -41.37, -69.63, 65.95, 71.26], "mob_19": ["assets/mobs/mob_19.webp?v=0cefce78", -34.45, -72.75, 68.7, 65.51], "mob_20": ["assets/mobs/mob_20.webp?v=ae2f0fe2", -35.59, -81.02, 71.17, 80.63], "bg_1": ["assets/bg/bg_1.webp?v=b520f481"], "bg_2": ["assets/bg/bg_2.webp?v=6e08a4b9"], "bg_3": ["assets/bg/bg_3.webp?v=db521f61"], "bg_4": ["assets/bg/bg_4.webp?v=24d654d8"], "bg_5": ["assets/bg/bg_5.webp?v=1db642c7"], "bg_6": ["assets/bg/bg_6.webp?v=2afe4fc7"], "bg_7": ["assets/bg/bg_7.webp?v=dc754c9c"], "bg_8": ["assets/bg/bg_8.webp?v=3ed9e631"], "bg_9": ["assets/bg/bg_9.webp?v=09c387a8"], "bg_10": ["assets/bg/bg_10.webp?v=c676a9be"], "bg_11": ["assets/bg/bg_11.webp?v=f5e59f46"], "bg_12": ["assets/bg/bg_12.webp?v=1a846464"], "bg_13": ["assets/bg/bg_13.webp?v=bfb621c9"], "bg_14": ["assets/bg/bg_14.webp?v=8e8fbcc5"], "bg_15": ["assets/bg/bg_15.webp?v=07acc322"], "bg_16": ["assets/bg/bg_16.webp?v=8835ed8e"], "bg_17": ["assets/bg/bg_17.webp?v=0b095f99"], "bg_18": ["assets/bg/bg_18.webp?v=9c67c10e"], "bg_19": ["assets/bg/bg_19.webp?v=37733cda"], "bg_20": ["assets/bg/bg_20.webp?v=0d4ad380"], "bld_craft_1": ["assets/town/craft_1.webp?v=cce51472", -49.5, -88.5, 99.0, 90.0], "bld_craft_2": ["assets/town/craft_2.webp?v=1f4d4144", -59.5, -93.5, 119.0, 95.0], "bld_craft_3": ["assets/town/craft_3.webp?v=d46a9b0a", -59.5, -140.5, 119.0, 142.0], "bld_scrap_1": ["assets/town/scrap_1.webp?v=2df76174", -55.5, -83.5, 109.0, 85.0], "bld_scrap_2": ["assets/town/scrap_2.webp?v=962c3730", -65.83, -109.5, 119.33, 111.0], "bld_scrap_3": ["assets/town/scrap_3.webp?v=24f5510c", -65.83, -137.5, 133.33, 139.0], "bld_mill_1": ["assets/town/mill_1.webp?v=d6427f12", -33.5, -67.5, 77.83, 69.0], "bld_mill_2": ["assets/town/mill_2.webp?v=dd1c0bdc", -57.0, -94.5, 111.5, 96.0], "bld_mill_3": ["assets/town/mill_3.webp?v=032c03be", -59.5, -112.5, 121.0, 114.0], "bld_shop_1": ["assets/town/shop_1.webp?v=c2bd37ff", -47.33, -109.5, 94.67, 111.0], "bld_shop_2": ["assets/town/shop_2.webp?v=57dba9bb", -58.33, -109.5, 127.83, 111.0], "bld_shop_3": ["assets/town/shop_3.webp?v=a421fd18", -58.33, -151.5, 127.83, 153.0], "bld_lab_1": ["assets/town/lab_1.webp?v=89979277", -58.5, -70.5, 95.0, 72.0], "bld_lab_2": ["assets/town/lab_2.webp?v=320b3122", -55.5, -82.33, 128.0, 83.83], "bld_lab_3": ["assets/town/lab_3.webp?v=d291945b", -60.5, -110.5, 136.17, 112.0], "bld_gate_1": ["assets/town/gate_1.webp?v=d7ec585d", -27.5, -111.17, 77.0, 112.67], "bld_gate_2": ["assets/town/gate_2.webp?v=7bc41ed0", -59.5, -135.17, 89.0, 136.67], "bld_gate_3": ["assets/town/gate_3.webp?v=2994dfe1", -59.5, -155.17, 121.0, 156.67], "bld_lot_1": ["assets/town/lot_1.webp?v=dc8c7aa9", -53.33, -47.5, 106.67, 48.83], "bg_town": ["assets/town/bg.webp?v=c1945c08"]};
+const ART = {"head_00": ["assets/parts/head_00.webp?v=adafa819", -24.66, -56.18, 49.33, 59.86, 1, 1, "t", 1], "armR_00": ["assets/parts/armR_00.webp?v=eb1c750e", -13.58, -13.63, 44.15, 55.26], "armL_00": ["assets/parts/armL_00.webp?v=a3fdb383", -11.61, -11.6, 55.21, 40.19], "body_00": ["assets/parts/body_00.webp?v=c62359f2", -32.6, -33.6, 65.2, 65.2], "legs_00": ["assets/parts/legs_00.webp?v=3fe69f2a", -36.81, -1.78, 76.62, 45.57, 8, 0.8976, "w", 1], "head_01": ["assets/parts/head_01.webp?v=231ce3b0", -27.73, -54.7, 55.46, 58.4, 1, 1, "t", 1], "armR_01": ["assets/parts/armR_01.webp?v=78ae2342", -15.7, -15.77, 75.39, 56.54, 6, 0.423, "t", 0], "armL_01": ["assets/parts/armL_01.webp?v=a475baf5", -13.61, -13.59, 68.62, 50.58], "body_01": ["assets/parts/body_01.webp?v=f60bfb6e", -39.63, -35.58, 81.26, 67.15], "legs_01": ["assets/parts/legs_01.webp?v=cbd9f040", -46.78, -3.89, 95.55, 47.78, 6, 0.5236, "w", 1], "head_02": ["assets/parts/head_02.webp?v=0bdb53af", -29.68, -56.18, 59.35, 59.86, 1, 1, "t", 1], "armR_02": ["assets/parts/armR_02.webp?v=f3f705d2", -15.8, -15.8, 77.28, 66.6, 7, 2.856, "pp", 0], "armL_02": ["assets/parts/armL_02.webp?v=36fef410", -13.58, -13.61, 70.57, 50.22], "body_02": ["assets/parts/body_02.webp?v=d522cd47", -38.65, -34.56, 79.3, 66.12], "legs_02": ["assets/parts/legs_02.webp?v=41335922", -55.61, -3.83, 113.43, 48.67, 5, 1.047, "pp", 0], "head_03": ["assets/parts/head_03.webp?v=70ab4d8f", -29.76, -63.48, 59.52, 67.27, 1, 1, "t", 1], "armR_03": ["assets/parts/armR_03.webp?v=1f7d0fde", -14.77, -14.76, 80.48, 51.52, 4, 0.267, "t", 0], "armL_03": ["assets/parts/armL_03.webp?v=5cfecacd", -13.63, -13.57, 68.67, 54.15], "body_03": ["assets/parts/body_03.webp?v=1b43da4c", -41.8, -34.76, 77.6, 66.52, 6, 0.5236, "t", 0], "legs_03": ["assets/parts/legs_03.webp?v=0a493912", -29.74, -4.76, 62.49, 49.32, 8, 0.8976, "w", 1], "head_04": ["assets/parts/head_04.webp?v=aa7a3314", -23.77, -64.78, 47.53, 68.55, 4, 0.6, "r", 1], "armR_04": ["assets/parts/armR_04.webp?v=ffbb6b1e", -15.7, -15.78, 75.39, 59.56, 5, 0.5, "r", 0], "armL_04": ["assets/parts/armL_04.webp?v=7b537fec", -14.21, -13.59, 65.23, 56.78], "body_04": ["assets/parts/body_04.webp?v=f40cdd65", -36.6, -34.6, 73.2, 66.2], "legs_04": ["assets/parts/legs_04.webp?v=75c75627", -47.71, -3.55, 99.42, 40.11], "head_05": ["assets/parts/head_05.webp?v=2580a1db", -27.42, -61.51, 51.14, 65.21, 6, 3.927, "pp", 1], "armR_05": ["assets/parts/armR_05.webp?v=01fa6b0b", -32.68, -15.56, 102.35, 49.93], "armL_05": ["assets/parts/armL_05.webp?v=55c3bbf7", -13.65, -13.57, 77.1, 41.15], "body_05": ["assets/parts/body_05.webp?v=816c0159", -53.64, -34.57, 93.28, 66.14], "legs_05": ["assets/parts/legs_05.webp?v=a1006144", -36.21, -3.76, 65.91, 51.71, 4, 0.2094, "t", 0], "head_06": ["assets/parts/head_06.webp?v=d15c43a7", -28.43, -62.69, 53.17, 66.38, 1, 1, "t", 1], "armR_06": ["assets/parts/armR_06.webp?v=e7f57383", -33.42, -14.59, 99.04, 52.98], "armL_06": ["assets/parts/armL_06.webp?v=6cc8026c", -15.58, -13.62, 67.16, 56.64], "body_06": ["assets/parts/body_06.webp?v=33e1199e", -37.62, -36.58, 79.24, 69.17], "legs_06": ["assets/parts/legs_06.webp?v=1fbf2466", -37.82, -3.81, 90.64, 48.62, 8, 0.8976, "w", 1], "head_07": ["assets/parts/head_07.webp?v=e7a14462", -28.76, -62.21, 60.51, 65.91, 1, 1, "t", 1], "armR_07": ["assets/parts/armR_07.webp?v=799eba02", -15.65, -15.56, 77.31, 59.92], "armL_07": ["assets/parts/armL_07.webp?v=eda35d9e", -13.61, -13.59, 70.23, 45.18], "body_07": ["assets/parts/body_07.webp?v=ae6c89ea", -39.63, -34.58, 83.26, 66.16], "legs_07": ["assets/parts/legs_07.webp?v=cfc00fad", -50.01, -3.6, 112.02, 49.59], "head_08": ["assets/parts/head_08.webp?v=c828315e", -27.16, -57.76, 54.31, 61.51, 1, 1, "t", 1], "armR_08": ["assets/parts/armR_08.webp?v=8e4729ef", -14.69, -14.69, 66.38, 64.38, 4, 0.5, "t", 0], "armL_08": ["assets/parts/armL_08.webp?v=6bc5dc81", -12.62, -12.59, 66.64, 43.18], "body_08": ["assets/parts/body_08.webp?v=5c1bbba0", -37.62, -34.58, 76.23, 66.17], "legs_08": ["assets/parts/legs_08.webp?v=ee20d39d", -47.91, -3.88, 99.82, 47.77, 4, 0.25, "w", 1], "head_09": ["assets/parts/head_09.webp?v=309c023e", -28.73, -61.22, 57.45, 64.93, 1, 1, "t", 1], "armR_09": ["assets/parts/armR_09.webp?v=4cf29ed2", -14.61, -14.59, 82.22, 56.59], "armL_09": ["assets/parts/armL_09.webp?v=fcc643bc", -13.64, -13.57, 73.68, 54.94], "body_09": ["assets/parts/body_09.webp?v=b60f8df9", -39.64, -31.57, 79.28, 65.13], "legs_09": ["assets/parts/legs_09.webp?v=f334fdb0", -37.39, -3.75, 87.64, 48.09, 6, 0.8976, "w", 1], "head_010": ["assets/parts/head_010.webp?v=e1243b7e", -29.73, -63.79, 59.47, 67.58, 1, 1, "t", 1], "armR_010": ["assets/parts/armR_010.webp?v=41c607be", -15.63, -15.58, 76.46, 62.15], "armL_010": ["assets/parts/armL_010.webp?v=d265de78", -13.63, -13.58, 70.67, 40.96], "body_010": ["assets/parts/body_010.webp?v=871f5e6f", -37.62, -34.58, 76.23, 66.17], "legs_010": ["assets/parts/legs_010.webp?v=8220c7ad", -45.63, -3.59, 106.66, 48.57], "head_011": ["assets/parts/head_011.webp?v=5855c4f6", -32.7, -50.73, 65.41, 54.47, 1, 1, "t", 1], "armR_011": ["assets/parts/armR_011.webp?v=bd6da44b", -14.61, -14.59, 76.21, 60.19], "armL_011": ["assets/parts/armL_011.webp?v=91ad475c", -13.59, -13.61, 74.58, 47.62], "body_011": ["assets/parts/body_011.webp?v=d954de5d", -43.67, -47.14, 87.33, 78.68], "legs_011": ["assets/parts/legs_011.webp?v=6ff883da", -43.83, -3.84, 89.66, 48.69, 4, 0.2618, "w", 1], "head_012": ["assets/parts/head_012.webp?v=86d4bd40", -34.94, -59.7, 71.8, 61.41, 1, 1, "t", 1], "armR_012": ["assets/parts/armR_012.webp?v=1819a746", -14.63, -14.57, 79.26, 64.15], "armL_012": ["assets/parts/armL_012.webp?v=f003ca70", -12.61, -12.59, 61.22, 45.18], "body_012": ["assets/parts/body_012.webp?v=b45dd3a3", -38.81, -35.59, 79.42, 67.18], "legs_012": ["assets/parts/legs_012.webp?v=8c05decf", -38.7, -3.85, 81.4, 47.71, 6, 0.8976, "w", 1], "head_013": ["assets/parts/head_013.webp?v=6be02c4d", -32.77, -60.67, 69.06, 64.46, 1, 1, "t", 1], "armR_013": ["assets/parts/armR_013.webp?v=045f9399", -23.6, -15.6, 86.21, 60.6], "armL_013": ["assets/parts/armL_013.webp?v=2613eb57", -13.64, -13.58, 67.27, 42.95], "body_013": ["assets/parts/body_013.webp?v=bd4621f7", -39.65, -34.56, 79.3, 66.12], "legs_013": ["assets/parts/legs_013.webp?v=7f2b21b8", -42.85, -3.76, 86.71, 48.52, 4, 0.4189, "w", 1], "head_014": ["assets/parts/head_014.webp?v=c53ca3af", -26.67, -61.7, 55.34, 65.41, 1, 1, "t", 1], "armR_014": ["assets/parts/armR_014.webp?v=0e876b94", -32.5, -14.55, 102.19, 48.91], "armL_014": ["assets/parts/armL_014.webp?v=d4f3405c", -13.61, -13.59, 68.83, 46.98], "body_014": ["assets/parts/body_014.webp?v=a523ed18", -40.62, -35.59, 83.23, 68.17], "legs_014": ["assets/parts/legs_014.webp?v=92caabdb", -38.68, -4.84, 83.36, 49.69, 6, 0.8976, "w", 1], "head_015": ["assets/parts/head_015.webp?v=0aca1640", -31.71, -62.49, 64.41, 66.18, 1, 1, "t", 1], "armR_015": ["assets/parts/armR_015.webp?v=01331a29", -15.6, -15.6, 73.2, 59.2], "armL_015": ["assets/parts/armL_015.webp?v=c7f6f2a4", -12.58, -12.61, 63.16, 49.23], "body_015": ["assets/parts/body_015.webp?v=24512347", -40.62, -35.58, 82.24, 67.16], "legs_015": ["assets/parts/legs_015.webp?v=ee58c8dd", -38.64, -4.75, 80.27, 49.5, 6, 0.8976, "w", 1], "head_016": ["assets/parts/head_016.webp?v=38057eb2", -25.44, -58.44, 51.87, 62.19, 1, 1, "t", 1], "armR_016": ["assets/parts/armR_016.webp?v=4e2531b0", -14.77, -14.69, 80.15, 56.98, 6, 1.0472, "t", 0], "armL_016": ["assets/parts/armL_016.webp?v=7479cc3e", -12.6, -12.6, 65.0, 46.2], "body_016": ["assets/parts/body_016.webp?v=58337355", -35.72, -38.85, 73.44, 70.62, 6, 2.0944, "t", 0], "legs_016": ["assets/parts/legs_016.webp?v=2fc19d9d", -51.5, -3.87, 105.14, 47.54, 4, 0.5236, "t", 0], "head_017": ["assets/parts/head_017.webp?v=0a2159c5", -30.71, -70.24, 55.74, 73.95, 1, 1, "t", 1], "armR_017": ["assets/parts/armR_017.webp?v=2d875279", -14.67, -14.55, 81.35, 53.1], "armL_017": ["assets/parts/armL_017.webp?v=115dcde6", -14.42, -13.58, 76.05, 56.97], "body_017": ["assets/parts/body_017.webp?v=3e144194", -41.65, -44.56, 85.29, 76.12], "legs_017": ["assets/parts/legs_017.webp?v=e078c0c9", -41.68, -3.55, 85.36, 50.51], "head_018": ["assets/parts/head_018.webp?v=529a746a", -30.7, -62.21, 61.39, 65.91, 1, 1, "t", 1], "armR_018": ["assets/parts/armR_018.webp?v=1e9e8fc9", -14.63, -14.58, 83.27, 54.16], "armL_018": ["assets/parts/armL_018.webp?v=60a64a7f", -12.57, -12.62, 74.14, 43.43], "body_018": ["assets/parts/body_018.webp?v=3e0534c2", -36.71, -35.73, 74.41, 67.47, 5, 1.0, "t", 0], "legs_018": ["assets/parts/legs_018.webp?v=c02f5751", -35.72, -3.83, 79.43, 48.66, 6, 0.8976, "w", 1], "head_019": ["assets/parts/head_019.webp?v=1b8217d3", -38.01, -62.12, 76.23, 65.85, 1, 1, "t", 1], "armR_019": ["assets/parts/armR_019.webp?v=ff9679ac", -21.61, -15.59, 74.62, 58.58], "armL_019": ["assets/parts/armL_019.webp?v=a364f00a", -12.58, -12.61, 67.16, 49.63], "body_019": ["assets/parts/body_019.webp?v=99ccee2f", -36.62, -35.58, 74.24, 67.16], "legs_019": ["assets/parts/legs_019.webp?v=ca0d710f", -52.72, -3.55, 107.44, 46.5], "head_020": ["assets/parts/head_020.webp?v=e35ae81c", -24.73, -59.73, 49.45, 63.46, 1, 1, "t", 1], "armR_020": ["assets/parts/armR_020.webp?v=deea942e", -14.66, -14.56, 86.32, 53.92], "armL_020": ["assets/parts/armL_020.webp?v=330f0cb1", -12.62, -12.59, 79.64, 46.58], "body_020": ["assets/parts/body_020.webp?v=baf82ab9", -36.62, -35.58, 74.24, 67.16], "legs_020": ["assets/parts/legs_020.webp?v=23f7d906", -36.72, -3.83, 79.43, 48.66, 6, 0.8976, "w", 1], "head_021": ["assets/parts/head_021.webp?v=74437cfb", -38.55, -74.31, 76.1, 99.82, 1, 1, "t", 1], "armR_021": ["assets/parts/armR_021.webp?v=4e47d944", -14.18, -14.22, 74.96, 81.65], "armL_021": ["assets/parts/armL_021.webp?v=aa4f7620", -11.18, -12.22, 48.37, 61.44], "body_021": ["assets/parts/body_021.webp?v=3bfe0c2a", -20.21, -34.19, 46.42, 66.38], "legs_021": ["assets/parts/legs_021.webp?v=4b44e40e", -38.36, -18.31, 82.05, 67.08, 6, 0.8976, "w", 1], "head_022": ["assets/parts/head_022.webp?v=b2cfe8b3", -47.43, -62.42, 89.85, 66.79, 1, 1, "t", 1], "armR_022": ["assets/parts/armR_022.webp?v=4082ef2c", -45.22, -13.18, 60.24, 72.36], "armL_022": ["assets/parts/armL_022.webp?v=109bda5a", -11.2, -12.2, 54.4, 54.2], "body_022": ["assets/parts/body_022.webp?v=dc6ce834", -63.2, -36.2, 95.39, 99.41], "legs_022": ["assets/parts/legs_022.webp?v=a6e87b39", -27.05, -19.4, 72.7, 68.6, 6, 0.8976, "w", 1], "head_023": ["assets/parts/head_023.webp?v=4d4c8041", -41.38, -71.62, 66.77, 75.84, 1, 1, "t", 1], "armR_023": ["assets/parts/armR_023.webp?v=bbf84d8c", -21.27, -18.15, 96.34, 68.9], "armL_023": ["assets/parts/armL_023.webp?v=52089aa1", -13.19, -14.22, 46.37, 63.44], "body_023": ["assets/parts/body_023.webp?v=557b278d", -51.18, -35.22, 81.36, 98.45], "legs_023": ["assets/parts/legs_023.webp?v=5e18f4b4", -34.85, -18.37, 79.56, 67.14, 6, 0.8976, "w", 1], "mob_1": ["assets/mobs/mob_1.webp?v=5cafab02", -26.61, -67.58, 53.23, 69.16], "mob_2": ["assets/mobs/mob_2.webp?v=8f2f433b", -27.57, -73.63, 57.14, 67.27], "mob_3": ["assets/mobs/mob_3.webp?v=e4e0c504", -24.55, -77.08, 49.1, 78.76], "mob_4": ["assets/mobs/mob_4.webp?v=9753367a", -37.59, -66.61, 72.18, 67.22], "mob_5": ["assets/mobs/mob_5.webp?v=12430d8a", -46.62, -77.59, 93.25, 55.17], "mob_6": ["assets/mobs/mob_6.webp?v=fc70a8e5", -47.63, -67.58, 95.07, 65.35], "mob_7": ["assets/mobs/mob_7.webp?v=379ebe56", -37.58, -64.62, 71.16, 65.23], "mob_8": ["assets/mobs/mob_8.webp?v=281249de", -35.2, -75.6, 70.61, 76.19], "mob_9": ["assets/mobs/mob_9.webp?v=491e6ef4", -45.56, -71.42, 91.13, 57.44], "mob_10": ["assets/mobs/mob_10.webp?v=31a8e486", -29.38, -77.63, 50.96, 73.26], "mob_11": ["assets/mobs/mob_11.webp?v=f557fcd3", -37.39, -64.61, 74.77, 63.22], "mob_12": ["assets/mobs/mob_12.webp?v=4ae08d17", -30.81, -69.59, 63.41, 67.19], "mob_13": ["assets/mobs/mob_13.webp?v=2198cb0c", -27.57, -79.64, 56.14, 78.28], "mob_14": ["assets/mobs/mob_14.webp?v=2af0efce", -33.59, -75.61, 68.17, 71.23], "mob_15": ["assets/mobs/mob_15.webp?v=a8a6dfb9", -34.04, -74.36, 70.07, 71.92], "mob_16": ["assets/mobs/mob_16.webp?v=dae037b0", -32.01, -77.99, 64.02, 80.57], "mob_17": ["assets/mobs/mob_17.webp?v=5249e91f", -35.4, -76.0, 72.21, 74.39], "mob_18": ["assets/mobs/mob_18.webp?v=79578770", -41.37, -69.63, 65.95, 71.26], "mob_19": ["assets/mobs/mob_19.webp?v=0cefce78", -34.45, -72.75, 68.7, 65.51], "mob_20": ["assets/mobs/mob_20.webp?v=ae2f0fe2", -35.59, -81.02, 71.17, 80.63], "bg_1": ["assets/bg/bg_1.webp?v=b520f481"], "bg_2": ["assets/bg/bg_2.webp?v=6e08a4b9"], "bg_3": ["assets/bg/bg_3.webp?v=db521f61"], "bg_4": ["assets/bg/bg_4.webp?v=24d654d8"], "bg_5": ["assets/bg/bg_5.webp?v=1db642c7"], "bg_6": ["assets/bg/bg_6.webp?v=2afe4fc7"], "bg_7": ["assets/bg/bg_7.webp?v=dc754c9c"], "bg_8": ["assets/bg/bg_8.webp?v=3ed9e631"], "bg_9": ["assets/bg/bg_9.webp?v=09c387a8"], "bg_10": ["assets/bg/bg_10.webp?v=c676a9be"], "bg_11": ["assets/bg/bg_11.webp?v=f5e59f46"], "bg_12": ["assets/bg/bg_12.webp?v=1a846464"], "bg_13": ["assets/bg/bg_13.webp?v=bfb621c9"], "bg_14": ["assets/bg/bg_14.webp?v=8e8fbcc5"], "bg_15": ["assets/bg/bg_15.webp?v=07acc322"], "bg_16": ["assets/bg/bg_16.webp?v=8835ed8e"], "bg_17": ["assets/bg/bg_17.webp?v=0b095f99"], "bg_18": ["assets/bg/bg_18.webp?v=9c67c10e"], "bg_19": ["assets/bg/bg_19.webp?v=37733cda"], "bg_20": ["assets/bg/bg_20.webp?v=0d4ad380"], "bld_craft_1": ["assets/town/craft_1.webp?v=cce51472", -49.5, -88.5, 99.0, 90.0], "bld_craft_2": ["assets/town/craft_2.webp?v=1f4d4144", -59.5, -93.5, 119.0, 95.0], "bld_craft_3": ["assets/town/craft_3.webp?v=d46a9b0a", -59.5, -140.5, 119.0, 142.0], "bld_scrap_1": ["assets/town/scrap_1.webp?v=2df76174", -55.5, -83.5, 109.0, 85.0], "bld_scrap_2": ["assets/town/scrap_2.webp?v=962c3730", -65.83, -109.5, 119.33, 111.0], "bld_scrap_3": ["assets/town/scrap_3.webp?v=24f5510c", -65.83, -137.5, 133.33, 139.0], "bld_mill_1": ["assets/town/mill_1.webp?v=d6427f12", -33.5, -67.5, 77.83, 69.0], "bld_mill_2": ["assets/town/mill_2.webp?v=dd1c0bdc", -57.0, -94.5, 111.5, 96.0], "bld_mill_3": ["assets/town/mill_3.webp?v=032c03be", -59.5, -112.5, 121.0, 114.0], "bld_shop_1": ["assets/town/shop_1.webp?v=c2bd37ff", -47.33, -109.5, 94.67, 111.0], "bld_shop_2": ["assets/town/shop_2.webp?v=57dba9bb", -58.33, -109.5, 127.83, 111.0], "bld_shop_3": ["assets/town/shop_3.webp?v=a421fd18", -58.33, -151.5, 127.83, 153.0], "bld_lab_1": ["assets/town/lab_1.webp?v=89979277", -58.5, -70.5, 95.0, 72.0], "bld_lab_2": ["assets/town/lab_2.webp?v=320b3122", -55.5, -82.33, 128.0, 83.83], "bld_lab_3": ["assets/town/lab_3.webp?v=d291945b", -60.5, -110.5, 136.17, 112.0], "bld_gate_1": ["assets/town/gate_1.webp?v=d7ec585d", -27.5, -111.17, 77.0, 112.67], "bld_gate_2": ["assets/town/gate_2.webp?v=7bc41ed0", -59.5, -135.17, 89.0, 136.67], "bld_gate_3": ["assets/town/gate_3.webp?v=2994dfe1", -59.5, -155.17, 121.0, 156.67], "bld_lot_1": ["assets/town/lot_1.webp?v=dc8c7aa9", -53.33, -47.5, 106.67, 48.83], "bg_town": ["assets/town/bg.webp?v=c1945c08"]};
 const IMG = {};
 function loadArt(done) {
   // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
-  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
+  const far = id => { const n = +id.split('_')[1]; return n > S.cleared + 1 && n <= LAST_STAGE; }, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
 }
 function loadSome(ids, done) {
   let left = ids.length; if (!left) return done();
@@ -896,6 +955,7 @@ function drawMobBox(c, x, y, k, st, kind) {
 function partIcon(cv, id, size = 64, col = null) {
   const p = PARTS[id], c = fitCanvas(cv, size, size), o = { head: [32, 50, .82], body: [31, 33, .78], armR: [20, 17, .82], armL: [18, 21, .86], legs: [32, 17, .62] }[p.slot], k = size / 64;
   if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && (p.series === 2 || p.series === 16 || p.series === 19)) o[2] = .52; if (p.slot === 'legs' && p.series === 7) o[2] = .52; if (p.slot === 'armR' && p.series > 6) { o[0] = 16; o[2] = .62; } if (p.slot === 'head' && [7, 10, 12, 14, 17, 18, 19, 20].includes(p.series)) { o[1] = 55; o[2] = .68; } if (p.id === 'head_019') { o[1] = 51; o[2] = .64; }
+  const a = (p.series > 20 || id === 'body_00') && ART[id]; if (a) { const q = Math.min(58 / a[3], 58 / a[4], .95); o[0] = 32 - (a[1] + a[3] / 2) * q; o[1] = 32 - (a[2] + a[4] / 2) * q; o[2] = q; }  // 人型は形がさまざまなので、枠の中央に合わせる
   c.translate(o[0] * k, o[1] * k); c.scale(o[2] * k, o[2] * k); drawPart(c, p.slot, p.series, 0, 0, col);
 }
 function fitCanvas(cv, w, h) { const d = Math.min(3, (window.devicePixelRatio || 1) * 1.25); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }
@@ -1107,6 +1167,63 @@ function townBg(c) {
   hill(248, 5, .013, '#b7c98a', 5); c.fillStyle = '#c9b184'; c.fillRect(-10, 290, 1330, 110); c.fillStyle = '#b69a6c'; c.fillRect(-10, 290, 1330, 5); for (let i = 0; i < 60; i++) rr(c, i * 23 + i * 31 % 17, 304 + i * 41 % 62, 10 + i % 4 * 5, 4, 2, i % 2 ? '#d8c398' : '#bba073', null);
 }
 
+// 人型のシリーズ（21 アマガサ、22 ツバメ、23 トウダイ）の絵。座標の決まりは 30_robot.js と同じ。腰が細く、脚はどうたいの下にもぐる
+{
+const FC='#f3f5fb';
+const P=(c,pts,f,lw=2.3)=>pg(c,pts,f,INK,lw);
+const Q=(c,f,col,lw=2.3)=>{c.beginPath();f(c);c.closePath();c.fillStyle=col;c.fill();if(lw){c.strokeStyle=INK;c.lineWidth=lw;c.lineJoin='round';c.stroke();}};
+const L=(c,pts,w=1.6,col=INK)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();c.lineCap='butt';};
+// メカの顔：あごの細い面、黒い目元に光る目
+const mface=(c,col)=>{Q(c,c=>{c.moveTo(-10,-30);c.lineTo(-11,-15);c.quadraticCurveTo(-4,-4,7,-1.5);c.quadraticCurveTo(15,-5,18,-15);c.lineTo(18,-30);},FC);
+  Q(c,c=>{c.moveTo(-9,-27);c.lineTo(18,-27);c.lineTo(17.5,-15);c.quadraticCurveTo(11,-11.5,9,-16);c.quadraticCurveTo(6,-10.5,-4,-13);c.quadraticCurveTo(-9,-16,-9,-27);},'#1f2740',1.4);
+  const e=(x,w)=>{Q(c,c=>{c.moveTo(x-w,-22);c.quadraticCurveTo(x,-27,x+w,-23);c.quadraticCurveTo(x+w*.9,-15.5,x,-15);c.quadraticCurveTo(x-w,-15.5,x-w,-22);},col,0);cc(c,x+w*.25,-21.5,w*.32,'#ffffff',null);};e(-.5,4.8);e(12,4);};
+const hand=(c,x,y,col)=>{P(c,[[x-5,y-5],[x+4,y-6],[x+8,y],[x+5,y+6],[x-4,y+5]],col,2);L(c,[[x+2,y-2],[x+7,y-1]],1.3);L(c,[[x+1,y+2],[x+6,y+3]],1.3);};
+const J='#59627a',Jd='#3a4158';
+const joint=(c,x,y,r=4.5)=>cc(c,x,y,r,J,INK,2);
+// 歩くとき、足の付け根から前後に振る
+const step=(c,x,k,w,f)=>{c.save();if(w){c.translate(x,-12);c.rotate(Math.sin(w*7)*(k?1:-1)*.26);c.translate(-x,12-Math.max(0,Math.cos(w*7)*(k?1:-1))*5);}f();c.restore();};
+const X2={
+ rain:{ // 雨傘と、あじさい
+  head:(c,p)=>{ // 髪のような長い板
+   Q(c,c=>{c.moveTo(-12,-40);c.quadraticCurveTo(-30,-34,-30,-8);c.lineTo(-37,22);c.lineTo(-25,12);c.lineTo(-22,24);c.quadraticCurveTo(-15,0,-13,-20);},'#7f8cf0');L(c,[[-22,-28],[-26,-4],[-29,12]],1.6,'#4a55b4');
+   rr(c,-3,-6,9,9,3,J,INK,2);mface(c,p.eye);
+   Q(c,c=>{c.moveTo(-15,-32);c.lineTo(-17,-6);c.lineTo(-11,4);c.quadraticCurveTo(-8,-14,-7,-30);},'#7f8cf0');Q(c,c=>{c.moveTo(18,-32);c.lineTo(25,-9);c.lineTo(20,-1);c.lineTo(17,-28);},'#7f8cf0');
+   Q(c,c=>{c.moveTo(-31,-27);c.quadraticCurveTo(-26,-56,3,-60);c.quadraticCurveTo(31,-57,36,-29);c.quadraticCurveTo(27,-37,18,-30);c.quadraticCurveTo(11,-38,2,-30);c.quadraticCurveTo(-7,-38,-15,-29);c.quadraticCurveTo(-23,-35,-31,-27);},'#2aa59c');Q(c,c=>{c.moveTo(3,-60);c.quadraticCurveTo(-13,-50,-15,-29);c.quadraticCurveTo(-7,-38,2,-30);c.quadraticCurveTo(3,-44,3,-60);},'#f6f1e2');Q(c,c=>{c.moveTo(3,-60);c.quadraticCurveTo(18,-50,18,-30);c.quadraticCurveTo(26,-37,36,-29);c.quadraticCurveTo(31,-57,3,-60);},'#f6f1e2');
+   P(c,[[0,-60],[6,-60],[3,-73]],'#e0b84a',2);for(const [x,y] of [[-20,-33],[-26,-28],[-18,-25]])cc(c,x,y,4.6,'#b7a4ff',INK,1.8);cc(c,-21,-28.5,2.2,'#fff3b0',null);},
+  body:c=>{P(c,[[-7,-4],[13,-4],[15,16],[-9,16]],Jd);L(c,[[-6,3],[13,3]],1.6);L(c,[[-7,9],[14,9]],1.6);
+   P(c,[[-19,-28],[-7,-33],[13,-33],[25,-28],[19,-10],[6,-1],[-12,-10]],'#f6f1e2');P(c,[[-19,-28],[-7,-33],[1,-20],[-10,-10],[-14,-12]],'#2aa59c');P(c,[[25,-28],[13,-33],[8,-20],[17,-10],[20,-12]],'#2aa59c');cc(c,4.5,-16,5,'#59e0ff',INK,2.2);
+   P(c,[[-15,12],[21,12],[25,25],[3,31],[-19,25]],'#f6f1e2');P(c,[[-3,13],[10,13],[4,28]],'#7f8cf0',2);},
+  armR:c=>{rr(c,-4,2,8,18,4,J,INK,2);P(c,[[-6,14],[7,14],[12,34],[1,37],[-6,30]],'#f6f1e2');P(c,[[-6,22],[9,22],[11,29],[-6,29]],'#2aa59c',1.8);hand(c,6,41,Jd);
+   c.save();c.translate(7,41);c.rotate(-.75);P(c,[[-20,-2],[4,-2],[4,2],[-20,2]],'#e0b84a',1.8);c.beginPath();c.arc(-20,5,6,1.57,4.71);c.strokeStyle=INK;c.lineWidth=6;c.stroke();c.strokeStyle='#e0b84a';c.lineWidth=2.6;c.stroke();P(c,[[6,-3],[16,-9],[56,-3],[56,3],[16,9],[6,3]],'#2aa59c');P(c,[[6,-1],[56,-3],[56,1]],'#f6f1e2',1.6);P(c,[[56,-3],[72,0],[56,3]],'#d3dbe0',2);c.restore();
+   P(c,[[-13,-3],[-5,-13],[8,-11],[12,1],[5,9],[-9,8]],'#7f8cf0');cc(c,0,-2,3.4,'#fff3b0',INK,1.6);},
+  armL:c=>{rr(c,-4,2,8,16,4,J,INK,2);P(c,[[-5,13],[7,13],[11,30],[0,32]],'#f6f1e2');hand(c,8,35,Jd);Q(c,c=>{c.moveTo(6,12);c.quadraticCurveTo(30,12,36,38);c.quadraticCurveTo(28,38,25,43);c.quadraticCurveTo(18,42,12,48);c.quadraticCurveTo(4,34,6,12);},'#2aa59c');Q(c,c=>{c.moveTo(6,12);c.quadraticCurveTo(22,22,25,43);c.quadraticCurveTo(18,42,12,48);c.quadraticCurveTo(12,30,6,12);},'#f6f1e2',1.8);P(c,[[-10,-3],[-3,-11],[8,-9],[11,1],[4,7],[-7,6]],'#5f6dd6');},
+  legs:(c,p,t,w)=>{for(const [x,k] of [[13,1],[-10,0]]){step(c,x,k,w,()=>{P(c,[[x-5,-12],[x+6,-12],[x+4,10],[x-3,10]],J,2);P(c,[[x-6,-10],[x+6,-10],[x+4,6],[x-4,6]],'#f6f1e2');joint(c,x+1,11);P(c,[[x-5,15],[x,10],[x+7,15],[x+7,33],[x+2,40],[x-4,33]],k?'#2aa59c':'#23897f');P(c,[[x-3,36],[x+6,36],[x+17,45],[x-4,45]],'#f6f1e2');});}
+   Q(c,c=>{c.moveTo(-15,-14);c.lineTo(19,-14);c.quadraticCurveTo(36,-6,41,15);c.quadraticCurveTo(33,9,26,16);c.quadraticCurveTo(18,9,10,17);c.quadraticCurveTo(2,10,-7,17);c.quadraticCurveTo(-15,9,-22,16);c.quadraticCurveTo(-29,9,-37,15);c.quadraticCurveTo(-32,-6,-15,-14);},'#2aa59c');Q(c,c=>{c.moveTo(-8,-14);c.quadraticCurveTo(-18,-2,-22,16);c.quadraticCurveTo(-15,9,-7,17);c.quadraticCurveTo(-4,0,-2,-14);},'#f6f1e2',1.8);Q(c,c=>{c.moveTo(6,-14);c.quadraticCurveTo(8,0,10,17);c.quadraticCurveTo(18,9,26,16);c.quadraticCurveTo(22,-3,12,-14);},'#f6f1e2',1.8);}},
+ swallow:{ // ツバメの郵便屋
+  head:(c,p)=>{rr(c,-3,-6,9,9,3,J,INK,2);Q(c,c=>{c.moveTo(-14,-42);c.quadraticCurveTo(-27,-30,-25,-10);c.lineTo(-30,-1);c.lineTo(-17,-3);c.lineTo(-13,2);c.quadraticCurveTo(-9,-14,-9,-30);},'#2c4288');mface(c,p.eye);Q(c,c=>{c.moveTo(-14,-33);c.lineTo(-17,-10);c.lineTo(-9,-1);c.lineTo(-7,-28);},'#3f5cb8');Q(c,c=>{c.moveTo(18,-33);c.lineTo(26,-13);c.lineTo(20,-5);c.lineTo(17,-28);},'#3f5cb8');
+   Q(c,c=>{c.moveTo(-22,-30);c.quadraticCurveTo(-24,-53,2,-56);c.quadraticCurveTo(23,-54,24,-31);c.quadraticCurveTo(2,-38,-22,-30);},'#2c4288');P(c,[[10,-37],[25,-34],[41,-25],[22,-27],[9,-30]],'#e2b13a');P(c,[[-9,-52],[4,-54],[3,-37],[-8,-35]],'#f7f4ea',1.8);P(c,[[-13,-46],[-46,-61],[-33,-45],[-41,-38],[-15,-36]],'#3f5cb8');P(c,[[-15,-41],[-34,-46],[-15,-37]],'#e2483d',1.6);cc(c,-15,-39,5,'#ffd34d',INK,2);},
+  body:c=>{Q(c,c=>{c.moveTo(-10,4);c.quadraticCurveTo(-36,20,-62,60);c.lineTo(-38,46);c.lineTo(-40,62);c.quadraticCurveTo(-18,40,2,18);},'#2c4288');L(c,[[-14,14],[-38,46]],1.8);
+   P(c,[[-7,-4],[13,-4],[14,16],[-8,16]],Jd);L(c,[[-6,3],[13,3]],1.6);L(c,[[-7,9],[14,9]],1.6);P(c,[[-19,-28],[-7,-33],[13,-33],[25,-28],[20,-9],[6,0],[-13,-9]],'#2c4288');P(c,[[-2,-33],[13,-33],[11,-14],[5,-3],[0,-14]],'#f7f4ea');P(c,[[-8,-35],[18,-35],[13,-26],[5,-22],[-4,-26]],'#e2483d');cc(c,6,-15,3.6,'#ffd34d',INK,1.8);
+   P(c,[[-14,11],[20,11],[24,22],[4,29],[-18,22]],'#3f5cb8');L(c,[[-18,-22],[18,14]],5);L(c,[[-18,-22],[18,14]],2.4,'#c98a4a');P(c,[[10,8],[30,8],[31,25],[11,25]],'#a5683a');P(c,[[10,8],[30,8],[20,18]],'#c98a4a',1.8);},
+  armR:c=>{rr(c,-4,2,8,18,4,J,INK,2);P(c,[[-10,36],[-44,58],[-24,28],[-34,24],[-6,13]],'#2c4288');P(c,[[-7,30],[-26,42],[-7,20]],'#e2483d',1.6);P(c,[[-6,13],[7,13],[11,34],[0,37],[-6,30]],'#f7f4ea');hand(c,6,41,Jd);P(c,[[-12,-2],[-6,-12],[8,-11],[12,0],[5,8],[-9,7]],'#3f5cb8');P(c,[[-6,-12],[8,-11],[10,-5],[-9,-6]],'#f7f4ea',1.6);},
+  armL:c=>{rr(c,-4,2,8,16,4,J,INK,2);P(c,[[8,34],[42,18],[26,16],[34,6],[4,14]],'#2c4288');P(c,[[-5,13],[7,13],[11,30],[0,32]],'#f7f4ea');hand(c,8,35,Jd);P(c,[[-10,-3],[-4,-11],[8,-9],[11,1],[4,7],[-7,6]],'#2c4288');},
+  legs:(c,p,t,w)=>{for(const [x,k] of [[13,1],[-10,0]]){step(c,x,k,w,()=>{P(c,[[x-5,-12],[x+6,-12],[x+4,10],[x-3,10]],J,2);P(c,[[x-6,-13],[x+7,-13],[x+4,5],[x-4,5]],k?'#f7f4ea':'#d9d8d2');joint(c,x+1,10);P(c,[[x-6,11],[x+1,7],[x+8,11],[x+6,34],[x-3,34]],k?'#2c4288':'#22346e');P(c,[[x-2,13],[x+4,13],[x+3,30],[x,30]],'#e2483d',1.5);P(c,[[x-4,33],[x+6,33],[x+19,45],[x+4,45],[x+1,41],[x-3,45]],'#e2b13a');});}}},
+ lamp:{ // 灯台の騎士（男性型）
+  head:(c,p)=>{rr(c,-4,-6,11,9,3,J,INK,2);Q(c,c=>{c.moveTo(6,-52);c.quadraticCurveTo(0,-72,-20,-70);c.quadraticCurveTo(-40,-64,-40,-34);c.lineTo(-33,-42);c.lineTo(-30,-26);c.quadraticCurveTo(-24,-46,-8,-46);},'#c23a4b');L(c,[[-4,-58],[-20,-57],[-30,-42]],1.6);P(c,[[-16,-34],[-17,-10],[-6,1],[10,1],[20,-10],[21,-34]],'#454c68');P(c,[[-6,-29],[21,-29],[19,-14],[9,-9],[6,-14],[-5,-15]],'#1a2036',1.8);P(c,[[-3,-24],[6,-21],[5,-17.5],[-2,-19]],p.eye,0);P(c,[[19,-24],[11,-21],[12,-17.5],[18,-19]],p.eye,0);P(c,[[-10,-13],[6,-9],[9,-12],[12,-9],[20,-13],[18,-6],[10,2],[2,2],[-7,-3]],'#e9e4d4');L(c,[[3,-5],[3,-1]],1.5);L(c,[[8,-6],[8,-1]],1.5);L(c,[[13,-5],[13,-1]],1.5);
+   P(c,[[-20,-30],[-15,-46],[3,-53],[19,-46],[24,-30],[9,-33],[2,-29],[-6,-33]],'#e9e4d4');P(c,[[-2,-53],[8,-53],[6,-31],[2,-28],[-1,-31]],'#d9a441');cc(c,-18,-21,5.5,'#d9a441',INK,2);},
+  body:c=>{Q(c,c=>{c.moveTo(-16,-28);c.quadraticCurveTo(-40,0,-50,58);c.lineTo(-34,52);c.lineTo(-28,62);c.lineTo(-16,50);c.lineTo(-4,56);c.lineTo(4,-10);},'#c23a4b');L(c,[[-22,-8],[-33,50]],1.8);L(c,[[-12,0],[-17,49]],1.8);
+   P(c,[[-9,-4],[15,-4],[16,16],[-10,16]],Jd);L(c,[[-8,4],[15,4]],1.6);L(c,[[-9,10],[15,10]],1.6);P(c,[[-24,-28],[-10,-34],[16,-34],[29,-28],[23,-6],[4,5],[-17,-6]],'#e9e4d4');P(c,[[-24,-28],[-10,-34],[-4,-12],[-17,-6]],'#454c68');P(c,[[29,-28],[16,-34],[13,-12],[23,-6]],'#454c68');cc(c,4.5,-16,7.5,'#d9a441',INK,2.2);cc(c,4.5,-16,4.4,'#ffcf4a',null);P(c,[[-15,12],[22,12],[24,26],[4,33],[-17,26]],'#454c68');P(c,[[-3,12],[12,12],[8,34],[1,34]],'#d9a441',2);},
+  armR:c=>{rr(c,-5,2,10,18,4,J,INK,2);P(c,[[-8,14],[9,14],[13,35],[1,39],[-8,32]],'#e9e4d4');P(c,[[-8,20],[10,20],[11,25],[-8,25]],'#d9a441',1.6);hand(c,7,43,Jd);
+   c.save();c.translate(8,42);c.rotate(-.35);P(c,[[-16,-2.4],[14,-2.4],[14,2.4],[-16,2.4]],'#d9a441',1.8);P(c,[[14,-10],[19,-10],[19,10],[14,10]],'#454c68');P(c,[[19,-8],[33,-8],[33,8],[19,8]],'#ffcf4a');P(c,[[33,-10],[38,-10],[38,10],[33,10]],'#454c68');P(c,[[38,-7],[70,0],[38,7]],'#d3dbe0');L(c,[[26,-8],[26,8]],1.8);c.restore();
+   P(c,[[-20,-2],[-14,-15],[4,-17],[14,-7],[12,5],[-2,10],[-16,9]],'#454c68');P(c,[[-20,-2],[-14,-15],[4,-17],[14,-7],[-2,-4]],'#e9e4d4',2);cc(c,0,2,3.2,'#ffcf4a',INK,1.6);},
+  armL:c=>{rr(c,-5,2,10,16,4,J,INK,2);P(c,[[-6,13],[8,13],[12,30],[0,33]],'#e9e4d4');P(c,[[2,10],[26,8],[32,26],[18,48],[2,34]],'#454c68');P(c,[[7,14],[23,13],[27,26],[17,40],[7,31]],'#e9e4d4',1.8);cc(c,17,25,5,'#ffcf4a',INK,2);P(c,[[-12,-2],[-6,-13],[8,-12],[15,-2],[6,8],[-9,7]],'#454c68');},
+  legs:(c,p,t,w)=>{for(const [x,k] of [[14,1],[-12,0]]){step(c,x,k,w,()=>{P(c,[[x-6,-12],[x+7,-12],[x+5,10],[x-4,10]],J,2);P(c,[[x-8,-12],[x+8,-12],[x+6,5],[x-6,5]],k?'#e9e4d4':'#cfcabb');joint(c,x+1,9,5);P(c,[[x-8,12],[x,5],[x+9,12],[x+8,34],[x-6,34]],k?'#454c68':'#373d56');P(c,[[x-3,12],[x+1,8],[x+5,12],[x+3,26],[x-1,26]],'#d9a441',1.6);P(c,[[x-8,33],[x+9,33],[x+17,45],[x-9,45]],k?'#e9e4d4':'#cfcabb');});}}}
+};
+
+PAL[21]={a:'#2aa59c',d:'#23897f',l:'#f6f1e2',m:J,eye:'#59e0ff'};PAL[22]={a:'#2c4288',d:'#22346e',l:'#f7f4ea',m:J,eye:'#ffb347'};PAL[23]={a:'#454c68',d:'#373d56',l:'#e9e4d4',m:J,eye:'#ffcf4a'};
+['rain','swallow','lamp'].forEach((k,i)=>{for(const s in X2[k])DRAW[s][21+i]=X2[k][s];});
+}
+
 // 戦闘の計算だけを行う（描画なし）。画面とBOT（tools/bot_battle.js）の両方が使う
 class Battle {
   // items: { slot: 個体 }, def: ハードや塔の敵, keep: 持ちこす耐久とゲージ（割合）, up: 塔の助け
@@ -1121,7 +1238,7 @@ class Battle {
     this.sets = {}; for (const s of SLOTS) { const n = robo[s].part.series; this.sets[n] = (this.sets[n] || 0) + 1; }
     this.kinds = Object.keys(this.sets).length;
     this.hp = {}; this.max = {};
-    for (const s of SLOTS) { this.max[s] = this.st[s].hp * (this.setN(0) >= 3 || this.setN(8) >= 3 ? 1.08 : this.setN(15) >= 3 ? 1.09 : 1); this.hp[s] = this.max[s] * (keep ? keep.hp[s] : 1); }
+    for (const s of SLOTS) { this.max[s] = this.st[s].hp * (this.setN(0) >= 3 || this.setN(8) >= 3 || this.setN(21) >= 3 ? 1.08 : this.setN(15) >= 3 ? 1.09 : 1); this.hp[s] = this.max[s] * (keep ? keep.hp[s] : 1); }
     this.spNeed = this.st.body.need;
     this.sp = keep ? keep.sp * this.spNeed : 0; this.cool = 0; this.sure = 0; this.half = 0; this.slow = 0; this.slowK = 1; this.boost = 0; this.guard = false;
     this.wait = 2; this.left = 2 * (1 - RULE.startGauge);
@@ -1138,10 +1255,10 @@ class Battle {
   trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // ★3の特性が付いているか
   guardWait() { return RULE.guardWait * (this.set(2, 5) ? .5 : 1); }
   aimOf(slot) { return this.sure > 0 ? 1 : Math.min(1, this.st[slot].aim / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.set(14, 3) ? .08 : 0)); }
-  critOf(slot) { return this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) ? .08 : 0) + this.extra; }
+  critOf(slot) { const wet = this.robo[slot].part.art === 'drip' && this.foes[this.target.e] ? (this.foes[this.target.e].wet || 0) * this.fv[slot] : 0; return wet + this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) ? .08 : 0) + this.extra; }
   hitOf(slot) { return this.sure > 0 ? 1 : Math.max(.3, Math.min(1, (this.st[slot].hit + (this.hp.head > 0 ? this.st.head.sens : -RULE.noHead)) / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.sonar > 0 ? .15 : 0) + (this.set(14, 3) ? .08 : 0) - this.on('blind') - (this.def.mist || 0))); }
   // いまの回避
-  evade() { return this.hp.legs > 0 ? Math.min(.75, this.st.legs.eva / 100 + (this.smoke > 0 ? this.smokeV : 0) + this.deep + (this.set(6, 3) ? .06 : 0) + (this.set(16, 5) ? .1 : 0) + (this.pas('legs', 'updraft') ? Math.min(4, Math.floor(this.fight / 10)) * this.fv.legs : 0)) : 0; }
+  evade() { return this.hp.legs > 0 ? Math.min(.75, this.st.legs.eva / 100 + (this.smoke > 0 ? this.smokeV : 0) + this.deep + (this.set(6, 3) || this.set(22, 3) ? .06 : 0) + (this.set(16, 5) ? .1 : 0) + (this.pas('legs', 'updraft') ? Math.min(4, Math.floor(this.fight / 10)) * this.fv.legs : 0)) : 0; }
   waitOf(slot) { return this.st[slot].wait || this.robo[slot].part.wait; }
   times(n) { return Math.floor(n) + (this.rng() < n % 1 ? 1 : 0); }  // 3.4回 → 40%で4回
   get isBoss() { return this.wave >= this.def.waves.length; }
@@ -1165,7 +1282,7 @@ class Battle {
   legK() {
     const v = this.fv.legs, k = this.hp.legs > 0 && this.robo.legs.part.pas; if (!k) return 1;
     if (k === 'spike') return 1 + v; if (k === 'hurry') return this.foes.some(f => f.big && f.hp.body > 0) ? 1 + v : 1; if (k === 'runaway') return 1 + v * (1 - this.hp.body / this.max.body);
-    if (k === 'windup') return 1 + v * Math.min(5, Math.floor(this.fight / 10)); if (k === 'step') return 1 + v * this.kinds; return 1;
+    if (k === 'dart') return this.T.dart > 0 ? 1 + v : 1; if (k === 'windup') return 1 + v * Math.min(5, Math.floor(this.fight / 10)); if (k === 'step') return 1 + v * this.kinds; return 1;
   }
   setTarget(e, p) { if (this.alive(e) && this.foes[e].hp[p] > 0) { this.target = { e, p }; return true; } return false; }
   fixTarget() {
@@ -1224,7 +1341,8 @@ class Battle {
     if (force || (!big ? this.rng() < ev : this.pas('legs', 'fluffy') && this.rng() < ev * this.fv.legs)) {
       const e = { t: 'foe', i, big, miss: true }; this.ev.push(e); this.deep = 0; if (this.set(6, 5)) this.sureCrit = true;
       if (this.pas('legs', 'slip')) this.addSp(this.fv.legs); if (this.pas('legs', 'float')) this.left *= this.fv.legs; if (this.pas('legs', 'tread')) this.ignite(f, this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk);
-      if (this.pas('legs', 'bounce')) { const c = { t: 'counter', hits: [] }; this.hit(c, i, 'body', this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk, 1); this.ev.push(c); this.after(c); } return;
+      if (this.pas('legs', 'bounce')) { const c = { t: 'counter', hits: [] }; this.hit(c, i, 'body', this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk, 1); this.ev.push(c); this.after(c); }
+      if (this.pas('body', 'tail')) this.tail = Math.min(5, (this.tail || 0) + 1); if (this.pas('legs', 'dart')) this.T.dart = 4; if (this.set(22, 5)) this.T.dance = 5; return;
     }
     let d = f.d.atk * (1 + (AFF[f.d.type][this.robo.body.part.armor] - 1) * DEF_SOFT) * (0.9 + 0.2 * this.rng());
     if (f.mid && big) d *= f.d.bigMul;
@@ -1233,9 +1351,9 @@ class Battle {
       if (big) d *= f.hp.head > 0 ? f.d.bigMul : f.d.bigMulNoHead; if (again) d *= .6;
     }
     if (f.grow) d *= 1 + Math.min(.6, f.grow); if (f.sap) d *= 1 - f.sap * f.sapV; if (f.cloud) d *= 1 - f.cloud * this.fv.body;
-    d *= (1 - this.on('cut')) * (1 - this.on('weak')); if (big && this.set(8, 5)) d *= .65; if (this.set(7, 3)) d *= .93; if (this.set(12, 3)) d *= .94; if (this.set(20, 5)) d *= .92;
+    d *= (1 - this.on('cut')) * (1 - this.on('weak')); if (this.set(23, 3)) d *= .93; if (this.pas('body', 'vow') && this.T.vow > 0) d *= 1 - this.fv.body; if (this.pas('legs', 'beacon') && this.fight < 12) d *= 1 - this.fv.legs; if (big && this.set(8, 5)) d *= .65; if (this.set(7, 3)) d *= .93; if (this.set(12, 3)) d *= .94; if (this.set(20, 5)) d *= .92;
     if (this.pas('legs', 'firm')) d *= 1 - this.fv.legs; if (this.pas('body', 'bond')) d *= 1 - this.fv.body * this.kinds; if (this.pas('body', 'last') && this.hp.body < this.max.body * .4) d *= 1 - this.fv.body;
-    if (this.ward) { d *= 1 - this.ward; this.ward = 0; } if (this.pas('body', 'lucky') && this.rng() < this.fv.body) d = 0;
+    let rip = 0; if (this.parry) { rip = d * this.parry; d *= .8; this.parry = 0; } if (this.ward) { d *= 1 - this.ward; this.ward = 0; } if (this.pas('body', 'lucky') && this.rng() < this.fv.body) d = 0;
     if (big && this.pas('legs', 'plant')) d *= 1 - this.fv.legs;
     if (this.pas('body', 'film') && this.film <= 0) { d *= .5; this.film = this.fv.body; }
     if (this.guard) { d *= RULE.guardCut; if (this.pas('legs', 'dig')) { d *= 1 - this.fv.legs; this.addSp(15); } if (this.pas('body', 'brace')) this.addSp(this.fv.body); }
@@ -1244,7 +1362,7 @@ class Battle {
     if (this.hp[p] <= 0) p = 'body'; if (p !== 'body' && this.pas('legs', 'root')) d *= 1 - this.fv.legs;
     let walled = 0; if (this.wall > 0 && d > 0) { walled = Math.min(this.wall, d); this.wall -= walled; d -= walled; }
     if (this.pas('legs', 'dive')) this.deep = Math.min(.35, this.deep + this.fv.legs); if (this.pas('body', 'static')) f.left += this.fv.body; if (this.pas('body', 'cloud')) f.cloud = Math.min(6, (f.cloud || 0) + 1); if (this.pas('body', 'lava')) this.ignite(f, this.fv.body * this.G * mul(this.robo.body.t) * this.up.atk);
-    const back = d * (this.on('mirror') + (this.pas('body', 'glass') ? this.fv.body : 0) + (this.set(14, 5) ? .2 : 0));
+    const back = rip + d * (this.on('mirror') + (this.pas('body', 'glass') ? this.fv.body : 0) + (this.set(14, 5) ? .2 : 0));
     const save = p === 'body' && d >= this.hp.body && !this.gritted && this.pas('body', 'grit');
     if (save) { this.gritted = true; this.hp.body = this.max.body * this.fv.body; } else this.hp[p] = Math.max(0, this.hp[p] - d); this.addSp(RULE.spHurt);
     this.ev.push({ t: 'foe', i, big, p, d: Math.round(d), guard: this.guard, broke: this.hp[p] <= 0, save, walled: Math.round(walled) });
@@ -1269,15 +1387,15 @@ class Battle {
   // 2章からの、威力がのびる効果
   powK() {
     const b = this.hp.body / this.max.body, v = this.fv.body, k = this.hp.body > 0 && this.robo.body.part.pas; let m = (1 + this.on('power')) * (1 - this.on('tired'));
-    if (k === 'snow') m *= 1 + v * this.snow; if (k === 'mine') m *= 1 + v * SLOTS.filter(s => this.hp[s] <= 0).length; if (k === 'solar' && this.T.solar > 0) m *= 1 + v; if (k === 'icy' && this.next) m *= 1 + v;
+    if (k === 'snow') m *= 1 + v * this.snow; if (k === 'mine') m *= 1 + v * SLOTS.filter(s => this.hp[s] <= 0).length; if (k === 'solar' && this.T.solar > 0) m *= 1 + v; if (k === 'rhythm' && this.fresh) m *= 1 + v; if (k === 'tail') m *= 1 + v * (this.tail || 0); if (this.T.dance > 0) m *= 1.25; if (this.set(21, 5)) m *= 1.06; if (this.set(23, 5) && this.foes.some(f => f.big && f.hp.body > 0)) m *= 1.3; if (k === 'icy' && this.next) m *= 1 + v;
     if (this.set(7, 5) && b >= .7) m *= 1.2; if (this.set(11, 3)) m *= 1.06; if (this.set(11, 5) && b <= .5) m *= 1.3; if (this.set(13, 5)) m *= 1.13; if (this.set(15, 5)) m *= 1 + .04 * Math.min(6, Math.floor(this.fight / 10)); if (this.set(19, 3)) m *= 1.06; if (this.set(20, 3)) m *= 1.04; if (this.set(20, 5)) m *= 1.08; return m;
   }
   command(a) {
     if (this.state !== 'command' || !this.can(a)) return false;
-    this.fixTarget(); this.turns++; this.state = 'run';
+    this.fixTarget(); this.turns++; this.state = 'run'; this.fresh = !!this.lastAct && this.lastAct !== a; this.lastAct = a;
     const part = this.robo[a] && this.robo[a].part, e = { t: 'act', a, hits: [] };
     let wait;
-    if (a === 'guard') { this.guard = true; wait = this.guardWait(); this.next = 1; this.quick = true; }
+    if (a === 'guard') { this.guard = true; wait = this.guardWait(); this.next = 1; this.quick = true; if (this.pas('body', 'vow')) this.T.vow = 5; if (this.set(21, 5)) this.addSp(20); }
     else if (a === 'struggle') { wait = RULE.struggleWait; this.strike(e, RULE.struggle * this.G, 0.5, false); }
     else if (a === 'head') {
       wait = part.wait; this.cool = this.st.head.cool - (this.set(4, 3) || this.set(10, 3) ? 2 : 0); if (this.pas('body', 'aurora')) this.put('cut', 6, this.fv.body); const eff = this.st.head.eff; if (this.set(4, 5)) this.addSp(20);
@@ -1307,14 +1425,15 @@ class Battle {
       if (part.push) { this.foes[this.target.e].left += part.push; e.foeSay = `${part.push}秒おくれた！`; }
     } else if (part.art === 'charge' && !this.charged[a]) { this.charged[a] = true; wait = this.waitOf(a) * .55; e.charge = true; e.say = 'ためた！'; }
     else {
-      wait = this.waitOf(a); const n = (this.set(3, 5) && this.rng() < .15) || (this.set(17, 5) && this.rng() < .13) ? 2 : 1, mk = a === 'armR' && this.marked > 0, s = this.sure > 0 || mk, aim = s ? 1 : this.aimOf(a); if (this.sure > 0) this.sure--;
+      wait = this.waitOf(a); const n = (this.set(3, 5) && this.rng() < .15) || (this.set(17, 5) && this.rng() < .13) || (part.art === 'swift' && this.rng() < this.fv[a]) ? 2 : 1, mk = a === 'armR' && this.marked > 0, s = this.sure > 0 || mk, aim = s ? 1 : this.aimOf(a); if (this.sure > 0) this.sure--;
       this.extra = (this.sure > 0 || s && !mk ? .25 : 0) + (mk ? this.marked : 0) + (this.sonar > 0 ? .3 : 0) + (this.sureCrit || this.crits > 0 ? 1 : 0); this.sureCrit = false; if (this.crits > 0) this.crits--; if (mk) this.marked = 0;
       for (let i = 0; i < n && this.foes[this.target.e].hp.body > 0; i++) this.shoot(e, a, aim, s);
       if (part.art === 'roll') { wait *= 1 - this.fv[a] * (this.rolls.a === a ? this.rolls.n : 0); this.rolls = { a, n: this.rolls.a === a ? Math.min(4, this.rolls.n + 1) : 1 }; } else this.rolls = { a: '', n: 0 };
       this.next = 0; if (e.hits.some(h => h.d)) this.snow = Math.min(12, this.snow + 1);
       if (e.hits.some(h => h.d)) this.addSp(RULE.spHit + (a === 'armL' && this.trait('armL') ? 5 : 0) + (this.pas('body', 'flow') ? this.fv.body : 0));
     }
-    if (a !== 'guard') { this.acts++; if (this.quick && this.pas('legs', 'glide')) wait *= 1 - this.fv.legs; this.quick = false; if (this.acts % 5 === 0) { if (this.pas('body', 'bell')) { wait *= 1 - this.fv.body; e.tag = e.tag || '正時の鐘！'; } if (this.set(18, 5)) wait = Math.min(wait, .15); } }
+    if (this.haste && a !== 'guard' && a !== 'head') { wait *= 1 - this.haste; this.haste = 0; } if (e.hits.some(h => h.d) && part && part.art === 'express') this.haste = this.fv[a];
+    if (a !== 'guard') { this.acts++; if (this.pas('legs', 'waltz') && this.acts % 3 === 0) { wait *= 1 - this.fv.legs; e.tag = e.tag || 'ワルツ！'; } if (this.quick && this.pas('legs', 'glide')) wait *= 1 - this.fv.legs; this.quick = false; if (this.acts % 5 === 0) { if (this.pas('body', 'bell')) { wait *= 1 - this.fv.body; e.tag = e.tag || '正時の鐘！'; } if (this.set(18, 5)) wait = Math.min(wait, .15); } }
     if (this.half > 0 && a !== 'head' && a !== 'guard') { this.half--; wait /= 2; }
     if (this.set(1, 5) && e.hits.some(h => h.broke && h.p !== 'body')) { wait = .1; e.again = true; }
     this.heat = a === 'guard' ? 0 : Math.min(8, this.heat + 1);
@@ -1334,6 +1453,7 @@ class Battle {
     if (art === 'exec') pow *= 1 + v * (1 - f.hp[t.p] / f.max[t.p]);
     if (art === 'spring') { pow *= 1 + v * Math.min(8, this.time - (this.last[a] || 0)); this.last[a] = this.time; }
     if (art === 'over') { pow *= 1 + v * this.heat2; this.heat2 = Math.min(5, this.heat2 + 1); this.hurtSelf(e, .015); }
+    if (art === 'bash') pow *= 1 + v * this.hp.body / this.max.body;
     if (art === 'chance' && f.big) pow *= 1 + v; if (art === 'sun') pow *= 1 + v * this.sp / this.spNeed; if (art === 'patch') pow *= 1 + v * this.kinds;
     if (art === 'homing') { const p = sure || this.rng() < Math.max(aim, .8) ? t.p : SLOTS[Math.floor(this.rng() * 5)]; this.pend.push({ t: v, a, i: t.e, p, pow, brk, aff: this.aff(a), crit: this.rng() < this.critOf(a) }); e.shot = { i: t.e, p, t: v }; this.addSp(RULE.spHit); return; }
     const hits = hitsOf(it), from = e.hits.length;
@@ -1341,6 +1461,7 @@ class Battle {
     const ok = e.hits.slice(from).filter(h => h.d); if (art === 'combo') { if (ok.length) this.combo = { p: key, n: this.combo.p === key ? Math.min(5, this.combo.n + 1) : 1 }; }
     if (art === 'reck') { const d = Math.min(this.hp[a] - 1, this.max[a] * v * (this.set(13, 3) ? .5 : 1)); if (d > 0) { this.hp[a] -= d; e.self = { p: a, d: Math.round(d) }; } }
     if (!ok.length) return;
+    if (art === 'drip') { f.wet = Math.min(5, (f.wet || 0) + 1); e.foeTag = `あまだれ ×${f.wet}`; } if (art === 'parry') { this.parry = v; e.tag = '受け流し！'; } if (art === 'dazzle' && this.dodge < 1 && this.rng() < v) { this.dodge = 1; e.foeTag = '目がくらんだ'; }
     if (art === 'stun') { f.left += v; e.foeTag = 'しびれ'; }
     if (art === 'burn') { this.ignite(f, pow * this.aff(a) * v); e.foeTag = '炎上'; }
     if (art === 'freeze') { f.cold = Math.min(4, (f.cold || 0) + 1); f.coldV = v; f.coldT = 8; e.foeTag = `凍結 ×${f.cold}`; }
@@ -1374,7 +1495,7 @@ class Battle {
     this.state = 'run'; this.spawn();
   }
   // 1回の攻撃の、わざをふくめた見こみダメージ（AUTOの判断用）
-  worth(a) { const f = this.foes[this.target.e] || this.foes[0], { art } = this.robo[a].part, v = this.fv[a], k = this.power(a) * this.aff(a) * hitsOf(this.robo[a].it); return k * (art === 'burn' ? 1 + v : art === 'blast' ? 1 + v * Math.min(2, this.foes[0].boss ? 2 : this.foes.length - 1) : art === 'charge' ? v : art === 'combo' ? 1 + v * 2.5 : art === 'crush' && this.target.p !== 'body' ? 1 + v : art === 'luck' ? (.5 + v) / 2 : art === 'pierce' ? 1 + v : art === 'exec' ? 1 + v * .45 : art === 'spring' ? 1 + v * Math.min(8, this.time - (this.last[a] || 0)) : art === 'over' ? 1 + v * 3 : art === 'drone' ? 1 + v * 4 : art === 'chance' && f.big ? 1 + v : art === 'sun' ? 1 + v * this.sp / this.spNeed : art === 'patch' ? 1 + v * this.kinds : 1); }
+  worth(a) { const f = this.foes[this.target.e] || this.foes[0], { art } = this.robo[a].part, v = this.fv[a], k = this.power(a) * this.aff(a) * hitsOf(this.robo[a].it); return k * (art === 'burn' ? 1 + v : art === 'blast' ? 1 + v * Math.min(2, this.foes[0].boss ? 2 : this.foes.length - 1) : art === 'charge' ? v : art === 'combo' ? 1 + v * 2.5 : art === 'crush' && this.target.p !== 'body' ? 1 + v : art === 'luck' ? (.5 + v) / 2 : art === 'pierce' ? 1 + v : art === 'exec' ? 1 + v * .45 : art === 'spring' ? 1 + v * Math.min(8, this.time - (this.last[a] || 0)) : art === 'over' ? 1 + v * 3 : art === 'drone' ? 1 + v * 4 : art === 'chance' && f.big ? 1 + v : art === 'sun' ? 1 + v * this.sp / this.spNeed : art === 'patch' ? 1 + v * this.kinds : art === 'swift' ? 1 + v : art === 'bash' ? 1 + v * this.hp.body / this.max.body : 1); }
   // AUTOの判断。plan = 先に壊したい部位の順
   autoPick(plan, guardRate = 0.7) {
     const f = this.foes.find(q => q.big && q.hp.body > 0) || this.foes[0];
@@ -1402,7 +1523,7 @@ class Battle {
 const keyOf = (st, hard) => hard ? 'h' + st : st;                  // 撃破数などを数える名前
 // 2章からのハードは、ふつうの値から計算する。残り半分で点火し、攻撃が速くなる
 for (let st = CHAPTER1 + 1; st <= LAST_STAGE; st++) { const { boss: b, mob: m, screws } = STAGES[st], r = lvMul(lvAim(st, true)) / lvMul(lvAim(st)), R = Math.round; HARD[st] = { core: R(b.core * r * 1.35), part: R(b.part * r * 1.3), atk: R(b.atk * r * 1.12), mobHp: R(m.hp * r * 1.25), mobAtk: R(m.atk * r * 1.1), screws: R(screws * 2.2), move: b.move, fire: b.fire ? b.fire * .9 : .8 }; }
-const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k)], stOf = key => +String(key).replace('h', ''), isHard = key => String(key)[0] === 'h';
+const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k), ...FIG.map(rivalKey)], stOf = key => +String(key).replace(/^[hs]/, ''), isRival = key => String(key)[0] === 's', isHard = key => String(key)[0] === 'h';
 function hardDef(st, f = 1, move = true) {
   const d = STAGES[st], h = HARD[st], R = v => Math.round(v * f);
   return { ...d, rage: move, waves: ROUTES.gate.waves, screws: h.screws, boss: { ...d.boss, core: R(h.core), part: R(h.part), atk: R(h.atk), ...(h.fire ? { fire: h.fire } : {}), move: move ? h.move : null }, mob: { ...d.mob, hp: R(h.mobHp), atk: R(h.mobAtk) } };
@@ -1450,9 +1571,10 @@ const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), seg = (t, a, b)
 const KIND = { armR_02: 'swing', armR_03: 'saw', armR_01: 'drill', armL_01: 'swing', armR_04: 'bolt', armL_04: 'orb', armL_05: 'laser', armR_05: 'rocket', armL_00: 'shot', armL_02: 'shot', armL_03: 'shot', head_00: 'headbutt', head_05: 'missile', body_00: 'tackle', body_01: 'charge', body_02: 'ball', body_03: 'flurry', body_04: 'thunder', armR_06: 'homing', armL_06: 'shot', body_06: 'laser',
   armR_07: 'punch', armL_07: 'shot', body_07: 'charge', armR_08: 'saw', armL_08: 'shot', body_08: 'tackle', armR_09: 'drill', armL_09: 'orb', body_09: 'flurry', armR_010: 'orb', armL_010: 'laser', body_010: 'thunder', armR_011: 'swing', armL_011: 'rocket', body_011: 'charge', armR_012: 'swing', armL_012: 'shot', body_012: 'missile', head_012: 'missile',
   armR_013: 'laser', armL_013: 'shot', body_013: 'missile', armR_014: 'laser', armL_014: 'laser', body_014: 'laser', armR_015: 'punch', armL_015: 'bolt', body_015: 'tackle', armR_016: 'shot', armL_016: 'shot', body_016: 'flurry', armR_017: 'punch', armL_017: 'homing', body_017: 'charge', armR_018: 'swing', armL_018: 'shot', body_018: 'ball',
-  head_019: 'laser', armR_019: 'laser', armL_019: 'orb', body_019: 'laser', armR_020: 'swing', armL_020: 'laser', body_020: 'flurry' };
+  head_019: 'laser', armR_019: 'laser', armL_019: 'orb', body_019: 'laser', armR_020: 'swing', armL_020: 'laser', body_020: 'flurry',
+  armR_021: 'swing', armL_021: 'shot', body_021: 'flurry', armR_022: 'swing', armL_022: 'shot', body_022: 'charge', armR_023: 'laser', armL_023: 'swing', body_023: 'laser' };
 // 弾や光線の色（シリーズごと）
-const SHOT_COL = { 6: '#232a3d', 7: '#dff2ff', 8: '#ffffff', 12: '#d8ff7a', 13: '#ff6a3a', 16: '#c8fff0', 17: '#ff9fc4', 18: '#ffd34d' }, BEAM_COL = { 6: '#7fd0ff', 10: '#7cf0c0', 13: '#ff7a2c', 14: '#c79bff', 19: '#ffc83c', 20: '#ff8a9a', 9: '#8ff0ff', 15: '#59e0ff' };
+const SHOT_COL = { 6: '#232a3d', 7: '#dff2ff', 8: '#ffffff', 12: '#d8ff7a', 13: '#ff6a3a', 16: '#c8fff0', 17: '#ff9fc4', 18: '#ffd34d', 21: '#8fe6ff', 22: '#fff3d6' }, BEAM_COL = { 6: '#7fd0ff', 10: '#7cf0c0', 13: '#ff7a2c', 14: '#c79bff', 19: '#ffc83c', 20: '#ff8a9a', 9: '#8ff0ff', 15: '#59e0ff', 23: '#ffd86b' };
 const kindOf = (slot, series) => KIND[slot + '_0' + series] || (slot === 'armR' ? 'punch' : 'cast');
 const HIT_AT = { punch: .24, swing: .26, drill: .24, saw: .2, headbutt: .24, tackle: .32, charge: .34, ball: .46, flurry: .2, bolt: .18, orb: .26, laser: .14, rocket: .36, shot: .24, missile: .42, thunder: .26, cast: .16, hop: .26, homing: .2 };
 const MELEE = ['punch', 'swing', 'drill', 'saw', 'headbutt', 'tackle', 'charge', 'flurry', 'hop'];
@@ -1677,7 +1799,7 @@ const buildMax = save => 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= 
 // 街ができる前から遊んでいる人に、これまで倒した回数ぶんの資材をわたす
 function ensureTown(save) {
   if (save.mats) return save; save.mats = {}; save.town = {}; let n = 0;
-  for (const k of KEYS) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
+  for (const k of KEYS) if (!isRival(k)) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
 }
 // ---- 建てる
 function buildCost(save, k) { const v = townLv(save, k); if (v >= buildMax(save)) return null; const [a0, b] = TOWN[k].mats, a = v >= 5 ? v + 1 : a0, c = { screws: BUILD.screws[v], mats: { [a]: BUILD.main[v] } }; if (BUILD.sub[v]) c.mats[b] = BUILD.sub[v]; return c; }
@@ -1688,7 +1810,7 @@ function build(save, k, now = Date.now()) {
 }
 // ---- 効果
 const costFor = (save, it) => Math.max(1, Math.round(tuneCost(tuneLv(it)) * (1 - .04 * townLv(save, 'craft'))));
-const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + (PARTS[x.p].series ? SCRAP : 0) * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
+const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + SCRAP * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
 const millRate = (lv, save) => Math.round(MILL.rate * lv * STAGES[Math.max(1, save.cleared)].screws);
 function millNow(save, now = Date.now()) { if (!townLv(save, 'mill')) return 0; if (!save.millAt || save.millAt > now) save.millAt = now; return Math.floor(millRate(townLv(save, 'mill'), save) * Math.min(MILL.hours, (now - save.millAt) / 36e5)); }
 function takeMill(save, now = Date.now()) { const n = millNow(save, now); save.screws += n; if (n || !townLv(save, 'mill')) save.millAt = now; return n; }
@@ -1713,6 +1835,7 @@ const RESIDENT_MAX = LAST_STAGE * (MOVE_IN.length + 1);
 // セーブ
 const SAVE_KEY = 'tsugihagi-v1';
 const DEF = {
+  start: null, // はじめに選んだ姿（13_data3.js の FIG）。null なら、選ぶ画面を出す
   v: 3, screws: 0, nid: 5, rl: 1, xp: 0, trip: null, // rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
@@ -1733,7 +1856,8 @@ function load() {
   const d = JSON.parse(JSON.stringify(DEF));
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; // 案内ができる前から遊んでいる人には出さない
+    if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; if (!('start' in s) || (s.start !== null && !isFig(s.start))) s.start = 0; // 姿を選べる前のセーブは、ブリキで始めたことにする
+      // 案内ができる前から遊んでいる人には出さない
       return ensureLv(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } })); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
@@ -1766,6 +1890,7 @@ function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG
 function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
+  if (S.start == null) { openStart(); return; }
   ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
 }
 function drawHome() {
@@ -1773,20 +1898,53 @@ function drawHome() {
   hbot = { c: fitCanvas($('hcv'), bw, H), w: bw, h: H, x: bw / 2 - 12, y: 344, s: slim ? 1.55 : 1.76, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
   lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
-  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
+  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id]).length, rv = rivalSeen(), rn = rv.filter(n => !killsOf(S, rivalKey(n))).length, rk = rivalOrder(S).find(n => rivalOpen(S, n) && !killsOf(S, rivalKey(n))) ?? rv[0] ?? rivalOrder(S)[0];
   const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
   tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
-  tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, 74, 60, 'mill'));
+  tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, W < 840 ? 64 : 74, 60, 'mill'));
   tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
-  tile('book', '図鑑', `${got}/${SLOTS.length * LAST_STAGE}`, false, true, BOOK_ICON);
+  tile('torival', 'ライバル', !rv.length ? '1章クリアで' : rn ? '現れた！' : `${rv.length}/${FIG.length}体`, rn, rv.length, cv => { const c = fitCanvas(cv, 60, 62); drawRobot(c, 28, 60, .345, serAll(rk), { t: 0 }, true); });
+  tile('book', '図鑑', `${got}/${Object.keys(PARTS).length}`, false, true, BOOK_ICON);
 }
 function guideHome() {
-  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('fit'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('fit'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town'); else if (!seen('rival') && seen('again') && rivalSeen().length) guideShow('rival');
 }
 
+// はじめの姿を選ぶ画面と、ライバル（とくべつなボス）の画面。データは 13_data3.js
+let figs = [], stPick = null;
+const serAll = n => Object.fromEntries(SLOTS.map(s => [s, n]));
+const srcName = i => i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : rivalOpen(S, i) ? FIGURES[i].boss : `${rivalCh(S, i)}章のあと`;   // だれが落とすか
+const rivalSeen = () => FIG.filter(n => rivalOpen(S, n));
+// ロボを大きく見せるカードを4枚ならべる
+function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (W - 24 - 30) / 4 - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
+function openStart() { B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
+function drawStart() {
+  const box = $('figs'); box.innerHTML = ''; figs = [];
+  for (const n of FIG) { const f = FIGURES[n], b = figCard(box, n, 176, 'pickme' + (n === stPick ? ' sel' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.append(el('b', '', f.kind), el('p', '', f.note)); b.onclick = () => { audioOn(); SE.tap(); stPick = n; for (const e of box.children) e.classList.toggle('sel', +e.dataset.n === n); putStart(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }
+  putStart();
+}
+function putStart() { const b = $('startgo'); b.disabled = stPick == null; b.textContent = stPick == null ? '姿を選んでね' : `「${FIGURES[stPick].kind}」で始める`; }
+function chooseStart() {
+  if (stPick == null) return; if (recover()) { openHome(); return; }   // 保存データが見つかったら、そちらを続ける
+  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); openHome();
+}
+// ---- ライバル
+function openRival() { B = null; bgm('garage'); show('rival'); drawRival(); guideDone('rival'); }
+function drawRival() {
+  const box = $('rivals'); box.innerHTML = ''; figs = []; putScrews();
+  for (const n of rivalOrder(S)) {
+    const f = FIGURES[n], open = rivalOpen(S, n), key = rivalKey(n), k = killsOf(S, key), d = open ? rivalDef(S, n) : null, b = figCard(box, n, 134, open ? '' : 'lock'), own = el('div', 'own'), aim = lvAim(CHAPTERS[rivalCh(S, n)].to);
+    b.append(el('b', '', open ? f.boss : '？？？'), el('p', '', open ? `${f.kind}` : `${rivalCh(S, n)}章をクリアすると現れる`)); if (!open) continue;
+    b.append(el('p', 'sub', `${f.armor}・${f.type}　${aim > S.rl ? `目安 Lv${aim}〜` : `ネジ${Math.round(d.screws * .6)}`}`));
+    for (const s of SLOTS) { const id = s + '_0' + n, c = S.items.filter(q => q.p === id).length, x = el('div', S.book[id] ? '' : 'no'), ic = el('canvas'); x.append(ic, el('span', '', c || '―')); partIcon(ic, id, 26); own.append(x); } b.append(own);
+    const owe = picksOwed(S, key) > 0; b.append(el('p', 'sub', owe ? 'ごほうびあり！' : `撃破 ${k}　ごほうびまで ${PICK_EVERY - k % PICK_EVERY}`)); const g = button(owe ? 'ごほうび' : 'たたかう', () => owe ? pickScreen(key) : startRival(n), 'main'); b.append(g);
+  }
+}
+function startRival(n) { const st = CHAPTERS[rivalCh(S, n)].to; lastRun = { stage: st, direct: true, hard: false, rival: n }; enter({ stage: st, direct: true, def: rivalDef(S, n) }); }
+
 // ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
-const withStars = (e, x) => { if (PARTS[x.p].series) e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける（初期装備は重ねられないので付けない）
+const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
 let gSlot = 'armR', gSel = 0;
 const worn = slot => itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
 const goldOf = its => Object.fromEntries(SLOTS.map(s => [s, its[s].t >= 5])), tintsOf = its => Object.fromEntries(SLOTS.map(s => [s, tintOf(its[s])]));
@@ -1804,7 +1962,7 @@ function drawGarage(anim) {
   bot = { c: fitCanvas($('gcv'), w, 290), w, h: 290, x: w / 2 + (slim ? 8 : 10), y: 272, s: slim ? 1.42 : 1.55, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
-    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(PARTS[it.p].series ? el('i', 'st', stars(it.t)) : `Lv${tuneLv(it)}`); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
+    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
   drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
@@ -1815,17 +1973,17 @@ const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
 function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
-  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
+  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); for (const n of rivalSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 60);
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u;
-  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a';
+  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a'; else if (!x.k && quirkName(x).length > 5) b.children[1].style.fontSize = '11px';
   if (on) b.append(el('u', 'tag on', '装備中')); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
   if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 42 : 52, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
 function drawSet(its) {
-  const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = +Object.keys(SET_TEXT).find(n => cnt[n] >= 3) || 0, near = +Object.keys(SET_TEXT).find(n => cnt[n] === 2) || 0, f = $('setfx'); f.innerHTML = '';
+  const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = Object.keys(SET_TEXT).find(n => cnt[n] >= 3), near = Object.keys(SET_TEXT).find(n => cnt[n] === 2), f = $('setfx'); f.innerHTML = '';
   if (m) { f.append(el('b', '', `${SERIES[m]}系 ${cnt[m]}/5`), el('span', '', tight(SET_TEXT[m][0]))); if (cnt[m] >= 5) f.append(el('span', '', tight(SET_TEXT[m][1]))); else f.append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); }
   else if (near) f.append(el('b', '', `${SERIES[near]}系 2/3`), el('small', '', '3つそろうと'), el('small', '', tight(SET_TEXT[near][0]))); else f.append(el('small', '', '系列3つで効果'));
 }
@@ -1841,20 +1999,20 @@ function partLines(x) {
   const p = PARTS[x.p], ft = featOf(x), as = p.type && AFF[p.type], more = [], who = f => Object.keys(AFF).find(f);
   if (as) more.push(['hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`]);
   if (p.armor) more.push(['hi', `${p.armor}：${who(k => AFF[k][p.armor] < 1)}に強い／${who(k => AFF[k][p.armor] > 1)}に弱い`]);
-  if (p.land) more.push(['hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')]); if (p.series) more.push([x.t >= TRAIT_AT ? 'up' : '', `★3：${TRAIT_TEXT[p.slot]}`]); if (p.series && x.t < 5) more.push(['', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`]);
+  if (p.land) more.push(['hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')]); more.push([x.t >= TRAIT_AT ? 'up' : '', `★3：${TRAIT_TEXT[p.slot]}`]); if (x.t < 5) more.push(['', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`]);
   return { skill: [...(p.desc ? [[p.act || 'わざ', p.desc]] : []), ...(ft ? [[ft.name, ft.text]] : [])], quirk: `クセ「${quirkName(x)}」${x.q === 'plain' && !x.k ? '' : ' ' + modText(x)}`, more };
 }
 function openPart(x) {
   const p = PARTS[x.p], L = partLines(x), st = statsOf(x);
   modal(nameOf(x), d => {
-    const h = el('p', 'totsu'); if (p.series) h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
+    const h = el('p', 'totsu'); h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
     for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', '', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
     const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
   });
 }
 function drawDetail() {
   const x = itemOf(S, gSel), p = PARTS[x.p], c = worn(gSlot), same = x.u === c.u, a = statsOf(c), b = statsOf(x), d = $('detail'), lv = tuneLv(x), mx = tuneMax(x), mates = mateOf(S, x); d.innerHTML = ''; d.scrollTop = 0;
-  const tt = el('p', 'totsu'); if (p.series) tt.append(el('i', 'st', stars(x.t))); tt.append(`Lv${lv}/${mx}`); d.append(el('h3', '', nameOf(x)), tt);
+  const tt = el('p', 'totsu'); tt.append(el('i', 'st', stars(x.t))); tt.append(`Lv${lv}/${mx}`); d.append(el('h3', '', nameOf(x)), tt);
   // [全文, 入りきらないときの短い形]。短い形も入らないものは出さず、「くわしく」で読めるようにする
   const add = (cls, full, short) => { const e = el('p', 'sub ' + cls, tight(full)); d.append(e); return () => { if (short && e.textContent !== short) { e.textContent = short; return true; } e.remove(); return false; }; }, skill = [];
   const L = partLines(x); for (const [a, b] of L.skill) skill.push(add('feat', `${a}：${b}`, a)); const qk = add('', L.quirk, `クセ「${quirkName(x)}」`);
@@ -1866,7 +2024,7 @@ function drawDetail() {
   }
   d.append(t); const rest = L.more.map(([c, v]) => add(c, v)), over = () => d.scrollHeight > d.clientHeight + 1;
   while (over() && rest.length) rest.pop()(); if (over()) qk(); while (over() && skill.length) skill.pop()();
-  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整済' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  $('stack').disabled = x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整済' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
@@ -1894,15 +2052,15 @@ function openStages(sel) {
 // 章のタブ。クリアした章と、いまの章だけ出る
 function drawChapters() {
   const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
-  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
+  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isRival(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
-  on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); on('totown', () => { guideDone('town'); openTown(); }); on('tower', openTower); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
-  on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'endback', 'fromtown', 'mback']) on(id, openHome); $('again').onclick = () => { audioOn(); openEnding(stCh); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
+  on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); on('totown', () => { guideDone('town'); openTown(); }); on('tower', openTower); on('torival', openRival); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
+  on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'endback', 'fromtown', 'mback', 'rback']) on(id, openHome); $('again').onclick = () => { audioOn(); openEnding(stCh); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
   on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
-  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
+  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
   $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { audioOn(); SE.tap(); openPause(); };
@@ -1935,7 +2093,7 @@ function openFuse(it) {
   });
 }
 function openTidy() {
-  const c = S.items.filter(x => PARTS[x.p].slot === gSlot && PARTS[x.p].series && !x.l && !wearing(S, x.u)).sort((a, b) => PARTS[a.p].series - PARTS[b.p].series || grown(a) - grown(b)), worth = m => scrapWorth(S, m);
+  const c = S.items.filter(x => PARTS[x.p].slot === gSlot && !x.l && !wearing(S, x.u)).sort((a, b) => PARTS[a.p].series - PARTS[b.p].series || grown(a) - grown(b)), worth = m => scrapWorth(S, m);
   if (!c.length) { modal('分解', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
   openPicker(`${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
 }
@@ -1944,7 +2102,7 @@ function openTune(it) {
   let arm = null, did = false; const p = PARTS[it.p];
   const draw = () => modal(`調整：${nameOf(it)}`, d => {
     const lv = tuneLv(it), mx = tuneMax(it), cost = costOf(it), poor = S.screws < cost, st = statsOf(it), g = el('div', 'tunes');
-    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${p.series && it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
+    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
     for (const k of SLOT_STATS[p.slot]) {
       const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
       const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
@@ -1956,22 +2114,23 @@ function openTune(it) {
   draw();
 }
 // 図鑑：見つけたクセ
-const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * LAST_STAGE, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] && PARTS[id].series ? s.book[id].length : 0), 0);
+const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * SERIES.length, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] ? s.book[id].length : 0), 0);
 // 部位ごと、またはボスごとに並べる。押すと、見つけたクセが見られる
 let bkSlot = 'armR';
 function bookPane(d) {
-  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
-  n('パーツ', own, SLOTS.length * LAST_STAGE); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id]).length;
+  n('パーツ', own, SLOTS.length * SERIES.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
   for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
-  const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`)); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
-  if (bkSlot === 'boss') for (let i = 1; i <= top; i++) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
-  else { const g = el('div', 'zk'); for (let i = 1; i <= top; i++) g.append(one(bkSlot, i)); d.append(g); }
+  const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
+  const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S)];
+  if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', isFig(i) ? `ライバル　${rivalOpen(S, i) ? FIGURES[i].boss : '？？？'}` : `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
+  else { const g = el('div', 'zk'); for (const i of all) g.append(one(bkSlot, i)); d.append(g); }
 }
 function openBookPart(s, i) {
   const id = s + '_0' + i, b = S.book[id] || [], p = PARTS[id];
   modal(b.length ? p.name : '？？？', d => {
-    d.append(el('p', '', `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
-    d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
+    d.append(el('p', '', isFig(i) ? `${i === S.start ? 'はじめに選んだ姿。' : ''}${rivalOpen(S, i) ? `ライバルの${FIGURES[i].boss}` : `${rivalCh(S, i)}章をクリアすると現れるライバル`}が落とす「${SLOT_NAME[s]}」。` : `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
+    d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S) && !isFig(i)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
@@ -2056,6 +2215,7 @@ const GUIDE = {
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
   equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」で、見た目も強さも変わる', hl: ['#equip'] },
   town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
+  rival: { text: 'ライバルが現れた！\n選ばなかった姿のパーツを、うばえるよ', hl: ['#torival'] },
   again: { text: 'パーツに強い弱いはない。\nちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go', '#gback'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
@@ -2080,9 +2240,9 @@ function guideBattle(cmd) { gNow = cmd ? guidePick() : null; if (!gNow) { if (!$
 function guideAct(a) { if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
 function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
 // ガレージで出す案内
-function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
+function newPart() { return S.items.find(x => PARTS[x.p].series !== S.start && !wearing(S, x.u)); }
 function guideGarage() {
-  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
   if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
 }
 
@@ -2160,8 +2320,8 @@ function layout() {
   if (oldW !== W && ready) redraw(); if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
-function show(name) { for (const s of ['home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'rival') drawRival(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function show(name) { for (const s of ['start', 'rival', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -2173,7 +2333,9 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
+const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? B.stage;   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
+  if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; buildBar(); show('battle'); toggles(); refresh();
@@ -2270,8 +2432,8 @@ function consume() {
     if (e.t === 'fire') later(end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
     if (e.t === 'foe') {
       const v = V.foes[e.i], f = B.foes[e.i], arms = ['armL', 'armR'].filter(s => f.hp[s] > 0), slot = !f.boss ? 'armL' : e.big ? 'body' : arms[f.n % Math.max(1, arms.length)] || 'body', to = meZone(e.p || 'body');
-      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(B.stage) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, B.stage).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
-      const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 128 : f.mid ? 110 : 66)) / k), at = act.hit; attackFx(act, f.boss ? B.stage : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1);
+      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(foeSer()) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, foeSer()).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
+      const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 128 : f.mid ? 110 : 66)) / k), at = act.hit; attackFx(act, f.boss ? foeSer() : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1);
       if (MELEE.includes(kind)) later(at * .4, SE.dash); else later(at * .45, () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (e.big) V.shake = 4;
       end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0); later(at, () => hurtFx(e, kind));
     }
@@ -2310,6 +2472,7 @@ function hurtFx(e, kind) {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (screen === 'start' || screen === 'rival') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }
   if (screen !== 'battle' || !B || !$('turn').hidden || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
@@ -2398,9 +2561,9 @@ function scene(c, st, t) {
 }
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
-  scene(c, B.stage, t); ambient(c, B.stage, t, false);
+  scene(c, scn(), t); ambient(c, scn(), t, false);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0, pose: v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : poseOf(v.act), tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose: f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : poseOf(v.act) }, f.d.art || B.stage); c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, foeSer()])), { ...v, t, walk: enter ? t : 0, pose: v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : poseOf(v.act), tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose: f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : poseOf(v.act) }, f.d.art || B.stage); c.globalAlpha = 1;
     if (f.hide && !enter && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; cc(c, x + Math.sin(q * 9 + t * 4) * r, y - 8 - a * r * 2.1, 11 * (1 - a), `rgba(255,${120 + q * 18},40,${.75 * (1 - a)})`, null); }
     if (f.acid > 0 && f.hp.body > 0 && !enter) { const yy = y - (f.boss ? 210 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
@@ -2417,12 +2580,12 @@ function render() {
   if (B.foes[0].fire && B.foes[0].hp.body > 0) { const [x, y] = foePos(0); for (let q = 0; q < 7; q++) { const a = (t * 1.6 + q / 7) % 1; cc(c, x + Math.sin(q * 9 + t * 5) * 62, y - 10 - a * 170, 12 * (1 - a), `rgba(255,${110 + q * 20},40,${.7 * (1 - a)})`, null); } }
   if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = 170 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
   for (const q of V.fx) if (q.t >= 0) { c.save(); q.draw(c, Math.min(1, q.t / q.dur)); c.restore(); }
-  ambient(c, B.stage, t, true);
-  if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, B.stage); c.restore(); }
+  ambient(c, scn(), t, true);
+  if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, foeSer()); c.restore(); }
   for (const p of V.parts) { c.globalAlpha = Math.min(1, p.l * 2.5); c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${p.z}px ${FONT}`; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } c.globalAlpha = 1; c.restore();
   if (V.walk <= 0) timeline(c);
-  if (V.intro > 0 && B.isBoss) { c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, W / 2, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : '欲しいパーツを狙って壊そう', W / 2, 181); c.globalAlpha = 1; }
+  if (V.intro > 0 && B.isBoss) { const ix = Math.min(W / 2, W - 410); c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : '欲しいパーツを狙って壊そう', ix, 181); c.globalAlpha = 1; }
 }
 const FONT = '"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif';
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
@@ -2443,21 +2606,21 @@ function openPause() {
 }
 function finish(win) {
   guideHide(); bgm('garage'); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const broken = B.broken(), st = B.stage, box = resBox(st, win ? 'win' : ''), key = keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
-  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win) S.trip = null; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
+  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? rivalKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
+  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！` : 'さいごのボスを倒した！　4章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
-  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && S.trip) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && S.trip ? 'はじめから' : 'もう一度', () => startBattle(), bt.children.length ? '' : 'main')); }
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startRival(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
@@ -2466,15 +2629,15 @@ function quirkPick(it, alt) {
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
 }
 function pickScreen(key) {
-  const st = stOf(key), kai = isHard(key), box = resBox(st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
+  const st = stOf(key), kai = isHard(key), rv = isRival(key), box = resBox(rv ? FIGURES[st].scene : st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${(rv ? FIGURES : STAGES)[st].boss.name || FIGURES[st].boss} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
   for (const s of SLOTS) { const id = s + '_0' + st, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
 }
 // ---- エンディング ----
 const END_TEXT = [null,
-  ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなブリキのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
-  ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'ブリキのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
+  ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなつぎはぎのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
+  ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'つぎはぎのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
   ['古い炉の光が、ゆっくりと弱くなる。', '石の体のオオイニシエが、口をひらいた。', '', '「わたしは、力をおくっていただけだ。', '　あの子が、空の上でさみしがっていたから。', '　みんなをよべば、来てくれると思ったのだ」', '', '空の上には、はじまりの工場がある。', 'この星のロボは、みんなそこで生まれた。', '', '最後の1体だけを、残して。', '', '', '3章　おわり', '', '天空へ つづく'],
-  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'ブリキのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
+  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
 const END_SCENE = [0, 5, 10, 15, 20];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {
@@ -2491,7 +2654,7 @@ function drawEnding(dt) {
 
 // 設定・遊び方・セーブの書き出しと読み込み
 function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); if (screen === 'rival') drawRival(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
 const MENU = [['book', '図鑑', d => bookPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {
@@ -2505,7 +2668,7 @@ function setPane(d) {
     d.prepend(el('h3', '', '音と振動')); d.append(el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
     const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); })); d.append(el('h3', '', 'そのほか'));
     let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
-    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (let i = 1; i <= LAST_STAGE; i++) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
+    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of SERIES.keys()) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);
 }
 // ---- セーブの書き出し：中身を文字にして、写しまちがいを見つける合い印を付ける
@@ -2516,14 +2679,14 @@ function importSave(text) {
   try {
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)))), n = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), d = JSON.parse(JSON.stringify(DEF));
     // 知らない項目や、ありえない値は受け取らない
-    migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.kai = {}; d.nid = 0;
+    migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.kai = {}; d.nid = 0; d.start = isFig(raw.start) && raw.start !== null ? +raw.start : 0;
     for (const r of (Array.isArray(raw.items) ? raw.items : []).slice(0, 5000)) {
-      if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && PARTS[r.p].series ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: PARTS[r.p].series ? n(r.t, 0, 5) : 0, f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
+      if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isFig(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
       for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.w) it.w = 1; its.push(it); note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
     if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
-    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && PARTS[id].series) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
+    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isFig(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
     for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
@@ -2550,6 +2713,7 @@ function helpPane(d) {
     h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
     h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
     h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
+    h('ライバル', 'はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
@@ -2580,7 +2744,7 @@ function appPane(d) {
 
 for (const s of SLOTS) { const r = el('div', 'hp'), i = el('i'), u = el('u'); u.id = 'hp-' + s; i.append(u); r.append(el('b', '', SLOT_NAME[s]), i, el('span')); $('mine').append(r); }
 bindUI(); addEventListener('resize', layout); layout(); ready = true; openHome(); loadArt(redraw); requestAnimationFrame(frame);
-for (const ms of [300, 1200]) setTimeout(() => { if (screen === 'home' && recover()) openHome(); }, ms);
+for (const ms of [300, 1200]) setTimeout(() => { if ((screen === 'home' || screen === 'start') && recover()) openHome(); }, ms);
 
 }
 </script></body></html>

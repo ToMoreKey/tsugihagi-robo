@@ -13,6 +13,7 @@ const GUIDE = {
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
   equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」で、見た目も強さも変わる', hl: ['#equip'] },
   town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
+  rival: { text: 'ライバルが現れた！\n選ばなかった姿のパーツを、うばえるよ', hl: ['#torival'] },
   again: { text: 'パーツに強い弱いはない。\nちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go', '#gback'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
@@ -37,8 +38,8 @@ function guideBattle(cmd) { gNow = cmd ? guidePick() : null; if (!gNow) { if (!$
 function guideAct(a) { if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
 function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
 // ガレージで出す案内
-function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
+function newPart() { return S.items.find(x => PARTS[x.p].series !== S.start && !wearing(S, x.u)); }
 function guideGarage() {
-  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
   if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
 }

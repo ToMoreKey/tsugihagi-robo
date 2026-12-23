@@ -9,7 +9,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # 20_save は読み込んだときにセーブを開くので、計算のファイルより後に置く
-JS_ORDER = ['10_data', '11_data2', '12_item', '25_audio', '26_bgm', '28_art', '30_robot', '31_robot2', '32_town_art', '40_battle', '42_modes', '45_fx', '46_scene2', '50_drop', '52_town', '20_save', '58_home', '60_garage', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '70_ui', '80_menu', '85_app', '99_main']
+JS_ORDER = ['10_data', '11_data2', '13_data3', '12_item', '25_audio', '26_bgm', '28_art', '30_robot', '31_robot2', '32_town_art', '33_robot3', '40_battle', '42_modes', '45_fx', '46_scene2', '50_drop', '52_town', '20_save', '58_home', '59_figure', '60_garage', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '70_ui', '80_menu', '85_app', '99_main']
 PROD_KEY, DEV_KEY = "'tsugihagi-v1'", "'tsugihagi-dev-v1'"
 # __BUILD_VER__ は公開時に tools/make_site.py が「コミットID・日時」に置き換える
 BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;background:#ff5c8a;color:#fff;'

@@ -101,6 +101,8 @@ with sync_playwright() as pw:
 
     p.on('console', lambda m: errs.append('console ' + m.text) if m.type in ('error', 'warning') and 'willReadFrequently' not in m.text else None)
     p.goto((R / 'index.html').as_uri()); p.wait_for_timeout(300)
+    # はじめの姿を選ぶ。選ぶまでは進めず、保存もされない
+    assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); s = get(); assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
     # はじめから：ステージ2は閉じている。案内の「出撃」が光る
     assert '出撃' in p.inner_text('#guide'); shot('guide0')
     p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
@@ -116,9 +118,9 @@ with sync_playwright() as pw:
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
     menu('set'); p.tap('#opt-bgm'); assert get()['opt']['bgm'] is False; p.tap('#opt-bgm'); menu('save'); code = p.input_value('#save-out'); keep = get()
     p.fill('#save-in', code[:-9]); p.tap('#save-go'); assert '切れている' in p.inner_text('.msg'); p.fill('#save-in', 'こんにちは'); p.tap('#save-go'); assert 'ではない' in p.inner_text('.msg'); assert get() == keep
-    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
+    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#start'); p.reload(); p.wait_for_timeout(400); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
     menu('save'); p.fill('#save-in', code[:40] + '\n ' + code[40:]); p.tap('#save-go'); p.wait_for_timeout(100); shot('import'); p.tap('#save-go'); p.wait_for_timeout(200); assert p.is_visible('#home')
-    a = get(); assert all(a[k] == keep[k] for k in ('items', 'equip', 'kills', 'screws', 'book', 'cleared')), (a, keep)
+    a = get(); assert all(a[k] == keep[k] for k in ('start', 'items', 'equip', 'kills', 'screws', 'book', 'cleared')), (a, keep)
     # 古いセーブ（v1・v2）の引き継ぎ
     old = {'v': 1, 'scrap': 2, 'kills': 11, 'picked': 1, 'best': 3, 'tut': True, 'equip': {'head': 'head_00', 'armR': 'armR_01', 'armL': 'armL_01', 'body': 'body_01', 'legs': 'legs_00'},
            'parts': {**{x + '_00': {'t': 0, 'fill': 0, 'stock': 0} for x in SLOTS}, 'armR_01': {'t': 3, 'fill': 2, 'stock': 1}, 'armL_01': {'t': 1, 'fill': 0, 'stock': 0}, 'body_01': {'t': 1, 'fill': 0, 'stock': 0}}, 'opt': {'level': 3, 'direct': True, 'se': True}}
@@ -141,7 +143,7 @@ with sync_playwright() as pw:
     p.tap('#pick-raw'); assert p.locator('.grid [aria-pressed=true]').count() == 2; p.tap('.grid [data-u="14"]'); shot('fuse'); p.tap('#pick-go'); assert len(get()['items']) == 12; p.tap('.grid [data-u="14"]'); p.tap('#pick-go'); p.wait_for_timeout(100)
     x = one(11); assert (x['t'], x['f'], x['n']) == (2, 0, {'power': 3}) and len(get()['items']) == 10, x
     # 鍵・整理・図鑑・並べ替え
-    pc(14); p.tap('#lock'); assert one(14)['l'] == 1; p.tap('#tidy'); assert p.locator('.grid button').count() == 2; p.tap('.grid [data-u="17"]'); k = get()['screws']; shot('tidy'); p.tap('#pick-go'); assert get()['screws'] == k + 12
+    pc(14); p.tap('#lock'); assert one(14)['l'] == 1; p.tap('#tidy'); assert p.locator('.grid button').count() == 3; p.tap('.grid [data-u="17"]'); k = get()['screws']; shot('tidy'); p.tap('#pick-go'); assert get()['screws'] == k + 12
     [p.tap('#sort') for _ in range(3)]; p.tap('#gback'); shot('home'); fits('home', '#home button,#home p,#home b,#home small,#home h1'); p.tap('#book'); p.locator('.zk button').first.tap(); assert 'みぎうで' in p.inner_text('#mbox') and p.locator('.bk span').count() >= 9; shot('book_part'); p.tap('.close'); p.locator('.chips button').last.tap(); shot('book_boss'); p.tap('#mback'); p.tap('#togarage')
     # ごほうび・付け替え
     p.tap('#pick'); p.wait_for_timeout(200); shot('pick'); p.tap('.picks button:nth-child(2)'); p.wait_for_timeout(200); shot('garage_hook')
@@ -231,5 +233,14 @@ with sync_playwright() as pw:
     # 負けたとき：同じ所からもう一度挑める。入ったときの耐久から始まる
     put(robo(6, cleared=5, rl=3, kills={'5': 1}, opt={'auto': True, 'speed': 2})); go(6); auto(); shot('lose'); t = get()['trip']; print('Lv3でS6 |', p.inner_text('#resbox').replace('\n', ' ')[:90])
     assert t['st'] == 6 and get()['cleared'] == 5 and t['a'] <= 4, (t, get()['screws']); fits('result', '#resbox,#resbox button,#resbox p'); p.locator('#resbox .btns button', has_text='もう一度').tap(); p.wait_for_selector('#battle:not([hidden])'); assert get()['trip'] == t
+    # ライバル：1章のあとに現れる。倒すとそのパーツが落ち、途中のステージは消えない。姿を選べる前のセーブはブリキ始まりになる
+    put(robo(0, cleared=4)); assert p.is_disabled('#torival')
+    trip = {'st': 6, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: 1 for x in SLOTS}, 'sp': 0}
+    strong2 = lambda **k: robo(5, 5, {x: {'hp': 10} if x in ('body', 'head') else {'power': 10} if x[:3] == 'arm' else {'spd': 10} for x in SLOTS}, cleared=20, rl=99, opt={'auto': True, 'speed': 2}, **k)
+    put(strong2(trip=trip, kills={'5': 1, 's21': 9})); p.tap('#torival'); assert p.locator('#rivals .fig').count() == 4; fits('rival', '#rival *'); p.locator('.fig .main').first.tap(); p.wait_for_selector('#resbox .btns', timeout=120000); p.wait_for_timeout(200); shot('rival_win'); s = get()
+    assert s['kills']['s21'] == 10 and s['items'][-1]['p'].endswith('_021') and s['trip'] == trip and s['cleared'] == 20, s['kills']; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); p.locator('#resbox .btns button', has_text='ごほうび').tap(); shot('rival_pick'); p.locator('.picks button').last.tap(); assert get()['items'][-1]['p'] == 'legs_021' and get()['picked']['s21'] == 1
+    put(strong2(start=22)); p.tap('#torival'); assert p.locator('#rivals .fig b').all_inner_texts() == ['ムカシブリキ', 'レイニーナ', 'トーダイン', 'ツバメール']
+    for i in range(4): put(strong2(start=0)); p.tap('#torival'); p.locator('.fig .main').nth(i).tap(); p.wait_for_selector('#resbox .btns', timeout=120000); assert get()['items'][-1]['p'].split('_0')[1] == ['21', '22', '23', '0'][i]
+    put(robo(0, 2)); slot(1); assert '★★' in p.inner_text('#detail'); p.tap('#gback')
     p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); p.tap('#rot'); p.wait_for_timeout(300); shot('rot')
     assert not errs, errs; print('RESULT: OK'); b.close()

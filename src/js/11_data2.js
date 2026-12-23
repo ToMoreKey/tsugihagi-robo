@@ -103,10 +103,11 @@ const NEW_SPEC = {
   17: [[84, 12, 100, 13], [100, 8, 95, 10], [9, 7], [98, 2, 23], [101, 17, 64]], 18: [[84, 10, 110, 19], [92, 12, 90, 9], [10, 9], [100, 5, 32], [100, 9, 82]],
   19: [[86, 8, 95, 17], [90, 8, 90, 11], [9, 10], [98, 3, 27], [102, 12, 76]], 20: [[86, 12, 100, 15], [90, 12, 95, 10], [11, 8], [100, 5, 27], [99, 12, 80]],
 };
-for (const n in NEW_PARTS) {
+function addSeries(n, parts) {
   const [aR, aL, he, bo, le] = NEW_SPEC[n], sp = { head: { sens: he[0], wt: he[1] }, armR: { hit: aR[0], crit: aR[1], brk: aR[2], wt: aR[3] }, armL: { hit: aL[0], crit: aL[1], brk: aL[2], wt: aL[3] }, body: { need: bo[0], def: bo[1], wt: bo[2] }, legs: { spd: le[0], eva: le[1], load: le[2] } };
-  SLOTS.forEach((s, i) => { const id = `${s}_0${n}`, p = PARTS[id] = { slot: s, series: +n, power: 0, ...NEW_PARTS[n][i], ...sp[s], id, hp: HP_BASE[s] }; if (p.art) p.act = ARTS[p.art].name; });
+  SLOTS.forEach((s, i) => { const id = `${s}_0${n}`, p = PARTS[id] = { slot: s, series: +n, power: 0, ...parts[i], ...sp[s], id, hp: HP_BASE[s] }; if (p.art) p.act = ARTS[p.art].name; });
 }
+for (const n in NEW_PARTS) addSeries(n, NEW_PARTS[n]);
 SERIES.push('コオリ', 'ユキカキ', 'ツララ', 'オーロラ', 'トロッコ', 'キノコ', 'マグマ', 'スイショウ', 'イセキ', 'カザグルマ', 'ユウエンチ', 'トケイ', 'タイヨウ', 'ハジマリ');
 Object.assign(SET_TEXT, {
   7: ['受けるダメージ−7%', '耐久7割以上で威力＋20%'], 8: ['耐久＋8%', '大技のダメージ−35%'], 9: ['会心＋8%', '会心が2.15倍になる'], 10: ['スキル再使用−2秒', '敵の速さ−10%'],

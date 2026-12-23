@@ -17,8 +17,8 @@ function layout() {
   if (oldW !== W && ready) redraw(); if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
-function show(name) { for (const s of ['home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'rival') drawRival(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function show(name) { for (const s of ['start', 'rival', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -30,7 +30,9 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
+const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? B.stage;   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
+  if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; buildBar(); show('battle'); toggles(); refresh();
@@ -127,8 +129,8 @@ function consume() {
     if (e.t === 'fire') later(end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
     if (e.t === 'foe') {
       const v = V.foes[e.i], f = B.foes[e.i], arms = ['armL', 'armR'].filter(s => f.hp[s] > 0), slot = !f.boss ? 'armL' : e.big ? 'body' : arms[f.n % Math.max(1, arms.length)] || 'body', to = meZone(e.p || 'body');
-      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(B.stage) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, B.stage).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
-      const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 128 : f.mid ? 110 : 66)) / k), at = act.hit; attackFx(act, f.boss ? B.stage : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1);
+      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(foeSer()) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, foeSer()).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
+      const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 128 : f.mid ? 110 : 66)) / k), at = act.hit; attackFx(act, f.boss ? foeSer() : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1);
       if (MELEE.includes(kind)) later(at * .4, SE.dash); else later(at * .45, () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (e.big) V.shake = 4;
       end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0); later(at, () => hurtFx(e, kind));
     }
@@ -167,6 +169,7 @@ function hurtFx(e, kind) {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (screen === 'start' || screen === 'rival') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }
   if (screen !== 'battle' || !B || !$('turn').hidden || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
@@ -255,9 +258,9 @@ function scene(c, st, t) {
 }
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
-  scene(c, B.stage, t); ambient(c, B.stage, t, false);
+  scene(c, scn(), t); ambient(c, scn(), t, false);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, B.stage])), { ...v, t, walk: enter ? t : 0, pose: v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : poseOf(v.act), tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose: f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : poseOf(v.act) }, f.d.art || B.stage); c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, foeSer()])), { ...v, t, walk: enter ? t : 0, pose: v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : poseOf(v.act), tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true); else drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose: f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : poseOf(v.act) }, f.d.art || B.stage); c.globalAlpha = 1;
     if (f.hide && !enter && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; cc(c, x + Math.sin(q * 9 + t * 4) * r, y - 8 - a * r * 2.1, 11 * (1 - a), `rgba(255,${120 + q * 18},40,${.75 * (1 - a)})`, null); }
     if (f.acid > 0 && f.hp.body > 0 && !enter) { const yy = y - (f.boss ? 210 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
@@ -274,12 +277,12 @@ function render() {
   if (B.foes[0].fire && B.foes[0].hp.body > 0) { const [x, y] = foePos(0); for (let q = 0; q < 7; q++) { const a = (t * 1.6 + q / 7) % 1; cc(c, x + Math.sin(q * 9 + t * 5) * 62, y - 10 - a * 170, 12 * (1 - a), `rgba(255,${110 + q * 20},40,${.7 * (1 - a)})`, null); } }
   if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = 170 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
   for (const q of V.fx) if (q.t >= 0) { c.save(); q.draw(c, Math.min(1, q.t / q.dur)); c.restore(); }
-  ambient(c, B.stage, t, true);
-  if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, B.stage); c.restore(); }
+  ambient(c, scn(), t, true);
+  if (V.fly) { const f = V.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-1.3, 1.3); drawPart(c, f.slot, foeSer()); c.restore(); }
   for (const p of V.parts) { c.globalAlpha = Math.min(1, p.l * 2.5); c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${p.z}px ${FONT}`; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } c.globalAlpha = 1; c.restore();
   if (V.walk <= 0) timeline(c);
-  if (V.intro > 0 && B.isBoss) { c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, W / 2, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : '欲しいパーツを狙って壊そう', W / 2, 181); c.globalAlpha = 1; }
+  if (V.intro > 0 && B.isBoss) { const ix = Math.min(W / 2, W - 410); c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : '欲しいパーツを狙って壊そう', ix, 181); c.globalAlpha = 1; }
 }
 const FONT = '"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif';
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
@@ -300,21 +303,21 @@ function openPause() {
 }
 function finish(win) {
   guideHide(); bgm('garage'); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const broken = B.broken(), st = B.stage, box = resBox(st, win ? 'win' : ''), key = keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
-  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win) S.trip = null; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
+  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? rivalKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
+  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！` : 'さいごのボスを倒した！　4章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
-  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && S.trip) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && S.trip ? 'はじめから' : 'もう一度', () => startBattle(), bt.children.length ? '' : 'main')); }
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startRival(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
@@ -323,15 +326,15 @@ function quirkPick(it, alt) {
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
 }
 function pickScreen(key) {
-  const st = stOf(key), kai = isHard(key), box = resBox(st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
+  const st = stOf(key), kai = isHard(key), rv = isRival(key), box = resBox(rv ? FIGURES[st].scene : st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${(rv ? FIGURES : STAGES)[st].boss.name || FIGURES[st].boss} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
   for (const s of SLOTS) { const id = s + '_0' + st, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
 }
 // ---- エンディング ----
 const END_TEXT = [null,
-  ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなブリキのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
-  ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'ブリキのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
+  ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなつぎはぎのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
+  ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'つぎはぎのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
   ['古い炉の光が、ゆっくりと弱くなる。', '石の体のオオイニシエが、口をひらいた。', '', '「わたしは、力をおくっていただけだ。', '　あの子が、空の上でさみしがっていたから。', '　みんなをよべば、来てくれると思ったのだ」', '', '空の上には、はじまりの工場がある。', 'この星のロボは、みんなそこで生まれた。', '', '最後の1体だけを、残して。', '', '', '3章　おわり', '', '天空へ つづく'],
-  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'ブリキのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
+  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
 const END_SCENE = [0, 5, 10, 15, 20];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {

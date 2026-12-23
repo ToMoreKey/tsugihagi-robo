@@ -2,7 +2,7 @@
 const keyOf = (st, hard) => hard ? 'h' + st : st;                  // 撃破数などを数える名前
 // 2章からのハードは、ふつうの値から計算する。残り半分で点火し、攻撃が速くなる
 for (let st = CHAPTER1 + 1; st <= LAST_STAGE; st++) { const { boss: b, mob: m, screws } = STAGES[st], r = lvMul(lvAim(st, true)) / lvMul(lvAim(st)), R = Math.round; HARD[st] = { core: R(b.core * r * 1.35), part: R(b.part * r * 1.3), atk: R(b.atk * r * 1.12), mobHp: R(m.hp * r * 1.25), mobAtk: R(m.atk * r * 1.1), screws: R(screws * 2.2), move: b.move, fire: b.fire ? b.fire * .9 : .8 }; }
-const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k)], stOf = key => +String(key).replace('h', ''), isHard = key => String(key)[0] === 'h';
+const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k), ...FIG.map(rivalKey)], stOf = key => +String(key).replace(/^[hs]/, ''), isRival = key => String(key)[0] === 's', isHard = key => String(key)[0] === 'h';
 function hardDef(st, f = 1, move = true) {
   const d = STAGES[st], h = HARD[st], R = v => Math.round(v * f);
   return { ...d, rage: move, waves: ROUTES.gate.waves, screws: h.screws, boss: { ...d.boss, core: R(h.core), part: R(h.part), atk: R(h.atk), ...(h.fire ? { fire: h.fire } : {}), move: move ? h.move : null }, mob: { ...d.mob, hp: R(h.mobHp), atk: R(h.mobAtk) } };

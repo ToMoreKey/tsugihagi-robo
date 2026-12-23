@@ -9,7 +9,7 @@ const buildMax = save => 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= 
 // 街ができる前から遊んでいる人に、これまで倒した回数ぶんの資材をわたす
 function ensureTown(save) {
   if (save.mats) return save; save.mats = {}; save.town = {}; let n = 0;
-  for (const k of KEYS) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
+  for (const k of KEYS) if (!isRival(k)) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
 }
 // ---- 建てる
 function buildCost(save, k) { const v = townLv(save, k); if (v >= buildMax(save)) return null; const [a0, b] = TOWN[k].mats, a = v >= 5 ? v + 1 : a0, c = { screws: BUILD.screws[v], mats: { [a]: BUILD.main[v] } }; if (BUILD.sub[v]) c.mats[b] = BUILD.sub[v]; return c; }
@@ -20,7 +20,7 @@ function build(save, k, now = Date.now()) {
 }
 // ---- 効果
 const costFor = (save, it) => Math.max(1, Math.round(tuneCost(tuneLv(it)) * (1 - .04 * townLv(save, 'craft'))));
-const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + (PARTS[x.p].series ? SCRAP : 0) * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
+const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + SCRAP * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
 const millRate = (lv, save) => Math.round(MILL.rate * lv * STAGES[Math.max(1, save.cleared)].screws);
 function millNow(save, now = Date.now()) { if (!townLv(save, 'mill')) return 0; if (!save.millAt || save.millAt > now) save.millAt = now; return Math.floor(millRate(townLv(save, 'mill'), save) * Math.min(MILL.hours, (now - save.millAt) / 36e5)); }
 function takeMill(save, now = Date.now()) { const n = millNow(save, now); save.screws += n; if (n || !townLv(save, 'mill')) save.millAt = now; return n; }
