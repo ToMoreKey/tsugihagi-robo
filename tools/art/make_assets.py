@@ -62,7 +62,7 @@ def main():
         if not .8 < ratio < 1.25: print(f'注意 {name}: 下絵と縦横の比がちがう（{ratio:.2f}倍）')
         late = int(name.rsplit('_', 1)[1]) > 6; im.thumbnail((400, 400) if late else (512, 512), Image.LANCZOS); im.save(ROOT / out, quality=82 if late else 88, method=6)  # 2章からは枚数が多いので軽くする
         table[name] = [out.as_posix()] + [round(v, 2) for v in ((bx[0] + bx[2]) / 2 - w / 2 + dx, (bx[1] + bx[3]) / 2 - h / 2 + dy, w, h)]
-    aj = ROOT / 'assets/art.json'; table.update({k: v for k, v in (json.loads(aj.read_text(encoding='utf-8')) if aj.exists() else {}).items() if k.startswith(('bld_', 'mob_c', 'bg_c')) or k == 'bg_town' or k[-3:-2] == '0' and k[-2:].isdigit() and int(k[-2:]) > 23})  # 街の絵は make_town.py、コラボの絵は make_collab.py が作る
+    aj = ROOT / 'assets/art.json'; table.update({k: v for k, v in (json.loads(aj.read_text(encoding='utf-8')) if aj.exists() else {}).items() if k.startswith(('bld_', 'mob_c', 'bg_c', 'lulu_')) or k == 'bg_town' or k[-3:-2] == '0' and k[-2:].isdigit() and int(k[-2:]) > 23})  # 街の絵は make_town.py、コラボの絵は make_collab.py が作る
     (ROOT / 'assets').mkdir(exist_ok=True); (ROOT / 'assets/art.json').write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     size = sum((ROOT / v[0]).stat().st_size for v in table.values()); print(f'{len(table)}/{len(JOBS) - 1} 枚を組み込み、合計 {size / 1024:.0f} KB。次は python3 tools/build.py'); rest = [n for n in JOBS if n not in table and JOBS[n]['kind'] != 'style']
     if rest: print('まだの絵:', ' '.join(rest))

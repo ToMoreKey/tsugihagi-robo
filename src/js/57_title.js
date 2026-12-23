@@ -43,4 +43,4 @@ function soundRows(d) {
   const g = el('div', 'opts snd'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };
   tg('bgm', '音楽'); tg('se', '効果音'); tg('vib', '振動'); d.append(el('h3', '', '音と振動'), g, el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
 }
-function openOption() { modal('オプション', d => { viewRows(d); soundRows(d); }); }
+function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }

@@ -9,7 +9,7 @@ function openMenu(tab) {
   $('mpane').innerHTML = ''; $('mpane').dataset.tab = tab; $('mpane').append(body); MENU.find(m => m[0] === tab)[2](body); body.scrollTop = tab === 'book' ? 0 : old;
 }
 function setPane(d) {
-    viewRows(d); soundRows(d);
+    viewRows(d); luluRows(d); soundRows(d);
     const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); }), button('タイトルへもどる', openTitle)); d.append(el('h3', '', 'そのほか'));
     let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
     if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of SERIES.keys()) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
@@ -34,7 +34,7 @@ function importSave(text) {
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
     d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
-    for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
+    for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}`;
@@ -50,6 +50,7 @@ const artText = d => d.text.replace('{v}', +(d.pc ? d.v * 100 : d.v).toFixed(2))
 function helpPane(d) {
     const h = (t, ...ps) => { d.append(el('h3', '', t)); for (const p of ps) d.append(el('p', '', p)); };
     h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。ステージは「3〜5つのエリア＋ボス」。エリアの間で道を選び、ガレージで付け替えもできる。閉じても続きから遊べる。');
+    h('ルル', 'スクラップ置き場の、ぬいもの係。ステージの前や、ボスに勝ったあとに話しかけてくれる。ホームにいるルルを押すと、次のボスのヒントを話す。見たお話は、ステージを選ぶ画面の「お話」で見直せる。見た目は「設定」で変えられる。');
     h('ロボLv', 'エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。');
     h('章', '全部で4章、20ステージ。章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。');
     h('わざと特徴', ...Object.values(ARTS).map(a => `${a.name}：${artText(a)}`), ...Object.values(TRAITS).map(a => `${a.name}：${artText(a)}`));

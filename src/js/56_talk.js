@@ -1,0 +1,53 @@
+// ルルの会話の画面と、ホームのルル。文は 15_story.js
+let TK = null;   // 会話 { id, lines, i, n: 出した文字数, st: 場所, done }
+const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex}`, luluSrc = ex => (ART[luluId(ex)] || [''])[0];
+const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
+// まだ見ていない会話なら出して、終わったら next へ。見ていれば、すぐ next へ
+function talkOnce(id, st, next) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next); }
+function openTalk(id, st, next) { TK = { id, lines: TALK[id], i: 0, n: 0, st, next, t: 0, hop: 0, boss: TALK[id].some(l => l[0] === 'b') }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+function putLine() {
+  Object.assign($('talk').dataset, { id: TK.id, i: TK.i });
+  const [who, text] = TK.lines[TK.i], boss = who === 'b'; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? STAGES[TK.st].boss.name : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); typeOut();
+}
+const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
+function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
+function talkEnd() { if (!TK) return; const f = TK.next; TK = null; f(); }
+function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) return; const w = h * im.width / im.height, b = CALM ? 0 : Math.sin(t * 2.6) * .012; c.save(); c.translate(x, y); c.scale(1 - b, 1 + b); c.drawImage(im, -w / 2, -h, w, h); c.restore(); }
+function drawTalk(dt) {
+  if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
+  const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
+  c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); scene(c, TK.st, t); ambient(c, TK.st, t, false); c.restore();
+  const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
+  const me = S.start != null && TK.id !== 'meet1', its = me && wornAll(), k = tall ? .82 : 1;
+  if (me && !(tall && TK.boss)) drawRobot(c, tall ? W * .75 : TK.boss ? W * .5 : W * .66, fl + 4, 1.12 * k * fitS(seriesOf(), 182), seriesOf(), { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
+  if (TK.boss) drawRobot(c, tall ? W * .76 : W * .8, fl + 4 - (who === 'b' ? hop : 0), tall ? 1.02 : 1.34, serAll(TK.st), { t }, true);
+  drawLulu(c, tall ? 104 : W * .2, fl + (tall ? 24 : 34) - (who === 'b' ? 0 : hop), tall ? 236 : 262, who === 'b' ? 'n' : who, t);
+}
+// ---- ホームのルル。押すと、次のボスのヒントや雑談を話す
+let hintN = 0, hintT = 0;
+function luluHints() {
+  const st = Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, false), a = [], ty = Object.keys(AFF).find(k => AFF[k][d.boss.armor] > 1), has = ['armR', 'armL'].some(s => PARTS[worn(s).p].type === ty), leg = PARTS[worn('legs').p].land[d.land];
+  if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
+  if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
+  if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
+  const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
+}
+function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
+function putHomeLulu() { $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
+function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
+// ---- これまでのお話。ステージを選ぶ画面の「お話」から、章ごとに見直せる
+function openStories(ch) {
+  const { from, to } = CHAPTERS[ch], back = () => openStages(stSel);
+  modal(`${ch}章のお話`, d => {
+    const g = el('div', 'opts tales'), add = (name, fn) => g.append(button(name, () => { $('modal').hidden = true; fn(); }));
+    if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
+    for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
+    if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(g);
+  });
+}
+// 見た目を選ぶ（オプション）
+function luluRows(d) {
+  const g = el('div', 'seg looks'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', +b.dataset.v === S.opt.lulu); };
+  for (const k in LULU_LOOK) { const b = button('', () => { S.opt.lulu = +k; save(); put(); loadLulu(); }), i = el('img'); i.src = (ART[`lulu_${k}n`] || [''])[0]; i.alt = ''; b.append(i, el('span', '', LULU_LOOK[k])); b.dataset.v = k; b.id = 'lulu-' + k; g.append(b); } put(); d.append(el('h3', '', 'ルルの見た目'), g);
+}
+const loadLulu = () => loadSome(['n', 'j', 's'].map(luluId).filter(id => ART[id] && !IMG[id]), () => {});

@@ -4,7 +4,7 @@ const srcName = i => i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.
 const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (tall ? (W - 24 - 10) / 2 : (W - 24 - 30) / 4) - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
-function openStart() { B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
+function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
 function drawStart() {
   const box = $('figs'); box.innerHTML = ''; figs = [];
   for (const n of FIG) { const f = FIGURES[n], b = figCard(box, n, tall ? Math.min(200, (H - 236) / 2 - 58) : 176, 'pickme' + (n === stPick ? ' sel' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.append(el('b', '', f.kind), el('p', '', f.note)); b.onclick = () => { audioOn(); SE.tap(); stPick = n; for (const e of box.children) e.classList.toggle('sel', +e.dataset.n === n); putStart(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }
@@ -13,12 +13,12 @@ function drawStart() {
 function putStart() { const b = $('startgo'); b.disabled = stPick == null; b.textContent = stPick == null ? '姿を選んでね' : `「${FIGURES[stPick].kind}」で始める`; }
 function chooseStart() {
   if (stPick == null) return; if (recover()) { openHome(); return; }   // 保存データが見つかったら、そちらを続ける
-  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); openHome();
+  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); S.talk.hello = 1; talkOnce('meet2', 1, openHome);
 }
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
 let spTab = 'collab', spSel = { rival: null, collab: null };
 const spList = tab => tab === 'collab' ? GUEST : rivalOrder(S);
-function openSpecial(tab) { B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
+function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
 function drawSpecial() {
   const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
   putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ']]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }

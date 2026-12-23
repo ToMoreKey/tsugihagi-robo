@@ -49,3 +49,11 @@ python3 tools/art/make_collab.py   # tools/art/collab_src/ から、パーツ・
 ```
 
 元の絵は、同じ作者のゲーム「鐘鳴りのダンジョン」（rogue-demo）のもの。`make_assets.py` は、コラボの素材には触らない。
+
+## 案内人ルル
+
+```
+python3 tools/art/make_lulu.py   # tools/art/lulu_src/ から、3つの見た目 × 3つの表情を assets/guide/ に作る
+```
+
+元の絵は、同じ作者の「鐘鳴りのダンジョン」のルル。髪・服の色を変え、耳あて、髪かざり、歯車、つぎ当てを描き足す。

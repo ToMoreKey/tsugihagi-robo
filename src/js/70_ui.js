@@ -32,7 +32,7 @@ function bindScroll() {
 }
 // 画面の幅や絵がそろったあとの描き直し
 function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
-function show(name) { for (const s of ['title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
+function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -41,6 +41,7 @@ const seriesOf = () => Object.fromEntries(SLOTS.map(s => [s, PARTS[worn(s).p].se
 let lastRun = { stage: 1, direct: false };
 // 出撃。通しはエリアを順に進み（63_trip.js）、ボス直行はボスだけ
 function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = lastRun.hard) {
+  if (!direct && !hard && stage > S.cleared && talkNew('a' + stage)) { talkOnce('a' + stage, stage, () => startBattle(stage)); return; }
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
@@ -206,11 +207,11 @@ function hurtFx(e, kind) {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (screen === 'title') { drawTitle(raw); return; }
+  if (screen === 'title') { drawTitle(raw); return; } if (screen === 'talk') { drawTalk(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }
-  if (screen !== 'battle' || !B || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
+  if (screen !== 'battle' || !B || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B && screen !== 'talk') render();
 }
 function tick(dt) {
   if (V.stop > 0) { V.stop -= dt; dt *= CALM ? 1 : .15; }   // 当たった瞬間だけ、時間をゆっくりにして重さを出す
@@ -385,6 +386,7 @@ function finish(win) {
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
+  if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result'));   // 目を覚ましたボスと話してから、結果を見せる
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
 function quirkPick(it, alt) {
@@ -400,7 +402,7 @@ const END_TEXT = [null,
   ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなつぎはぎのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
   ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'つぎはぎのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
   ['古い炉の光が、ゆっくりと弱くなる。', '石の体のオオイニシエが、口をひらいた。', '', '「わたしは、力をおくっていただけだ。', '　あの子が、空の上でさみしがっていたから。', '　みんなをよべば、来てくれると思ったのだ」', '', '空の上には、はじまりの工場がある。', 'この星のロボは、みんなそこで生まれた。', '', '最後の1体だけを、残して。', '', '', '3章　おわり', '', '天空へ つづく'],
-  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
+  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ハジマリは、はじめて笑った。', '', 'ルルが、スカートのつぎ当てを、そっとなでる。', '「このぬい目、あなただったんですね」', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
 const END_SCENE = [0, 5, 10, 15, 20];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {
@@ -409,7 +411,7 @@ function drawEnding(dt) {
   // さいごは、20体のボスが順番に歩いてくる
   if (fin) for (let i = 0; i < 20; i++) { const x = W + 60 + i * 104 - (t * 46) % (20 * 104 + W * .7); if (x > W * (tall ? .38 : .3) && x < W + 60) { c.globalAlpha = Math.min(1, (x - W * (tall ? .38 : .3)) / 50); drawRobot(c, x, fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, i + 1])), { t: t + i, walk: t + i * .3 }); c.globalAlpha = 1; } }
   else for (let i = 0; i < 5; i++) drawRobot(c, W * .33 + i * gap + (tall ? 28 : 72), fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, from + i])), { t: t + i, walk: t + i * .3 });
-  drawRobot(c, W * .2, fl + 4, tall ? .7 : .92, seriesOf(), { t, walk: t, tint: E.tint }); const y0 = low + 4 - t * 22;
+  drawRobot(c, W * .2, fl + 4, tall ? .7 : .92, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 + (tall ? 50 : 84), fl + 4, tall ? 78 : 104, 'j', t); const y0 = low + 4 - t * 22;
   c.textAlign = 'center'; c.lineJoin = 'round'; const end = text.length - 3, stop = (tall ? H * .3 : 104) - end * 27; const y = Math.max(stop, y0);
   text.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (low - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : tall ? 15.5 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
   $('endstat').hidden = y > stop + 1;

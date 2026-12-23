@@ -12,8 +12,8 @@ const DEF = {
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   mats: null, town: {}, millAt: 0, shop: null, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）
-  seen: {}, // 見終わった案内
-  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0, view: 'auto' },
+  seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
+  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
 // 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す

@@ -1,7 +1,7 @@
 // 街の画面。計算は 52_town.js、絵は 32_town_art.js と assets/town/
 const LOTS = Object.keys(TOWN), ROW = 3, lotW = () => (W - 24) / (tall ? ROW : LOTS.length), lotX = i => 12 + lotW() * ((tall ? i % ROW : i) + .5), townY = r => tall ? r ? H - 84 : H - 84 - Math.min(270, (H - 150) * .44) : 300, lotY = i => townY(i / ROW | 0);   // 縦画面では、通りを2本にする
 const townHint = () => !!S.gift || millFull(S) || LOTS.some(k => buildOk(S, k));   // 街でできることがあるか
-const TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'], 6: ['ここの土、ほりがいがあるね', '海の底は、しずかだったよ', 'チョキチョキ'],
+const FOLK_TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'], 6: ['ここの土、ほりがいがあるね', '海の底は、しずかだったよ', 'チョキチョキ'],
   7: ['ひんやりする？', 'すべって遊ぼう！', 'さかな、もらったよ'], 8: ['ゆき、とけないかな…', '雪かきなら、まかせて', 'さむいの、すき'], 9: ['さかさまも、いいながめ', 'つらら、あげるね', '夜のほうが元気だよ'], 10: ['あしたは晴れだよ', '光のカーテン、見たい？', '上から手をふるね'],
   11: ['まぶしいなあ', 'トンネル、ほっていい？', '石、ひろったよ'], 12: ['しめってるのが、おちつく', '胞子は、とばさないよ', 'にょきっ'], 13: ['あったまっていく？', 'おふろ、わかしたよ', 'やけどに気をつけて'], 14: ['きらきらでしょ', '光、わけてあげる', 'みがいてほしいな'], 15: ['……ごきげんよう', '千年ぶりの街だ', 'むかしを思い出すよ'],
   16: ['風が気持ちいいね', 'ふーっ、てして！', '花をふやしていい？'], 17: ['いっしょに遊ぼ！', 'ふわふわするよ', 'わるい子には、パンッ'], 18: ['おやつの時間だよ', 'ねぼうしてない？', 'チクタク'], 19: ['おはよう！', 'せんたくもの、かわくよ', '夜は小さくなるね'], 20: ['ぼくも、つぎはぎなんだ', '名前、つけてほしいな', 'ここが、ぼくのおうち'] };
@@ -51,7 +51,7 @@ function drawTown(dt) {
     f.wait -= dt; if (f.wait < -5 - f.z) { f.wait = 1 + Math.random() * 2; if (Math.random() < .4) f.v = -f.v; } const go = f.wait < 0; if (go) f.x += f.v * dt; if (f.x < 24) f.v = Math.abs(f.v); if (f.x > W - 24) f.v = -Math.abs(f.v);
     const y = townY(tall ? f.row : 0) + 6 + f.z * 5; c.save(); c.translate(f.x, y); if (f.v > 0) c.scale(-1, 1); const st = { t: t + f.x * .01, walk: go && !CALM }; if (f.hard && IMG['mob_' + f.st]) { c.scale(-.46, .46); drawArt(c, 'mob_' + f.st, t, 0, '#7a2a86'); } else drawMob(c, 0, 0, .46, st, f.st); c.restore();
   }
-  if ((T.next -= dt) < 0 && T.folk.length) { const f = T.folk[Math.floor(Math.random() * T.folk.length)], a = TALK[f.st]; T.say = { f, s: a[Math.floor(Math.random() * a.length)], k: 3 }; T.next = 5 + Math.random() * 3; }
+  if ((T.next -= dt) < 0 && T.folk.length) { const f = T.folk[Math.floor(Math.random() * T.folk.length)], a = FOLK_TALK[f.st]; T.say = { f, s: a[Math.floor(Math.random() * a.length)], k: 3 }; T.next = 5 + Math.random() * 3; }
   if (T.say && (T.say.k -= dt) > 0) { const { f, s } = T.say; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; const w = c.measureText(s).width + 20, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, f.x)), y = townY(tall ? f.row : 0) - 56 + f.z * 5; rr(c, x - w / 2, y, w, 24, 10, '#fff3d6', INK, 2); pg(c, [[f.x - 5, y + 23], [f.x + 5, y + 23], [f.x, y + 30]], '#fff3d6', null); c.fillStyle = INK; c.fillText(s, x, y + 16.5); }
   if ((T.tick = (T.tick || 0) + dt) > 20) { T.tick = 0; if ($('modal').hidden) drawTownInfo(); }
 }
