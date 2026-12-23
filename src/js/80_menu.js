@@ -1,6 +1,6 @@
 // 設定・遊び方・セーブの書き出しと読み込み
 function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); if (screen === 'rival') drawRival(); }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
 const MENU = [['book', '図鑑', d => bookPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {
@@ -27,14 +27,14 @@ function importSave(text) {
     // 知らない項目や、ありえない値は受け取らない
     migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.kai = {}; d.nid = 0; const nu = {}; d.start = isFig(raw.start) && raw.start !== null ? +raw.start : 0;
     for (const r of (Array.isArray(raw.items) ? raw.items : []).slice(0, 5000)) {
-      if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isFig(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
+      if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isSpSer(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
       for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
     if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
-    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isFig(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
+    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
     for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
@@ -61,7 +61,8 @@ function helpPane(d) {
     h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
     h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
     h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
-    h('ライバル', 'はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
+    h('コラボ', '1章をクリアすると「スペシャル」で開く。「鐘鳴りのダンジョン」の6人のステージで、ザコ、中ボス、本人の順に続けて戦う。勝つと、本人のパーツが1個もらえる。何度でも挑める。強さは、クリアしたステージに合わせて変わる。');
+    h('ライバル', '「スペシャル」で戦える。はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
     h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');

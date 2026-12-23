@@ -1,8 +1,7 @@
 // はじめの姿を選ぶ画面と、ライバル（とくべつなボス）の画面。データは 13_data3.js
 let figs = [], stPick = null;
-const serAll = n => Object.fromEntries(SLOTS.map(s => [s, n]));
-const srcName = i => i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : rivalOpen(S, i) ? FIGURES[i].boss : `${rivalCh(S, i)}章のあと`;   // だれが落とすか
-const rivalSeen = () => FIG.filter(n => rivalOpen(S, n));
+const srcName = i => i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : spOpen(S, i) ? spName(i) : spWhen(S, i);   // だれが落とすか
+const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (W - 24 - 30) / 4 - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
 function openStart() { B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
@@ -16,16 +15,24 @@ function chooseStart() {
   if (stPick == null) return; if (recover()) { openHome(); return; }   // 保存データが見つかったら、そちらを続ける
   S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); openHome();
 }
-// ---- ライバル
-function openRival() { B = null; bgm('garage'); show('rival'); drawRival(); guideDone('rival'); }
-function drawRival() {
-  const box = $('rivals'); box.innerHTML = ''; figs = []; putScrews(); $('rsets').replaceChildren(setBar(drawRival)); $('rnote').hidden = S.sets.some(e => e);
-  for (const n of rivalOrder(S)) {
-    const f = FIGURES[n], open = rivalOpen(S, n), key = rivalKey(n), k = killsOf(S, key), d = open ? rivalDef(S, n) : null, b = figCard(box, n, 134, open ? '' : 'lock'), own = el('div', 'own'), aim = lvAim(CHAPTERS[rivalCh(S, n)].to);
-    b.append(el('b', '', open ? f.boss : '？？？'), el('p', '', open ? `${f.kind}` : `${rivalCh(S, n)}章をクリアすると現れる`)); if (!open) continue;
-    b.append(el('p', 'sub', `${f.armor}・${f.type}　${aim > S.rl ? `目安 Lv${aim}〜` : `ネジ${Math.round(d.screws * .6)}`}`));
-    for (const s of SLOTS) { const id = s + '_0' + n, c = S.items.filter(q => q.p === id).length, x = el('div', S.book[id] ? '' : 'no'), ic = el('canvas'); x.append(ic, el('span', '', c || '―')); partIcon(ic, id, 26); own.append(x); } b.append(own);
-    const owe = picksOwed(S, key) > 0; b.append(el('p', 'sub', owe ? 'ごほうびあり！' : `撃破 ${k}　ごほうびまで ${PICK_EVERY - k % PICK_EVERY}`)); const g = button(owe ? 'ごほうび' : 'たたかう', () => owe ? pickScreen(key) : startRival(n), 'main'); b.append(g);
+// ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
+let spTab = 'collab', spSel = { rival: null, collab: null };
+const spList = tab => tab === 'collab' ? GUEST : rivalOrder(S);
+function openSpecial(tab) { B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
+function drawSpecial() {
+  const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, tw = (cw - 8 * (ids.length - 1)) / ids.length; let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
+  putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ']]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }
+  $('spnote').textContent = spTab === 'collab' ? '「鐘鳴りのダンジョン」から、遊びに来た！' : slim ? '選ばなかった姿と、1対1の勝負' : 'はじめに選ばなかった姿と、1対1の勝負'; list.innerHTML = ''; list.style.gridTemplateColumns = `repeat(${ids.length},minmax(0,1fr))`;
+  for (const i of ids) {
+    const open = spOpen(S, i), key = spKey(i), k = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (i === n ? 'sel' : '') + (open ? '' : ' lock') + (k ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.n = i; b.disabled = !open;
+    b.append(cv, el('b', '', open ? spName(i) : '？？？'), el('small', '', owe ? 'ごほうび' : k ? `撃破 ${k}` : open ? 'NEW' : spWhen(S, i))); const sc = isGuest(i) ? 'c' + i : FIGURES[i].scene; thumbBg(cv, tw - 6, 70, sc); { const c = cv.getContext('2d'), z = isGuest(i) ? .92 : .8; c.globalAlpha = 1; drawRobot(c, (tw - 6) * .5, isGuest(i) ? 119 : 112, z, serAll(i), { t: 0 }, true); } b.onclick = () => { audioOn(); SE.tap(); spSel[spTab] = i; drawSpecial(); }; list.append(b);
   }
+  const g = isGuest(n), f = g ? GUESTS[n] : FIGURES[n], key = spKey(n), k = killsOf(S, key), bg = el('canvas'), cv = el('canvas'), ok = spOpen(S, n); card.innerHTML = ''; card.dataset.n = n; card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, 234, g ? 'c' + n : f.scene, .85);
+  figs = [{ c: fitCanvas(cv, cw * .3, 234), w: cw * .3, h: 234, x: cw * .15 + (S.sets.some(e => e) ? 18 : 0), y: 222, s: g ? 1.42 : slim ? 1.14 : 1.27, ser: serAll(n), flip: true, max: 150 }]; if (!ok) { cv.style.filter = 'brightness(0) opacity(.55)'; card.append(el('div', 'inf')); card.lastChild.append(el('h3', '', '？？？'), el('p', 'sub hi', `${spWhen(S, n)}に開く`)); return; }
+  const d = spDef(S, n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to, aim = lvAim(st), inf = el('div', 'inf'), rt = el('div', 'rt'), mv = d.boss.move; inf.append(el('h3', '', spName(n)), el('p', 'sub hi', `${g ? `${f.place}・` : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim}〜` : ''}`), fitRows(d), el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
+  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + n, a = S.items.filter(q => q.p === id), p = a.length || S.book[id], x = el('div', p ? '' : 'no'), q = el('span'), ic = el('canvas'); q.append(ic); x.append(q, p ? `${a.length}個${a.length && Math.max(...a.map(z => z.t)) ? ' ★' + Math.max(...a.map(z => z.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
+  const owe = picksOwed(S, key) > 0, bt = el('div', 'btns'); rt.append(own, el('p', 'sub cnt', `${g ? 'ザコ・中ボスのあとに登場　' : ''}ネジ${Math.round(d.screws * (g ? 1 : .6))}`), el('p', 'sub cnt', owe ? 'ごほうびあり！' : `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回`));
+  bt.append(button(owe ? 'ごほうびを選ぶ' : 'たたかう', () => owe ? pickScreen(key) : startSpecial(n), 'main')); rt.append(bt); card.append(inf, rt, setBar(drawSpecial));
 }
-function startRival(n) { const st = CHAPTERS[rivalCh(S, n)].to; lastRun = { stage: st, direct: true, hard: false, rival: n }; enter({ stage: st, direct: true, def: rivalDef(S, n) }); }
+// ライバルは1対1、コラボはザコから続けて戦う
+function startSpecial(n) { const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }

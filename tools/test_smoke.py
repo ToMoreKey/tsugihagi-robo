@@ -221,7 +221,7 @@ with sync_playwright() as pw:
         p.tap('#go'); pick(1); p.locator('.card .btns button').last.tap(); p.wait_for_selector('#result:not([hidden])', timeout=60000); p.wait_for_timeout(150)
         if p.locator('.qpick').count(): break
         p.locator('#resbox .btns button', has_text='ガレージへ').tap()
-    assert p.locator('.qpick button').count() == 2; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('lab'); want = p.inner_text('.qpick button:last-child b'); p.tap('.qpick button:last-child'); x = get()['items'][-1]; assert p.evaluate('1') and x['q'] in get()['book'][x['p']]; p.locator('#resbox .btns button', has_text='ガレージへ').tap(); slot(SLOTS.index(x["p"][:-3]) + 1); p.tap(f'.pc[data-u="{x["u"]}"]'); assert want in p.inner_text('#detail'); print('研究所 |', want)
+    assert p.locator('.qpick button').count() == 2; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('lab'); want = p.inner_text('.qpick button:last-child b'); p.tap('.qpick button:last-child'); x = get()['items'][-1]; assert p.evaluate('1') and x['q'] in get()['book'][x['p']]; p.locator('#resbox .btns button', has_text='ガレージへ').tap(); slot(SLOTS.index(x["p"][:-3]) + 1); p.tap(f'.pc[data-u="{x["u"]}"]'); assert want in p.inner_text('#detail').replace('\u2060', ''); print('研究所 |', want)
     # 塔の案内所：候補が増え、選び直せる。資材も持ち帰る
     p.tap('#gback'); p.tap('#tower'); p.tap('.go2'); p.wait_for_selector('.helps button', timeout=120000); p.wait_for_timeout(150); assert p.locator('.helps button').count() >= 3; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('tower_many'); m = get()['mats']; [p.tap('#tower-re') for _ in range(3)]; assert p.locator('#tower-re').count() == 0; p.tap('#tower-home'); assert sum(get()['mats'].values()) == sum(m.values()) + 3
     # はてなしの塔：ボスのあとに助けを選び、閉じても続きから遊べる。持って帰ると全部、途中でやめると半分
@@ -245,10 +245,23 @@ with sync_playwright() as pw:
     put(robo(0, cleared=4)); assert p.is_disabled('#torival')
     trip = {'st': 6, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: 1 for x in SLOTS}, 'sp': 0}
     strong2 = lambda **k: robo(5, 5, {x: {'hp': 10} if x in ('body', 'head') else {'power': 10} if x[:3] == 'arm' else {'spd': 10} for x in SLOTS}, cleared=20, rl=99, opt={'auto': True, 'speed': 2}, **k)
-    put(strong2(trip=trip, kills={'5': 1, 's21': 9})); p.tap('#torival'); assert p.locator('#rivals .fig').count() == 4; fits('rival', '#rival *'); p.locator('.fig .main').first.tap(); p.wait_for_selector('#resbox .btns', timeout=120000); p.wait_for_timeout(200); shot('rival_win'); s = get()
+    # スペシャル：タブで「ライバル」「コラボ」を切り替えて、相手を選ぶ
+    sp = lambda tab, n: (p.tap('#torival'), p.tap(f'#sptabs [data-tab="{tab}"]'), p.tap(f'#splist [data-n="{n}"]'))
+    won = lambda: (p.tap('#spcard .main'), p.wait_for_selector('#resbox .btns', timeout=120000), p.wait_for_timeout(200))
+    spfit = lambda: fits('special', '#sptabs *,#spnote,#splist *,#spcard *')
+    put(strong2(trip=trip, kills={'5': 1, 's21': 9})); sp('rival', 21); assert p.locator('#splist button').count() == 4; spfit(); shot('rival'); won(); shot('rival_win'); s = get()
     assert s['kills']['s21'] == 10 and s['items'][-1]['p'].endswith('_021') and s['trip'] == trip and s['cleared'] == 20, s['kills']; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); p.locator('#resbox .btns button', has_text='ごほうび').tap(); shot('rival_pick'); p.locator('.picks button').last.tap(); assert get()['items'][-1]['p'] == 'legs_021' and get()['picked']['s21'] == 1
-    put(strong2(start=22)); p.tap('#torival'); assert p.locator('#rivals .fig b').all_inner_texts() == ['ムカシブリキ', 'レイニーナ', 'トーダイン', 'ツバメール']
-    for i in range(4): put(strong2(start=0)); p.tap('#torival'); p.locator('.fig .main').nth(i).tap(); p.wait_for_selector('#resbox .btns', timeout=120000); assert get()['items'][-1]['p'].split('_0')[1] == ['21', '22', '23', '0'][i]
+    put(strong2(start=22)); p.tap('#torival'); p.tap('#sptabs [data-tab="rival"]'); assert p.locator('#splist b').all_inner_texts() == ['ムカシブリキ', 'レイニーナ', 'トーダイン', 'ツバメール']
+    for n in (21, 22, 23): put(strong2(start=0)); sp('rival', n); won(); assert get()['items'][-1]['p'].endswith(f'_0{n}')
+    put(strong2(start=22)); sp('rival', 0); won(); assert get()['items'][-1]['p'].split('_0')[1] == '0'
+    # コラボ：ザコ → 中ボス → 本人。勝つと本人のパーツが1個。10回ごとに好きなパーツを選べる
+    put(robo(0, cleared=5)); p.tap('#torival'); p.tap('#sptabs [data-tab="collab"]'); assert p.locator('#splist button:not([disabled])').count() == 6; spfit(); shot('collab')
+    for n in range(24, 30):
+        put(strong2(trip=trip, kills={'5': 1, f'c{n}': 9})); sp('collab', n); spfit(); won(); s = get()
+        assert s['kills'][f'c{n}'] == 10 and s['items'][-1]['p'].endswith(f'_0{n}') and s['trip'] == trip and s['cleared'] == 20, s['kills']; fits('result', '#resbox,#resbox button,#resbox p,#resbox small')
+    shot('collab_win'); p.locator('#resbox .btns button', has_text='ごほうび').tap(); shot('collab_pick'); p.locator('.picks button').last.tap(); assert get()['items'][-1]['p'] == 'legs_029' and get()['picked']['c29'] == 1
+    put({**robo(29, cleared=8), 'kills': {'c29': 3}}); shot('collab_home'); menu('save'); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); s = get(); assert s['kills']['c29'] == 3 and any(x['p'] == 'armR_029' for x in s['items'])
+    menu('book'); shot('collab_book')
     put(robo(0, 2)); slot(1); assert '★★' in p.inner_text('#detail'); p.tap('#gback')
     p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); p.tap('#rot'); p.wait_for_timeout(300); shot('rot')
     assert not errs, errs; print('RESULT: OK'); b.close()

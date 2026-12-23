@@ -41,3 +41,11 @@ python3 tools/build.py
 ## 4. ファイル名
 
 `head` `armR` `armL` `body` `legs` ＋ `_00`〜`_05`（シリーズ番号）、`mob_1`〜`mob_5`、`bg_1`〜`bg_5`、見本の `style_0`。
+
+## コラボの6人（鐘鳴りのダンジョン）
+
+```
+python3 tools/art/make_collab.py   # tools/art/collab_src/ から、パーツ・敵・背景を作る
+```
+
+元の絵は、同じ作者のゲーム「鐘鳴りのダンジョン」（rogue-demo）のもの。`make_assets.py` は、コラボの素材には触らない。

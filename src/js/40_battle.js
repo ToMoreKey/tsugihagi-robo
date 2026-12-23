@@ -12,7 +12,7 @@ class Battle {
     this.sets = {}; for (const s of SLOTS) { const n = robo[s].part.series; this.sets[n] = (this.sets[n] || 0) + 1; }
     this.kinds = Object.keys(this.sets).length;
     this.hp = {}; this.max = {};
-    for (const s of SLOTS) { this.max[s] = this.st[s].hp * (this.setN(0) >= 3 || this.setN(8) >= 3 || this.setN(21) >= 3 ? 1.08 : this.setN(15) >= 3 ? 1.09 : 1); this.hp[s] = this.max[s] * (keep ? keep.hp[s] : 1); }
+    for (const s of SLOTS) { this.max[s] = this.st[s].hp * (this.setN(0) >= 3 || this.setN(8) >= 3 || this.setN(21) >= 3 || this.setN(28) >= 3 ? 1.08 : this.setN(15) >= 3 ? 1.09 : 1); this.hp[s] = this.max[s] * (keep ? keep.hp[s] : 1); }
     this.spNeed = this.st.body.need;
     this.sp = keep ? keep.sp * this.spNeed : 0; this.cool = 0; this.sure = 0; this.half = 0; this.slow = 0; this.slowK = 1; this.boost = 0; this.guard = false;
     this.wait = 2; this.left = 2 * (1 - RULE.startGauge);
@@ -28,11 +28,11 @@ class Battle {
   set(series, n) { return (this.sets[series] || 0) >= n; }        // シリーズ効果が付いているか
   trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // ★3の特性が付いているか
   guardWait() { return RULE.guardWait * (this.set(2, 5) ? .5 : 1); }
-  aimOf(slot) { return this.sure > 0 ? 1 : Math.min(1, this.st[slot].aim / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.set(14, 3) ? .08 : 0)); }
-  critOf(slot) { const wet = this.robo[slot].part.art === 'drip' && this.foes[this.target.e] ? (this.foes[this.target.e].wet || 0) * this.fv[slot] : 0; return wet + this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) ? .08 : 0) + this.extra; }
-  hitOf(slot) { return this.sure > 0 ? 1 : Math.max(.3, Math.min(1, (this.st[slot].hit + (this.hp.head > 0 ? this.st.head.sens : -RULE.noHead)) / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.sonar > 0 ? .15 : 0) + (this.set(14, 3) ? .08 : 0) - this.on('blind') - (this.def.mist || 0))); }
+  aimOf(slot) { return this.sure > 0 ? 1 : Math.min(1, this.st[slot].aim / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.set(14, 3) || this.set(29, 3) ? .08 : 0)); }
+  critOf(slot) { const wet = this.robo[slot].part.art === 'drip' && this.foes[this.target.e] ? (this.foes[this.target.e].wet || 0) * this.fv[slot] : 0; return wet + this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) || this.set(27, 3) ? .08 : 0) + (this.robo[slot].part.art === 'snipe' && this.aimed && this.aimed.p === this.target.e + this.target.p ? this.aimed.n * this.fv[slot] : 0) + this.extra; }
+  hitOf(slot) { return this.sure > 0 ? 1 : Math.max(.3, Math.min(1, (this.st[slot].hit + (this.hp.head > 0 ? this.st.head.sens : -RULE.noHead)) / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.sonar > 0 ? .15 : 0) + (this.set(14, 3) || this.set(29, 3) ? .08 : 0) - this.on('blind') - (this.def.mist || 0))); }
   // いまの回避
-  evade() { return this.hp.legs > 0 ? Math.min(.75, this.st.legs.eva / 100 + (this.smoke > 0 ? this.smokeV : 0) + this.deep + (this.set(6, 3) || this.set(22, 3) ? .06 : 0) + (this.set(16, 5) ? .1 : 0) + (this.pas('legs', 'updraft') ? Math.min(4, Math.floor(this.fight / 10)) * this.fv.legs : 0)) : 0; }
+  evade() { return this.hp.legs > 0 ? Math.min(.75, this.st.legs.eva / 100 + (this.smoke > 0 ? this.smokeV : 0) + this.deep + (this.set(6, 3) || this.set(22, 3) ? .06 : 0) + (this.set(16, 5) ? .1 : 0) + (this.pas('body', 'shade') ? this.fv.body : 0) + (this.pas('legs', 'updraft') ? Math.min(4, Math.floor(this.fight / 10)) * this.fv.legs : 0)) : 0; }
   waitOf(slot) { return this.st[slot].wait || this.robo[slot].part.wait; }
   times(n) { return Math.floor(n) + (this.rng() < n % 1 ? 1 : 0); }  // 3.4回 → 40%で4回
   get isBoss() { return this.wave >= this.def.waves.length; }
@@ -116,7 +116,7 @@ class Battle {
       const e = { t: 'foe', i, big, miss: true }; this.ev.push(e); this.deep = 0; if (this.set(6, 5)) this.sureCrit = true;
       if (this.pas('legs', 'slip')) this.addSp(this.fv.legs); if (this.pas('legs', 'float')) this.left *= this.fv.legs; if (this.pas('legs', 'tread')) this.ignite(f, this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk);
       if (this.pas('legs', 'bounce')) { const c = { t: 'counter', hits: [] }; this.hit(c, i, 'body', this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk, 1); this.ev.push(c); this.after(c); }
-      if (this.pas('body', 'tail')) this.tail = Math.min(5, (this.tail || 0) + 1); if (this.pas('legs', 'dart')) this.T.dart = 4; if (this.set(22, 5)) this.T.dance = 5; return;
+      if (this.pas('body', 'tail')) this.tail = Math.min(5, (this.tail || 0) + 1); if (this.pas('legs', 'dart')) this.T.dart = 4; this.T.sneak = 6; if (big) this.brave = Math.min(4, (this.brave || 0) + 1); if (this.set(22, 5)) this.T.dance = 5; return;
     }
     let d = f.d.atk * (1 + (AFF[f.d.type][this.robo.body.part.armor] - 1) * DEF_SOFT) * (0.9 + 0.2 * this.rng());
     if (f.mid && big) d *= f.d.bigMul;
@@ -125,7 +125,7 @@ class Battle {
       if (big) d *= f.hp.head > 0 ? f.d.bigMul : f.d.bigMulNoHead; if (again) d *= .6;
     }
     if (f.grow) d *= 1 + Math.min(.6, f.grow); if (f.sap) d *= 1 - f.sap * f.sapV; if (f.cloud) d *= 1 - f.cloud * this.fv.body;
-    d *= (1 - this.on('cut')) * (1 - this.on('weak')); if (this.set(23, 3)) d *= .93; if (this.pas('body', 'vow') && this.T.vow > 0) d *= 1 - this.fv.body; if (this.pas('legs', 'beacon') && this.fight < 12) d *= 1 - this.fv.legs; if (big && this.set(8, 5)) d *= .65; if (this.set(7, 3)) d *= .93; if (this.set(12, 3)) d *= .94; if (this.set(20, 5)) d *= .92;
+    d *= (1 - this.on('cut')) * (1 - this.on('weak')); if (this.set(23, 3)) d *= .93; if (this.pas('body', 'vow') && this.T.vow > 0) d *= 1 - this.fv.body; if (this.pas('legs', 'beacon') && this.fight < 12) d *= 1 - this.fv.legs; if (big && (this.set(8, 5) || this.set(28, 5))) d *= .65; if (this.set(7, 3)) d *= .93; if (this.set(12, 3)) d *= .94; if (this.set(20, 5)) d *= .92; if (this.set(25, 5)) d *= .9; if (this.set(26, 3)) d *= .93;
     if (this.pas('legs', 'firm')) d *= 1 - this.fv.legs; if (this.pas('body', 'bond')) d *= 1 - this.fv.body * this.kinds; if (this.pas('body', 'last') && this.hp.body < this.max.body * .4) d *= 1 - this.fv.body;
     let rip = 0; if (this.parry) { rip = d * this.parry; d *= .8; this.parry = 0; } if (this.ward) { d *= 1 - this.ward; this.ward = 0; } if (this.pas('body', 'lucky') && this.rng() < this.fv.body) d = 0;
     if (big && this.pas('legs', 'plant')) d *= 1 - this.fv.legs;
@@ -143,6 +143,7 @@ class Battle {
     if (on && mv.k === 'twin' && !big && this.hp.body > 0) { // 2か所目
       const a = SLOTS.filter(s => s !== p && this.hp[s] > 0), q = a[Math.floor(this.rng() * a.length)], x = d * mv.rate; if (q) { this.hp[q] = Math.max(0, this.hp[q] - x); this.ev.push({ t: 'extra', i, p: q, d: Math.round(x), guard: this.guard, broke: this.hp[q] <= 0 }); }
     }
+    this.hurts = Math.min(8, (this.hurts || 0) + 1); if (big) this.brave = Math.min(4, (this.brave || 0) + 1);
     if (this.hp.body <= 0) { this.state = 'lose'; this.ev.push({ t: 'lose' }); return; }
     if (back > 0 && f.hp.body > 0) { const e = { t: 'back', i, hits: [] }; this.hit(e, i, 'body', back, 1); this.ev.push(e); this.after(e); }
   }
@@ -157,12 +158,12 @@ class Battle {
   }
   // 今の相手に対する相性の倍率（腕の攻撃だけにかかる）
   aff(slot) { const f = this.foes[this.target.e] || this.foes[0], k = AFF[this.robo[slot].part.type][f.d.armor]; return this.robo[slot].part.art === 'sure' ? Math.max(1, k) + this.fv[slot] : k; }
-  power(slot) { return this.st[slot].power * this.up.atk * (this.pas('body', 'rage') ? 1 + this.fv.body * (1 - this.hp.body / this.max.body) : 1) * (this.set(0, 5) ? 1.12 : 1) * this.powK(); }
+  power(slot) { return this.st[slot].power * this.up.atk * (this.pas('body', 'rage') ? 1 + this.fv.body * (1 - this.hp.body / this.max.body) : 1) * (this.set(0, 5) || this.set(29, 5) ? 1.12 : 1) * this.powK(); }
   // 2章からの、威力がのびる効果
   powK() {
     const b = this.hp.body / this.max.body, v = this.fv.body, k = this.hp.body > 0 && this.robo.body.part.pas; let m = (1 + this.on('power')) * (1 - this.on('tired'));
     if (k === 'snow') m *= 1 + v * this.snow; if (k === 'mine') m *= 1 + v * SLOTS.filter(s => this.hp[s] <= 0).length; if (k === 'solar' && this.T.solar > 0) m *= 1 + v; if (k === 'rhythm' && this.fresh) m *= 1 + v; if (k === 'tail') m *= 1 + v * (this.tail || 0); if (this.T.dance > 0) m *= 1.25; if (this.set(21, 5)) m *= 1.06; if (this.set(23, 5) && this.foes.some(f => f.big && f.hp.body > 0)) m *= 1.3; if (k === 'icy' && this.next) m *= 1 + v;
-    if (this.set(7, 5) && b >= .7) m *= 1.2; if (this.set(11, 3)) m *= 1.06; if (this.set(11, 5) && b <= .5) m *= 1.3; if (this.set(13, 5)) m *= 1.13; if (this.set(15, 5)) m *= 1 + .04 * Math.min(6, Math.floor(this.fight / 10)); if (this.set(19, 3)) m *= 1.06; if (this.set(20, 3)) m *= 1.04; if (this.set(20, 5)) m *= 1.08; return m;
+    if (this.set(7, 5) && b >= .7) m *= 1.2; if (this.set(11, 3) || this.set(25, 3)) m *= 1.06; if (k === 'brave') m *= 1 + v * (this.brave || 0); if (k === 'endure') m *= 1 + v * (this.hurts || 0); if (this.set(11, 5) && b <= .5) m *= 1.3; if (this.set(13, 5)) m *= 1.13; if (this.set(15, 5)) m *= 1 + .04 * Math.min(6, Math.floor(this.fight / 10)); if (this.set(19, 3)) m *= 1.06; if (this.set(20, 3)) m *= 1.04; if (this.set(20, 5)) m *= 1.08; return m;
   }
   command(a) {
     if (this.state !== 'command' || !this.can(a)) return false;
@@ -172,7 +173,7 @@ class Battle {
     if (a === 'guard') { this.guard = true; wait = this.guardWait(); this.next = 1; this.quick = true; if (this.pas('body', 'vow')) this.T.vow = 5; if (this.set(21, 5)) this.addSp(20); }
     else if (a === 'struggle') { wait = RULE.struggleWait; this.strike(e, RULE.struggle * this.G, 0.5, false); }
     else if (a === 'head') {
-      wait = part.wait; this.cool = this.st.head.cool - (this.set(4, 3) || this.set(10, 3) ? 2 : 0); if (this.pas('body', 'aurora')) this.put('cut', 6, this.fv.body); const eff = this.st.head.eff; if (this.set(4, 5)) this.addSp(20);
+      wait = part.wait; this.cool = this.st.head.cool - (this.set(4, 3) || this.set(10, 3) || this.set(24, 3) ? 2 : 0); if (this.pas('body', 'fount')) this.addSp(this.fv.body); if (this.pas('body', 'prayer')) this.ward = Math.max(this.ward, this.fv.body); if (this.pas('body', 'aurora')) this.put('cut', 6, this.fv.body); const eff = this.st.head.eff; if (this.set(4, 5) || this.set(26, 5)) this.addSp(20);
       if (part.skill === 'search') { this.sure = this.times(5 * eff); e.say = `次の${this.sure}回 必中・会心＋25%！`; }
       else if (part.skill === 'buf') { this.puts(part.buf, part.sec * eff); e.say = part.act + '！'; }
       else if (part.skill === 'crit') { this.crits = this.times(part.times * eff); e.say = `次の${this.crits}回 必ず会心！`; }
@@ -189,7 +190,7 @@ class Battle {
       else if (part.all) this.strikeAll(e, this.power('head'));
       else this.strike(e, this.power('head'), 1, true);
     } else if (a === 'body') {
-      const up = (this.set(5, 5) ? 1.3 : 1) * (this.set(19, 5) ? 1.35 : 1), pow = this.power('body') * up; wait = part.wait * (this.pas('legs', 'sunset') ? 1 - this.fv.legs : 1); this.sp = 0; if (this.pas('body', 'solar')) this.T.solar = 8;
+      const up = (this.set(5, 5) || this.set(24, 5) ? 1.3 : 1) * (this.set(19, 5) ? 1.35 : 1), pow = this.power('body') * up; wait = part.wait * (this.pas('legs', 'sunset') ? 1 - this.fv.legs : 1); this.sp = 0; if (this.pas('body', 'solar')) this.T.solar = 8;
       if (part.boost) { this.boost = part.boost * up * this.st.body.sp; e.say = 'ゲージの速さ2倍！'; }
       else if (part.all) this.strikeAll(e, pow);
       else if (part.multi) { for (let i = 0; i < part.multi && this.foes[this.target.e].hp.body > 0; i++) this.strike(e, pow, 0, true); }
@@ -199,13 +200,14 @@ class Battle {
       if (part.push) { this.foes[this.target.e].left += part.push; e.foeSay = `${part.push}秒おくれた！`; }
     } else if (part.art === 'charge' && !this.charged[a]) { this.charged[a] = true; wait = this.waitOf(a) * .55; e.charge = true; e.say = 'ためた！'; }
     else {
-      wait = this.waitOf(a); const n = (this.set(3, 5) && this.rng() < .15) || (this.set(17, 5) && this.rng() < .13) || (part.art === 'swift' && this.rng() < this.fv[a]) ? 2 : 1, mk = a === 'armR' && this.marked > 0, s = this.sure > 0 || mk, aim = s ? 1 : this.aimOf(a); if (this.sure > 0) this.sure--;
+      wait = this.waitOf(a); const n = (this.set(3, 5) && this.rng() < .15) || ((this.set(17, 5) || this.set(27, 5)) && this.rng() < .13) || (part.art === 'swift' && this.rng() < this.fv[a]) ? 2 : 1, mk = a === 'armR' && this.marked > 0, s = this.sure > 0 || mk, aim = s ? 1 : this.aimOf(a); if (this.sure > 0) this.sure--;
       this.extra = (this.sure > 0 || s && !mk ? .25 : 0) + (mk ? this.marked : 0) + (this.sonar > 0 ? .3 : 0) + (this.sureCrit || this.crits > 0 ? 1 : 0); this.sureCrit = false; if (this.crits > 0) this.crits--; if (mk) this.marked = 0;
       for (let i = 0; i < n && this.foes[this.target.e].hp.body > 0; i++) this.shoot(e, a, aim, s);
       if (part.art === 'roll') { wait *= 1 - this.fv[a] * (this.rolls.a === a ? this.rolls.n : 0); this.rolls = { a, n: this.rolls.a === a ? Math.min(4, this.rolls.n + 1) : 1 }; } else this.rolls = { a: '', n: 0 };
       this.next = 0; if (e.hits.some(h => h.d)) this.snow = Math.min(12, this.snow + 1);
       if (e.hits.some(h => h.d)) this.addSp(RULE.spHit + (a === 'armL' && this.trait('armL') ? 5 : 0) + (this.pas('body', 'flow') ? this.fv.body : 0));
     }
+    this.back1 = a === 'guard' || (this.back1 && (a === 'head' || a === 'body'));
     if (this.haste && a !== 'guard' && a !== 'head') { wait *= 1 - this.haste; this.haste = 0; } if (e.hits.some(h => h.d) && part && part.art === 'express') this.haste = this.fv[a];
     if (a !== 'guard') { this.acts++; if (this.pas('legs', 'waltz') && this.acts % 3 === 0) { wait *= 1 - this.fv.legs; e.tag = e.tag || 'ワルツ！'; } if (this.quick && this.pas('legs', 'glide')) wait *= 1 - this.fv.legs; this.quick = false; if (this.acts % 5 === 0) { if (this.pas('body', 'bell')) { wait *= 1 - this.fv.body; e.tag = e.tag || '正時の鐘！'; } if (this.set(18, 5)) wait = Math.min(wait, .15); } }
     if (this.half > 0 && a !== 'head' && a !== 'guard') { this.half--; wait /= 2; }
@@ -228,6 +230,7 @@ class Battle {
     if (art === 'spring') { pow *= 1 + v * Math.min(8, this.time - (this.last[a] || 0)); this.last[a] = this.time; }
     if (art === 'over') { pow *= 1 + v * this.heat2; this.heat2 = Math.min(5, this.heat2 + 1); this.hurtSelf(e, .015); }
     if (art === 'bash') pow *= 1 + v * this.hp.body / this.max.body;
+    if (art === 'riposte' && this.back1) { pow *= 1 + v; e.tag = '反撃！'; } if (art === 'sneak' && this.T.sneak > 0) { pow *= 1 + v; e.tag = '不意打ち！'; }
     if (art === 'chance' && f.big) pow *= 1 + v; if (art === 'sun') pow *= 1 + v * this.sp / this.spNeed; if (art === 'patch') pow *= 1 + v * this.kinds;
     if (art === 'homing') { const p = sure || this.rng() < Math.max(aim, .8) ? t.p : SLOTS[Math.floor(this.rng() * 5)]; this.pend.push({ t: v, a, i: t.e, p, pow, brk, aff: this.aff(a), crit: this.rng() < this.critOf(a) }); e.shot = { i: t.e, p, t: v }; this.addSp(RULE.spHit); return; }
     const hits = hitsOf(it), from = e.hits.length;
@@ -235,6 +238,9 @@ class Battle {
     const ok = e.hits.slice(from).filter(h => h.d); if (art === 'combo') { if (ok.length) this.combo = { p: key, n: this.combo.p === key ? Math.min(5, this.combo.n + 1) : 1 }; }
     if (art === 'reck') { const d = Math.min(this.hp[a] - 1, this.max[a] * v * (this.set(13, 3) ? .5 : 1)); if (d > 0) { this.hp[a] -= d; e.self = { p: a, d: Math.round(d) }; } }
     if (!ok.length) return;
+    if (art === 'snipe') this.aimed = { p: key, n: this.aimed && this.aimed.p === key ? Math.min(5, this.aimed.n + 1) : 1 };
+    if (art === 'quake') { const x = f.big ? v * 2 : v; f.left += x; e.foeTag = `${x.toFixed(1)}秒おくれた`; } if (art === 'chime') { this.slow = Math.max(this.slow, 5); this.slowK = Math.min(this.slow > 5 ? this.slowK : 1, 1 - v); e.foeTag = 'おそくなった'; }
+    if (art === 'stardust') { this.stars = (this.stars || 0) + 1; if (this.stars >= 3) { this.stars = 0; e.tag = '星くず！'; this.strikeAll(e, pow * v); } else e.tag = `星 ${'★'.repeat(this.stars)}`; }
     if (art === 'drip') { f.wet = Math.min(5, (f.wet || 0) + 1); e.foeTag = `あまだれ ×${f.wet}`; } if (art === 'parry') { this.parry = v; e.tag = '受け流し！'; } if (art === 'dazzle' && this.dodge < 1 && this.rng() < v) { this.dodge = 1; e.foeTag = '目がくらんだ'; }
     if (art === 'stun') { f.left += v; e.foeTag = 'しびれ'; }
     if (art === 'burn') { this.ignite(f, pow * this.aff(a) * v); e.foeTag = '炎上'; }
@@ -259,7 +265,7 @@ class Battle {
   strikeAll(e, pow) { this.foes.forEach((f, i) => { if (f.hp.body > 0) for (const p of Object.keys(f.hp).filter(q => f.hp[q] > 0)) this.hit(e, i, p, pow, 1); }); this.fixTarget(); }
   hit(e, i, p, pow, aff, crit) {
     const f = this.foes[i]; if (!(f.hp[p] > 0)) p = 'body';
-    const d = pow * (1 + (f.acid || 0) * (f.acidV || 0)) * (1 + this.on('vuln')) * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (0.9 + 0.2 * this.rng());
+    const d = pow * (this.pas('body', 'hunter') && f.hp[p] < f.max[p] / 2 ? 1 + this.fv.body : 1) * (1 + (f.acid || 0) * (f.acidV || 0)) * (1 + this.on('vuln')) * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (0.9 + 0.2 * this.rng());
     if (f.shield > 0) { f.shield -= d; e.hits.push({ i, p, d: Math.round(d), aff, crit, shield: f.shield > 0 ? 1 : 2 }); return; }
     f.hp[p] = Math.max(0, f.hp[p] - d); if (f.mirT > 0) { const r = Math.min(this.hp.body - 1, d * f.mirV); if (r > 0) { this.hp.body -= r; e.self = { p: 'body', d: Math.round(r + (e.self && e.self.mir || 0)), mir: r + (e.self && e.self.mir || 0) }; } }
     e.hits.push({ i, p, d: Math.round(d), aff, crit, broke: f.hp[p] <= 0 });
@@ -269,7 +275,7 @@ class Battle {
     this.state = 'run'; this.spawn();
   }
   // 1回の攻撃の、わざをふくめた見こみダメージ（AUTOの判断用）
-  worth(a) { const f = this.foes[this.target.e] || this.foes[0], { art } = this.robo[a].part, v = this.fv[a], k = this.power(a) * this.aff(a) * hitsOf(this.robo[a].it); return k * (art === 'burn' ? 1 + v : art === 'blast' ? 1 + v * Math.min(2, this.foes[0].boss ? 2 : this.foes.length - 1) : art === 'charge' ? v : art === 'combo' ? 1 + v * 2.5 : art === 'crush' && this.target.p !== 'body' ? 1 + v : art === 'luck' ? (.5 + v) / 2 : art === 'pierce' ? 1 + v : art === 'exec' ? 1 + v * .45 : art === 'spring' ? 1 + v * Math.min(8, this.time - (this.last[a] || 0)) : art === 'over' ? 1 + v * 3 : art === 'drone' ? 1 + v * 4 : art === 'chance' && f.big ? 1 + v : art === 'sun' ? 1 + v * this.sp / this.spNeed : art === 'patch' ? 1 + v * this.kinds : art === 'swift' ? 1 + v : art === 'bash' ? 1 + v * this.hp.body / this.max.body : 1); }
+  worth(a) { const f = this.foes[this.target.e] || this.foes[0], { art } = this.robo[a].part, v = this.fv[a], k = this.power(a) * this.aff(a) * hitsOf(this.robo[a].it); return k * (art === 'burn' ? 1 + v : art === 'blast' ? 1 + v * Math.min(2, this.foes[0].boss ? 2 : this.foes.length - 1) : art === 'charge' ? v : art === 'combo' ? 1 + v * 2.5 : art === 'crush' && this.target.p !== 'body' ? 1 + v : art === 'luck' ? (.5 + v) / 2 : art === 'pierce' ? 1 + v : art === 'exec' ? 1 + v * .45 : art === 'spring' ? 1 + v * Math.min(8, this.time - (this.last[a] || 0)) : art === 'over' ? 1 + v * 3 : art === 'drone' ? 1 + v * 4 : art === 'chance' && f.big ? 1 + v : art === 'sun' ? 1 + v * this.sp / this.spNeed : art === 'patch' ? 1 + v * this.kinds : art === 'swift' ? 1 + v : art === 'riposte' && this.back1 || art === 'sneak' && this.T.sneak > 0 ? 1 + v : art === 'stardust' ? 1 + v * 1.4 : art === 'snipe' ? 1 + v * 2 : art === 'bash' ? 1 + v * this.hp.body / this.max.body : 1); }
   // AUTOの判断。plan = 先に壊したい部位の順
   autoPick(plan, guardRate = 0.7) {
     const f = this.foes.find(q => q.big && q.hp.body > 0) || this.foes[0];

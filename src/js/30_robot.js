@@ -128,8 +128,9 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2 + (ps.x || 0), 0, 52 * (1 + (ps.y || 0) / 260), 8, 0, 0, 7); c.fill();
   c.translate((ps.x || 0) - (st.recoil || 0) * 12, -GROUND + (ps.y || 0)); c.translate(0, GROUND); c.rotate((ps.lean || 0) + (w ? .035 : 0) - (st.recoil || 0) * .09 + (st.tired ? .05 + Math.sin(t * 5) * .012 : 0)); c.translate(0, -GROUND);
   if (ps.shake) c.translate(Math.sin(t * 90) * ps.shake, Math.cos(t * 77) * ps.shake * .6);
+  const J = jointsOf(ser);
   for (const s of ['armL', 'legs', 'body', 'head', 'armR']) {
-    const [jx, jy] = JOINT[s]; c.save(); c.translate(jx, jy + (s === 'legs' ? 0 : s === 'head' ? lag : bob));
+    const [jx, jy] = J[s]; c.save(); c.translate(jx, jy + (s === 'legs' ? 0 : s === 'head' ? lag : bob));
     if (g[s]) { // 壊れた跡：火花とけむり
       cc(c, 0, 0, 7, '#4a4f57'); for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3 + jx * .01) % 1; cc(c, Math.sin(i * 5 + t) * 5 - k * 6, -k * 30, 3 + k * 7, `rgba(70,74,82,${.5 * (1 - k)})`, null); }
       if (Math.sin(t * 13 + jx) > .75) { c.strokeStyle = '#ffe27a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(t * 9); c.beginPath(); c.moveTo(Math.cos(a) * 5, Math.sin(a) * 5); c.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); c.stroke(); } } c.restore(); continue;

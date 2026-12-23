@@ -17,8 +17,8 @@ function layout() {
   if (oldW !== W && ready) redraw(); if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'rival') drawRival(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
-function show(name) { for (const s of ['start', 'rival', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function show(name) { for (const s of ['start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -39,10 +39,11 @@ function enter(o) {
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.stage === LAST_STAGE ? 'final' : B.stage % 5 ? 'boss' : 'last' : k;
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = 1.6; bgm(stageSong('boss')); } buildTargets(); }
-const foePos = i => B.isBoss ? W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
-function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y - 34 * k]; const z = ZONE[p]; return [x - z[0] * k, y - GROUND * k + z[1] * k]; }
+const foePos = i => B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
+const serAll = n => Object.fromEntries(SLOTS.map(s => [s, n]));
+function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y - 34 * k]; const z = zoneOf(serAll(foeSer()), p); return [x - z[0] * k, y - GROUND * k + z[1] * k]; }
 const MEPOS = [156, FLOOR + 4, 1.12];
-function meZone(p) { const z = ZONE[p]; return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
+function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
 
 // 敵の部位チップ（狙いの選択）
 function buildTargets() {
@@ -102,28 +103,28 @@ const later = (sec, fn) => V.later.push({ t: sec, fn });
 function spark(x, y, n, col, sp = 160) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random()); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .5 + Math.random() * .4, col, r: 2 + Math.random() * 3 }); } }
 const label = (x, y, s, col = '#fff', z = 20) => V.txt.push({ x, y, s, col, z, l: .95 });
 // 発射口の位置（自分／敵）
-function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], head: [16, -56], body: [30, 0] }[slot] || [30, 0]; if (mine) return [MEPOS[0] + o[0] * MEPOS[2], MEPOS[1] + (o[1] - GROUND) * MEPOS[2]]; const [x, y, k] = foePos(i); return B.isBoss ? [x - o[0] * k, y + (o[1] - GROUND) * k] : [x - 26 * k, y - 34 * k]; }
+function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], head: [16, -56], body: [30, 0] }[slot] || [30, 0], sr = mine ? seriesOf() : serAll(B.isBoss ? foeSer() : 1); if (JOINT[slot] && (CJ[sr.body] || CJ[sr.legs] || CJ[sr[slot]])) { const j = jointsOf(sr)[slot]; o[0] = j[0] + (CJ[sr[slot]] ? 26 : o[0] - JOINT[slot][0]); o[1] = j[1] + (CJ[sr[slot]] ? slot === 'head' ? -30 : 18 : o[1] - JOINT[slot][1]); } if (mine) return [MEPOS[0] + o[0] * MEPOS[2], MEPOS[1] + (o[1] - GROUND) * MEPOS[2]]; const [x, y, k] = foePos(i); return B.isBoss ? [x - o[0] * k, y + (o[1] - GROUND) * k] : [x - 26 * k, y - 34 * k]; }
 function consume() {
   let end = 0; // このまとまりで、最後に当たる時刻
   for (const e of B.ev.splice(0)) {
     if (e.t === 'ready' && !S.opt.auto) SE.ready();
     if (e.t === 'act') {
-      if (e.a === 'guard') { SE.guard(); label(MEPOS[0], 130, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
+      if (e.a === 'guard') { SE.guard(); label(MEPOS[0] + 135, 146, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
       const slot = e.a === 'struggle' ? 'body' : e.a, series = B.robo[slot].part.series, kind = e.a === 'struggle' ? 'tackle' : kindOf(slot, series), tos = e.hits.map(h => zone(h.i, h.p)), ti = e.hits[0] ? e.hits[0].i : 0;
       const act = V.me.act = makeAct(kind, slot, reach(ti)), melee = MELEE.includes(kind), missed = e.hits.length > 0 && e.hits.every(h => h.miss); attackFx(act, series, muzzle(slot, true), tos, 1, missed); if (missed) for (const i of new Set(e.hits.map(h => h.i))) later(act.hit - .17, () => { V.foes[i].dodge = V.t; V.foes[i].dk = dodgeOf(melee || !B.isBoss); });
       if (melee) dashFx(act, 1, MEPOS[0], MEPOS[1], MEPOS[2]); else if (e.hits.length) later(act.hit * (kind === 'laser' ? .7 : FIRE), () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (kind === 'drill' || kind === 'saw' || kind === 'charge') later(act.hit * .8, SE.grind);
-      if (e.say || e.foeSay) later(act.hit, () => { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 90, '#fff3b0', 90); if (e.say) label(MEPOS[0] + 60, 122, e.say, '#fff3b0'); if (e.foeSay) V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); FX.ring(x, y, '#9fdcff', 80); label(x, y - (B.isBoss ? 40 : 4), e.foeSay, '#9fdcff', B.isBoss ? 20 : 14); v.recoil = 1; } }); refresh(); });
+      if (e.say || e.foeSay) later(act.hit, () => { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 90, '#fff3b0', 90); if (e.say) label(MEPOS[0] + 145, 146, e.say, '#fff3b0'); if (e.foeSay) V.foes.forEach((v, i) => { if (B.alive(i)) { const [x, y] = zone(i, 'body'); FX.ring(x, y, '#9fdcff', 80); label(x, y - (B.isBoss ? 40 : 4), e.foeSay, '#9fdcff', B.isBoss ? 20 : 14); v.recoil = 1; } }); refresh(); });
       e.hits.forEach((h, n) => { const at = act.hit + (kind === 'flurry' ? n * .075 : kind === 'thunder' ? n * .025 : n * .05); end = Math.max(end, at); later(at, () => hitFx(h, e.a === 'body', kind)); });
-      if (e.self) later(act.hit + .1, () => { let [x, y] = meZone(e.self.p); if (V.me.act) x += (poseOf(V.me.act).x || 0) * MEPOS[2]; spark(x, y, 8, '#ff8a3c'); label(x - 20, y - 24, `反動 ${e.self.d}`, '#ffb08a', 16); refresh(); }); if (e.tag) later(act.hit + .05, () => { label(MEPOS[0] + 20, 118, e.tag, '#9fe0b4', 19); if (e.tag === '煙幕！') FX.smoke(MEPOS[0], MEPOS[1] - 60, 14, '70,80,105', 70); }); if (e.foeTag && e.hits[0]) later(end + .1, () => { const [x, y] = zone(e.hits[0].i, 'body'); label(x, y - (B.isBoss ? 96 : 50), e.foeTag, e.foeTag === '炎上' ? '#ffb347' : e.foeTag === 'しびれ' ? '#59e0ff' : e.foeTag.startsWith('凍結') ? '#bfeaff' : '#b6f06a', 18); }); if (e.charge) FX.ring(MEPOS[0] + 30, MEPOS[1] - 80, '#ffe27a', 90);
-      if (e.again) later(end + .1, () => label(MEPOS[0], 88, 'すぐ動ける！', '#9fe0b4')); end = Math.max(end, act.hit); V.hold = Math.max(act.dur, end + .24); continue;
+      if (e.self) later(act.hit + .1, () => { let [x, y] = meZone(e.self.p); if (V.me.act) x += (poseOf(V.me.act).x || 0) * MEPOS[2]; spark(x, y, 8, '#ff8a3c'); label(x - 20, y - 24, `反動 ${e.self.d}`, '#ffb08a', 16); refresh(); }); if (e.tag) later(act.hit + .05, () => { label(MEPOS[0] + 145, 146, e.tag, '#9fe0b4', 19); if (e.tag === '煙幕！') FX.smoke(MEPOS[0], MEPOS[1] - 60, 14, '70,80,105', 70); }); if (e.foeTag && e.hits[0]) later(end + .1, () => { const [x, y] = zone(e.hits[0].i, 'body'); label(x, y - (B.isBoss ? 96 : 50), e.foeTag, e.foeTag === '炎上' ? '#ffb347' : e.foeTag === 'しびれ' ? '#59e0ff' : e.foeTag.startsWith('凍結') ? '#bfeaff' : '#b6f06a', 18); }); if (e.charge) FX.ring(MEPOS[0] + 30, MEPOS[1] - 80, '#ffe27a', 90);
+      if (e.again) later(end + .1, () => label(MEPOS[0] + 145, 122, 'すぐ動ける！', '#9fe0b4')); end = Math.max(end, act.hit); V.hold = Math.max(act.dur, end + .24); continue;
     }
-    if (e.t === 'stall') { const v = V.foes[e.i]; v.act = makeAct('cast', 'head', 0); V.hold = .45; SE.warn(); const [x, y] = muzzle('head', false, e.i); FX.add(.4, (c, k) => { c.globalAlpha = 1 - k; FX.zig(c, x, y, MEPOS[0], MEPOS[1] - 90, 26, '#59e0ff', 6); glow(c, MEPOS[0], MEPOS[1] - 90, 100, '89,224,255', .7 * (1 - k)); }); label(MEPOS[0] + 30, 130, `しびれた！ ＋${e.sec}秒`, '#59e0ff'); }
+    if (e.t === 'stall') { const v = V.foes[e.i]; v.act = makeAct('cast', 'head', 0); V.hold = .45; SE.warn(); const [x, y] = muzzle('head', false, e.i); FX.add(.4, (c, k) => { c.globalAlpha = 1 - k; FX.zig(c, x, y, MEPOS[0], MEPOS[1] - 90, 26, '#59e0ff', 6); glow(c, MEPOS[0], MEPOS[1] - 90, 100, '89,224,255', .7 * (1 - k)); }); label(MEPOS[0] + 145, 146, `しびれた！ ＋${e.sec}秒`, '#59e0ff'); }
     if (e.t === 'land') { e.hits.forEach(h => { const [x, y] = zone(h.i, h.p); FX.fly(x - 150, -40, x, y, .22, 0, 0, c => torpedo(c)); later(.22, () => hitFx(h, false, 'rocket')); }); V.hold = Math.max(V.hold, .45); end = Math.max(end, .22); }
     if (e.t === 'burn') { const [x, y] = zone(e.i, 'body'); label(x - 34, y - 6, e.d, '#ffb347', 17); FX.boom(x - 20 + Math.random() * 40, y + 20 - Math.random() * 50, 16); if (e.broke) hitFx({ i: e.i, p: 'body', d: e.d, aff: 1, broke: true }, false, 'shot'); }
     if (e.t === 'drone') { e.hits.forEach(h => { const [x, y] = zone(h.i, h.p), x0 = MEPOS[0] + 40, y0 = 128; FX.add(.16, (c, k) => { c.globalAlpha = 1 - k; c.strokeStyle = '#7cf0c0'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.stroke(); }); spark(x, y, 6, '#7cf0c0'); label(x + 20, y - 14, h.d, '#a8ffd8', 17); if (h.broke) hitFx(h, false, 'shot'); }); }
     if (e.t === 'back') later((V.foes[e.i].act || { hit: 0 }).hit + .12, () => { const h = e.hits[0], [x, y] = zone(h.i, 'body'); FX.ring(x, y, '#d9c2ff', 70); label(x - 30, y - 30, `反射 ${h.d}`, '#e2ccff', 18); if (h.broke) hitFx(h, false, 'shot'); refresh(); });
     if (e.t === 'burnme') { const [x, y] = meZone('body'); label(x + 34, y - 6, e.d, '#ff9a4a', 16); FX.boom(x + Math.random() * 30 - 15, y + 14, 14); }
-    if (e.t === 'counter') { later((V.foes[e.hits[0].i].act || { hit: 0 }).hit + .12, () => { V.me.act = makeAct('tackle', 'body', reach(e.hits[0].i)); dashFx(V.me.act, 1, ...MEPOS); label(MEPOS[0] + 60, 156, 'はね返り！', '#9fe0b4', 20); later(HIT_AT.tackle, () => hitFx(e.hits[0], false, 'punch')); }); V.hold = Math.max(V.hold, (V.foes[e.hits[0].i].act || { hit: 0 }).hit + 1.1); }
+    if (e.t === 'counter') { later((V.foes[e.hits[0].i].act || { hit: 0 }).hit + .12, () => { V.me.act = makeAct('tackle', 'body', reach(e.hits[0].i)); dashFx(V.me.act, 1, ...MEPOS); label(MEPOS[0] + 145, 170, 'はね返り！', '#9fe0b4', 20); later(HIT_AT.tackle, () => hitFx(e.hits[0], false, 'punch')); }); V.hold = Math.max(V.hold, (V.foes[e.hits[0].i].act || { hit: 0 }).hit + 1.1); }
     if (e.t === 'move') moveFx(e);
     if (e.t === 'extra') { later((V.foes[e.i].act ? V.foes[e.i].act.hit : 0) + .14, () => hurtFx(e, 'swing')); V.hold = Math.max(V.hold, .7); }
     if (e.t === 'fire') later(end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
@@ -149,7 +150,7 @@ function dashFx(a, dir, x, y, k) {
 function moveFx(e) {
   const v = V.foes[e.i], [x, y] = zone(e.i, 'body'); v.act = makeAct('cast', 'body', 0); V.hold = .6; SE.warn(); label(x, y - 74, e.name + '！', '#e6a8ff', 22);
   const me = { heavy: '速さ −25%', glare: '命中ダウン', tired: '威力ダウン', gust: '必殺ゲージ 半分', lava: '燃えている！' }[e.k], foe = { reflect: 'はね返しのかまえ', grow: '攻撃力アップ', quick: '動きが速くなる', shift: `${e.armor}に変わった` }[e.k];
-  if (me) { FX.ring(MEPOS[0], MEPOS[1] - 70, '#b98cff', 110); FX.smoke(MEPOS[0], MEPOS[1] - 4, 6, e.k === 'lava' ? '255,130,60' : '120,90,150', 40); label(MEPOS[0] + 20, 130, me, '#e6a8ff', 18); } else if (foe) { FX.ring(x, y, '#ffd34d', 130); label(x, y - 40, foe, '#ffe27a', 18); } else if (e.k === 'shield') FX.ring(x, y, '#9fdcff', 130); else if (e.k === 'dive') { FX.smoke(x, y + 60, 12, '120,190,205', 70); label(x, y - 40, '命中が半分', '#8fe0ee', 18); } else { FX.ring(x, y, '#8ff0a8', 110); label(x, y - 40, 'コア回復', '#8ff0a8', 18); }
+  if (me) { FX.ring(MEPOS[0], MEPOS[1] - 70, '#b98cff', 110); FX.smoke(MEPOS[0], MEPOS[1] - 4, 6, e.k === 'lava' ? '255,130,60' : '120,90,150', 40); label(MEPOS[0] + 145, 146, me, '#e6a8ff', 18); } else if (foe) { FX.ring(x, y, '#ffd34d', 130); label(x, y - 40, foe, '#ffe27a', 18); } else if (e.k === 'shield') FX.ring(x, y, '#9fdcff', 130); else if (e.k === 'dive') { FX.smoke(x, y + 60, 12, '120,190,205', 70); label(x, y - 40, '命中が半分', '#8fe0ee', 18); } else { FX.ring(x, y, '#8ff0a8', 110); label(x, y - 40, 'コア回復', '#8ff0a8', 18); }
 }
 // 自分の攻撃が当たった瞬間
 function hitFx(h, big, kind) {
@@ -168,14 +169,14 @@ function hurtFx(e, kind) {
   if (e.big) buzz(e.guard ? 25 : 120); e.guard ? SE.guard() : e.big ? SE.big() : SE.hit(); V.shake = e.big && !e.guard ? 13 : 4; if (e.guard) FX.ring(MEPOS[0] + 40, y, '#aee4ff', 80); else { FX.star(x, y, e.big ? 58 : 34, '#ffd9cf'); if (e.big || kind === 'rocket') { FX.boom(x, y, 60); FX.smoke(x, y, 6); } }
   spark(x, y, e.big ? 22 : 9, e.guard ? '#9fdcff' : '#ff6b57'); label(x, y - 18, e.d, e.guard ? '#9fdcff' : '#ff8d7a', e.big ? 32 : 22); V.me.flash = e.p; V.me.flashT = .13; V.me.recoil = e.guard ? .4 : e.big ? 2 : 1.3;
   if (e.walled) label(x + 30, y - 40, `壁 ${e.walled}`, '#cbb57f', 16);
-  if (e.save) { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#ffe27a', 130); label(MEPOS[0] + 10, 104, 'ねばった！', '#ffe27a', 26); }
+  if (e.save) { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#ffe27a', 130); label(MEPOS[0] + 145, 122, 'ねばった！', '#ffe27a', 26); }
   if (e.broke && e.p !== 'body') { V.me.gone[e.p] = true; buzz(90); SE.brk(); FX.boom(x, y, 46); FX.smoke(x, y, 6, '90,92,100', 34); label(x, y - 46, SLOT_NAME[e.p] + ' 故障！', '#ff5a3c', 22); }
   refresh();
 }
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (screen === 'start' || screen === 'rival') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
+  if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }
   if (screen !== 'battle' || !B || !$('turn').hidden || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
@@ -229,7 +230,7 @@ let idleT = 0, bot = null, port = null;
 function idleDraw(dt, q) {
   const { c, w, h } = q; c.clearRect(0, 0, w, h);
   if (q.pop && (q.pop.k += dt * 2.6) >= 1) q.pop = null; if (q.cheer > 0) q.cheer -= dt;
-  drawRobot(c, q.x, q.y, q.s, q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip);
+  drawRobot(c, q.x, q.y, q.s * fitS(q.ser, q.max), q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip);
 }
 const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
 const ground = (c, a, b, y = 14) => { c.fillStyle = a; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = b; c.fillRect(-20, FLOOR + y, W + 40, H); };
@@ -268,6 +269,7 @@ function seaTunnel(c, t) {
 const SCENE = { ...SCENE2, 6: seaTunnel, 1: scrapyard, 2: harbor, 3: forest, 4: dam, 5: rocketBase };
 // 背景のイラストがあれば空と遠景を差し替え、地面はコードの絵を重ねる
 function scene(c, st, t) {
+  if (isNaN(st)) { const im = IMG['bg_' + st]; if (!im) { ground(c, '#3a3350', '#2a2440'); return; } const h = 503, w = h * im.width / im.height, o = V.scroll * .5, k = Math.floor(o / w); for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, -84); c.scale(-1, 1); } else c.translate(x, -84); c.drawImage(im, 0, 0, w + 1, h); c.restore(); } return; }   // コラボの背景は、地面までふくめて1枚の絵
   if (!IMG['bg_' + st]) { SCENE[st](c, t); return; }
   drawBgArt(c, 'bg_' + st, V.scroll); c.save(); c.beginPath(); c.rect(-20, FLOOR - 14, W + 40, H); c.clip(); SCENE[st](c, t); c.restore();
 }
@@ -275,7 +277,7 @@ function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
   scene(c, scn(), t); ambient(c, scn(), t, false);
   const enter = V.walk > 0 ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : foePose(v, t), pose => drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, foeSer()])), { ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true)); else actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose }, f.d.art || B.stage)); c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : foePose(v, t), pose => drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, foeSer()])), { ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true)); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose }, f.d.art || B.stage)); } c.globalAlpha = 1;
     if (f.hide && !enter && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; cc(c, x + Math.sin(q * 9 + t * 4) * r, y - 8 - a * r * 2.1, 11 * (1 - a), `rgba(255,${120 + q * 18},40,${.75 * (1 - a)})`, null); }
     if (f.acid > 0 && f.hp.body > 0 && !enter) { const yy = y - (f.boss ? 192 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
@@ -297,7 +299,7 @@ function render() {
   for (const p of V.parts) { c.globalAlpha = Math.min(1, p.l * 2.5); c.fillStyle = p.col; c.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${p.z}px ${FONT}`; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } c.globalAlpha = 1; c.restore();
   if (V.walk <= 0) timeline(c);
-  if (V.intro > 0 && B.isBoss) { const ix = W / 2; c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : '欲しいパーツを狙って壊そう', ix, 181); c.globalAlpha = 1; }
+  if (V.intro > 0 && B.isBoss) { const ix = W / 2; c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move && !isGuest(foeSer()) ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : isGuest(foeSer()) ? `「${GUESTS[foeSer()].say}」` : '欲しいパーツを狙って壊そう', ix, 181); c.globalAlpha = 1; }
 }
 const FONT = '"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif';
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
@@ -318,21 +320,21 @@ function openPause() {
 }
 function finish(win) {
   guideHide(); bgm('garage'); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? rivalKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
+  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
-  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startRival(rv) : startBattle(), bt.children.length ? '' : 'main')); }
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
@@ -341,7 +343,7 @@ function quirkPick(it, alt) {
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
 }
 function pickScreen(key) {
-  const st = stOf(key), kai = isHard(key), rv = isRival(key), box = resBox(rv ? FIGURES[st].scene : st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${(rv ? FIGURES : STAGES)[st].boss.name || FIGURES[st].boss} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
+  const st = stOf(key), kai = isHard(key), rv = isSp(key), box = resBox(rv ? isGuest(st) ? 'c' + st : FIGURES[st].scene : st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${rv ? spName(st) : STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
   for (const s of SLOTS) { const id = s + '_0' + st, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
 }
 // ---- エンディング ----

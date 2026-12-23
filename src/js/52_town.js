@@ -9,7 +9,7 @@ const buildMax = save => 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= 
 // 街ができる前から遊んでいる人に、これまで倒した回数ぶんの資材をわたす
 function ensureTown(save) {
   if (save.mats) return save; save.mats = {}; save.town = {}; let n = 0;
-  for (const k of KEYS) if (!isRival(k)) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
+  for (const k of KEYS) if (!isSp(k)) { const g = killsOf(save, k) * matGain(isHard(k), false); if (g) { addMats(save, stOf(k), g); n += g; } } if (n) save.gift = n; return save;
 }
 // ---- 建てる
 function buildCost(save, k) { const v = townLv(save, k); if (v >= buildMax(save)) return null; const [a0, b] = TOWN[k].mats, a = v >= 5 ? v + 1 : a0, c = { screws: BUILD.screws[v], mats: { [a]: BUILD.main[v] } }; if (BUILD.sub[v]) c.mats[b] = BUILD.sub[v]; return c; }
