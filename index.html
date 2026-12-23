@@ -3,84 +3,121 @@
 <title>ツギハギロボ！</title>
 <meta name="claude:search" content="スマホを横にして遊ぶ、パーツ収集ロボットバトルの試作版。ゲージがたまると時間が止まり、5つの部位から行動を選ぶ。ボスの部位を狙って壊し、落ちたパーツをガレージで付け替え、1個ずつクセの違うパーツを育てる。Robot parts hack and slash RPG prototype.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='7' width='24' height='19' rx='6' fill='%235fb0dc' stroke='%231a1d24' stroke-width='2'/%3E%3Crect x='9' y='13' width='16' height='7' rx='3.5' fill='%231a1d24'/%3E%3Ccircle cx='14' cy='16.5' r='2' fill='%23fff3b0'/%3E%3Ccircle cx='21' cy='16.5' r='2' fill='%23fff3b0'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#1a1d24"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ツギハギロボ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16212b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ツギハギロボ"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <script>if(location.protocol.startsWith('http'))document.write('<link rel="manifest" href="manifest.webmanifest">')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{color-scheme:dark;--ink:#1a1d24;--steel:#2c3a44;--plate:#3b4d59;--line:#5f7582;--or:#f28c28;--cream:#fff3d6;--sky:#8fd0ee}
+:root{color-scheme:dark;--ink:#16212b;--deep:#0f171e;--plate:#30444f;--line:#4a606c;--or:#ffcf4a;--sel:#4a4028;--cream:#fff3d6;--dim:#c9d8e0;--good:#8be0a4;--bad:#ff9b85;--red:#d8431f;--blue:#2f7fb8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font:700 13px/1.4 "Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #safe{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#game{position:absolute;left:50%;top:50%;width:844px;height:390px;overflow:hidden;border-radius:6px;background:var(--steel)}
-.scr{position:absolute;inset:0}button{font:inherit;color:inherit;border:0;border-radius:10px;background:var(--plate);cursor:pointer;padding:0}button:disabled{cursor:default}
-button:focus-visible{outline:3px solid #fff;outline-offset:1px}h2,h3,p,dl,dd{margin:0}canvas{display:block}
-#garage{display:grid;grid-template-columns:230px 128px minmax(0,1fr) 218px;gap:12px;padding:12px 16px;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.16) 118px 120px),linear-gradient(#31434f 0 74%,#5b4433 74%)}
-#garage>div{display:flex;flex-direction:column;gap:8px;min-height:0}
-h1{margin:0;font-size:25px;font-weight:900;line-height:1.1}#go{height:52px;background:#d8431f;color:#fff;font-size:21px;font-weight:900;box-shadow:0 4px 0 #8d260d;flex:1}.gorow{display:flex;gap:8px;margin-top:auto}#totown{width:58px;flex:none;height:52px;background:#2c7a55;font-size:17px;font-weight:900;position:relative}#totown.new::after,.lot.new::after{content:'';position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#ffd34d}
-#plist .grp{overflow:hidden;text-overflow:ellipsis}#plist{overflow-x:hidden}
-#stcol{display:flex;flex-direction:column;gap:6px;min-height:0}#stlist{flex:1;min-height:0}#chaps{display:flex;gap:5px}#chaps[hidden]{display:none}#chaps button{flex:1;position:relative;padding:0;min-height:32px;font-size:13px;background:var(--plate);border:2px solid transparent}#chaps .sel{border-color:var(--or);background:#4a3a2c}
-.way.duel b{color:#ffb347}.way.mist b{color:#b9c8f0}.way.storm b{color:#8fe0ee}
-#rl{align-self:flex-start;position:relative;z-index:1;margin:-4px 0 -20px;font-size:12px;line-height:17px;padding:0 10px;border-radius:9px;background:linear-gradient(90deg,#2c7a55 var(--x),#1a1d24 var(--x));white-space:nowrap}.xp{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:8px;align-items:center;font-size:13px;margin:3px 0!important}.xp i{height:8px;border-radius:4px;background:#0c0e12;overflow:hidden}.xp u{display:block;height:100%;background:#6fd08c}.feat{color:#9fe0b4!important}
-.tmap{display:flex;align-items:center;justify-content:center;margin:2px 0 8px}.tmap div{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--plate);font-size:13px;color:#c4d2da}.tmap div:last-child{width:46px;border-radius:15px}.tmap i{width:44px;height:5px;background:var(--plate)}.tmap .done{background:#2c7a55;color:#fff}.tmap .now{background:var(--or);color:var(--ink);box-shadow:0 0 0 3px rgba(255,211,77,.5)}.way.near b{color:#9fe0b4}.way.nest b,.way.boss b{color:#ff9b85}.way.vault b{color:#ffd34d}.chest{display:flex;gap:10px;align-items:center;background:#4a3a2c;border-radius:10px;padding:3px 12px;border:2px solid #ffd34d}.chest b{font-size:13.5px;color:#ffd34d}.chest small{display:block;line-height:1.3}
-#town header{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:12px}#fromtown{height:44px;padding:0 14px;background:rgba(26,29,36,.88)}#tname{font-size:19px;font-weight:900;color:#fff;background:rgba(26,29,36,.82);border-radius:10px;padding:4px 14px;line-height:1.25;white-space:nowrap}#tname small{display:block;font-size:12px;color:#c4d2da;font-weight:700}#town header>*{flex:none}#town header #tmats{white-space:nowrap}#tmats{margin-left:auto;font-size:12.5px;line-height:1.35;background:rgba(26,29,36,.82);border-radius:10px;padding:5px 12px;text-align:right}#tmats b{color:#ffd98a}#tmats span{margin-left:10px;white-space:nowrap}
-.lot{position:absolute;top:120px;bottom:6px;background:none;display:flex;align-items:flex-end;justify-content:center}.lot div{width:94%;background:rgba(26,29,36,.88);border-radius:10px;padding:4px 2px 5px;line-height:1.25;border:2px solid transparent}.lot b{display:block;font-size:13px;white-space:nowrap}.lot small{font-size:11.5px;color:#9fe0b4;white-space:nowrap}.lot.none small{color:#c4d2da}.lot.new div{border-color:#ffd34d}.lot.new::after{top:auto;bottom:44px}.slim .lot b{font-size:12px}.slim .lot small{font-size:10.5px}.slim #tname{font-size:16px;padding:4px 10px}.slim #tmats{font-size:11.5px}.slim #tmats span{margin-left:7px}
-.need{display:flex;flex-wrap:wrap;gap:8px}.need span{background:var(--plate);border-radius:9px;padding:4px 12px}.need .lack{color:#ff9b85}.eff{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;background:#22262f;border-radius:12px;padding:8px 14px}.eff dt{color:#b9c8d0}.goods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mbody .goods button{display:flex;flex-direction:column;align-items:center;padding:4px 3px;border:2px solid transparent;line-height:1.3}.goods b{font-size:12.5px;white-space:nowrap}.goods small{font-size:11px;color:#9fe0b4;white-space:nowrap}.goods em{font-style:normal;font-size:12.5px;color:#ffd98a}.goods button:disabled{opacity:.55}.mbody .goods .arm{border-color:#ffd34d;background:#7a3a12}
-.helps.many{display:grid;grid-template-columns:1fr 1fr}.helps.many button{padding:3px 9px}.qpick{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:2px 0}.qpick p{grid-column:1/3}.qpick button{padding:5px 10px;text-align:left}.qpick b,.qpick small{display:block;line-height:1.3}.qpick small{font-size:11px}
-#slots button{flex:1;position:relative;text-align:left;padding:4px 10px;border:2px solid transparent;background:var(--ink)}#slots b{display:block;font-size:14px;white-space:nowrap}#slots em{display:block;font-style:normal;font-size:11.5px;line-height:1.2;color:#ffd34d}#slots .dot{top:auto;bottom:9px}.slim #slots b{font-size:12.5px}.slim #slots em{font-size:10.5px}#slots small{font-size:11.5px;color:#b9c8d0;white-space:nowrap}
-#slots .sel,#plist .sel{border-color:var(--or);background:#4a3a2c}.dot{position:absolute;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:#6fd08c}
-#plist{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:start;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line) transparent}#plist .pc{position:relative;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid transparent;background:var(--ink)}#plist b{font-size:12.5px;line-height:1.2;white-space:nowrap}#plist small{font-size:11.5px;line-height:1.25;color:#9fe0b4}.grp{grid-column:1/3;font-size:12px;color:#ffd98a;margin-top:2px;white-space:nowrap}.grp.no{color:#a9b8c0;font-size:11px}.tag{position:absolute;top:4px;left:4px;font-size:10px;line-height:15px;padding:0 5px;border-radius:7px;text-decoration:none;background:#2f7fb8;color:#fff}.tag.new{background:#6fd08c;color:var(--ink)}.tag.key{left:auto;right:4px;background:#ffd34d;color:var(--ink)}
-#load{display:grid;grid-template-columns:auto 1fr auto;gap:2px 7px;align-items:center;font-size:12px;line-height:16px;white-space:nowrap}#load i,.stats i{display:block;height:6px;border-radius:3px;background:#0c0e12;overflow:hidden}#load i{grid-column:1/4}#load u,.stats u{display:block;height:100%;background:#7fb6d6}
-.set.top button{height:34px;padding:0 4px;font-size:12px}#screws{font-size:12.5px;color:#ffd98a;white-space:nowrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two:last-child{grid-template-columns:1fr 50px}#lock{height:46px}
-.stats{display:grid;grid-template-columns:auto minmax(20px,1fr) auto;gap:0 8px;align-items:center;margin:4px 0;font-size:12.5px;line-height:17.5px;white-space:nowrap}.stats span{color:#b9c8d0}.stats b{text-align:right}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}.mbody .grid button{display:flex;align-items:center;gap:3px;padding:3px 4px;text-align:left;border:2px solid transparent}.grid span{overflow:hidden}.grid small{letter-spacing:-.3px}.grid b,.grid small{display:block;line-height:1.3;white-space:nowrap}.grid b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}.grid small{font-size:11px;color:#b9c8d0}.grid [aria-pressed=true] small{color:var(--ink)}#pick-go{height:46px;background:#d8431f;color:#fff;font-size:15px;font-weight:900;flex:none}#pick-go:disabled{background:var(--plate);color:#93a5af}
-.tunes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mbody .tunes button{padding:7px 6px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2px solid transparent;line-height:1.3}.tunes b{font-size:14px}.tunes em{font-style:normal;font-size:12.5px;color:#ffd98a;white-space:nowrap}.tunes small{font-size:10.5px;color:#c4d2da;white-space:nowrap}.tunes button:disabled{opacity:.6}.mbody .tunes .arm{background:#7a3a12;border-color:#ffd34d}.pips{display:flex;gap:3px;height:7px;margin-top:2px}.pips i{width:7px;height:7px;border-radius:50%;background:#1a1d24}.pips .on{background:#ffd34d}
-.bk{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px}.bk b{width:104px;font-size:12px;white-space:nowrap}.bk span{padding:0 5px;border-radius:8px;background:#22262f;color:#71808a}.bk .got1{background:#2c7a55;color:#fff}.fresh{font-style:normal;color:#ffd34d;margin-left:8px;white-space:nowrap}
-.set{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.set>span{font-size:12px;width:100%}.set button{height:40px;padding:0 4px;white-space:nowrap}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}.set button{flex:1}
-#detail{background:var(--ink);border-radius:12px;padding:8px 12px;flex:1;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--line) transparent}#detail h3{font-size:17px;font-weight:900}.st{font-style:normal;letter-spacing:-.5px;color:#ffd34d}.totsu{color:#ffd34d;font-size:14px;font-weight:900;line-height:1.25}.sub{font-size:12px;color:#c4d2da}dl{display:grid;grid-template-columns:52px 1fr;gap:1px 8px;margin:6px 0!important;font-size:14px}dt{color:#b9c8d0}.up{color:#7fe39c}.down{color:#ff9b85}
-#stack,#equip,#pick{height:46px;font-size:15px;font-weight:900}#stack{background:var(--or);color:var(--ink)}#lock[aria-pressed=true]{background:#ffd34d!important}#equip{background:#2f7fb8}#stack:disabled,#equip:disabled,#tune:disabled{background:var(--plate);color:#93a5af}#pick{background:#ffd34d;color:var(--ink)}
-.slim #totown{width:48px;font-size:15px}.slim #garage{grid-template-columns:176px 112px minmax(0,1fr) 180px;gap:10px}.slim h1{font-size:21px}.slim #gcv{align-self:center}.slim #plist{gap:6px}.slim #plist .pc{height:84px}.slim .stats{font-size:11.5px;gap:0 6px}.slim .set.top{gap:4px}.slim #load{font-size:11px;column-gap:4px}.slim #screws{font-size:11.5px}.slim .set.top button{font-size:11px;padding:0 2px}.slim .set button{padding:0 2px}.slim .inf dl{font-size:12px;grid-template-columns:64px 1fr}.slim #stages{grid-template-columns:164px 1fr}.slim #stlist button{padding:2px 8px}.slim #stlist b{font-size:12.5px}.slim #stlist small{font-size:10.5px}.slim .card{padding:8px 12px;grid-template-columns:160px 1fr 96px;column-gap:6px}.slim .card>canvas{margin-left:-8px}.slim .card h3{font-size:15.5px;white-space:nowrap}.slim .card .sub{font-size:11.5px}.slim #plist b{font-size:12px}.slim #plist small{font-size:10.5px}.slim #slots button{padding:4px 7px}.slim #slots small{font-size:10.5px}.slim #detail{padding:8px 10px}.slim #detail .sub{font-size:11.5px}.slim #detail dl{font-size:13px;margin:3px 0!important}.slim #detail h3{font-size:15px}.slim #tune,.slim #stack,.slim #equip,.slim #pick{font-size:13.5px}.slim .set button{font-size:12px}
-#tune{height:46px;background:#2c7a55;color:#fff;font-size:15px;font-weight:900}#tune.can{box-shadow:inset 0 0 0 2px #9fe0b4}.hi{color:#ffd98a}
-#stage{padding:12px 16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#31434f 0 74%,#5b4433 74%)}#stage header{display:flex;align-items:center;gap:16px}#stage header p{margin-left:auto;font-size:12px;color:#c4d2da}#stage h2{font-size:22px;font-weight:900}#back{height:44px;padding:0 16px}
-#stages{flex:1;display:grid;grid-template-columns:212px 1fr;gap:12px;min-height:0}#stlist{display:flex;flex-direction:column;gap:6px}#stlist button{flex:1;position:relative;text-align:left;padding:2px 12px;background:var(--ink);border:2px solid transparent;line-height:1.3}#stlist b{display:block;font-size:14.5px;white-space:nowrap}#stlist small{font-size:11.5px;color:#b9c8d0}#stlist .sel{border-color:var(--or);background:#4a3a2c}#stlist .lock{opacity:.6}#again,#hard,#tower{height:44px;padding:0 14px;white-space:nowrap}#hard{margin-left:auto;background:#2c7a55;min-width:86px}#hard[aria-pressed=true]{background:#8d3aa0!important;color:#fff}#tower{background:#ffd34d;color:var(--ink)}.slim #stage header{gap:8px}.slim #stage h2{font-size:18px}.slim #stage header button{padding:0 10px;font-size:12.5px}.card.hard{box-shadow:inset 0 0 0 2px #8d3aa0}.mv{color:#e6b3ff}
-#plist .pc.kai b{white-space:pre;text-align:center;font-size:12px;line-height:1.15}#plist .pc.kai{box-shadow:inset 0 0 0 2px #b98a22}.tag.kaitag{top:auto;bottom:3px;left:3px;background:#ffd34d;color:var(--ink)}.got.kai>canvas{box-shadow:0 0 0 3px #ffd34d}.bk .got2{background:#b98a22;color:#fff}
-.rest{display:grid;grid-template-columns:230px 1fr;gap:18px;text-align:left}.tbars{display:grid;grid-template-columns:auto 1fr 38px;gap:3px 8px;align-items:center;font-size:12.5px;margin-bottom:6px}.tbars i{height:8px;border-radius:4px;background:#0c0e12;overflow:hidden}.tbars u{display:block;height:100%}.tbars span{text-align:right}.helps{display:flex;flex-direction:column;gap:7px;justify-content:center}.helps button{min-height:46px;padding:3px 14px;text-align:left}.helps b,.helps small{display:block;line-height:1.35}.helps b{color:#ffd98a;font-size:14.5px}.go2{height:46px;background:#d8431f;color:#fff;font-size:16px;font-weight:900;flex:none}#tower-go:disabled{background:var(--plate);color:#a9b8c0}#resbox:has(.rest){padding:12px 24px}#resbox:has(.rest) h2{margin-bottom:6px;font-size:22px}#resbox:has(.rest) .btns{margin-top:8px}#resbox .tgot{margin-top:6px;display:flex;justify-content:center}.tgot div{display:flex;flex-direction:column;align-items:center;background:var(--plate);border-radius:10px;padding:6px 2px;width:124px}#quit.danger{background:#8f2f1c}
-.card{background:var(--ink);border-radius:16px;padding:8px 16px 10px;display:grid;grid-template-columns:170px 1fr 116px;grid-template-rows:1fr auto auto;gap:2px 12px;align-items:center}.card h3{font-size:19px;font-weight:900}.card dl{grid-template-columns:70px 1fr;font-size:13.5px;white-space:nowrap}.card .cnt,.card .btns{grid-column:1/4}.card .btns{margin-top:2px;justify-content:stretch}.card .btns button{flex:1;padding:0 8px;height:48px}
-.own{display:grid;grid-template-columns:1fr 1fr;gap:4px}.own div{background:var(--plate);border-radius:9px;display:grid;justify-items:center;padding:2px 0}.own small{font-size:10.5px;line-height:1.2;color:#9fe0b4}.own .no canvas{filter:brightness(0) opacity(.5)}.own .no small{color:#a9b8c0}
-#setfx{min-height:50px;font-size:11.5px;line-height:1.35;text-align:center;margin:auto 0}#setfx b,#setfx span,#setfx small{display:block;white-space:nowrap}#setfx b{color:#ffd34d;font-size:12.5px}#setfx small{color:#c4d2da;font-size:11px}
-#ending{background:#141a44}#ecv{position:absolute;inset:0}#endback{position:absolute;right:14px;bottom:12px;height:44px;padding:0 18px;background:rgba(26,29,36,.85)}#endstat{position:absolute;left:14px;bottom:16px;font-size:13.5px;color:#fff;background:rgba(26,29,36,.85);border-radius:10px;padding:7px 14px}
-.news{color:#ffd34d;font-size:15px;margin-top:4px!important}
-#cv{position:absolute;inset:0}#mine{position:absolute;left:12px;top:10px;width:190px;background:rgba(26,29,36,.8);border-radius:12px;padding:6px 10px}.hp{display:grid;grid-template-columns:60px 1fr 28px;gap:6px;align-items:center;font-size:11.5px;line-height:16px}.hp i,.tg i{display:block;height:7px;border-radius:4px;background:#0c0e12;overflow:hidden}.hp u,.tg u{display:block;height:100%;background:#ff7a45}.hp span{text-align:right}.hp b{white-space:nowrap}
-#top{position:absolute;right:10px;top:8px;display:flex;gap:6px}#top button{height:40px;min-width:46px;padding:0 9px;background:rgba(26,29,36,.86);font-size:12.5px}
-#wave,#land{position:absolute;left:12px;top:110px;font-size:12.5px;background:rgba(26,29,36,.8);border-radius:8px;padding:2px 10px}
-#land{top:136px}
-.tg{position:absolute;width:114px;height:40px;background:rgba(26,29,36,.86);border:2px solid transparent;padding:2px 8px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center}.tg b{font-size:12px;white-space:nowrap}.tg small{font-size:10.5px;color:#ffd98a}.tg i{grid-column:1/3}.tg.sel{border-color:#fff3b0;background:#5a3d1e}.tg.dead{opacity:.6}.tg.dead small{color:#9fe0b4}
-.hot{position:absolute;width:48px;height:48px;background:none;border-radius:50%}
-#stop{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none}#stop span{background:#ffd34d;color:var(--ink);font-size:14px;font-weight:900;border-radius:20px;padding:4px 18px}
-.act{position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);border:3px solid rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35);line-height:1.25;color:#fff;white-space:nowrap}.act b{font-size:14.5px;font-weight:900}.act span{font-size:11px;line-height:1.22}.act span:empty{display:none}.act.head b,.act.body b,.act.armL b{font-size:13px}.cap{position:absolute;right:10px;top:142px;width:114px;height:40px;display:grid;place-items:center;font-size:11.5px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}
-.armR{--c:#c2411f}.armL{--c:#a8590c}.head{--c:#6a4fa3}.body{--c:#2c7a55}.guard{--c:#2a6c9e}.act:disabled{background:rgba(38,47,54,.78);color:#a9b8c0;border-color:rgba(255,255,255,.28);box-shadow:none}.act.body:disabled{background:conic-gradient(#2c7a55 var(--sp),rgba(38,47,54,.78) 0)}.act.full:not(:disabled){outline:3px solid #ffd34d}
-#result{display:grid;place-items:center;background:linear-gradient(#31434f 0 74%,#5b4433 74%)}#resbox{width:min(720px,94%);background:var(--ink);border-radius:18px;padding:18px 26px;text-align:center}#resbox h2{font-size:26px;font-weight:900;color:#ffd34d;margin-bottom:8px}.got{display:flex;gap:26px;align-items:center;justify-content:center;text-align:left;margin:8px 0 14px;font-size:15px}.got>canvas{background:var(--plate);border-radius:16px;flex:none}.big{font-size:18px;font-weight:900}
-.btns{display:flex;gap:12px;justify-content:center;margin-top:14px}.btns button{height:50px;padding:0 30px;font-size:17px;font-weight:900}.btns .main{background:#d8431f;color:#fff}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.picks button{padding:8px 2px;display:flex;flex-direction:column;align-items:center;background:var(--plate)}.picks b{font-size:12.5px}.picks small{font-size:11.5px;color:#9fe0b4}
-#guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background:#fff3d6;color:var(--ink);border:3px solid var(--or);border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35)}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=garage]{left:250px;right:240px;bottom:64px}.slim #guide[data-at=garage]{left:190px;right:196px}
-.hl{animation:hl 1s infinite;position:relative;z-index:5}.act.hl,.tg.hl{position:absolute}@keyframes hl{0%,100%{outline:4px solid #ffd34d;outline-offset:1px}50%{outline:4px solid #fff;outline-offset:6px}}
-#modal{position:absolute;inset:0;z-index:7;background:rgba(10,12,16,.72);display:flex;align-items:center;justify-content:center}#mbox{width:min(640px,94%);max-height:366px;background:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 20px;display:flex;flex-direction:column;gap:8px}#mbox h2{font-size:20px;font-weight:900;color:#ffd34d}.mbody{min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:4px;font-size:13.5px;line-height:1.55;scrollbar-width:thin}.mbody h3{font-size:15px;color:#ffc774;margin-top:4px}.mbody button,.close{min-height:44px;padding:4px 16px;font-size:14px;flex:none}.close{background:#2f7fb8}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.danger{background:#8f2f1c!important}.msg{color:#ffd98a;min-height:21px}.mbody textarea{width:100%;font:16px/1.3 monospace;border-radius:10px;border:2px solid var(--line);background:#0f1116;color:var(--cream);padding:6px 10px;resize:none;flex:none;user-select:text;-webkit-user-select:text}.mbody table{border-collapse:collapse;width:100%;text-align:center}.mbody td,.mbody th{border:1px solid var(--line);padding:4px}
-#turn{position:fixed;inset:0;z-index:9;background:var(--or);color:var(--ink);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px;font-size:16px}#turn h2{font-size:30px;font-weight:900;line-height:1.25}#turn i{width:120px;height:64px;border:7px solid var(--ink);border-radius:14px;background:var(--cream)}#turn button{background:var(--ink);color:var(--cream);height:54px;padding:0 26px;font-size:16px}
+#game{position:absolute;left:50%;top:50%;width:844px;height:390px;overflow:hidden;border-radius:6px;background:#213240}
+.scr{position:absolute;inset:0}button{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--plate);cursor:pointer;padding:0}button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{margin:0}canvas{display:block}
+/* 共通の部品。赤＝進む、黄＝選択中とお知らせ、青＝決定 */
+.hangar{background:linear-gradient(transparent 296px,var(--ink) 296px 300px,#3b3029 300px),repeating-linear-gradient(#263846 0 22px,#213240 22px 24px)}.wall{background:repeating-linear-gradient(#263846 0 22px,#213240 22px 24px)}
+.beam{position:absolute;top:0;height:320px;background:linear-gradient(rgba(255,226,150,.34),rgba(255,226,150,.04));clip-path:polygon(36% 0,64% 0,100% 100%,0 100%)}.stand{position:absolute;border-radius:50%;background:#57473a;border:3px dashed #c99a3c}
+.back{width:46px;height:44px;flex:none;font-size:0;display:flex;align-items:center;justify-content:center}.back::before{content:'';width:12px;height:12px;border:solid var(--cream);border-width:0 0 4px 4px;border-radius:2px;transform:translateX(3px) rotate(45deg)}
+.bar{position:absolute;left:12px;right:12px;top:8px;height:46px;display:flex;align-items:center;gap:12px}.bar h2{font-size:20px;font-weight:900;white-space:nowrap}
+.nj{color:var(--or);font-size:15px;font-weight:900;white-space:nowrap}.main,.go2{background:var(--red)!important;color:#fff;box-shadow:0 4px 0 #8d260d;font-weight:900}
+.go2.alt{background:var(--plate)!important;box-shadow:none}.main:disabled,.go2:disabled{background:var(--plate)!important;color:#a9b8c0;box-shadow:none}.dot{position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--or)}
+.st{font-style:normal;letter-spacing:-.5px;color:var(--or)}.up{color:var(--good)!important}.down{color:var(--bad)!important}.sub{font-size:12px;color:var(--dim)}.hi{color:#ffd98a}.feat{color:var(--good)}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}
+.xp{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:8px;align-items:center;font-size:13px}.xp i,.lv i,#load i{height:9px;border-radius:5px;background:var(--deep);overflow:hidden}.xp u,.lv u,#load u{display:block;height:100%;background:#6fd08c}
+/* ホーム */
+#hbay{position:absolute;left:0;top:0;bottom:0;right:436px}#hbay .beam{left:8%;right:8%}#hbay .stand{left:13%;right:13%;top:318px;height:44px}#hcv{position:absolute;left:0;top:0}
+#hinfo{position:absolute;left:16px;top:12px}h1{font-size:24px;font-weight:900;line-height:1.4;margin-top:-5px;white-space:nowrap}.lv{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;white-space:nowrap}.lv i{width:86px;height:8px}#hlv{margin-top:1px}
+#hright{position:absolute;right:16px;top:12px;display:flex;align-items:center;gap:12px}#cfg{height:44px;padding:0 16px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}#cfg::before{content:'';width:16px;height:14px;background:linear-gradient(var(--cream) 0 3px,transparent 3px 5.5px,var(--cream) 5.5px 8.5px,transparent 8.5px 11px,var(--cream) 11px)}
+#goal{position:absolute;right:16px;top:68px;width:416px;height:176px;border-radius:16px;overflow:hidden;background:var(--ink)}#goal canvas{position:absolute;top:0}#gport{right:0}#goal .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,30,.92) 38%,rgba(15,23,30,0) 78%)}
+#gtext{position:absolute;left:16px;top:13px;width:250px;line-height:1.35}#gtext b{display:block;font-size:22px;font-weight:900;line-height:1.25;white-space:nowrap}#gtext span{color:var(--or)}#go{position:absolute;left:16px;bottom:16px;width:224px;height:60px;border-radius:14px;font-size:26px}
+#hnav{position:absolute;right:16px;top:256px;width:416px;height:118px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#hnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 9px;border-radius:14px;line-height:1.35}#hnav b{font-size:15px;font-weight:900}#hnav small{font-size:12px;color:var(--dim);white-space:nowrap}#hnav .new small{color:var(--or)}#hnav button:disabled{background:#26343e;color:#9fb0ba}#hnav button:disabled canvas{filter:grayscale(1) brightness(.6)}#hnav button:disabled small{color:#9fb0ba}#hnav svg{margin-bottom:4px}
+.slim #hbay{right:394px}.slim #goal,.slim #hnav{width:374px}.slim #hnav{gap:8px}.slim h1{font-size:21px}.slim #go{width:200px}.slim #hnav small{font-size:11px}
+/* ガレージ */
+#garage{display:grid;grid-template-columns:330px minmax(0,1fr) 204px;gap:12px;padding:10px 12px}#garage>div{position:relative;min-height:0;display:flex;flex-direction:column}
+#bay .beam{left:12px;right:18px;top:-10px;height:300px}#bay .stand{left:34px;right:34px;top:244px;height:36px}#gcv{position:absolute;left:0;top:-10px}#gback{position:absolute;left:0;top:0}#gback.trip{width:auto;padding:0 14px;font-size:15px;font-weight:900;background:var(--red);display:block}#gback.trip::before{display:none}
+#bay h2{position:absolute;left:56px;top:8px;font-size:20px;font-weight:900;pointer-events:none}#bay .trip~h2{display:none}#bay .nj{position:absolute;right:0;top:11px}#rl{position:absolute;left:0;top:54px}#rl,#setfx{padding:3px 10px;border-radius:10px;background:rgba(15,23,30,.72);font-size:12px}#rl i{width:40px}
+#setfx{position:absolute;left:0;top:84px;max-width:128px;line-height:1.4}#setfx b{display:block;color:var(--or)}#setfx span,#setfx small{display:block;font-size:11px}#setfx small{color:var(--dim)}
+#slots{position:absolute;left:0;right:0;top:268px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#slots button{position:relative;height:76px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1px 0 3px}#slots .dot{top:20px}#slots b{font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap}#slots em{font-style:normal;font-size:10px;line-height:1.2;white-space:nowrap}
+#slots .sel,#plist .sel{border-color:var(--or);background:var(--sel)}#load{position:absolute;left:0;right:0;top:349px;height:20px;display:flex;align-items:center;gap:9px;white-space:nowrap}#load i{flex:1}
+.set.top{display:flex;align-items:center;gap:6px;height:38px;margin-bottom:8px;flex:none}.set.top h2{font-size:16px;font-weight:900;white-space:nowrap;flex:1}.set.top h2 small{font-size:12px;color:var(--dim)}.set.top button{height:38px;padding:0 10px;font-size:13px;border-radius:10px;white-space:nowrap}#pick{height:44px;flex:none;margin-bottom:7px;background:var(--or);color:var(--ink);font-size:15px;font-weight:900}
+#plist{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;align-content:start;overflow:hidden auto;touch-action:pan-y;scrollbar-width:none}#plist::-webkit-scrollbar{display:none}
+.pc{position:relative;height:104px;border:3px solid transparent!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px}.pc.sel{border-color:var(--or)!important}.pc b{font-size:13px;font-weight:900;line-height:1.25;white-space:nowrap}.pc small{font-size:11px;line-height:1.3;white-space:nowrap}.pc small .st{font-size:10px}.pc.kai{box-shadow:inset 0 0 0 1px #b98a22}.pc.kai b{white-space:pre;text-align:center;font-size:12px;line-height:1.1}
+.tag{position:absolute;left:-1px;top:-1px;padding:0 6px;border-radius:9px 0 8px 0;font-size:11px;line-height:17px;text-decoration:none;background:var(--blue);color:#fff}.tag.new{background:var(--or);color:var(--ink)}.tag.key{left:auto;right:-1px;border-radius:0 9px 0 8px;background:#8d9aa3;color:var(--ink)}.tag.kaitag{left:auto;right:-1px;top:auto;bottom:42px;border-radius:8px 0 0 8px;background:var(--or);color:var(--ink)}
+.grp{grid-column:1/-1;font-size:11.5px;height:18px;line-height:18px;color:#a9b8c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side{border-radius:16px;background:var(--ink);padding:10px 12px 12px;gap:8px}#detail{flex:1;min-height:0;overflow:hidden auto;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column;gap:5px}#detail::-webkit-scrollbar{display:none}#detail>*{flex:none}#detail h3{font-size:16.5px;font-weight:900;line-height:1.25;padding-right:50px;min-height:22px}.totsu{font-size:12px;padding-right:46px;line-height:1.4}.totsu .st{font-size:14px;margin-right:5px}
+#lock{position:absolute;right:10px;top:10px;width:44px;height:44px;font-size:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;border-top:2px dashed var(--line);border-bottom:2px dashed var(--line);padding:6px 0;white-space:nowrap}.stats div{display:flex;align-items:baseline;justify-content:space-between;gap:4px}.stats .wide{grid-column:1/3}.stats span{font-size:12px;color:var(--dim)}.stats b{font-size:14.5px;font-weight:900}.stats b i{font-style:normal;font-size:10px;margin-left:1px}
+#equip{height:52px;flex:none;background:var(--blue);color:#fff;font-size:18px;font-weight:900}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}.two button{height:46px;font-size:14px;font-weight:900;white-space:nowrap}#tune.can,#stack.can{box-shadow:inset 0 0 0 2px var(--or)}#equip:disabled,.two button:disabled{background:#26343e;color:#9fb0ba}
+.slim #garage{grid-template-columns:282px minmax(0,1fr) 184px;gap:10px;padding:10px}.slim #slots{gap:4px}.slim #slots b{font-size:9.5px;letter-spacing:-.3px}.slim #setfx{max-width:112px}.slim #side{padding:10px}.slim .stats{gap:3px 9px}.slim .stats b{font-size:13px}.slim .stats span{font-size:11px}.slim #bay .stand{left:20px;right:20px}.slim .set.top{gap:4px}.slim .set.top h2{font-size:14px}.slim .set.top h2 small{font-size:11px}.slim .set.top button{padding:0 7px;font-size:12px}.slim .two button{font-size:13px}.slim #detail h3{font-size:15px}
+/* ステージを選ぶ */
+#chaps{display:flex;gap:6px}#chaps button{position:relative;height:44px;padding:0 13px;font-size:14px;font-weight:900;white-space:nowrap}#chaps .sel{background:var(--or);color:var(--ink)}#again,#hard{height:44px;padding:0 14px;font-size:14px;font-weight:900;white-space:nowrap}#again{margin-left:auto}#hard[aria-pressed=true]{background:#8d3aa0!important;color:#fff}.bar>#hard:first-of-type{margin-left:auto}
+.slim #stage .bar{gap:7px}.slim #chaps button{padding:0 9px;font-size:13px}.slim #again,.slim #hard{padding:0 9px;font-size:12.5px}.slim #stage .bar h2{font-size:17px}
+#stlist{position:absolute;left:12px;right:12px;top:62px;height:76px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#stlist button{position:relative;overflow:hidden;background:var(--deep);border:3px solid transparent;text-align:left}#stlist canvas{position:absolute;inset:0;opacity:.85}#stlist .sel{border-color:var(--or)}#stlist .lock canvas{opacity:.22}#stlist b{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 3px;background:linear-gradient(rgba(15,23,30,0),rgba(15,23,30,.95) 45%);font-size:13px;font-weight:900;line-height:1.25;white-space:nowrap}#stlist small{position:absolute;right:3px;top:3px;padding:0 7px;border-radius:9px;font-size:11px;line-height:18px;background:var(--ink)}#stlist .got small{background:#1f7a4d;color:#fff}#stlist .owe small{background:var(--or);color:var(--ink)}.slim #stlist{gap:6px}.slim #stlist b{font-size:11px;padding:12px 4px 3px;letter-spacing:-.3px}.slim #stlist small{font-size:10.5px;padding:0 5px}
+#card{position:absolute;left:12px;right:12px;top:146px;height:234px;border-radius:16px;overflow:hidden;background:var(--ink)}#card>canvas{position:absolute;left:0;top:0}#card .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,30,0) 18%,rgba(15,23,30,.94) 34%)}#card.hard{box-shadow:inset 0 0 0 3px #a04bb5}
+#card .inf{position:absolute;left:32%;top:12px;width:32%;display:flex;flex-direction:column;gap:5px}#card h3{font-size:21px;font-weight:900;line-height:1.2;white-space:nowrap}#card dl{display:grid;gap:4px}#card dl div{display:flex;justify-content:space-between;gap:8px;padding:2px 10px;border-radius:8px;background:rgba(48,68,79,.85);white-space:nowrap}#card dt{color:var(--dim)}#card dd{font-weight:900}#card .mv{color:#ffb38a;line-height:1.35}
+#card .rt{position:absolute;right:14px;top:12px;bottom:14px;width:268px;display:flex;flex-direction:column;gap:7px}.own{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.own div{text-align:center;font-size:11px;line-height:1.35;color:var(--good);white-space:nowrap}.own canvas{margin:0 auto}.own span{display:block;padding:4px 0;border-radius:10px;background:var(--plate)}.own .no canvas{filter:brightness(0) opacity(.55)}.own .no{color:var(--dim)}
+#card .btns{margin:auto 0 0;display:grid;grid-template-columns:1.7fr 1fr;gap:9px}#card .btns button{height:54px;padding:0 4px;font-size:14px;font-weight:900;white-space:nowrap}#card .btns .main{font-size:22px}#card .btns:has(:only-child){grid-template-columns:1fr}#card .btns.trip .main{font-size:16px}#card .btns.three{gap:8px}#card .btns.duo{grid-template-columns:1fr;gap:8px}#card .btns.duo button{height:42px}#card .btns.duo .main{height:48px;font-size:18px}#card .btns.three .main{grid-column:1/3;height:42px}#card .btns.three button{height:38px}#card .btns.three{grid-template-columns:1fr 1fr}
+.slim #card .inf{left:29%;width:32%}.slim #card .rt{width:244px;right:10px}.slim #card dl div{padding:2px 7px}.slim #card dl{font-size:12px}.slim #card h3{font-size:18px}.slim #card .sub{font-size:11px}
+/* 結果・道のり・塔 */
+#result{display:grid;place-items:center;background:#1d2b36 center/cover}#resbox{width:min(740px,95%);background:rgba(22,33,43,.93);border-radius:18px;padding:12px 24px;text-align:center}#resbox h2{font-size:24px;font-weight:900;color:var(--or);margin-bottom:6px}.big{font-size:18px;font-weight:900}.news{color:var(--or);font-size:14.5px}#resbox .xp{margin:4px 0}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:12px}.btns button{height:50px;padding:0 24px;font-size:16px;font-weight:900;white-space:nowrap}
+#resbox.win{width:100%;height:100%;border-radius:0;background:none;padding:14px 24px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:36px;align-items:center;text-align:left}.prize{position:relative;text-align:center}.prize::before{content:'';position:absolute;left:50%;top:-10px;width:300px;height:300px;margin-left:-150px;background:radial-gradient(circle,rgba(255,207,74,.5),transparent 68%)}.prize>*{position:relative}.prize>p:first-child{font-size:22px;font-weight:900;color:var(--or)}.prize canvas{margin:8px auto 10px;border:4px dashed var(--or);border-radius:26px;background:#22313d}.prize.kai canvas{border-style:solid;box-shadow:0 0 0 4px #8d3aa0}#resbox .prize h2{color:var(--cream);margin:0;line-height:1.2}.fresh{font-style:normal;color:var(--or);margin-left:6px;white-space:nowrap}
+.gain{display:flex;flex-direction:column;gap:8px}.gain h3{font-size:18px;font-weight:900}.gain .xp,.gain .row{padding:7px 14px;border-radius:10px;background:rgba(48,68,79,.9);margin:0!important;font-size:14px}.gain .row{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.gain .row span{color:var(--dim)}.gain .pair{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}.gain .news{padding:7px 14px;border-radius:10px;background:#1f5a3f;color:#fff;font-weight:900;line-height:1.35}.gain .btns{justify-content:stretch;margin-top:8px}.gain .btns button{flex:1;height:54px;padding:0 6px;font-size:15px}.gain .btns .main{flex:1.5;font-size:17px}.slim #resbox.win{gap:20px;padding:12px 14px;grid-template-columns:minmax(0,250px) minmax(0,1fr)}.slim .gain .btns button{font-size:13.5px}.slim .gain .btns .main{font-size:15px}.slim .gain .row,.slim .gain .xp{padding:6px 10px;font-size:13px}
+.tmap{display:flex;align-items:center;justify-content:center;margin:2px 0 10px}.tmap div{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--plate);color:var(--dim)}.tmap div:last-child{width:48px;border-radius:16px}.tmap i{width:44px;height:5px;background:var(--plate)}.tmap .done{background:#1f7a4d;color:#fff}.tmap .now{background:var(--or);color:var(--ink)}.way.near b{color:var(--good)}.way.nest b,.way.boss b{color:var(--bad)}.way.vault b{color:var(--or)}.way.duel b{color:#ffb347}.way.mist b{color:#b9c8f0}.way.storm b{color:#8fe0ee}
+.chest{display:flex;gap:10px;align-items:center;background:var(--sel);border-radius:12px;padding:3px 12px;border:2px solid var(--or)}.chest b{color:var(--or)}.chest small{display:block;line-height:1.3}
+.rest{display:grid;grid-template-columns:230px 1fr;gap:20px;text-align:left}.tbars{display:grid;grid-template-columns:auto 1fr 38px;gap:3px 8px;align-items:center;font-size:12.5px;margin-bottom:6px}.tbars i{height:8px;border-radius:4px;background:var(--deep);overflow:hidden}.tbars u{display:block;height:100%}.tbars span{text-align:right}.helps{display:flex;flex-direction:column;gap:8px;justify-content:center}.helps button{min-height:52px;padding:4px 16px;text-align:left}.helps b,.helps small{display:block;line-height:1.35}.helps b{color:#ffd98a;font-size:15.5px;font-weight:900}.helps.many{display:grid;grid-template-columns:1fr 1fr}.helps.many button{padding:3px 9px;min-height:46px}.helps.many b{font-size:14px}#resbox:has(.rest) .btns{margin-top:8px}
+.tgot{margin-top:8px;display:flex;justify-content:center;gap:8px}.tgot div{display:flex;flex-direction:column;align-items:center;background:var(--plate);border-radius:12px;padding:6px 2px;width:124px}.tgot small{color:var(--good)}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.tgot.picks{display:flex}.picks button{padding:10px 2px;display:flex;flex-direction:column;align-items:center}.picks b{font-size:12.5px}.picks small{font-size:11.5px;color:var(--good)}
+.qpick{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.qpick p{grid-column:1/3}.qpick button{padding:5px 10px;text-align:left}.qpick b,.qpick small{display:block;line-height:1.3}.qpick small{font-size:11px}
+/* 街 */
+#tname{font-size:18px!important;color:#fff;background:rgba(22,33,43,.88);border-radius:12px;padding:3px 14px;line-height:1.25}#tname small{display:block;font-size:12px;color:var(--dim);font-weight:700}#fromtown{background:rgba(22,33,43,.9)}#town .bar>*{flex:none}#tmats{margin-left:auto;font-size:12.5px;line-height:1.35;background:rgba(22,33,43,.88);border-radius:12px;padding:5px 12px;text-align:right;white-space:nowrap}#tmats b{color:var(--or)}#tmats span{margin-left:10px}
+.lot{position:absolute;top:120px;bottom:6px;background:none;display:flex;align-items:flex-end;justify-content:center}.lot div{width:94%;background:rgba(22,33,43,.92);border-radius:12px;padding:5px 2px 6px;line-height:1.3;border:3px solid transparent}.lot b{display:block;font-size:13.5px;font-weight:900;white-space:nowrap}.lot small{font-size:11.5px;color:var(--good);white-space:nowrap}.lot.none small{color:var(--dim)}.lot.new div{border-color:var(--or)}.slim .lot b{font-size:12px}.slim .lot small{font-size:10.5px}.slim #tname{font-size:15px!important;padding:3px 10px}.slim #tname small{font-size:11px}.slim #tmats{font-size:11.5px}.slim #tmats span{margin-left:7px}
+.need{display:flex;flex-wrap:wrap;gap:8px}.need span{background:var(--plate);border-radius:9px;padding:4px 12px}.need .lack{color:var(--bad)}.eff{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;background:var(--deep);border-radius:12px;padding:8px 14px}.eff dt{color:var(--dim)}.goods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mbody .goods button{display:flex;flex-direction:column;align-items:center;padding:4px 3px;border:3px solid transparent;line-height:1.3}.goods b{font-size:12.5px;white-space:nowrap}.goods small{font-size:11px;color:var(--good);white-space:nowrap}.goods em{font-style:normal;font-size:12.5px;color:#ffd98a}.goods button:disabled{opacity:.55}.mbody .goods .arm,.mbody .tunes .arm{border-color:var(--or);background:var(--sel)}
+/* 工房の窓 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}.mbody .grid button{display:flex;align-items:center;gap:3px;padding:3px 4px;text-align:left}.grid span{overflow:hidden}.grid small{letter-spacing:-.3px;font-size:11px;color:var(--dim)}.grid b,.grid small{display:block;line-height:1.3;white-space:nowrap}.grid b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}.grid [aria-pressed=true] small{color:var(--ink)}#pick-go{height:48px;font-size:16px;flex:none}
+.tunes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mbody .tunes button{padding:7px 4px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:3px solid transparent;line-height:1.3}.tunes b{font-size:15px;font-weight:900}.tunes em{font-style:normal;color:#ffd98a;white-space:nowrap}.tunes small{font-size:10.5px;color:var(--dim);white-space:nowrap}.tunes button:disabled{opacity:.6}.pips{display:flex;gap:3px;height:7px;margin-top:3px}.pips i{width:7px;height:7px;border-radius:50%;background:var(--deep)}.pips .on{background:var(--or)}
+/* メニュー */
+#mtabs{position:absolute;left:12px;top:64px;width:148px;display:flex;flex-direction:column;gap:10px}#mtabs button{height:54px;padding:0 16px;text-align:left;font-size:16px;font-weight:900}#mtabs .sel{background:var(--or);color:var(--ink)}#mpane{position:absolute;left:172px;right:12px;top:62px;bottom:10px;border-radius:16px;background:var(--ink);padding:10px 14px}#mpane .mbody{height:100%}.slim #mtabs{width:118px}.slim #mtabs button{padding:0 12px;font-size:15px}.slim #mpane{left:140px}
+.chips{display:flex;gap:7px;align-items:center}.mbody .chips button{min-height:38px;padding:0 13px;font-size:13px;font-weight:900;border-radius:10px;white-space:nowrap}.mbody .chips .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--or)}.chips button:last-child{margin-left:auto}.slim .chips{gap:5px}.slim .mbody .chips button{padding:0 8px;font-size:12px}.cnts{display:flex;gap:20px;font-size:13px}.cnts b{color:var(--or);font-size:15px}
+.zk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mbody .zk button{position:relative;height:100px;min-height:0;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.35}.zk b{font-size:12px;font-weight:900;white-space:nowrap}.zk small{font-size:11px;color:var(--or)}.mbody .zk .no{background:#1f2d37}.zk .no canvas{filter:brightness(0) opacity(.5)}.zk .no small{color:var(--dim)}.slim .zk{gap:6px}.slim .zk b{font-size:10.5px;letter-spacing:-.4px}.zk .kaitag{bottom:auto;top:5px}
+.bk{display:flex;flex-wrap:wrap;gap:6px}.bk span{padding:4px 11px;border-radius:9px;background:var(--deep);color:#8fa0aa}.bk .got1{background:#1f7a4d;color:#fff}.bk .got2{background:#b98a22;color:#fff}
+/* 戦闘 */
+#cv{position:absolute;inset:0}#mine{position:absolute;left:12px;top:10px;width:186px;background:rgba(15,23,30,.84);border-radius:12px;padding:6px 10px}.hp{display:grid;grid-template-columns:60px 1fr 28px;gap:6px;align-items:center;font-size:11.5px;line-height:16px}.hp i,.tg i{display:block;height:7px;border-radius:4px;background:#0a1016;overflow:hidden}.hp u,.tg u{display:block;height:100%;background:#ff7a4a}.hp span{text-align:right}.hp b{white-space:nowrap}
+#top{position:absolute;right:10px;top:8px;display:flex;gap:7px}#top button{height:42px;min-width:46px;padding:0 9px;background:rgba(15,23,30,.86);font-size:13px;font-weight:900}#quit{font-size:0!important;display:flex;align-items:center;justify-content:center}#quit::before{content:'';width:14px;height:16px;border:solid var(--cream);border-width:0 4.5px}
+#wave,#land{position:absolute;left:12px;top:110px;font-size:12.5px;background:rgba(15,23,30,.84);border-radius:9px;padding:2px 10px}#land{top:136px}
+.tg{position:absolute;width:114px;height:42px;background:rgba(15,23,30,.86);border:3px solid transparent;padding:1px 7px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center}.tg b{font-size:12.5px;font-weight:900;white-space:nowrap}.tg small{font-size:11px;color:var(--or)}.tg i{grid-column:1/3}.tg.sel{border-color:var(--or);background:var(--sel)}.tg.dead{opacity:.6}.tg.dead b{font-size:11.5px;letter-spacing:-.5px}.tg.dead small{color:var(--good)}
+.hot{position:absolute;width:48px;height:48px;background:none;border-radius:50%}#stop{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none}#stop span{background:var(--or);color:var(--ink);font-size:14px;font-weight:900;border-radius:20px;padding:4px 18px}
+.act{padding:0;overflow:hidden;position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(22,33,43,.93);border:4px solid var(--or);line-height:1.2;white-space:nowrap}.act canvas{margin:-6px 0 -5px}.act b{font-size:14px;font-weight:900}.act b.long{font-size:11px;letter-spacing:-.4px}.act span{font-size:11px;line-height:1.2;color:var(--good)}.act span:empty{display:none}.act span+span{color:var(--dim)}.act.guard{border-color:#8fd0ee}
+.act:disabled{background:rgba(22,33,43,.8);color:#a9b8c0;border-color:#4a606c}.act:disabled canvas,.act:disabled svg{opacity:.45}.act:disabled span{color:var(--dim)}.act.body:disabled{background:conic-gradient(rgba(31,122,77,.95) var(--sp),rgba(22,33,43,.8) 0)}.act.full:not(:disabled){background:#7a3a12;box-shadow:0 0 0 4px rgba(255,207,74,.45)}
+.cap{position:absolute;right:10px;top:142px;width:114px;height:40px;display:grid;place-items:center;font-size:11.5px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}
+/* エンディング・案内・窓 */
+#ending{background:#141a44}#ecv{position:absolute;inset:0}#endback{position:absolute;right:14px;bottom:12px;height:44px;padding:0 18px;background:rgba(22,33,43,.88);font-weight:900}#endstat{position:absolute;left:14px;bottom:16px;font-size:13.5px;color:#fff;background:rgba(22,33,43,.88);border-radius:10px;padding:7px 14px}
+#guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background:#fff3d6;color:var(--ink);border:3px solid #f28c28;border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35)}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=home]{left:20px;width:360px;bottom:14px}#guide[data-at=garage]{left:12px;width:330px;top:190px;font-size:13px}.slim #guide[data-at=home],.slim #guide[data-at=garage]{left:10px;width:290px;font-size:12.5px;padding:7px 8px}
+.hl{animation:hl 1s infinite}@keyframes hl{0%,100%{outline:4px solid #ffcf4a;outline-offset:1px}50%{outline:4px solid #fff;outline-offset:5px}}
+#modal{position:absolute;inset:0;z-index:7;background:rgba(8,12,16,.76);display:flex;align-items:center;justify-content:center}#mbox{position:relative;width:min(680px,95%);max-height:372px;background:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;display:flex;flex-direction:column;gap:8px}#mbox h2{font-size:19px;font-weight:900;color:var(--or);padding-right:50px;min-height:34px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.close{position:absolute;right:10px;top:8px;width:46px;height:42px;font-size:0}.close::before,.close::after{content:'';position:absolute;left:13px;top:19px;width:20px;height:4px;border-radius:2px;background:var(--cream);transform:rotate(45deg)}.close::after{transform:rotate(-45deg)}
+.mbody{min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:3px;font-size:13.5px;line-height:1.55;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mbody>*{flex:none}.mbody h3{font-size:15px;color:#ffc774;margin-top:4px}.mbody button,.go2{min-height:46px;padding:4px 16px;font-size:14px;flex:none}.mbody .go2,.go2{font-size:17px;font-weight:900;margin-bottom:4px}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.danger{background:#8f2f1c!important}.msg{color:#ffd98a;min-height:21px}
+.mbody textarea{width:100%;font:16px/1.3 monospace;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--cream);padding:6px 10px;resize:none;user-select:text;-webkit-user-select:text}.mbody table{border-collapse:collapse;width:100%;text-align:center}.mbody td,.mbody th{border:1px solid var(--line);padding:4px}
+#turn{position:fixed;inset:0;z-index:9;background:#f28c28;color:var(--ink);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px;font-size:16px}#turn h2{font-size:30px;font-weight:900;line-height:1.25}#turn i{width:120px;height:64px;border:7px solid var(--ink);border-radius:14px;background:var(--cream)}#turn button{background:var(--ink);color:var(--cream);height:54px;padding:0 26px;font-size:16px}
 </style></head><body>
 <div id="safe"><main id="game">
-<section id="garage" class="scr">
- <div><h1>ツギハギロボ！</h1><p id="rl"></p><canvas id="gcv" style="width:230px;height:236px;margin:-14px 0 -8px"></canvas><div id="setfx"></div><div class="gorow"><button id="totown" hidden>街</button><button id="go">出撃</button></div></div>
- <div id="slots"></div>
- <div><div class="set top"><b id="screws"></b><button id="sort"></button><button id="tidy">整理</button></div><div id="plist"></div><div id="load"></div><button id="pick" hidden>ごほうびを選ぶ</button>
-  <div class="set"><button id="book">図鑑</button><button id="help">遊び方</button><button id="cfg">設定</button></div></div>
- <div><div id="detail"></div><div class="two"><button id="tune"></button><button id="stack"></button></div><div class="two"><button id="equip"></button><button id="lock">鍵</button></div></div>
+<section id="home" class="scr hangar">
+ <div id="hbay"><div class="beam"></div><div class="stand"></div><canvas id="hcv"></canvas></div>
+ <div id="hinfo"><h1>ツギハギロボ！</h1><p id="hlv" class="lv"></p></div>
+ <div id="hright"><b class="nj"></b><button id="cfg">メニュー</button></div>
+ <div id="goal"><canvas id="gbg"></canvas><div class="shade"></div><canvas id="gport"></canvas><p id="gtext"></p><button id="go" class="main">出撃</button></div>
+ <nav id="hnav"><button id="togarage"></button><button id="totown"></button><button id="tower"></button><button id="book"></button></nav>
 </section>
-<section id="stage" class="scr" hidden><header><button id="back">ガレージへ</button><h2 id="chname">ステージ選択</h2><button id="hard" hidden></button><button id="tower" hidden></button><button id="again" hidden>1章の終わり</button></header><div id="stages"><div id="stcol"><div id="chaps" hidden></div><div id="stlist"></div></div><div id="card" class="card"></div></div></section>
+<section id="garage" class="scr hangar" hidden>
+ <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><div id="slots"></div><div id="load"></div></div>
+ <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
+ <div id="side"><div id="detail"></div><button id="lock">鍵</button><button id="equip"></button><div class="two"><button id="tune"></button><button id="stack"></button></div></div>
+</section>
+<section id="stage" class="scr wall" hidden><header class="bar"><button id="back" class="back">ホームへ</button><h2 id="chname">ステージ</h2><div id="chaps" hidden></div><button id="again" hidden>1章の終わり</button><button id="hard" hidden></button></header><div id="stlist"></div><div id="card" class="card"></div></section>
 <section id="battle" class="scr" hidden><canvas id="cv"></canvas><div id="mine"></div><div id="wave"></div><div id="land"></div><div id="targets"></div>
- <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">やめる</button></div>
+ <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">一時停止</button></div>
  <div id="stop" hidden><span>時間停止中　行動を選んでね</span></div><div id="bar"></div></section>
 <section id="result" class="scr" hidden><div id="resbox"></div></section>
-<section id="ending" class="scr" hidden><canvas id="ecv"></canvas><p id="endstat" hidden></p><button id="endback">ガレージへ</button></section>
-<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header><button id="fromtown">ガレージへ</button><h2 id="tname"></h2><p id="tmats"></p></header><div id="lots"></div></section>
+<section id="ending" class="scr" hidden><canvas id="ecv"></canvas><p id="endstat" hidden></p><button id="endback">ホームへ</button></section>
+<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><p id="tmats"></p></header><div id="lots"></div></section>
+<section id="menu" class="scr wall" hidden><header class="bar"><button id="mback" class="back">ホームへ</button><h2>メニュー</h2></header><nav id="mtabs"></nav><div id="mpane"></div></section>
 <div id="guide" hidden></div>
 <div id="modal" hidden><div id="mbox"></div></div>
 <!--BADGE--></main></div>
@@ -637,7 +674,7 @@ const ART = {"head_00": ["assets/parts/head_00.webp?v=adafa819", -24.66, -56.18,
 const IMG = {};
 function loadArt(done) {
   // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
-  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), () => {}); });
+  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
 }
 function loadSome(ids, done) {
   let left = ids.length; if (!left) return done();
@@ -1719,7 +1756,36 @@ function migrate(s) {
 function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; return true; }
 function save() { if (recover()) return; fresh = false; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 同上 */ } }
 
-// ガレージ（付け替え・★・調整・出撃）。gSel は選んでいるパーツの番号
+// ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
+let hbot = null, hport = null;
+const lvLine = box => { box.innerHTML = ''; const i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); box.append(el('span', '', `ロボLv${S.rl}`), i); };
+const putScrews = () => document.querySelectorAll('.nj').forEach(e => { e.textContent = `ネジ ${S.screws.toLocaleString()}`; });
+// 背景の絵を、枠いっぱいに切りぬいて描く。絵がまだ無いときは、うすい色だけ
+function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG['bg_' + st]; if (!im) { c.fillStyle = '#2c4a58'; c.fillRect(0, 0, w, h); return; } const k = Math.max(w / im.width, h / im.height); c.globalAlpha = al; c.drawImage(im, 0, (h - im.height * k) * .6, im.width * k, im.height * k); }
+// 建物の絵を、枠におさめて描く
+function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
+const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
+function openHome() {
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
+}
+function drawHome() {
+  const its = wornAll(), slim = W < 840, rw = slim ? 374 : 416, bw = W - rw - 20, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
+  hbot = { c: fitCanvas($('hcv'), bw, H), w: bw, h: H, x: bw / 2 - 12, y: 344, s: slim ? 1.55 : 1.76, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
+  thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
+  lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
+  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
+  const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
+  tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
+  tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, 74, 60, 'mill'));
+  tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
+  tile('book', '図鑑', `${got}/${SLOTS.length * LAST_STAGE}`, false, true, BOOK_ICON);
+}
+function guideHome() {
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('fit'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
+}
+
+// ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
 const withStars = (e, x) => { if (PARTS[x.p].series) e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける（初期装備は重ねられないので付けない）
 let gSlot = 'armR', gSel = 0;
 const worn = slot => itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
@@ -1727,115 +1793,111 @@ const goldOf = its => Object.fromEntries(SLOTS.map(s => [s, its[s].t >= 5])), ti
 const kaiSet = its => Object.fromEntries(SLOTS.map(s => [s, !!its[s].k]));
 const costOf = it => costFor(S, it);
 const SORTS = ['系列順', '新しい順', '育てた順'];
-function openGarage(slot) {
-  if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
+// from：エリアの途中から付け替えに来たときは 'trip'。左上のボタンで、そのまま道のりへ戻る
+let gFrom = '';
+function openGarage(slot, from) {
+  gFrom = from === 'trip' && S.trip ? 'trip' : ''; if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
 }
 function drawGarage(anim) {
-  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll();
-  bot = { c: fitCanvas($('gcv'), 230, 236), w: 230, h: 236, x: 112, y: 224, s: 1.36, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
+  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = slim ? 282 : 330, back = $('gback');
+  bot = { c: fitCanvas($('gcv'), w, 290), w, h: 290, x: w / 2 + (slim ? 8 : 10), y: 272, s: slim ? 1.42 : 1.55, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
-    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''); b.append(el('b', '', SLOT_NAME[s]), el('small', '', partName(it)), withStars(el('em', '', `Lv${tuneLv(it)}`), it));
+    const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(PARTS[it.p].series ? el('i', 'st', stars(it.t)) : `Lv${tuneLv(it)}`); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
-  drawList(); drawSet(its); drawDetail(); drawLoad(its);
-  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); };
-  $('totown').hidden = !townOpen(S); $('totown').classList.toggle('new', townOpen(S) && townHint()); $('rl').textContent = `ロボLv${S.rl}`; $('rl').style.setProperty('--x', (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'); $('screws').textContent = `ネジ ${S.screws}`; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
+  drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
+  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
 }
-// 手持ちの一覧。系列順のときは、同じ名前でまとめて見出しを付ける
+// 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
 const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
 function drawList() {
-  const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), grp = x => partName(x); list.innerHTML = '';
-  its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u);
-  let head = null; for (const x of its) { if (!mode && grp(x) !== head) { head = grp(x); const n = its.filter(y => grp(y) === head).length; list.append(el('p', 'grp', `${head}${n > 1 ? `　${n}個` : ''}`)); } list.append(card(x)); }
-  if (!mode) for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp no', `？？？　${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
-  const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 44);
+  const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
+  its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
+  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？？？　${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
+  const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 60);
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u;
-  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffd34d';
-  if (on) b.append(el('u', 'tag on', '装備')); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
-  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 38 : 50, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
+  b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a';
+  if (on) b.append(el('u', 'tag on', '装備中')); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
+  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 42 : 52, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
 function drawSet(its) {
   const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = +Object.keys(SET_TEXT).find(n => cnt[n] >= 3) || 0, near = +Object.keys(SET_TEXT).find(n => cnt[n] === 2) || 0, f = $('setfx'); f.innerHTML = '';
-  if (m) { f.append(el('b', '', `${SERIES[m]}系 ${cnt[m]}つ`), el('span', '', SET_TEXT[m][0])); if (cnt[m] >= 5) f.append(el('span', '', SET_TEXT[m][1])); else f.append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); }
-  else f.append(el('small', '', near ? `${SERIES[near]}系があと1つで` : '同じ系列3つで効果'), el('small', '', near ? SET_TEXT[near][0] : '5つでさらに効果'));
+  if (m) { f.append(el('b', '', `${SERIES[m]}系 ${cnt[m]}/5`), el('span', '', SET_TEXT[m][0])); if (cnt[m] >= 5) f.append(el('span', '', SET_TEXT[m][1])); else f.append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); }
+  else if (near) f.append(el('b', '', `${SERIES[near]}系 2/3`), el('small', '', `3つで ${SET_TEXT[near][0]}`)); else f.append(el('small', '', '同じ系列3つで効果'));
 }
 // 重さと積載。選んでいるパーツに替えたときの値を先に見せる
 function drawLoad(its) {
   const st = q => loadOf(Object.fromEntries(SLOTS.map(s => [s, statsOf(q[s])]))), a = st(its), n = st({ ...its, [gSlot]: itemOf(S, gSel) }), R = Math.round, box = $('load'), diff = R(a.w) !== R(n.w) || R(a.load) !== R(n.load), i = el('i'), u = el('u'); box.innerHTML = '';
   u.style.width = Math.min(100, n.w / n.load * 100) + '%'; u.style.background = n.k < 1 ? '#ff5a3c' : n.w > n.load * .9 ? '#ffc247' : '#6fd08c'; i.append(u);
-  box.append(el('span', '', '重さ'), el('b', n.k < 1 ? 'down' : '', `${diff ? R(a.w) + '→' : ''}${R(n.w)}/${R(n.load)}`), el('small', n.k < 1 ? 'down' : '', `速さ${n.k < 1 ? '−' : '＋'}${Math.abs(R((n.k - 1) * 100))}%`), i);
+  box.append(el('b', n.k < 1 ? 'down' : '', `重さ ${diff ? R(a.w) + '→' : ''}${R(n.w)}/${R(n.load)}`), i, el('b', n.k < 1 ? 'down' : 'up', `速さ ${n.k < 1 ? '−' : '＋'}${Math.abs(R((n.k - 1) * 100))}%`));
 }
 function drawDetail() {
   const x = itemOf(S, gSel), p = PARTS[x.p], c = worn(gSlot), same = x.u === c.u, a = statsOf(c), b = statsOf(x), d = $('detail'), lv = tuneLv(x), mx = tuneMax(x), mates = mateOf(S, x); d.innerHTML = ''; d.scrollTop = 0;
-  d.append(el('h3', '', nameOf(x)), el('p', 'totsu', `${p.series ? `${stars(x.t)}${x.t < 5 ? `（あと${TOTSU_COST[x.t] - x.f}個）` : '「金ツギ」'}　` : ''}Lv${lv}/${mx}`), el('p', 'sub', `クセ「${quirkName(x)}」 ${modText(x)}`));
-  if (p.desc) d.append(el('p', 'sub', (p.act ? p.act + '：' : '') + p.desc)); const ft = featOf(x); if (ft) d.append(el('p', 'sub feat', `${ft.name}：${ft.text}`));
-  const as = p.type && AFF[p.type]; if (as) d.append(el('p', 'sub hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`));
-  if (p.armor) d.append(el('p', 'sub hi', `${p.armor}：${Object.keys(AFF).find(k => AFF[k][p.armor] < 1)}に強い／${Object.keys(AFF).find(k => AFF[k][p.armor] > 1)}に弱い`));
-  if (p.land) d.append(el('p', 'sub hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')));
+  const tt = el('p', 'totsu'); if (p.series) tt.append(el('i', 'st', stars(x.t))); tt.append(`Lv${lv}/${mx}`); d.append(el('h3', '', nameOf(x)), tt);
+  if (p.desc) d.append(el('p', 'sub feat', (p.act ? p.act + '：' : '') + p.desc)); const ft = featOf(x); if (ft) d.append(el('p', 'sub feat', `${ft.name}：${ft.text}`)); d.append(el('p', 'sub', `クセ「${quirkName(x)}」${x.q === 'plain' && !x.k ? '' : ' ' + modText(x)}`));
   const t = el('div', 'stats');
   for (const k of SLOT_STATS[p.slot]) {
     // 効果の単位（秒・回・ダメージ）が違うものどうしは比べない
-    const kind = q => q.power ? 1 : q.times || q.skill === 'search' ? 2 : 3, cmp = !same && !((k === 'eff' || k === 'sp') && kind(p) !== kind(PARTS[c.p])), less = STAT[k].less, raw = (it, s) => parseFloat(statText(it, k, s[k])), va = raw(c, a), vb = raw(x, b), up = less ? vb < va : vb > va, top = Math.max(va, vb, 1);
-    const i = el('i'), u = el('u'); u.style.width = Math.min(100, STAT[k].max ? vb / STAT[k].max * 100 : less ? Math.min(va, vb) / (vb || 1) * 82 : vb / top * 82) + '%'; i.append(u);
-    t.append(el('span', '', statName(x, k)), i, el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', (cmp && va !== vb ? up ? '▲' : '▼' : '') + statText(x, k, b[k])));
+    const kind = q => q.power ? 1 : q.times || q.skill === 'search' ? 2 : 3, cmp = !same && !((k === 'eff' || k === 'sp') && kind(p) !== kind(PARTS[c.p])), less = STAT[k].less, raw = (it, s) => parseFloat(statText(it, k, s[k])), va = raw(c, a), vb = raw(x, b), up = less ? vb < va : vb > va, n = { wait: '待ち', cool: '待ち', brk: '破壊', need: 'ゲージ', sp: '必殺' }[k] || statName(x, k), txt = statText(x, k, b[k]).replace(/^(\d+\.\d)\d秒$/, '$1秒');
+    const r = el('div'), v = el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', txt); if (cmp && va !== vb) v.append(el('i', '', up ? '▲' : '▼')); r.append(el('span', '', n), v); t.append(r);
   }
-  d.append(t); if (p.series) d.append(el('p', 'sub' + (x.t >= TRAIT_AT ? ' up' : ''), `★3：${TRAIT_TEXT[p.slot]}`));
-  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる ${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整 上限' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  d.append(t); const as = p.type && AFF[p.type]; if (as) d.append(el('p', 'sub hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`));
+  if (p.armor) d.append(el('p', 'sub hi', `${p.armor}：${Object.keys(AFF).find(k => AFF[k][p.armor] < 1)}に強い／${Object.keys(AFF).find(k => AFF[k][p.armor] > 1)}に弱い`));
+  if (p.land) d.append(el('p', 'sub hi', Object.entries(p.land).map(([k, v]) => k + v).join(' '))); if (p.series) d.append(el('p', 'sub' + (x.t >= TRAIT_AT ? ' up' : ''), `★3：${TRAIT_TEXT[p.slot]}`)); if (p.series && x.t < 5) d.append(el('p', 'sub', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`));
+  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる ${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整 上限' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
 let stSel = 0, stHard = false, stCh = 0;
-const quitArm = on => { $('quit').dataset.arm = on ? 1 : ''; $('quit').textContent = on ? '終わる？' : 'やめる'; $('quit').classList.toggle('danger', on); };
 function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
-  const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh]; show('stage'); drawChapters();
-  $('tower').hidden = !extraOpen(S); $('again').hidden = $('hard').hidden = !more; $('again').textContent = stCh < CHAPTERS.length - 1 ? `${stCh}章の終わり` : 'エンディング'; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard); $('tower').textContent = S.run && S.run.b ? '塔のつづき' : 'はてなしの塔';
-  const list = $('stlist'); list.innerHTML = '';
+  const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh], slim = W < 840; show('stage'); drawChapters();
+  $('again').hidden = $('hard').hidden = !more; $('again').textContent = stCh < CHAPTERS.length - 1 ? slim ? 'お話' : `${stCh}章のお話` : slim ? 'お話' : 'エンディング'; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard);
+  const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5; list.innerHTML = '';
   for (let st = ch.from; st <= ch.to; st++) {
-    const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock')); b.dataset.st = st;
-    b.append(el('b', '', `${st}　${open ? STAGES[st].name : '？？？'}`), el('small', '', open ? (n ? `撃破 ${n}回` : 'まだ倒していない') : `ステージ${st - 1}を倒すと開く`)); b.disabled = !open; if (picksOwed(S, key) > 0) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
+    const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock') + (n ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.st = st;
+    b.append(cv, el('b', '', `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
-  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), cv = el('canvas'), mv = d.boss.move; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(cv);
-  port = { c: fitCanvas(cv, 170, 178), w: 170, h: 178, x: 88, y: 170, s: 1.08, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
-  const inf = el('div', 'inf'), fit = el('dl'), row = (a, b, v) => fit.append(el('dt', '', a), el('dd', v > 1 ? 'up' : v < 1 ? 'down' : '', b)), wd = v => v > 1 ? '有利' : v < 1 ? '不利' : 'ふつう';
-  inf.append(el('h3', '', d.boss.name)); row('装甲', d.boss.armor, 1.0); for (const a of ['armR', 'armL']) { const ty = PARTS[worn(a).p].type, v = AFF[ty][d.boss.armor]; row(SLOT_NAME[a], `${ty} ${wd(v)}`, v); }
-  const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
-  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
-  if (mv) card.append(el('p', 'sub cnt mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
-  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}${lvAim(st, stHard) > S.rl ? `目安 Lv${lvAim(st, stHard) - 2}〜　` : ''}ネジ${d.screws}　${matText(st, matGain(stHard, false))}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
-  const bt = el('div', 'btns'), hd = stHard, on = tripHere(st, hd); if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
+  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, 234, st, .8);
+  port = { c: fitCanvas(cv, cw * .3, 234), w: cw * .3, h: 234, x: cw * .15, y: 222, s: slim ? 1.14 : 1.27, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
+  const inf = el('div', 'inf'), rt = el('div', 'rt'), fit = el('dl'), row = (a, b, v) => { const r = el('div'); r.append(el('dt', '', a), el('dd', v > 1 ? 'up' : v < 1 ? 'down' : '', b)); fit.append(r); }, wd = v => v > 1 ? '有利' : v < 1 ? '不利' : 'ふつう', aim = lvAim(st, stHard);
+  inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`)); for (const a of ['armR', 'armL']) { const ty = PARTS[worn(a).p].type, v = AFF[ty][d.boss.armor]; row(`${SLOT_NAME[a]}の${ty}`, wd(v), v); }
+  const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(`脚と${d.land}`, l, TERRAIN_UP[l]); row(`敵の${d.boss.type}`, h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう', 2 - h); inf.append(fit); if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
+  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
+  const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
+  rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
+  if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
+  if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt);
 }
 // 章のタブ。クリアした章と、いまの章だけ出る
 function drawChapters() {
   const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
-  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
-  $('chname').textContent = last > 1 ? `${stCh}章　${CHAPTERS[stCh].name}` : 'ステージ選択';
+  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
-  $('go').onclick = () => { audioOn(); SE.tap(); guideDone('start'); if (seen('equip')) guideDone('again'); guideHide(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(stCh); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
-  $('tune').onclick = () => { audioOn(); SE.tap(); guideHide(); guideDone('tune'); openTune(itemOf(S, gSel)); };
+  const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
+  on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); on('totown', () => { guideDone('town'); openTown(); }); on('tower', openTower); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
+  on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'endback', 'fromtown', 'mback']) on(id, openHome); $('again').onclick = () => { audioOn(); openEnding(stCh); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
+  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
-  $('stack').onclick = () => { audioOn(); SE.tap(); openFuse(itemOf(S, gSel)); }; $('tidy').onclick = () => { audioOn(); SE.tap(); openTidy(); }; $('book').onclick = () => { audioOn(); SE.tap(); openBook(); };
-  $('lock').onclick = () => { audioOn(); SE.tap(); const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }; $('sort').onclick = () => { audioOn(); SE.tap(); S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); };
-  $('totown').onclick = () => { audioOn(); SE.tap(); guideDone('town'); guideHide(); openTown(); }; $('fromtown').onclick = () => { audioOn(); SE.tap(); openGarage(); };
-  $('cfg').onclick = () => { audioOn(); SE.tap(); openSettings(); }; $('help').onclick = () => { audioOn(); SE.tap(); openHelp(); }; $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
-  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { if (!B || !lastRun.tower) { openGarage(); return; } if ($('quit').dataset.arm) { quitArm(false); B.state = 'lose'; endTower(false, true); } else { quitArm(true); setTimeout(() => quitArm(false), 3500); } };
-  $('tower').onclick = () => { audioOn(); SE.tap(); openTower(); }; $('hard').onclick = () => { audioOn(); SE.tap(); stHard = !stHard; openStages(stSel); };
+  on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
+  $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { audioOn(); SE.tap(); openPause(); };
   $('rot').onclick = () => { forceRotate = true; layout(); };
-  addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle') { e.preventDefault(); $('a-' + a).click(); } });
+  addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle' && $('modal').hidden) { e.preventDefault(); $('a-' + a).click(); } });
 }
 
-// 工房：重ねる（★）・調整・整理（分解）・図鑑
+// 工房：重ねる（★）・調整・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
 function openPicker(title, cands, o) {
   const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
   modal(title, d => {
-    const info = el('p', 'msg'), quick = el('div', 'opts'), g = el('div', 'grid'), go = el('button', 'main'); go.id = 'pick-go';
+    const info = el('p', 'msg'), quick = el('div', 'opts'), g = el('div', 'grid'), go = el('button', 'go2'); go.id = 'pick-go';
     const put = () => { const m = picked(); info.textContent = o.info(m); go.disabled = !m.length; go.textContent = arm ? '改や育てたパーツも消えます。もう一度押すと決定' : m.length ? o.act(m) : '使うパーツを選んでね'; go.classList.toggle('danger', arm); for (const b of g.children) b.setAttribute('aria-pressed', on.has(+b.dataset.u)); };
     const flip = u => { arm = false; if (on.has(u)) on.delete(u); else if (!o.full || !o.full(picked())) on.add(u); }, set = list => { on.clear(); arm = false; for (const x of list) { if (o.full && o.full(picked())) break; on.add(x.u); } put(); SE.tap(); };
     const a = button('だぶったクセだけ選ぶ', () => set(spare(cands, o.keep))), b = button('手つかずを全部選ぶ', () => set(cands.filter(isRaw))); a.id = 'pick-dup'; b.id = 'pick-raw'; quick.append(a, b);
@@ -1856,8 +1918,8 @@ function openFuse(it) {
 }
 function openTidy() {
   const c = S.items.filter(x => PARTS[x.p].slot === gSlot && PARTS[x.p].series && !x.l && !wearing(S, x.u)).sort((a, b) => PARTS[a.p].series - PARTS[b.p].series || grown(a) - grown(b)), worth = m => scrapWorth(S, m);
-  if (!c.length) { modal('整理', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
-  openPicker(`整理：${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
+  if (!c.length) { modal('分解', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
+  openPicker(`${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
 }
 // 調整（チューニング）。戻せないので、変化を見せてから、もう一度押して決める
 function openTune(it) {
@@ -1877,10 +1939,21 @@ function openTune(it) {
 }
 // 図鑑：見つけたクセ
 const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * LAST_STAGE, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] && PARTS[id].series ? s.book[id].length : 0), 0);
-function openBook() {
-  modal(`図鑑　クセ ${bookNow(S)}/${bookAll}　改 ${Object.keys(S.kai).length}/${SLOTS.length * LAST_STAGE}`, d => {
-    for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) { d.append(el('h3', '', unlocked(S, i) ? `${STAGES[i].boss.name}のパーツ` : `ステージ${i}のボスのパーツ`));
-      for (const s of SLOTS) { const id = s + '_0' + i, b = S.book[id] || [], r = el('div', 'bk'); r.append(el('b', '', b.length ? PARTS[id].name : '？？？')); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r); } }
+// 部位ごと、またはボスごとに並べる。押すと、見つけたクセが見られる
+let bkSlot = 'armR';
+function bookPane(d) {
+  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
+  n('パーツ', own, SLOTS.length * LAST_STAGE); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
+  const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`)); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
+  if (bkSlot === 'boss') for (let i = 1; i <= top; i++) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
+  else { const g = el('div', 'zk'); for (let i = 1; i <= top; i++) g.append(one(bkSlot, i)); d.append(g); }
+}
+function openBookPart(s, i) {
+  const id = s + '_0' + i, b = S.book[id] || [], p = PARTS[id];
+  modal(b.length ? p.name : '？？？', d => {
+    d.append(el('p', '', `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
+    d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
@@ -1905,12 +1978,12 @@ function areaClear() {
   passArea(t, B); rollShop(S); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 function drawTrip(gain) {
-  const t = S.trip, AREAS = areasOf(t.st), box = $('resbox'), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; box.innerHTML = ''; show('result'); bgm('garage');
+  const t = S.trip, AREAS = areasOf(t.st), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; const box = resBox(t.st); bgm('garage');
   box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp)); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
   if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 40); r.append(d); }
   if (t.a < AREAS) for (const k of t.opts || [t.route]) { const q = ROUTES[k], b = el('button', 'way ' + k); b.dataset.k = k; b.append(el('b', '', q.name), el('small', '', q.text || '')); b.onclick = () => { audioOn(); SE.tap(); t.route = k; t.opts = null; startArea(); }; r.append(b); }
   else { const d = stageDef(t.st, t.hard), mv = d.boss.move, b = el('button', 'way boss'); b.dataset.k = 'boss'; b.append(el('b', '', `ボスにいどむ：${d.boss.name}`), el('small', '', mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`)); b.onclick = () => { audioOn(); SE.tap(); startArea(); }; r.append(b); }
-  box.append(row); const bt = el('div', 'btns'); bt.append(button('ガレージで付け替える', openGarage)); box.append(bt, el('p', 'sub', 'ここまでは保存ずみ。ガレージに戻っても、続きから進める。'));
+  box.append(row); const bt = el('div', 'btns'); bt.append(button('ガレージで付け替える', () => openGarage(null, 'trip')), button('ホームへ', openHome)); box.append(bt, el('p', 'sub', 'ここまでは保存ずみ。いつでも続きから進める。'));
 }
 const tripHere = (st, hard) => S.trip && S.trip.st === st && !!S.trip.hard === !!hard && (S.trip.a > 0 || S.trip.route !== 'gate') ? S.trip : null;
 
@@ -1927,14 +2000,14 @@ function openTower() {
     d.append(el('p', 'big', `最高記録　${S.tower ? S.tower + '階' : 'まだなし'}`));
     for (const t of ['どこまでも続く塔。登るほど敵が強くなり、5階ごとにボスが出る。', 'ボスを倒すと、3つの助けから1つを選べる。そこで「持って帰る」か「続ける」かを決める。', '10階ごとに「改」パーツを1個もらえる。負けたり途中でやめたりすると、ごほうびは半分になる。', '減った耐久は次の階へ持ちこす。ボスのあとの休けい中なら、ゲームを閉じても続きから遊べる。']) d.append(el('p', '', t));
     const f = towerFrom(S.tower); if (f) { const b = button(`${f * TOWER.step + 1}階から挑戦する`, () => { $('modal').hidden = true; climb(f); }, 'go2'); b.id = 'tower-mid'; d.children[0].after(b, el('p', 'sub', '途中から始めると、ごほうびは始めた階からの分になる。')); }
-    return button(f ? '1階から挑戦する' : '挑戦する', () => { $('modal').hidden = true; climb(); }, 'go2');
+    return button(f ? '1階から挑戦する' : '挑戦する', () => { $('modal').hidden = true; climb(); }, f ? 'go2 alt' : 'go2');
   });
 }
 function startTower() { const run = S.run; save(); lastRun = { stage: run.st, direct: false, tower: true }; enter({ stage: run.st, def: towerDef(run), keep: run, up: run.up }); }
 // ボスを倒したあとの休けい。閉じても、ここから続けられる
 function restTower(back) {
   const run = S.run; if (!back) { passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, ...(S.cleared > CHAPTER1 ? [S.cleared, false] : [CHAPTER1, true])); rollShop(S); save(); SE.up(); }
-  const box = $('resbox'), fl = floorsOf(run), next = (kaiOf(fl) + 1) * TOWER.kaiEvery; B = null; box.innerHTML = ''; show('result');
+  const box = resBox(run.st), fl = floorsOf(run), next = (kaiOf(fl) + 1) * TOWER.kaiEvery; B = null;
   box.append(el('h2', '', `${fl}階を突破！`)); const row = el('div', 'rest'), l = el('div'), r = el('div', 'helps' + (run.help && run.help.length > 3 ? ' many' : '')); l.append(hpBars(run)); if (run.gain) l.append(xpLine(run.gain)); l.append(el('p', 'sub', upText(run) || 'まだ強化なし')); row.append(l, r); box.append(row);
   const bt = el('div', 'btns'), go = button(run.help ? '助けを1つ選んでね' : `続ける（${fl + 1}階へ）`, startTower, 'main'); go.id = 'tower-go'; go.disabled = !!run.help;
   if (run.help) for (const k of run.help) { const b = el('button'); b.dataset.k = k; b.append(el('b', '', HELPS[k].name), el('small', '', HELPS[k].text)); b.onclick = () => { audioOn(); SE.up(); HELPS[k].go(run); delete run.help; save(); restTower(true); }; r.append(b); }
@@ -1943,17 +2016,18 @@ function restTower(back) {
   if (run.help && rr > 0) { const b = button(`選び直す（あと${rr}回）`, () => { run.rr = (run.rr || 0) + 1; run.help = rollHelps(run, Math.random, helpCount(S)); save(); restTower(true); }); b.id = 'tower-re'; bt.append(b); } bt.append(go); box.append(bt);
 }
 function endTower(safe, quit) {
-  guideHide(); bgm('garage'); const run = S.run, l = loot(run, !safe), fl = floorsOf(run) + (safe ? 0 : B.wave), box = $('resbox'), got = []; S.tower = Math.max(S.tower, fl);
+  guideHide(); bgm('garage'); const run = S.run, l = loot(run, !safe), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
   for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + (1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
-  box.innerHTML = ''; show('result'); box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
+  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
-  if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ガレージへ', openGarage)); box.append(bt);
+  if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
 }
 
 // はじめての人への案内。出撃して戦いながら、1つずつ覚える。1度出たものは S.seen に残し、二度と出さない
 //   allow: 押してよい行動（null なら自由）、hl: 光らせるもの
 const GUIDE = {
   start: { text: '「出撃」で、パーツをうばいに行こう！', hl: ['#go'] },
+  fit: { text: 'パーツをうばった！\n「ガレージ」で付けてみよう', hl: ['#togarage'] },
   arm: { text: 'ゲージがたまると、時間が止まる。\nまずは「みぎうで」で攻撃！', allow: ['armR'], hl: ['#a-armR'] },
   target: { text: '敵が2体いるね。\n右の敵をタップして、狙いを変えてみよう', allow: [], hl: ['.tg[data-i="1"]'] },
   light: { text: '「ひだりうで」は威力が低いかわりに、\n次に動けるまでが短い', allow: ['armL'], hl: ['#a-armL'] },
@@ -1962,9 +2036,9 @@ const GUIDE = {
   big: { text: '赤い「大」は、ボスの大技！\n早い「ひだりうで」で時間を合わせて、直前にガードしよう', allow: null, hl: ['#a-armL'] },
   guard: { text: '大技が来る！ いま「ガード」！', allow: ['guard'], hl: ['#a-guard'] },
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
-  equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
+  equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」で、見た目も強さも変わる', hl: ['#equip'] },
   town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
-  again: { text: 'パーツに強い弱いはない。ちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go'] },
+  again: { text: 'パーツに強い弱いはない。\nちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go', '#gback'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
 const seen = id => S.seen.all || S.seen[id];
@@ -1991,7 +2065,7 @@ function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target
 function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
 function guideGarage() {
   guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
+  if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
 }
 
 // 街の画面。計算は 52_town.js、絵は 32_town_art.js と assets/town/
@@ -2006,7 +2080,7 @@ function openTown() {
   const all = residents(S), step = Math.max(1, all.length / 26); T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: Array.from({ length: Math.min(26, all.length) }, (_, i) => all[Math.floor(i * step)]).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, wait: i % 3 })) };
   show('town'); placeTown(); drawTownInfo(); if (S.gift) openGift();
 }
-function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ガレージのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
+function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ホームのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
 function placeTown() { T.c = null; const box = $('lots'), w = lotW(); [...box.children].forEach((b, i) => { b.style.left = 12 + w * i + 'px'; b.style.width = w + 'px'; }); }
 function drawTownInfo() {
   const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });
@@ -2054,22 +2128,24 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const pct = v => Math.round(v * 100) + '%';
 let W = 844; const H = 390, FLOOR = 304;
-let forceRotate = false, ctx = null;
+let forceRotate = false, ctx = null, ready = false;
 function layout() {
   if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
   const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
-  let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   $('turn').hidden = !(portrait && !forceRotate);
   const rot = portrait && forceRotate; if (rot) [w, h] = [h, w];
   W = Math.round(Math.max(700, Math.min(900, w / h * H))); const k = Math.min(w / W, h / H), g = $('game');
   g.style.width = W + 'px'; g.classList.toggle('slim', W < 840); g.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${k})`;
   MEPOS[0] = Math.max(150, 205 - Math.max(0, 844 - W) * .38); // 幅のせまい画面では、自分のロボを左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
-  if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();
+  if (oldW !== W && ready) redraw(); if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();
 }
-function show(name) { for (const s of ['garage', 'stage', 'battle', 'result', 'ending', 'town']) $(s).hidden = s !== name; screen = name; }
+// 画面の幅や絵がそろったあとの描き直し
+function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function show(name) { for (const s of ['home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
-let screen = 'garage', B = null, V = null, E = null, T = null;
+let screen = 'home', B = null, V = null, E = null, T = null;
 
 // ---- 戦闘 ----
 const seriesOf = () => Object.fromEntries(SLOTS.map(s => [s, PARTS[worn(s).p].series]));
@@ -2080,7 +2156,7 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
 function enter(o) {
-  ROBO.lv = S.rl;  const { stage } = o, gone = {}; quitArm(false); B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; buildBar(); show('battle'); toggles(); refresh();
 }
@@ -2113,7 +2189,7 @@ const ACT_POS = { armR: [-60, 332, 46], armL: [-158, 341, 42], body: [-136, 255,
 function buildBar() {
   for (const a of ACTS) {
     const b = el('button', 'act ' + a), [x, y, r] = ACT_POS[a]; b.id = 'a-' + a; b.style.cssText = `left:${x < 0 ? `calc(100% - ${-x}px)` : x + 'px'};top:${y}px;--r:${r}px`;
-    b.append(el('b', '', a === 'guard' ? 'ガード' : SLOT_NAME[a]), el('span'), el('span'), el('span'));
+    b.setAttribute('aria-label', a === 'guard' ? 'ガード' : SLOT_NAME[a]); if (a === 'guard') b.innerHTML = '<svg width="28" height="30" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 2l12 4v9c0 8-5 12-12 15C8 27 3 23 3 15V6z" fill="#2f7fb8" stroke="#8fd0ee" stroke-width="2.600" stroke-linejoin="round"/></svg>'; else { const cv = el('canvas'); b.append(cv); partIcon(cv, B.robo[a].it.p, r > 44 ? 46 : r > 40 ? 42 : 36, tintOf(B.robo[a].it)); } b.append(el('b'), el('span'), el('span'));
     b.onclick = () => { audioOn(); doCommand(a === 'armR' && B.can('struggle') ? 'struggle' : a); }; $('bar').append(b);
   }
 }
@@ -2123,12 +2199,12 @@ function refresh() {
   const guide = guideBattle(cmd && !S.opt.auto), only = guide && guide.allow; if (guide) $('stop').hidden = true;
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
-    b.disabled = !cmd || S.opt.auto || !(B.can(a) || strug) || (!!only && !only.includes(a)); let d, w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒';
-    if (a === 'guard') d = '70%カット'; else if (strug) d = '体当たり'; else if (B.hp[a] <= 0) { d = '故障中'; w = ''; }
-    else if (a === 'head') { d = part.act; if (B.cool > 0) w = `あと${Math.ceil(B.cool)}秒`; }
-    else if (a === 'body') { d = '必殺'; const v = Math.min(100, B.sp / B.spNeed * 100); if (v < 100) w = `${Math.floor(v)}%`; b.style.setProperty('--sp', v + '%'); }
-    else { const k = B.aff(a), n = hitsOf(B.robo[a].it), ch = part.art === 'charge'; d = ch && !B.charged[a] ? 'ためる' : `${ARTS[part.art].name} ${Math.round(B.power(a) * k * (ch ? B.fv[a] : 1))}${n > 1 ? `×${n}` : ''}${k > 1 ? '▲' : k < 1 ? '▼' : ''}`; if (ch && !B.charged[a]) w = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; }
-    b.children[1].textContent = d; b.children[2].textContent = arm && B.hp[a] > 0 ? boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%` : ''; b.children[3].textContent = w; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
+    b.disabled = !cmd || S.opt.auto || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
+    if (a === 'guard') { n = 'ガード'; d = '70%カット'; } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
+    else if (a === 'head') { n = part.act; if (B.cool > 0) e = `あと${Math.ceil(B.cool)}秒`; }
+    else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); e = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
+    else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
+    const t = b.querySelector('b'), sp = b.querySelectorAll('span'); t.textContent = n; t.classList.toggle('long', n.length > (a === 'head' || a === 'body' ? 4 : 5)); sp[0].textContent = d || e; sp[1].textContent = d ? e : ''; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
   }
   const rate = boss && !lastRun.tower ? dropRates(B.broken()) : null;
   document.querySelectorAll('.tg').forEach(b => {
@@ -2216,9 +2292,9 @@ function hurtFx(e, kind) {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (screen === 'garage' || screen === 'stage') { idleDraw(raw); return; }
+  if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }
-  if (screen !== 'battle' || !B || !$('turn').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
+  if (screen !== 'battle' || !B || !$('turn').hidden || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B) render();
 }
 function tick(dt) {
   V.t += dt; V.shake = Math.max(0, V.shake - dt * 30); V.intro = Math.max(0, V.intro - dt);
@@ -2255,10 +2331,10 @@ function mePose(t) {
   if (m.act) return poseOf(m.act); if (m.joy) { const q = Math.abs(Math.sin((t - m.joy) * 6)); return { y: -q * 24, rot: { armR: -.75 - q * .3, armL: -1.9 - q * .4 } }; }
   if (m.dodge && t - m.dodge < .4) { const q = Math.sin((t - m.dodge) / .4 * 3.14); return { x: -q * 34, y: -q * 12, lean: -q * .16 }; } return B.guard ? { rot: { armR: -.55, armL: -.75 }, lean: -.05 } : null;
 }
-// ガレージとステージ選択でも、ロボを動かし続ける
+// ホーム・ガレージ・ステージ選択でも、ロボを動かし続ける
 let idleT = 0, bot = null, port = null;
-function idleDraw(dt) {
-  idleT += dt; const q = screen === 'garage' ? bot : port; if (!q) return; const { c, w, h } = q; c.clearRect(0, 0, w, h);
+function idleDraw(dt, q) {
+  const { c, w, h } = q; c.clearRect(0, 0, w, h);
   if (q.pop && (q.pop.k += dt * 2.6) >= 1) q.pop = null; if (q.cheer > 0) q.cheer -= dt;
   drawRobot(c, q.x, q.y, q.s, q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip);
 }
@@ -2341,27 +2417,30 @@ function timeline(c) {
 }
 // ---- 結果 ----
 const button = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { audioOn(); SE.tap(); fn(); }; return b; };
+// 結果の箱を用意する。うしろには、戦った場所の絵を敷く
+function resBox(st, cls = '') { const b = $('resbox'), im = IMG['bg_' + st]; b.innerHTML = ''; b.className = cls; $('result').style.backgroundImage = im ? `linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,.62)),url("${im.src}")` : ''; show('result'); return b; }
+function openPause() {
+  if (!B || B.state === 'win' || B.state === 'lose') return; const tw = lastRun.tower;
+  modal('一時停止', d => { d.append(el('p', '', tw ? '途中でやめると、ごほうびは半分になる。' : lastRun.trip ? '越えたエリアまでは保存ずみ。このエリアの最初から、また始められる。' : 'やめると、このボス戦は最初からになる。')); const r = el('div', 'opts'), q = button(tw ? '塔をおりる' : 'やめてホームへ', () => { $('modal').hidden = true; if (!B) return; if (tw) { B.state = 'lose'; endTower(false, true); } else openHome(); }); q.id = 'quit-go'; r.append(q, button('続ける', closeModal, 'go2')); d.append(r); });
+}
 function finish(win) {
   guideHide(); bgm('garage'); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const box = $('resbox'), broken = B.broken(), st = B.stage, key = keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); box.innerHTML = ''; show('result');
+  const broken = B.broken(), st = B.stage, box = resBox(st, win ? 'win' : ''), key = keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win) S.trip = null; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); save(); // 演出の前に保存する
-    box.append(el('h2', '', partName(it) + ' を手に入れた！')); const row = el('div', 'got'), cv = el('canvas'); row.append(cv); partIcon(cv, id, 120);
-    const inf = el('div'), slot = PARTS[id].slot, n = S.items.filter(x => x.p === id).length; if (it.k) row.classList.add('kai'); inf.append(el('p', 'big', `${SLOT_NAME[slot]}　＋ネジ${screws}　＋${matText(st, mats).replace('・', '・＋')}`)); inf.append(xpLine(xp));
-    const qp = el('p', '', `クセ「${quirkName(it)}」 ${modText(it)}`); if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめてのパーツ！' : 'はじめてのクセ！')); if (alt) inf.append(quirkPick(it, alt)); else inf.append(qp);
-    if (n > 1) inf.append(el('p', '', `同じ名前は${n}個。重ねて★を増やすか、別に育てるか選べる。`));
-    inf.append(el('p', 'sub', `壊した部位：${broken.length ? broken.map(s => SLOT_NAME[s]).join('・') : 'なし（どうたいが落ちやすい）'}`));
-    inf.append(el('p', 'sub', `${def.boss.name}を撃破 ${killsOf(S, key)}回。${picksOwed(S, key) ? '好きなパーツを1個選べる！' : `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回で、好きなパーツを1個選べる。`}`)); row.append(inf); box.append(row);
-    if (first) box.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と、ガレージの「街」' : st === CHAPTER1 ? '、ハード、「はてなしの塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！` : 'さいごのボスを倒した！　4章のハードが開いた！')); setTimeout(SE.up, 250);
-    const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'ステージ選択へ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章の終わりへ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
+    const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
+    if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, W < 840 ? 148 : 168);
+    g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！` : 'さいごのボスを倒した！　4章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
-  if (picksOwed(S, key)) bt.append(button('好きなパーツを選ぶ', () => pickScreen(key), 'main')); else { if (!win && S.trip) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && S.trip ? 'はじめから' : 'もう一度', () => startBattle(), bt.children.length ? '' : 'main')); }
-  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', openGarage, 'main')); } else bt.append(button('ガレージへ', openGarage)); box.append(bt);
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && S.trip) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && S.trip ? 'はじめから' : 'もう一度', () => startBattle(), bt.children.length ? '' : 'main')); }
+  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
 function quirkPick(it, alt) {
@@ -2369,7 +2448,7 @@ function quirkPick(it, alt) {
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
 }
 function pickScreen(key) {
-  const st = stOf(key), kai = isHard(key), box = $('resbox'); show('result'); box.innerHTML = ''; box.append(el('h2', '', `${kai ? 'ハード ' : ''}${STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
+  const st = stOf(key), kai = isHard(key), box = resBox(st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
   for (const s of SLOTS) { const id = s + '_0' + st, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
 }
 // ---- エンディング ----
@@ -2393,18 +2472,23 @@ function drawEnding(dt) {
 }
 
 // 設定・遊び方・セーブの書き出しと読み込み
-function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); const x = button('とじる', closeModal, 'close'); b.append(x); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); }
-function openSettings() {
-  modal('設定', d => {
+function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); }
+// メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
+const MENU = [['book', '図鑑', d => bookPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
+function openMenu(tab) {
+  $('modal').hidden = true; const old = screen === 'menu' && $('mpane').dataset.tab === tab && $('mpane').firstChild ? $('mpane').firstChild.scrollTop : 0, box = $('mtabs'), body = el('div', 'mbody'); box.innerHTML = ''; show('menu');
+  for (const [k, name] of MENU) { const b = button(name, () => openMenu(k), k === tab ? 'sel' : ''); b.dataset.tab = k; box.append(b); }
+  $('mpane').innerHTML = ''; $('mpane').dataset.tab = tab; $('mpane').append(body); MENU.find(m => m[0] === tab)[2](body); body.scrollTop = tab === 'book' ? 0 : old;
+}
+function setPane(d) {
     const g = el('div', 'opts'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };
     tg('bgm', '音楽'); tg('se', '効果音'); tg('vib', '振動'); d.append(g);
-    d.append(el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
-    const r = el('div', 'opts'); r.append(button('書き出し・読み込み', openBackup), button(APP.on() ? 'アプリで起動中' : 'ホーム画面に追加', openInstall), button('案内をもう一度見る', () => { S.seen = {}; save(); closeModal(); }));
-    let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); $('modal').hidden = true; openGarage('armR'); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
-    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (let i = 1; i <= LAST_STAGE; i++) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); closeModal(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
+    d.prepend(el('h3', '', '音と振動')); d.append(el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
+    const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); })); d.append(el('h3', '', 'そのほか'));
+    let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
+    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (let i = 1; i <= LAST_STAGE; i++) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);
-  });
 }
 // ---- セーブの書き出し：中身を文字にして、写しまちがいを見つける合い印を付ける
 const sumOf = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -2427,19 +2511,16 @@ function importSave(text) {
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}`;
-function openBackup() {
-  modal('セーブの書き出し・読み込み', d => {
+function savePane(d) {
     d.append(el('p', 'sub', 'データはこのブラウザの中だけに保存されています。機種変更の前や、ときどき、下の文字をメモ帳などに保存しておくと安心です。'));
     const out = el('textarea'); out.id = 'save-out'; out.readOnly = true; out.rows = 2; out.value = exportSave(); out.onfocus = () => out.select(); const msg = el('p', 'msg', '');
     const cp = button('書き出した文字をコピー', async () => { try { await navigator.clipboard.writeText(out.value); msg.textContent = 'コピーしました。メモ帳などに貼り付けて、保存してください。'; } catch (e) { out.focus(); out.select(); msg.textContent = '自動でコピーできませんでした。選択された文字を、長押しでコピーしてください。'; } }); cp.id = 'save-copy';
     const inp = el('textarea'); inp.id = 'save-in'; inp.rows = 2; inp.placeholder = '読み込むときは、保存しておいた文字をここに貼り付け'; let ready = null; const go = button('読み込む', () => {
-      if (ready) { S = ready; fresh = false; save(); SE.up(); $('modal').hidden = true; layout(); openGarage('armR'); return; } const r = importSave(inp.value); if (r.err) { msg.textContent = r.err; return; } ready = r.save; go.textContent = 'いまのデータを消して、これに入れかえる'; go.className = 'danger'; msg.textContent = '読み込むデータ：' + about(r.save); }); go.id = 'save-go'; inp.oninput = () => { ready = null; go.textContent = '読み込む'; go.className = ''; };
+      if (ready) { S = ready; fresh = false; save(); SE.up(); layout(); openHome(); return; } const r = importSave(inp.value); if (r.err) { msg.textContent = r.err; return; } ready = r.save; go.textContent = 'いまのデータを消して、これに入れかえる'; go.className = 'danger'; msg.textContent = '読み込むデータ：' + about(r.save); }); go.id = 'save-go'; inp.oninput = () => { ready = null; go.textContent = '読み込む'; go.className = ''; };
     d.append(el('p', '', 'いまのデータ：' + about(S)), out, cp, inp, go, msg);
-  });
 }
 const artText = d => d.text.replace('{v}', +(d.pc ? d.v * 100 : d.v).toFixed(2)).replace('{n}回当たる', '1回の攻撃で何度も当たる');
-function openHelp() {
-  modal('遊び方', d => {
+function helpPane(d) {
     const h = (t, ...ps) => { d.append(el('h3', '', t)); for (const p of ps) d.append(el('p', '', p)); };
     h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。ステージは「3〜5つのエリア＋ボス」。エリアの間で道を選び、ガレージで付け替えもできる。閉じても続きから遊べる。');
     h('ロボLv', 'エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。');
@@ -2447,15 +2528,14 @@ function openHelp() {
     h('わざと特徴', ...Object.values(ARTS).map(a => `${a.name}：${artText(a)}`), ...Object.values(TRAITS).map(a => `${a.name}：${artText(a)}`));
     h('戦い方', 'ゲージがたまると時間が止まる。行動を1つ選ぶと、時間が動く。強い攻撃ほど、次に動けるまでが長い。', '上の「いま」の線は、自分と敵がいつ動くかの予定。赤い「大」はボスの大技なので、直前にガードを合わせる。', 'どうたいが壊れると負け。ステージの途中では回復しない。');
     h('ドロップ', 'ボスを倒すと、必ずパーツが1個落ちる。壊した部位は3倍落ちやすい。1か所だけ壊すのがいちばん狙いやすい。何も壊さずに倒すと、どうたいが落ちやすい。', '同じボスを10回倒すごとに、好きなパーツを1個選べる。');
-    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は 1・2・3・5・10個）。★1つごとに威力や耐久が伸び、★3で特性が付く。★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら7個分）。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋★の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「整理」でネジにできる。');
+    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は 1・2・3・5・10個）。★1つごとに威力や耐久が伸び、★3で特性が付く。★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら7個分）。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋★の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。');
     h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
     h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
-    h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージ選択の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
+    h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
-  });
 }
 function buzz(ms) { if (S.opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* 非対応 */ } }
 
@@ -2470,20 +2550,19 @@ if (location.protocol.startsWith('http')) {
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* オフライン対応なしで続ける */ }));
   if (APP.on() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* 端末に任せる */ });
 }
-function openInstall() {
-  modal('ホーム画面に追加', d => {
+function appPane(d) {
+    d.append(el('h3', '', 'ホーム画面に追加'));
     const p = t => d.append(el('p', '', t));
     if (APP.on()) { p('ホーム画面のアプリとして起動しています。電波がなくても遊べます。'); p('新しい版が出たときは、電波のあるところで開き直すと切り替わります。'); return; }
     p('ホーム画面にアイコンを置くと、アプリのように大きな画面で開けます。電波がなくても遊べます。');
-    if (APP.ios()) { p('① Safariの共有ボタン（四角から上向きの矢印）を押す'); p('② 「ホーム画面に追加」を選ぶ'); d.append(el('p', 'msg', 'iPhone・iPadでは、いまのセーブが引きつがれないことがあります。先に書き出して、追加したアプリの「設定」で読み込んでください。'), button('先にセーブを書き出す', openBackup)); return; }
-    if (APP.ask) return button('追加する', async () => { const a = APP.ask; APP.ask = null; a.prompt(); await a.userChoice; closeModal(); }, 'go2');
+    if (APP.ios()) { p('① Safariの共有ボタン（四角から上向きの矢印）を押す'); p('② 「ホーム画面に追加」を選ぶ'); d.append(el('p', 'msg', 'iPhone・iPadでは、いまのセーブが引きつがれないことがあります。先に書き出して、追加したアプリの「メニュー」→「セーブ」で読み込んでください。'), button('先にセーブを書き出す', () => openMenu('save'))); return; }
+    if (APP.ask) { d.append(button('追加する', async () => { const a = APP.ask; APP.ask = null; a.prompt(); await a.userChoice; openHome(); }, 'go2')); return; }
     p('ブラウザのメニュー（︙など）から、「ホーム画面に追加」か「アプリをインストール」を選んでください。セーブはそのまま使えます。');
-  });
 }
 
 for (const s of SLOTS) { const r = el('div', 'hp'), i = el('i'), u = el('u'); u.id = 'hp-' + s; i.append(u); r.append(el('b', '', SLOT_NAME[s]), i, el('span')); $('mine').append(r); }
-bindUI(); addEventListener('resize', layout); layout(); openGarage('armR'); loadArt(() => { if (screen === 'garage') drawGarage(); }); requestAnimationFrame(frame);
-for (const ms of [300, 1200]) setTimeout(() => { if (screen === 'garage' && recover()) openGarage('armR'); }, ms);
+bindUI(); addEventListener('resize', layout); layout(); ready = true; openHome(); loadArt(redraw); requestAnimationFrame(frame);
+for (const ms of [300, 1200]) setTimeout(() => { if (screen === 'home' && recover()) openHome(); }, ms);
 
 }
 </script></body></html>

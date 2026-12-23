@@ -1,0 +1,28 @@
+// ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
+let hbot = null, hport = null;
+const lvLine = box => { box.innerHTML = ''; const i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); box.append(el('span', '', `ロボLv${S.rl}`), i); };
+const putScrews = () => document.querySelectorAll('.nj').forEach(e => { e.textContent = `ネジ ${S.screws.toLocaleString()}`; });
+// 背景の絵を、枠いっぱいに切りぬいて描く。絵がまだ無いときは、うすい色だけ
+function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG['bg_' + st]; if (!im) { c.fillStyle = '#2c4a58'; c.fillRect(0, 0, w, h); return; } const k = Math.max(w / im.width, h / im.height); c.globalAlpha = al; c.drawImage(im, 0, (h - im.height * k) * .6, im.width * k, im.height * k); }
+// 建物の絵を、枠におさめて描く
+function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
+const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
+function openHome() {
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
+}
+function drawHome() {
+  const its = wornAll(), slim = W < 840, rw = slim ? 374 : 416, bw = W - rw - 20, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
+  hbot = { c: fitCanvas($('hcv'), bw, H), w: bw, h: H, x: bw / 2 - 12, y: 344, s: slim ? 1.55 : 1.76, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
+  thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
+  lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
+  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
+  const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
+  tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
+  tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, 74, 60, 'mill'));
+  tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
+  tile('book', '図鑑', `${got}/${SLOTS.length * LAST_STAGE}`, false, true, BOOK_ICON);
+}
+function guideHome() {
+  guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
+  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('fit'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
+}

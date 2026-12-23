@@ -9,7 +9,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # 20_save は読み込んだときにセーブを開くので、計算のファイルより後に置く
-JS_ORDER = ['10_data', '11_data2', '12_item', '25_audio', '26_bgm', '28_art', '30_robot', '31_robot2', '32_town_art', '40_battle', '42_modes', '45_fx', '46_scene2', '50_drop', '52_town', '20_save', '60_garage', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '70_ui', '80_menu', '85_app', '99_main']
+JS_ORDER = ['10_data', '11_data2', '12_item', '25_audio', '26_bgm', '28_art', '30_robot', '31_robot2', '32_town_art', '40_battle', '42_modes', '45_fx', '46_scene2', '50_drop', '52_town', '20_save', '58_home', '60_garage', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '70_ui', '80_menu', '85_app', '99_main']
 PROD_KEY, DEV_KEY = "'tsugihagi-v1'", "'tsugihagi-dev-v1'"
 # __BUILD_VER__ は公開時に tools/make_site.py が「コミットID・日時」に置き換える
 BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;background:#ff5c8a;color:#fff;'
@@ -49,7 +49,7 @@ def pwa(site, variant):
     icon = lambda s, p='any': {'src': f'assets/icons/icon-{s}{"-mask" if p == "maskable" else ""}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': p}
     # id は書かない。書くとサイトの先頭からの場所になり、ほかのアプリと同じものと見なされる（省くと start_url になる）
     man = {'name': name, 'short_name': 'TESTロボ' if dev else 'ツギハギロボ', 'lang': 'ja', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'landscape',
-           'background_color': '#1a1d24', 'theme_color': '#1a1d24', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
+           'background_color': '#16212b', 'theme_color': '#16212b', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
     (site / 'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False), encoding='utf-8', newline='\n')
     html = (site / 'index.html').read_text(encoding='utf-8')
     art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()]

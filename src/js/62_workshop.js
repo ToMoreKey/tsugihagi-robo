@@ -1,9 +1,9 @@
-// 工房：重ねる（★）・調整・整理（分解）・図鑑
+// 工房：重ねる（★）・調整・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
 function openPicker(title, cands, o) {
   const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
   modal(title, d => {
-    const info = el('p', 'msg'), quick = el('div', 'opts'), g = el('div', 'grid'), go = el('button', 'main'); go.id = 'pick-go';
+    const info = el('p', 'msg'), quick = el('div', 'opts'), g = el('div', 'grid'), go = el('button', 'go2'); go.id = 'pick-go';
     const put = () => { const m = picked(); info.textContent = o.info(m); go.disabled = !m.length; go.textContent = arm ? '改や育てたパーツも消えます。もう一度押すと決定' : m.length ? o.act(m) : '使うパーツを選んでね'; go.classList.toggle('danger', arm); for (const b of g.children) b.setAttribute('aria-pressed', on.has(+b.dataset.u)); };
     const flip = u => { arm = false; if (on.has(u)) on.delete(u); else if (!o.full || !o.full(picked())) on.add(u); }, set = list => { on.clear(); arm = false; for (const x of list) { if (o.full && o.full(picked())) break; on.add(x.u); } put(); SE.tap(); };
     const a = button('だぶったクセだけ選ぶ', () => set(spare(cands, o.keep))), b = button('手つかずを全部選ぶ', () => set(cands.filter(isRaw))); a.id = 'pick-dup'; b.id = 'pick-raw'; quick.append(a, b);
@@ -24,8 +24,8 @@ function openFuse(it) {
 }
 function openTidy() {
   const c = S.items.filter(x => PARTS[x.p].slot === gSlot && PARTS[x.p].series && !x.l && !wearing(S, x.u)).sort((a, b) => PARTS[a.p].series - PARTS[b.p].series || grown(a) - grown(b)), worth = m => scrapWorth(S, m);
-  if (!c.length) { modal('整理', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
-  openPicker(`整理：${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
+  if (!c.length) { modal('分解', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、鍵をかけたパーツは出てきません。`))); return; }
+  openPicker(`${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中と、鍵をかけたパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
 }
 // 調整（チューニング）。戻せないので、変化を見せてから、もう一度押して決める
 function openTune(it) {
@@ -45,10 +45,21 @@ function openTune(it) {
 }
 // 図鑑：見つけたクセ
 const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * LAST_STAGE, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] && PARTS[id].series ? s.book[id].length : 0), 0);
-function openBook() {
-  modal(`図鑑　クセ ${bookNow(S)}/${bookAll}　改 ${Object.keys(S.kai).length}/${SLOTS.length * LAST_STAGE}`, d => {
-    for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) { d.append(el('h3', '', unlocked(S, i) ? `${STAGES[i].boss.name}のパーツ` : `ステージ${i}のボスのパーツ`));
-      for (const s of SLOTS) { const id = s + '_0' + i, b = S.book[id] || [], r = el('div', 'bk'); r.append(el('b', '', b.length ? PARTS[id].name : '？？？')); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r); } }
+// 部位ごと、またはボスごとに並べる。押すと、見つけたクセが見られる
+let bkSlot = 'armR';
+function bookPane(d) {
+  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id] && PARTS[id].series).length;
+  n('パーツ', own, SLOTS.length * LAST_STAGE); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
+  const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`)); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
+  if (bkSlot === 'boss') for (let i = 1; i <= top; i++) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
+  else { const g = el('div', 'zk'); for (let i = 1; i <= top; i++) g.append(one(bkSlot, i)); d.append(g); }
+}
+function openBookPart(s, i) {
+  const id = s + '_0' + i, b = S.book[id] || [], p = PARTS[id];
+  modal(b.length ? p.name : '？？？', d => {
+    d.append(el('p', '', `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
+    d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ

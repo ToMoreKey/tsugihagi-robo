@@ -1,16 +1,21 @@
 // 設定・遊び方・セーブの書き出しと読み込み
-function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); const x = button('とじる', closeModal, 'close'); b.append(x); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); }
-function openSettings() {
-  modal('設定', d => {
+function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); }
+// メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
+const MENU = [['book', '図鑑', d => bookPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
+function openMenu(tab) {
+  $('modal').hidden = true; const old = screen === 'menu' && $('mpane').dataset.tab === tab && $('mpane').firstChild ? $('mpane').firstChild.scrollTop : 0, box = $('mtabs'), body = el('div', 'mbody'); box.innerHTML = ''; show('menu');
+  for (const [k, name] of MENU) { const b = button(name, () => openMenu(k), k === tab ? 'sel' : ''); b.dataset.tab = k; box.append(b); }
+  $('mpane').innerHTML = ''; $('mpane').dataset.tab = tab; $('mpane').append(body); MENU.find(m => m[0] === tab)[2](body); body.scrollTop = tab === 'book' ? 0 : old;
+}
+function setPane(d) {
     const g = el('div', 'opts'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };
     tg('bgm', '音楽'); tg('se', '効果音'); tg('vib', '振動'); d.append(g);
-    d.append(el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
-    const r = el('div', 'opts'); r.append(button('書き出し・読み込み', openBackup), button(APP.on() ? 'アプリで起動中' : 'ホーム画面に追加', openInstall), button('案内をもう一度見る', () => { S.seen = {}; save(); closeModal(); }));
-    let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); $('modal').hidden = true; openGarage('armR'); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
-    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (let i = 1; i <= LAST_STAGE; i++) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); closeModal(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
+    d.prepend(el('h3', '', '音と振動')); d.append(el('p', 'sub', '振動は、対応しているスマホだけで働きます（iPhoneは非対応）。'));
+    const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); })); d.append(el('h3', '', 'そのほか'));
+    let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
+    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (let i = 1; i <= LAST_STAGE; i++) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);
-  });
 }
 // ---- セーブの書き出し：中身を文字にして、写しまちがいを見つける合い印を付ける
 const sumOf = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -33,19 +38,16 @@ function importSave(text) {
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}`;
-function openBackup() {
-  modal('セーブの書き出し・読み込み', d => {
+function savePane(d) {
     d.append(el('p', 'sub', 'データはこのブラウザの中だけに保存されています。機種変更の前や、ときどき、下の文字をメモ帳などに保存しておくと安心です。'));
     const out = el('textarea'); out.id = 'save-out'; out.readOnly = true; out.rows = 2; out.value = exportSave(); out.onfocus = () => out.select(); const msg = el('p', 'msg', '');
     const cp = button('書き出した文字をコピー', async () => { try { await navigator.clipboard.writeText(out.value); msg.textContent = 'コピーしました。メモ帳などに貼り付けて、保存してください。'; } catch (e) { out.focus(); out.select(); msg.textContent = '自動でコピーできませんでした。選択された文字を、長押しでコピーしてください。'; } }); cp.id = 'save-copy';
     const inp = el('textarea'); inp.id = 'save-in'; inp.rows = 2; inp.placeholder = '読み込むときは、保存しておいた文字をここに貼り付け'; let ready = null; const go = button('読み込む', () => {
-      if (ready) { S = ready; fresh = false; save(); SE.up(); $('modal').hidden = true; layout(); openGarage('armR'); return; } const r = importSave(inp.value); if (r.err) { msg.textContent = r.err; return; } ready = r.save; go.textContent = 'いまのデータを消して、これに入れかえる'; go.className = 'danger'; msg.textContent = '読み込むデータ：' + about(r.save); }); go.id = 'save-go'; inp.oninput = () => { ready = null; go.textContent = '読み込む'; go.className = ''; };
+      if (ready) { S = ready; fresh = false; save(); SE.up(); layout(); openHome(); return; } const r = importSave(inp.value); if (r.err) { msg.textContent = r.err; return; } ready = r.save; go.textContent = 'いまのデータを消して、これに入れかえる'; go.className = 'danger'; msg.textContent = '読み込むデータ：' + about(r.save); }); go.id = 'save-go'; inp.oninput = () => { ready = null; go.textContent = '読み込む'; go.className = ''; };
     d.append(el('p', '', 'いまのデータ：' + about(S)), out, cp, inp, go, msg);
-  });
 }
 const artText = d => d.text.replace('{v}', +(d.pc ? d.v * 100 : d.v).toFixed(2)).replace('{n}回当たる', '1回の攻撃で何度も当たる');
-function openHelp() {
-  modal('遊び方', d => {
+function helpPane(d) {
     const h = (t, ...ps) => { d.append(el('h3', '', t)); for (const p of ps) d.append(el('p', '', p)); };
     h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。ステージは「3〜5つのエリア＋ボス」。エリアの間で道を選び、ガレージで付け替えもできる。閉じても続きから遊べる。');
     h('ロボLv', 'エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。');
@@ -53,14 +55,13 @@ function openHelp() {
     h('わざと特徴', ...Object.values(ARTS).map(a => `${a.name}：${artText(a)}`), ...Object.values(TRAITS).map(a => `${a.name}：${artText(a)}`));
     h('戦い方', 'ゲージがたまると時間が止まる。行動を1つ選ぶと、時間が動く。強い攻撃ほど、次に動けるまでが長い。', '上の「いま」の線は、自分と敵がいつ動くかの予定。赤い「大」はボスの大技なので、直前にガードを合わせる。', 'どうたいが壊れると負け。ステージの途中では回復しない。');
     h('ドロップ', 'ボスを倒すと、必ずパーツが1個落ちる。壊した部位は3倍落ちやすい。1か所だけ壊すのがいちばん狙いやすい。何も壊さずに倒すと、どうたいが落ちやすい。', '同じボスを10回倒すごとに、好きなパーツを1個選べる。');
-    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は 1・2・3・5・10個）。★1つごとに威力や耐久が伸び、★3で特性が付く。★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら7個分）。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋★の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「整理」でネジにできる。');
+    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は 1・2・3・5・10個）。★1つごとに威力や耐久が伸び、★3で特性が付く。★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら7個分）。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋★の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。');
     h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
     h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
-    h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージ選択の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
+    h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
-  });
 }
 function buzz(ms) { if (S.opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* 非対応 */ } }

@@ -10,7 +10,7 @@ function openTown() {
   const all = residents(S), step = Math.max(1, all.length / 26); T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: Array.from({ length: Math.min(26, all.length) }, (_, i) => all[Math.floor(i * step)]).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, wait: i % 3 })) };
   show('town'); placeTown(); drawTownInfo(); if (S.gift) openGift();
 }
-function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ガレージのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
+function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ホームのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
 function placeTown() { T.c = null; const box = $('lots'), w = lotW(); [...box.children].forEach((b, i) => { b.style.left = 12 + w * i + 'px'; b.style.width = w + 'px'; }); }
 function drawTownInfo() {
   const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });

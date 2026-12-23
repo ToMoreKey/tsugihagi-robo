@@ -2,6 +2,7 @@
 //   allow: 押してよい行動（null なら自由）、hl: 光らせるもの
 const GUIDE = {
   start: { text: '「出撃」で、パーツをうばいに行こう！', hl: ['#go'] },
+  fit: { text: 'パーツをうばった！\n「ガレージ」で付けてみよう', hl: ['#togarage'] },
   arm: { text: 'ゲージがたまると、時間が止まる。\nまずは「みぎうで」で攻撃！', allow: ['armR'], hl: ['#a-armR'] },
   target: { text: '敵が2体いるね。\n右の敵をタップして、狙いを変えてみよう', allow: [], hl: ['.tg[data-i="1"]'] },
   light: { text: '「ひだりうで」は威力が低いかわりに、\n次に動けるまでが短い', allow: ['armL'], hl: ['#a-armL'] },
@@ -10,9 +11,9 @@ const GUIDE = {
   big: { text: '赤い「大」は、ボスの大技！\n早い「ひだりうで」で時間を合わせて、直前にガードしよう', allow: null, hl: ['#a-armL'] },
   guard: { text: '大技が来る！ いま「ガード」！', allow: ['guard'], hl: ['#a-guard'] },
   sp: { text: '必殺ゲージが満タン！\n「どうたい」で大ダメージ', allow: null, hl: ['#a-body'] },
-  equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」を押すと、見た目も強さも変わる', hl: ['#equip'] },
+  equip: { text: 'うばったパーツを付けてみよう！\n「付け替える」で、見た目も強さも変わる', hl: ['#equip'] },
   town: { text: '「街」が開いた！\nボスからもらった資材で、建物を建ててみよう', hl: ['#totown'] },
-  again: { text: 'パーツに強い弱いはない。ちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go'] },
+  again: { text: 'パーツに強い弱いはない。\nちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go', '#gback'] },
   tune: { text: 'ネジがたまった！\n「調整」で、このパーツの好きな項目を伸ばせる', hl: ['#tune'] },
 };
 const seen = id => S.seen.all || S.seen[id];
@@ -39,5 +40,5 @@ function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target
 function newPart() { return S.items.find(x => PARTS[x.p].series > 0 && !wearing(S, x.u)); }
 function guideGarage() {
   guideHide(); const got = S.items.some(x => PARTS[x.p].series > 0);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town');
+  if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
 }

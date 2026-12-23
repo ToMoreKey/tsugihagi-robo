@@ -5,7 +5,7 @@ const ART = {};
 const IMG = {};
 function loadArt(done) {
   // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
-  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), () => {}); });
+  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
 }
 function loadSome(ids, done) {
   let left = ids.length; if (!left) return done();
