@@ -32,7 +32,7 @@ function openGarage(slot, from) {
   ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
 }
 function drawGarage(anim) {
-  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(330, H - 456)) : 290, back = $('gback');
+  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(262, H * .31)) : 290, back = $('gback');
   $('garage').style.setProperty('--bh', bh + 'px'); bot = { c: fitCanvas($('gcv'), w, bh), w, h: bh, x: tall ? 156 : w / 2 + (slim ? 8 : 10), y: bh - (tall ? 26 : 18), s: tall ? Math.min(1.6, (bh - 58) / 158) : slim ? 1.42 : 1.55, max: tall || slim ? 188 : 172, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {

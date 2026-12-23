@@ -14,14 +14,24 @@ function layout() {
   const rot = touch && tall !== portrait ? tall ? (screen0() ? 90 : -90) : 90 : 0; if (rot) [w, h] = [h, w];
   if (tall) { W = 390; H = Math.round(Math.max(600, Math.min(860, h / w * W))); } else { H = 390; W = Math.round(Math.max(700, Math.min(900, w / h * H))); }
   const k = Math.min(w / W, h / H), g = $('game');
-  g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.setProperty('--ex', cardEx() + 'px'); g.classList.toggle('tall', tall); g.classList.toggle('turned', !!rot); g.classList.toggle('low', tall && H < 720); g.classList.toggle('slim', !tall && W < 840); g.classList.toggle('tiny', !tall && W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? `rotate(${rot}deg) ` : ''}scale(${k})`;
+  g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.setProperty('--ex', cardEx() + 'px'); g.classList.toggle('tall', tall); g.classList.toggle('turned', !!rot); spin = rot; g.classList.toggle('low', tall && H < 720); g.classList.toggle('slim', !tall && W < 840); g.classList.toggle('tiny', !tall && W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? `rotate(${rot}deg) ` : ''}scale(${k})`;
   if (tall) placeTall(); else { MEPOS[0] = W < 780 ? 134 : 156; MEPOS[1] = FLOOR + 4; MEPOS[2] = W < 780 ? 1.02 : 1.12; } // 敵との間をあけるため、左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
   if (oldW !== W || oldH !== H || was !== tall) stale = true; if (stale && ready && $('modal').hidden) { stale = false; redraw(); } if (B) { placeTargets(); placeBar(); } if (E) E.c = null; if (T) placeTown();
 }
 const cardEx = () => tall ? Math.round(Math.max(-18, Math.min(80, (H - 690) * .53))) : 0;   // 背の高い画面で、相手のカードを上下に広げる分
+// 画面を回して見せているときは、ブラウザのスクロールが指の向きと合わないので、自分で動かす
+let spin = 0, drag = null, dragEnd = 0;
+function bindScroll() {
+  const at = e => { const t = e.touches[0]; return spin > 0 ? -t.clientX : t.clientX; }, zoom = () => $('game').getBoundingClientRect().width / H || 1;
+  addEventListener('touchstart', e => { drag = null; if (!spin || e.touches.length > 1 || e.target.closest('textarea,input')) return; let b = e.target.closest('#plist,.mbody,#resbox'); while (b && b.scrollHeight <= b.clientHeight + 1) b = b.parentElement && b.parentElement.closest('.mbody,#resbox'); if (b) drag = { b, p: at(e), y0: at(e), v: 0, t: e.timeStamp, on: false }; }, { passive: true });
+  addEventListener('touchmove', e => { const d = drag; if (!d || d.free) return; const p = at(e), dt = Math.max(1, e.timeStamp - d.t); if (!d.on && Math.abs(p - d.y0) < 7) return; d.on = true; if (e.cancelable) e.preventDefault(); const q = (d.p - p) / zoom(); d.b.scrollTop += q; d.v = d.v * .5 + q / dt * .5; d.p = p; d.t = e.timeStamp; }, { passive: false });
+  const up = e => { const d = drag; if (!d || !d.on) { drag = null; return; } dragEnd = e.timeStamp; if (e.timeStamp - d.t > 80) d.v = 0; d.free = true; let last = performance.now(); const glide = now => { if (drag !== d || Math.abs(d.v) < .02) return; const dt = Math.min(40, now - last); last = now; d.b.scrollTop += d.v * dt; d.v *= Math.pow(.996, dt); requestAnimationFrame(glide); }; requestAnimationFrame(glide); };
+  addEventListener('touchend', up); addEventListener('touchcancel', up);
+  addEventListener('click', e => { if (dragEnd && e.timeStamp - dragEnd < 60) { e.stopPropagation(); e.preventDefault(); } }, true);   // スクロールの終わりを、押したことにしない
+}
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
 function show(name) { for (const s of ['title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;

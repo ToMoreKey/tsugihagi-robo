@@ -209,14 +209,14 @@ const LAST_STAGE = 20, CHAPTER1 = 5;    // 最後のステージ、1章の最後
 // ---- エリア。1ステージは「入口 → 道 → 道 → ボス」。道は2つから選ぶ。mid=中ボス chest=宝箱 ore=資材 screws=ネジの倍率
 const ROUTES = {
   gate: { name: '入口', waves: [2, 2, 2] },
-  near: { name: '近道', waves: [2, 2], text: '敵が少ない。宝箱はない', xp: .7 },
-  nest: { name: '中ボスの巣', waves: [2, 2], mid: true, chest: true, text: '中ボスがいる。宝箱でパーツが1個', xp: 1.4 },
-  yard: { name: '資材置き場', waves: [2, 2, 2, 2], ore: 2, text: '敵が多い。資材が2個', xp: 1.1 },
-  vault: { name: 'ネジの倉庫', waves: [2, 2, 2], elite: 1.35, screws: .8, text: '敵が強い。ネジがたくさん', xp: 1.2 },
+  near: { name: '近道', waves: [2, 2], risk: 1, foe: '敵が少ない。早く着く', get: 'ネジ', xp: .7 },
+  nest: { name: '中ボスの巣', waves: [2, 2], mid: true, chest: true, risk: 3, foe: '中ボスがいる', get: '宝箱（パーツ）', xp: 1.4 },
+  yard: { name: '資材置き場', waves: [2, 2, 2, 2], ore: 2, risk: 2, foe: '敵が多い', get: '資材2個', xp: 1.1 },
+  vault: { name: 'ネジの倉庫', waves: [2, 2, 2], elite: 1.35, screws: .8, risk: 3, foe: '敵が1体ずつ強い', get: 'ネジたくさん', xp: 1.2 },
   // 2章から出る道。from=何章から
-  duel: { name: '強敵の間', waves: [1], mid: 2, from: 2, screws: .3, chest: true, text: '中ボスが2回つづけて出る。宝箱つき', xp: 1.6 },
-  mist: { name: '霧の道', waves: [2, 2, 2], mist: .12, from: 3, ore: 1, screws: .4, text: '攻撃が当たりにくい。ネジと資材', xp: 1.3 },
-  storm: { name: '嵐の道', waves: [2, 2, 2], haste: .8, from: 4, chest: true, text: '敵の動きが速い。宝箱つき', xp: 1.3 },
+  duel: { name: '強敵の間', waves: [1], mid: 2, from: 2, screws: .3, chest: true, risk: 3, foe: '中ボスが2回つづく', get: '宝箱（パーツ）', xp: 1.6 },
+  mist: { name: '霧の道', waves: [2, 2, 2], mist: .12, from: 3, ore: 1, screws: .4, risk: 2, foe: '攻撃が当たりにくい', get: 'ネジ・資材1個', xp: 1.3 },
+  storm: { name: '嵐の道', waves: [2, 2, 2], haste: .8, from: 4, chest: true, risk: 3, foe: '敵の動きが速い', get: '宝箱（パーツ）', xp: 1.3 },
 };
 const AREA_SCREWS = .25;                // ボスまでのエリア数は CHAPTERS。1エリアでもらえるネジ（ボスの分に対する割合）
 const MID = { hp: 4.6, atk: 1.7, bigEvery: 3, bigCharge: 3.6, bigMul: 2.0, interval: 3.0 }; // 中ボス：そのステージのザコの何倍か
