@@ -406,12 +406,12 @@ const END_TEXT = [null,
 const END_SCENE = [0, 5, 10, 15, 20];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {
-  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .42 : .62, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === CHAPTERS.length - 1, text = END_TEXT[E.ch];
+  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .5 : .74, mk = tall ? .8 : 1.02, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === CHAPTERS.length - 1, text = END_TEXT[E.ch];
   const z = tall ? fl / FLOOR : 1; c.save(); c.translate(-(z - 1) * W / 2, 0); c.scale(z, z); scene(c, fin && t > 16 ? [16, 7, 14, 5, 12, 17, 3, 20][Math.floor((t - 16) / 7) % 8] : END_SCENE[E.ch], t); c.restore();
   // さいごは、20体のボスが順番に歩いてくる
   if (fin) for (let i = 0; i < 20; i++) { const x = W + 60 + i * 104 - (t * 46) % (20 * 104 + W * .7); if (x > W * (tall ? .38 : .3) && x < W + 60) { c.globalAlpha = Math.min(1, (x - W * (tall ? .38 : .3)) / 50); drawRobot(c, x, fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, i + 1])), { t: t + i, walk: t + i * .3 }); c.globalAlpha = 1; } }
   else for (let i = 0; i < 5; i++) drawRobot(c, W * .33 + i * gap + (tall ? 28 : 72), fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, from + i])), { t: t + i, walk: t + i * .3 });
-  drawRobot(c, W * .2, fl + 4, tall ? .7 : .92, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 + (tall ? 50 : 84), fl + 4, tall ? 78 : 104, 'j', t); const y0 = low + 4 - t * 22;
+  drawRobot(c, W * .2, fl + 4, mk, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 - (tall ? 52 : 92), fl + 6, luluH([seriesOf(), mk], ...Array.from({ length: fin ? 20 : 5 }, (_, i) => [serAll(fin ? i + 1 : from + i), q])), 'j', t); const y0 = low + 4 - t * 22;
   c.textAlign = 'center'; c.lineJoin = 'round'; const end = text.length - 3, stop = (tall ? H * .3 : 104) - end * 27; const y = Math.max(stop, y0);
   text.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (low - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : tall ? 15.5 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
   $('endstat').hidden = y > stop + 1;

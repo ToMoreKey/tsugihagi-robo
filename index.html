@@ -1426,6 +1426,8 @@ const CZ = { head: [0, -36], armR: [-3, 16], armL: [3, 16], body: [0, -24], legs
 const zoneOf = (ser, s) => { const j = jointsOf(ser)[s], o = CJ[ser[s]] ? CZ[s] : [ZONE[s][0] - JOINT[s][0], ZONE[s][1] - JOINT[s][1]]; return [j[0] + o[0], j[1] + o[1]]; };
 // 帽子などで背が高くなる組み合わせは、画面に入るように小さくする。ふつうのロボは 1
 function fitS(ser, max = 182) { const a = ART['head_0' + ser.head], h = GROUND - jointsOf(ser).head[1] + (a ? -a[2] : 70); return Math.min(1, max / h); }
+// ロボの背の高さ（倍率1のとき）。帽子やアンテナの分は数えすぎないように、首から60までにする
+function tallS(ser) { const a = ART['head_0' + ser.head]; return GROUND - jointsOf(ser).head[1] + Math.min(60, a ? -a[2] : 60); }
 // 絵を読みこむまでのかわり
 {
   const COL = { 24: '#2f3672', 25: '#c9d4e6', 26: '#e8e2f6', 27: '#454a63', 28: '#7d879c', 29: '#3f8f4e' }, HAIR = { 24: '#ff8fa6', 25: '#ffd865', 26: '#dfe3f4', 27: '#95584a', 28: '#7d879c', 29: '#9a6238' };
@@ -2138,16 +2140,19 @@ function putLine() {
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
 function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
 function talkEnd() { if (!TK) return; const f = TK.next; TK = null; f(); }
+// ルルは、いっしょに映るどのロボよりも小さくする（厳守）。背は、いちばん低いロボの7割
+const LULU_H = .7, luluH = (...bots) => Math.round(LULU_H * Math.min(...bots.map(([ser, k]) => tallS(ser) * k)));
 function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) return; const w = h * im.width / im.height, b = CALM ? 0 : Math.sin(t * 2.6) * .012; c.save(); c.translate(x, y); c.scale(1 - b, 1 + b); c.drawImage(im, -w / 2, -h, w, h); c.restore(); }
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
   const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
   c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); scene(c, TK.st, t); ambient(c, TK.st, t, false); c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
-  const me = S.start != null && TK.id !== 'meet1', its = me && wornAll(), k = tall ? .82 : 1;
-  if (me && !(tall && TK.boss)) drawRobot(c, tall ? W * .75 : TK.boss ? W * .5 : W * .66, fl + 4, 1.12 * k * fitS(seriesOf(), 182), seriesOf(), { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
-  if (TK.boss) drawRobot(c, tall ? W * .76 : W * .8, fl + 4 - (who === 'b' ? hop : 0), tall ? 1.02 : 1.34, serAll(TK.st), { t }, true);
-  drawLulu(c, tall ? 104 : W * .2, fl + (tall ? 24 : 34) - (who === 'b' ? 0 : hop), tall ? 236 : 262, who === 'b' ? 'n' : who, t);
+  const me = S.start != null && TK.id !== 'meet1', its = me && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bk = 1.36 * fitS(serAll(TK.st), 182), bots = [...(me ? [[ser, mk]] : []), ...(TK.boss ? [[serAll(TK.st), bk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join();
+  if (me && !(tall && TK.boss)) drawRobot(c, tall ? W * .7 : TK.boss ? W * .5 : W * .62, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
+  if (TK.boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (who === 'b' ? hop : 0), bk, serAll(TK.st), { t }, true);
+  drawLulu(c, tall ? 84 : W * .24, fl + 8 - (who === 'b' ? 0 : hop), lh, who === 'b' ? 'n' : who, t);
 }
 // ---- ホームのルル。押すと、次のボスのヒントや雑談を話す
 let hintN = 0, hintT = 0;
@@ -2159,7 +2164,7 @@ function luluHints() {
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
 function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
-function putHomeLulu() { $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
+function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
 // ---- これまでのお話。ステージを選ぶ画面の「お話」から、章ごとに見直せる
 function openStories(ch) {
@@ -2242,7 +2247,7 @@ function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
   hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - 32 : 344, s: tall ? Math.min(2.1, (bh - 88) / 162) : slim ? 1.55 : 1.76, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
-  putHomeLulu(); lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
+  putHomeLulu(hbot); lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
   const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id]).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
   const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
   tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
@@ -3106,12 +3111,12 @@ const END_TEXT = [null,
 const END_SCENE = [0, 5, 10, 15, 20];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {
-  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .42 : .62, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === CHAPTERS.length - 1, text = END_TEXT[E.ch];
+  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .5 : .74, mk = tall ? .8 : 1.02, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === CHAPTERS.length - 1, text = END_TEXT[E.ch];
   const z = tall ? fl / FLOOR : 1; c.save(); c.translate(-(z - 1) * W / 2, 0); c.scale(z, z); scene(c, fin && t > 16 ? [16, 7, 14, 5, 12, 17, 3, 20][Math.floor((t - 16) / 7) % 8] : END_SCENE[E.ch], t); c.restore();
   // さいごは、20体のボスが順番に歩いてくる
   if (fin) for (let i = 0; i < 20; i++) { const x = W + 60 + i * 104 - (t * 46) % (20 * 104 + W * .7); if (x > W * (tall ? .38 : .3) && x < W + 60) { c.globalAlpha = Math.min(1, (x - W * (tall ? .38 : .3)) / 50); drawRobot(c, x, fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, i + 1])), { t: t + i, walk: t + i * .3 }); c.globalAlpha = 1; } }
   else for (let i = 0; i < 5; i++) drawRobot(c, W * .33 + i * gap + (tall ? 28 : 72), fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, from + i])), { t: t + i, walk: t + i * .3 });
-  drawRobot(c, W * .2, fl + 4, tall ? .7 : .92, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 + (tall ? 50 : 84), fl + 4, tall ? 78 : 104, 'j', t); const y0 = low + 4 - t * 22;
+  drawRobot(c, W * .2, fl + 4, mk, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 - (tall ? 52 : 92), fl + 6, luluH([seriesOf(), mk], ...Array.from({ length: fin ? 20 : 5 }, (_, i) => [serAll(fin ? i + 1 : from + i), q])), 'j', t); const y0 = low + 4 - t * 22;
   c.textAlign = 'center'; c.lineJoin = 'round'; const end = text.length - 3, stop = (tall ? H * .3 : 104) - end * 27; const y = Math.max(stop, y0);
   text.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (low - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : tall ? 15.5 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
   $('endstat').hidden = y > stop + 1;

@@ -12,6 +12,8 @@ const CZ = { head: [0, -36], armR: [-3, 16], armL: [3, 16], body: [0, -24], legs
 const zoneOf = (ser, s) => { const j = jointsOf(ser)[s], o = CJ[ser[s]] ? CZ[s] : [ZONE[s][0] - JOINT[s][0], ZONE[s][1] - JOINT[s][1]]; return [j[0] + o[0], j[1] + o[1]]; };
 // 帽子などで背が高くなる組み合わせは、画面に入るように小さくする。ふつうのロボは 1
 function fitS(ser, max = 182) { const a = ART['head_0' + ser.head], h = GROUND - jointsOf(ser).head[1] + (a ? -a[2] : 70); return Math.min(1, max / h); }
+// ロボの背の高さ（倍率1のとき）。帽子やアンテナの分は数えすぎないように、首から60までにする
+function tallS(ser) { const a = ART['head_0' + ser.head]; return GROUND - jointsOf(ser).head[1] + Math.min(60, a ? -a[2] : 60); }
 // 絵を読みこむまでのかわり
 {
   const COL = { 24: '#2f3672', 25: '#c9d4e6', 26: '#e8e2f6', 27: '#454a63', 28: '#7d879c', 29: '#3f8f4e' }, HAIR = { 24: '#ff8fa6', 25: '#ffd865', 26: '#dfe3f4', 27: '#95584a', 28: '#7d879c', 29: '#9a6238' };

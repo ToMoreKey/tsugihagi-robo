@@ -12,16 +12,19 @@ function putLine() {
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
 function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
 function talkEnd() { if (!TK) return; const f = TK.next; TK = null; f(); }
+// ルルは、いっしょに映るどのロボよりも小さくする（厳守）。背は、いちばん低いロボの7割
+const LULU_H = .7, luluH = (...bots) => Math.round(LULU_H * Math.min(...bots.map(([ser, k]) => tallS(ser) * k)));
 function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) return; const w = h * im.width / im.height, b = CALM ? 0 : Math.sin(t * 2.6) * .012; c.save(); c.translate(x, y); c.scale(1 - b, 1 + b); c.drawImage(im, -w / 2, -h, w, h); c.restore(); }
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
   const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
   c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); scene(c, TK.st, t); ambient(c, TK.st, t, false); c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
-  const me = S.start != null && TK.id !== 'meet1', its = me && wornAll(), k = tall ? .82 : 1;
-  if (me && !(tall && TK.boss)) drawRobot(c, tall ? W * .75 : TK.boss ? W * .5 : W * .66, fl + 4, 1.12 * k * fitS(seriesOf(), 182), seriesOf(), { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
-  if (TK.boss) drawRobot(c, tall ? W * .76 : W * .8, fl + 4 - (who === 'b' ? hop : 0), tall ? 1.02 : 1.34, serAll(TK.st), { t }, true);
-  drawLulu(c, tall ? 104 : W * .2, fl + (tall ? 24 : 34) - (who === 'b' ? 0 : hop), tall ? 236 : 262, who === 'b' ? 'n' : who, t);
+  const me = S.start != null && TK.id !== 'meet1', its = me && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bk = 1.36 * fitS(serAll(TK.st), 182), bots = [...(me ? [[ser, mk]] : []), ...(TK.boss ? [[serAll(TK.st), bk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join();
+  if (me && !(tall && TK.boss)) drawRobot(c, tall ? W * .7 : TK.boss ? W * .5 : W * .62, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
+  if (TK.boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (who === 'b' ? hop : 0), bk, serAll(TK.st), { t }, true);
+  drawLulu(c, tall ? 84 : W * .24, fl + 8 - (who === 'b' ? 0 : hop), lh, who === 'b' ? 'n' : who, t);
 }
 // ---- ホームのルル。押すと、次のボスのヒントや雑談を話す
 let hintN = 0, hintT = 0;
@@ -33,7 +36,7 @@ function luluHints() {
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
 function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
-function putHomeLulu() { $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
+function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
 // ---- これまでのお話。ステージを選ぶ画面の「お話」から、章ごとに見直せる
 function openStories(ch) {

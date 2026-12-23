@@ -40,7 +40,11 @@ with sync_playwright() as pw:
 
     def skip():
         """ルルの会話が出ていれば、とばす"""
-        if p.is_visible('#talk'): p.tap('#tkskip'); p.wait_for_timeout(150)
+        if p.is_visible('#talk'): p.wait_for_timeout(60); small(); p.tap('#tkskip'); p.wait_for_timeout(150)
+
+    def small():
+        """ルルは、映っているどのロボよりも小さい"""
+        a = [int(x) for x in p.get_attribute('#talk', 'data-size').split(',')]; assert all(a[0] < x * .75 for x in a[1:]), a
 
     talk = lambda: p.is_visible('#talk') and p.get_attribute('#talk', 'data-id')
 
