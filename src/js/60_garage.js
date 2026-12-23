@@ -137,6 +137,7 @@ function drawChapters() {
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
+  on('t-go', openHome); on('t-opt', openOption);
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); on('totown', () => { guideDone('town'); openTown(); }); on('tower', openTower); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'endback', 'fromtown', 'mback', 'rback']) on(id, openHome); $('again').onclick = () => { audioOn(); openEnding(stCh); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
   on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);

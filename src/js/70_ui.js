@@ -4,22 +4,25 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const pct = v => Math.round(v * 100) + '%';
 let W = 844, H = 390, tall = false; const FLOOR = 304;   // tall は縦画面。W・H は画面の大きさ、FLOOR は背景の絵の地面の高さ
 let ctx = null, ready = false, stale = false;
+const screen0 = () => { const o = window.screen && window.screen.orientation; return o ? o.type === 'landscape-secondary' : window.orientation === -90; };   // 右に倒して持っているか
 function layout() {
   if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName) && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
   const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
   const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const rot = portrait && S.opt.turn, oldH = H, was = tall; if (rot) [w, h] = [h, w]; tall = portrait && !rot;   // 設定で「縦持ちでも横向き」にもできる
+  // 画面の向き。オプションで縦か横に決めると、スマホでは持ち方と合わないときに画面を回して見せる（パソコンでは回さない）
+  const oldH = H, was = tall, view = S.opt.view, touch = matchMedia('(pointer:coarse)').matches; tall = view === 'tall' || (view !== 'wide' && portrait);
+  const rot = touch && tall !== portrait ? tall ? (screen0() ? 90 : -90) : 90 : 0; if (rot) [w, h] = [h, w];
   if (tall) { W = 390; H = Math.round(Math.max(600, Math.min(860, h / w * W))); } else { H = 390; W = Math.round(Math.max(700, Math.min(900, w / h * H))); }
   const k = Math.min(w / W, h / H), g = $('game');
-  g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.setProperty('--ex', cardEx() + 'px'); g.classList.toggle('tall', tall); g.classList.toggle('low', tall && H < 720); g.classList.toggle('slim', !tall && W < 840); g.classList.toggle('tiny', !tall && W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${k})`;
+  g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.setProperty('--ex', cardEx() + 'px'); g.classList.toggle('tall', tall); g.classList.toggle('turned', !!rot); g.classList.toggle('low', tall && H < 720); g.classList.toggle('slim', !tall && W < 840); g.classList.toggle('tiny', !tall && W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? `rotate(${rot}deg) ` : ''}scale(${k})`;
   if (tall) placeTall(); else { MEPOS[0] = W < 780 ? 134 : 156; MEPOS[1] = FLOOR + 4; MEPOS[2] = W < 780 ? 1.02 : 1.12; } // 敵との間をあけるため、左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
   if (oldW !== W || oldH !== H || was !== tall) stale = true; if (stale && ready && $('modal').hidden) { stale = false; redraw(); } if (B) { placeTargets(); placeBar(); } if (E) E.c = null; if (T) placeTown();
 }
 const cardEx = () => tall ? Math.round(Math.max(-18, Math.min(80, (H - 690) * .53))) : 0;   // 背の高い画面で、相手のカードを上下に広げる分
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
-function show(name) { for (const s of ['start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function show(name) { for (const s of ['title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -193,6 +196,7 @@ function hurtFx(e, kind) {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (screen === 'title') { drawTitle(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; }

@@ -30,7 +30,7 @@ with sync_playwright() as pw:
 
     def put(s):
         for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
-            p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300)
+            p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300); p.tap('#t-go'); p.wait_for_timeout(60)
             if p.evaluate(f"localStorage.getItem('{KEY}')"): return
 
     def slot(i):
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(150)
 
     p.on('console', lambda m: errs.append('console ' + m.text) if m.type in ('error', 'warning') and 'willReadFrequently' not in m.text else None)
-    p.goto((R / 'index.html').as_uri()); p.wait_for_timeout(300)
+    p.goto((R / 'index.html').as_uri()); p.wait_for_timeout(300); assert p.is_visible('#title') and p.inner_text('#t-go') == 'はじめる'; p.tap('#t-go'); p.wait_for_timeout(60)
     # はじめの姿を選ぶ。選ぶまでは進めず、保存もされない
     assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); s = get(); assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
     # はじめから：ステージ2は閉じている。案内の「出撃」が光る
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
     menu('set'); p.tap('#opt-bgm'); assert get()['opt']['bgm'] is False; p.tap('#opt-bgm'); menu('save'); code = p.input_value('#save-out'); keep = get()
     p.fill('#save-in', code[:-9]); p.tap('#save-go'); assert '切れている' in p.inner_text('.msg'); p.fill('#save-in', 'こんにちは'); p.tap('#save-go'); assert 'ではない' in p.inner_text('.msg'); assert get() == keep
-    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#start'); p.reload(); p.wait_for_timeout(400); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
+    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#start'); p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
     menu('save'); p.fill('#save-in', code[:40] + '\n ' + code[40:]); p.tap('#save-go'); p.wait_for_timeout(100); shot('import'); p.tap('#save-go'); p.wait_for_timeout(200); assert p.is_visible('#home')
     a = get(); assert all(a[k] == keep[k] for k in ('start', 'items', 'equip', 'kills', 'screws', 'book', 'cleared')), (a, keep)
     # 古いセーブ（v1・v2）の引き継ぎ
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     p.tap('#go'); p.wait_for_timeout(150); assert p.locator('.card[data-st="2"] .btns button').count() == 1; p.tap('#stlist button[data-st="1"]'); assert p.locator('.card[data-st="1"] .btns button').count() == 2; p.tap('#back')
     v2 = {'v': 2, 'screws': 100, 'lv': 3, 'cleared': 2, 'kills': {'1': 11, '2': 10}, 'picked': {'1': 1}, 'equip': old['equip'], 'parts': {**old['parts'], 'armR_01': {'t': 2, 'fill': 1, 'stock': 6}}}
     put(v2); p.wait_for_selector('#modal:not([hidden])'); p.tap('.close'); s = get(); assert s['screws'] == 100 + 60 + 87 + 126 and sum(x['p'] == 'armR_01' for x in s['items']) == 7, s
-    p.reload(); p.wait_for_timeout(400); assert '生まれ変わ' in p.inner_text('#mbox') and get()['rl'] == 8, get()['rl']; shot('reborn'); p.tap('.close'); p.reload(); p.wait_for_timeout(400); assert not p.is_visible('#modal') and json.loads(p.evaluate(f"localStorage.getItem('{KEY}-old')"))['lv'] == 3
+    p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); assert '生まれ変わ' in p.inner_text('#mbox') and get()['rl'] == 8, get()['rl']; shot('reborn'); p.tap('.close'); p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); assert not p.is_visible('#modal') and json.loads(p.evaluate(f"localStorage.getItem('{KEY}-old')"))['lv'] == 3
     # 調整：1回目は確認だけ、2回目で決まる。3回伸ばすと呼び名が変わる
     pc = lambda u: p.tap(f'#plist .pc[data-u="{u}"]')
     its = [*robo(0)['items'], item(11, 'armR_01', t=1), item(12, 'armR_01', 'hasty', w=1), item(13, 'armR_01', 'hasty', w=1), item(14, 'armR_01', 'neat', n={'aim': 2}), item(15, 'armR_01', 'wild', l=1), item(16, 'armR_01', 'moody'), item(17, 'armR_02', 'tough')]
@@ -163,7 +163,7 @@ with sync_playwright() as pw:
     p.tap('#more'); assert '次の★まで' in p.inner_text('#mbox') and 'クセ' in p.inner_text('#mbox'); shot('more'); p.tap('.close')
     # エリアの途中でガレージに戻り、閉じても、続きから進める。負けても、同じエリアからやり直せる
     put(robo(1, 1, cleared=1, rl=20, kills={'1': 1}, opt={'auto': True, 'speed': 2})); go(1); p.wait_for_selector('.way', timeout=60000); p.wait_for_timeout(200); fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); t = get()['trip']; assert t['a'] == 1 and len(t['opts']) == 2, t
-    p.locator('#resbox .btns button', has_text='ガレージ').tap(); shot('garage_trip'); assert '続き' in p.inner_text('#gback'); p.tap('#gback'); assert p.locator('.way').count() == 2; p.reload(); p.wait_for_timeout(400); shot('home_trip'); p.tap('#go'); p.wait_for_timeout(150); shot('trip_card'); assert '続きから（エリア2）' in p.inner_text('.card[data-st="1"]'); fits('stage', '#stage button,.card,.card h3,.card p,.card dd'); p.locator('.card[data-st="1"] .btns button', has_text='続きから').tap(); assert get()['trip'] == t
+    p.locator('#resbox .btns button', has_text='ガレージ').tap(); shot('garage_trip'); assert '続き' in p.inner_text('#gback'); p.tap('#gback'); assert p.locator('.way').count() == 2; p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); shot('home_trip'); p.tap('#go'); p.wait_for_timeout(150); shot('trip_card'); assert '続きから（エリア2）' in p.inner_text('.card[data-st="1"]'); fits('stage', '#stage button,.card,.card h3,.card p,.card dd'); p.locator('.card[data-st="1"] .btns button', has_text='続きから').tap(); assert get()['trip'] == t
     p.locator('.way').first.tap(); p.wait_for_selector('#battle:not([hidden])'); p.wait_for_timeout(700); shot('area2'); quit(); assert p.is_visible('#home') and get()['trip']['a'] == 1
     # ステージ選択：全ステージ・全サイズ
     put({**full, 'cleared': 20, 'rl': 30, 'kills': {str(i): 12 for i in range(1, 21)}}); p.tap('#go')
@@ -227,7 +227,7 @@ with sync_playwright() as pw:
     # はてなしの塔：ボスのあとに助けを選び、閉じても続きから遊べる。持って帰ると全部、途中でやめると半分
     put(strong()); p.tap('#tower'); shot('tower'); p.tap('.go2')
     p.wait_for_selector('.helps button', timeout=120000); p.wait_for_timeout(200); shot('tower_help'); assert p.is_disabled('#tower-go') and p.locator('.helps button').count() == 3; fits('result', '#resbox,#resbox button,#resbox p')
-    hp = get()['run']['hp']; p.reload(); p.wait_for_timeout(400); assert 'つづき' in p.inner_text('#tower'); p.tap('#tower'); assert get()['run']['hp'] == hp; p.locator('.helps button').last.tap(); shot('tower_rest'); fits('result', '#resbox,#resbox button,#resbox p'); p.tap('#tower-go')
+    hp = get()['run']['hp']; p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); assert 'つづき' in p.inner_text('#tower'); p.tap('#tower'); assert get()['run']['hp'] == hp; p.locator('.helps button').last.tap(); shot('tower_rest'); fits('result', '#resbox,#resbox button,#resbox p'); p.tap('#tower-go')
     p.wait_for_selector('.helps button', timeout=120000); s = get(); n = len(s['items']); assert s['run']['b'] == 2 and s['tower'] == 10; p.tap('#tower-home'); p.wait_for_timeout(200); shot('tower_home'); a = get(); assert a['run'] is None and a['screws'] == s['run']['screws'] and len(a['items']) == n + 1 and a['items'][-1]['k'] == 1, a['screws']
     p.tap('#resbox .btns .main'); p.wait_for_selector('#battle:not([hidden])'); p.wait_for_timeout(500); quit(); shot('tower_end'); assert p.is_visible('#result') and get()['run'] is None and get()['tower'] == 10
     # 負けたとき：同じ所からもう一度挑める。入ったときの耐久から始まる
@@ -272,5 +272,7 @@ with sync_playwright() as pw:
     put({**strong2(), 'opt': {'auto': False, 'speed': 1}}); sp('collab', 28); p.tap('#spcard .main'); p.wait_for_selector('#stop:not([hidden])', timeout=20000); fits('battle', '#battle button,#mine,#mine *,#wave,#land,#stop span'); view(390, 664); hit = p.evaluate("[...document.querySelectorAll('.act')].map(b=>b.getBoundingClientRect()).every((a,i,l)=>l.every((b,j)=>i<=j||Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)>=(a.width+b.width)/2-1))"); assert hit, '縦の行動ボタンが重なっている'
     p.tap('#a-armR'); p.wait_for_timeout(300); view(844, 390); assert not isTall() and p.is_visible('#battle'); p.wait_for_selector('#stop:not([hidden])', timeout=20000); view(390, 664); assert isTall(); p.tap('#a-armL'); shot('tall_battle')
     for tab, n in (('rival', 22), ('collab', 26)): put(strong2(kills={'5': 1, f'{"s" if n < 24 else "c"}{n}': 9})); sp(tab, n); won(); fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); view(390, 664); p.locator('#resbox .btns button', has_text='ごほうび').tap(); fits('result', '#resbox,#resbox *'); view(390, 664); p.locator('.picks button').last.tap()
-    menu('set'); p.tap('#opt-turn'); assert not isTall() and get()['opt']['turn']; shot('rot'); p.tap('#opt-turn'); assert isTall() and not get()['opt']['turn']; SIZES = LAND
+    # タイトルとオプション：向きを「縦」「横」に決めると、持ち方が変わってもそのまま。設定は残る
+    for w, h in (*LAND, *SIZES): view(w, h); p.evaluate("document.querySelector('#cfg').click()"); p.locator('#mpane button', has_text='タイトルへ').tap(); assert p.is_visible('#title') and 'つづき' in p.inner_text('#t-go'); p.tap('#t-opt'); p.wait_for_timeout(120); assert p.evaluate("[...document.querySelectorAll('#tbox *,#mbox *')].every(e=>e.scrollWidth<=e.clientWidth+1&&(b=>b.left>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1)(e.getBoundingClientRect()))"), ('オプション', w, h); shot(f'option_{w}x{h}'); p.tap('.close'); shot(f'title_{w}x{h}'); p.tap('#t-go')
+    view(390, 664); menu('set'); p.locator('#mpane button', has_text='タイトルへ').tap(); p.tap('#t-opt'); p.tap('#view-wide'); assert not isTall() and get()['opt']['view'] == 'wide'; shot('rot'); p.tap('#view-tall'); view(844, 390); assert isTall(); p.reload(); p.wait_for_timeout(400); assert isTall() and get()['opt']['view'] == 'tall'; p.tap('#t-opt'); p.tap('#view-auto'); assert not isTall(); p.tap('.close'); p.tap('#t-go'); assert p.is_visible('#home'); SIZES = LAND
     assert not errs, errs; print('RESULT: OK'); b.close()
