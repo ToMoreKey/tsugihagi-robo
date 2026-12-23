@@ -11,7 +11,7 @@ function layout() {
   $('turn').hidden = !(portrait && !forceRotate);
   const rot = portrait && forceRotate; if (rot) [w, h] = [h, w];
   W = Math.round(Math.max(700, Math.min(900, w / h * H))); const k = Math.min(w / W, h / H), g = $('game');
-  g.style.width = W + 'px'; g.classList.toggle('slim', W < 840); g.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${k})`;
+  g.style.width = W + 'px'; g.classList.toggle('slim', W < 840); g.classList.toggle('tiny', W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${k})`;
   MEPOS[0] = Math.max(150, 205 - Math.max(0, 844 - W) * .38); // 幅のせまい画面では、自分のロボを左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
   if (oldW !== W && ready) redraw(); if (B) placeTargets(); if (E) E.c = null; if (T) placeTown();

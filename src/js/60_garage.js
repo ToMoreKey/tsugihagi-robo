@@ -13,7 +13,7 @@ function openGarage(slot, from) {
   ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
 }
 function drawGarage(anim) {
-  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = slim ? 282 : 330, back = $('gback');
+  if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = slim ? 270 : 316, back = $('gback');
   bot = { c: fitCanvas($('gcv'), w, 290), w, h: 290, x: w / 2 + (slim ? 8 : 10), y: 272, s: slim ? 1.42 : 1.55, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
@@ -28,7 +28,7 @@ const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
 function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
-  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？？？　${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
+  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 60);
 }
 function card(x) {
@@ -39,8 +39,8 @@ function card(x) {
 }
 function drawSet(its) {
   const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = +Object.keys(SET_TEXT).find(n => cnt[n] >= 3) || 0, near = +Object.keys(SET_TEXT).find(n => cnt[n] === 2) || 0, f = $('setfx'); f.innerHTML = '';
-  if (m) { f.append(el('b', '', `${SERIES[m]}系 ${cnt[m]}/5`), el('span', '', SET_TEXT[m][0])); if (cnt[m] >= 5) f.append(el('span', '', SET_TEXT[m][1])); else f.append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); }
-  else if (near) f.append(el('b', '', `${SERIES[near]}系 2/3`), el('small', '', `3つで ${SET_TEXT[near][0]}`)); else f.append(el('small', '', '同じ系列3つで効果'));
+  if (m) { f.append(el('b', '', `${SERIES[m]}系 ${cnt[m]}/5`), el('span', '', tight(SET_TEXT[m][0]))); if (cnt[m] >= 5) f.append(el('span', '', tight(SET_TEXT[m][1]))); else f.append(el('small', '', `5つで ${SET_TEXT[m][1]}`)); }
+  else if (near) f.append(el('b', '', `${SERIES[near]}系 2/3`), el('small', '', '3つそろうと'), el('small', '', tight(SET_TEXT[near][0]))); else f.append(el('small', '', '系列3つで効果'));
 }
 // 重さと積載。選んでいるパーツに替えたときの値を先に見せる
 function drawLoad(its) {
@@ -48,20 +48,38 @@ function drawLoad(its) {
   u.style.width = Math.min(100, n.w / n.load * 100) + '%'; u.style.background = n.k < 1 ? '#ff5a3c' : n.w > n.load * .9 ? '#ffc247' : '#6fd08c'; i.append(u);
   box.append(el('b', n.k < 1 ? 'down' : '', `重さ ${diff ? R(a.w) + '→' : ''}${R(n.w)}/${R(n.load)}`), i, el('b', n.k < 1 ? 'down' : 'up', `速さ ${n.k < 1 ? '−' : '＋'}${Math.abs(R((n.k - 1) * 100))}%`));
 }
+const tight = t => t.split('　').map(q => q.length < 11 ? [...q].join('\u2060') : q.replace(/([＋−])/g, '\u2060$1\u2060')).join('　');   // 「重さ＋15%」の途中で改行しない
+// パーツの説明文。ガレージの右側と「くわしく」の窓で使う
+function partLines(x) {
+  const p = PARTS[x.p], ft = featOf(x), as = p.type && AFF[p.type], more = [], who = f => Object.keys(AFF).find(f);
+  if (as) more.push(['hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`]);
+  if (p.armor) more.push(['hi', `${p.armor}：${who(k => AFF[k][p.armor] < 1)}に強い／${who(k => AFF[k][p.armor] > 1)}に弱い`]);
+  if (p.land) more.push(['hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')]); if (p.series) more.push([x.t >= TRAIT_AT ? 'up' : '', `★3：${TRAIT_TEXT[p.slot]}`]); if (p.series && x.t < 5) more.push(['', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`]);
+  return { skill: [...(p.desc ? [[p.act || 'わざ', p.desc]] : []), ...(ft ? [[ft.name, ft.text]] : [])], quirk: `クセ「${quirkName(x)}」${x.q === 'plain' && !x.k ? '' : ' ' + modText(x)}`, more };
+}
+function openPart(x) {
+  const p = PARTS[x.p], L = partLines(x), st = statsOf(x);
+  modal(nameOf(x), d => {
+    const h = el('p', 'totsu'); if (p.series) h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
+    for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', '', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
+    const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
+  });
+}
 function drawDetail() {
   const x = itemOf(S, gSel), p = PARTS[x.p], c = worn(gSlot), same = x.u === c.u, a = statsOf(c), b = statsOf(x), d = $('detail'), lv = tuneLv(x), mx = tuneMax(x), mates = mateOf(S, x); d.innerHTML = ''; d.scrollTop = 0;
   const tt = el('p', 'totsu'); if (p.series) tt.append(el('i', 'st', stars(x.t))); tt.append(`Lv${lv}/${mx}`); d.append(el('h3', '', nameOf(x)), tt);
-  if (p.desc) d.append(el('p', 'sub feat', (p.act ? p.act + '：' : '') + p.desc)); const ft = featOf(x); if (ft) d.append(el('p', 'sub feat', `${ft.name}：${ft.text}`)); d.append(el('p', 'sub', `クセ「${quirkName(x)}」${x.q === 'plain' && !x.k ? '' : ' ' + modText(x)}`));
+  // [全文, 入りきらないときの短い形]。短い形も入らないものは出さず、「くわしく」で読めるようにする
+  const add = (cls, full, short) => { const e = el('p', 'sub ' + cls, tight(full)); d.append(e); return () => { if (short && e.textContent !== short) { e.textContent = short; return true; } e.remove(); return false; }; }, skill = [];
+  const L = partLines(x); for (const [a, b] of L.skill) skill.push(add('feat', `${a}：${b}`, a)); const qk = add('', L.quirk, `クセ「${quirkName(x)}」`);
   const t = el('div', 'stats');
   for (const k of SLOT_STATS[p.slot]) {
     // 効果の単位（秒・回・ダメージ）が違うものどうしは比べない
     const kind = q => q.power ? 1 : q.times || q.skill === 'search' ? 2 : 3, cmp = !same && !((k === 'eff' || k === 'sp') && kind(p) !== kind(PARTS[c.p])), less = STAT[k].less, raw = (it, s) => parseFloat(statText(it, k, s[k])), va = raw(c, a), vb = raw(x, b), up = less ? vb < va : vb > va, n = { wait: '待ち', cool: '待ち', brk: '破壊', need: 'ゲージ', sp: '必殺' }[k] || statName(x, k), txt = statText(x, k, b[k]).replace(/^(\d+\.\d)\d秒$/, '$1秒');
     const r = el('div'), v = el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', txt); if (cmp && va !== vb) v.append(el('i', '', up ? '▲' : '▼')); r.append(el('span', '', n), v); t.append(r);
   }
-  d.append(t); const as = p.type && AFF[p.type]; if (as) d.append(el('p', 'sub hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`));
-  if (p.armor) d.append(el('p', 'sub hi', `${p.armor}：${Object.keys(AFF).find(k => AFF[k][p.armor] < 1)}に強い／${Object.keys(AFF).find(k => AFF[k][p.armor] > 1)}に弱い`));
-  if (p.land) d.append(el('p', 'sub hi', Object.entries(p.land).map(([k, v]) => k + v).join(' '))); if (p.series) d.append(el('p', 'sub' + (x.t >= TRAIT_AT ? ' up' : ''), `★3：${TRAIT_TEXT[p.slot]}`)); if (p.series && x.t < 5) d.append(el('p', 'sub', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`));
-  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる ${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整 上限' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  d.append(t); const rest = L.more.map(([c, v]) => add(c, v)), over = () => d.scrollHeight > d.clientHeight + 1;
+  while (over() && rest.length) rest.pop()(); if (over()) qk(); while (over() && skill.length) skill.pop()();
+  $('stack').disabled = !p.series || x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整済' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
@@ -96,7 +114,7 @@ function bindUI() {
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); on('totown', () => { guideDone('town'); openTown(); }); on('tower', openTower); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'endback', 'fromtown', 'mback']) on(id, openHome); $('again').onclick = () => { audioOn(); openEnding(stCh); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
-  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
+  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
