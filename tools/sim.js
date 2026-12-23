@@ -1,8 +1,8 @@
 // BOTの共通部品。src/js の計算ファイルを読み込み、1ステージを通しで遊ばせる
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const FILES = ['10_data', '12_item', '40_battle', '42_modes', '50_drop', '52_town'];
+const FILES = ['10_data', '11_data2', '12_item', '40_battle', '42_modes', '50_drop', '52_town'];
 const src = FILES.map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
-const names = 'Battle,PARTS,SLOTS,SLOT_NAME,STAGES,LAST_STAGE,CHAPTER1,ROUTES,AREAS,AREA_SCREWS,XP,AFF,TERRAIN_UP,ARTS,TRAITS,HARD,TOWN,HELPS,ROBO,LEVEL,lvAim,addXp,statsOf,loadOf,tuneLv,tuneMax,canTune,featOf,hardDef,stageDef,newTrip,areaDef,passArea,rollRoutes,newRun,towerDef,passRun,rollHelps,floorsOf,rollDrop,gainPart,addItem,mateOf,isRaw,fuse,fusePreview,tune,costFor,build,buildOk,townSum,addMats,matGain,killsOf,keyOf,picksOwed,quirksOf,ensureTown,DIRECT_AFTER';
+const names = 'Battle,PARTS,SLOTS,SLOT_NAME,STAGES,LAST_STAGE,CHAPTER1,ROUTES,areasOf,CHAPTERS,chapterOf,lvMul,mul,NEW_POWER,AREA_SCREWS,XP,AFF,TERRAIN_UP,ARTS,TRAITS,HARD,TOWN,HELPS,ROBO,LEVEL,lvAim,addXp,statsOf,loadOf,tuneLv,tuneMax,canTune,featOf,hardDef,stageDef,newTrip,areaDef,passArea,rollRoutes,newRun,towerDef,passRun,rollHelps,floorsOf,rollDrop,gainPart,addItem,mateOf,isRaw,fuse,fusePreview,tune,costFor,build,buildOk,townSum,addMats,matGain,killsOf,keyOf,picksOwed,quirksOf,ensureTown,DIRECT_AFTER';
 const G = vm.runInNewContext(src + `;({${names}})`, { Math, Date });
 // 1戦。戻り値 { win, t:ゲージの時間, c:行動した回数 }
 function fight(b, plan = ['armR', 'armL'], guard = .7) { let c = 0; while (b.state !== 'win' && b.state !== 'lose' && b.time < 900) { if (b.state === 'command') { c++; b.command(b.autoPick(plan, guard)); } else if (b.state === 'clear') b.nextWave(); else b.step(.05); } return { win: b.state === 'win', t: b.time, c }; }
@@ -13,7 +13,7 @@ function trip(items, st, { hard = false, plan, guard, onArea, brave = .55 } = {}
     const a = tr.a; if (!tr.route) { const low = tr.hp.body < brave; tr.route = low ? tr.opts[0] : tr.opts[1]; }
     const route = tr.route, b = new G.Battle(items, { stage: st, def: G.areaDef(tr), keep: tr }), r = fight(b, plan, guard); t += r.t; c += r.c; n++;
     if (!r.win) return { win: false, area: a, t, c, n, hp: tr.hp.body, left: b.foes[0].hp.body / b.foes[0].max.body };
-    if (a >= G.AREAS) return { win: true, area: a, t, c, n, b, hp: b.hp.body / b.max.body };
+    if (a >= G.areasOf(st)) return { win: true, area: a, t, c, n, b, hp: b.hp.body / b.max.body };
     G.passArea(tr, b); if (onArea) onArea(route, a);
   }
 }

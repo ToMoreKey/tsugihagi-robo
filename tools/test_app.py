@@ -41,11 +41,11 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     for url, test in ((base, False), (base + 'dev/', True), (base + '?v=9', False)):
         x = load(url); assert x.is_visible('#go') and (x.locator('#devBadge').count() == 1) == test, url; assert x.evaluate(art) >= 40; x.click('#go'); x.wait_for_timeout(200); assert x.is_visible('#card'); x.close()
     # 新しい版を出すと、つぎに開いたときに切り替わり、古い版は消える
-    f = src / 'src/index.template.html'; f.write_text(f.read_text(encoding='utf-8').replace('<h2>ステージ選択</h2>', '<h2>新しい版</h2>'), encoding='utf-8'); subprocess.check_call([sys.executable, str(src / 'tools/build.py')], stdout=subprocess.DEVNULL); make(src, site)
+    f = src / 'src/index.template.html'; f.write_text(f.read_text(encoding='utf-8').replace('>ステージ選択</h2>', '>あたらしいはん</h2>'), encoding='utf-8'); subprocess.check_call([sys.executable, str(src / 'tools/build.py')], stdout=subprocess.DEVNULL); make(src, site)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=str(root))); threading.Thread(target=srv.serve_forever, daemon=True).start(); c.set_offline(False)
-    x = load(base); assert '新しい版' in x.content(); x.wait_for_timeout(2500); now = x.evaluate('caches.keys()'); assert len(now) == 2 and len(set(now) & set(keys)) == 1, (keys, now)
+    x = load(base); assert 'あたらしいはん' in x.content(); [x.wait_for_timeout(500) for _ in range(40) if set(x.evaluate('caches.keys()')) == set(keys)]; x.wait_for_timeout(1500); now = x.evaluate('caches.keys()'); assert len(now) == 2 and len(set(now) & set(keys)) == 1, (keys, now)
     # 「全ステージを開く」は、テスト版だけに出る
-    x.click('#cfg'); assert x.locator('#test-open').count() == 0; x.click('.close'); y = load(base + 'dev/'); y.click('#cfg'); y.click('#test-open'); y.click('#go'); assert y.is_visible('#tower') and y.is_visible('#hard'); y.close()
+    x.click('#cfg'); assert x.locator('#test-open').count() == 0; x.click('.close'); y = load(base + 'dev/'); y.click('#cfg'); y.click('#test-open'); y.click('#go'); assert y.is_visible('#tower') and y.locator('#stlist button:disabled').count() == 0; y.click('#chaps button:nth-child(3)'); assert y.is_visible('#hard'); y.close()
     # 案内の窓
     x.click('#cfg'); x.locator('.opts button', has_text='ホーム画面').click(); assert 'ホーム画面' in x.inner_text('#mbox h2')
     ios = b.new_context(viewport={'width': 667, 'height': 375}, user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1').new_page(); ios.goto(base); ios.wait_for_timeout(500); ios.click('#cfg'); ios.locator('.opts button', has_text='ホーム画面').click(); assert '書き出' in ios.inner_text('#mbox'); ios.screenshot(path=sys.argv[1] + '/ios.png') if len(sys.argv) > 1 else None

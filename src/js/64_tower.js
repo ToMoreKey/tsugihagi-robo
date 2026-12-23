@@ -2,21 +2,22 @@
 const landText = st => `${STAGES[st].name}（${STAGES[st].land}）　${STAGES[st].boss.armor}の敵`;
 function hpBars(run) { const g = el('div', 'tbars'); for (const s of SLOTS) { const v = run.hp[s], i = el('i'), u = el('u'); u.style.width = v * 100 + '%'; u.style.background = v > .5 ? '#6fd08c' : v > .25 ? '#ffc247' : '#ff5a3c'; i.append(u); g.append(el('b', '', SLOT_NAME[s]), i, el('span', v <= 0 ? 'down' : '', v <= 0 ? '故障' : Math.max(1, Math.round(v * 100)) + '%')); } return g; }
 function upText(run) { return [['atk', '威力'], ['cut', '受けるダメージ'], ['spd', '速さ']].map(([k, n]) => { const v = Math.round((run.up[k] - 1) * 100); return v ? `${n}${v > 0 ? '＋' : '−'}${Math.abs(v)}%` : ''; }).filter(Boolean).join('　'); }
-const loot = (run, half) => { const n = kaiOf(floorsOf(run)); return { mats: Object.fromEntries(Object.entries(run.mats || {}).map(([k, v]) => [k, half ? Math.ceil(v / 2) : v])), screws: half ? Math.round(run.screws / 2) : run.screws, kai: half ? Math.ceil(n / 2) : n }; };
+const loot = (run, half) => { const n = kaiNow(run); return { mats: Object.fromEntries(Object.entries(run.mats || {}).map(([k, v]) => [k, half ? Math.ceil(v / 2) : v])), screws: half ? Math.round(run.screws / 2) : run.screws, kai: half ? Math.ceil(n / 2) : n }; };
 const lootText = l => `ネジ${l.screws}・資材${Object.values(l.mats).reduce((a, b) => a + b, 0)}${l.kai ? `・改${l.kai}個` : ''}`;
-const climb = () => { S.run = { ...newRun(), old: S.tower }; startTower(); };
+const climb = (from = 0) => { S.run = { ...newRun(Math.random, S.cleared, +from || 0), old: S.tower }; startTower(); };
 function openTower() {
   if (S.run && S.run.b) { restTower(true); return; }
   modal('はてなしの塔', d => {
     d.append(el('p', 'big', `最高記録　${S.tower ? S.tower + '階' : 'まだなし'}`));
     for (const t of ['どこまでも続く塔。登るほど敵が強くなり、5階ごとにボスが出る。', 'ボスを倒すと、3つの助けから1つを選べる。そこで「持って帰る」か「続ける」かを決める。', '10階ごとに「改」パーツを1個もらえる。負けたり途中でやめたりすると、ごほうびは半分になる。', '減った耐久は次の階へ持ちこす。ボスのあとの休けい中なら、ゲームを閉じても続きから遊べる。']) d.append(el('p', '', t));
-    return button('挑戦する', () => { $('modal').hidden = true; climb(); }, 'go2');
+    const f = towerFrom(S.tower); if (f) { const b = button(`${f * TOWER.step + 1}階から挑戦する`, () => { $('modal').hidden = true; climb(f); }, 'go2'); b.id = 'tower-mid'; d.children[0].after(b, el('p', 'sub', '途中から始めると、ごほうびは始めた階からの分になる。')); }
+    return button(f ? '1階から挑戦する' : '挑戦する', () => { $('modal').hidden = true; climb(); }, 'go2');
   });
 }
 function startTower() { const run = S.run; save(); lastRun = { stage: run.st, direct: false, tower: true }; enter({ stage: run.st, def: towerDef(run), keep: run, up: run.up }); }
 // ボスを倒したあとの休けい。閉じても、ここから続けられる
 function restTower(back) {
-  const run = S.run; if (!back) { passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, CHAPTER1, true); rollShop(S); save(); SE.up(); }
+  const run = S.run; if (!back) { passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, ...(S.cleared > CHAPTER1 ? [S.cleared, false] : [CHAPTER1, true])); rollShop(S); save(); SE.up(); }
   const box = $('resbox'), fl = floorsOf(run), next = (kaiOf(fl) + 1) * TOWER.kaiEvery; B = null; box.innerHTML = ''; show('result');
   box.append(el('h2', '', `${fl}階を突破！`)); const row = el('div', 'rest'), l = el('div'), r = el('div', 'helps' + (run.help && run.help.length > 3 ? ' many' : '')); l.append(hpBars(run)); if (run.gain) l.append(xpLine(run.gain)); l.append(el('p', 'sub', upText(run) || 'まだ強化なし')); row.append(l, r); box.append(row);
   const bt = el('div', 'btns'), go = button(run.help ? '助けを1つ選んでね' : `続ける（${fl + 1}階へ）`, startTower, 'main'); go.id = 'tower-go'; go.disabled = !!run.help;
@@ -27,8 +28,8 @@ function restTower(back) {
 }
 function endTower(safe, quit) {
   guideHide(); bgm('garage'); const run = S.run, l = loot(run, !safe), fl = floorsOf(run) + (safe ? 0 : B.wave), box = $('resbox'), got = []; S.tower = Math.max(S.tower, fl);
-  for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + (1 + Math.floor(Math.random() * LAST_STAGE)), Math.random, true).it); S.run = null; save(); B = null;
+  for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + (1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
   box.innerHTML = ''; show('result'); box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
-  if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', climb, 'main'), button('ガレージへ', openGarage)); box.append(bt);
+  if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ガレージへ', openGarage)); box.append(bt);
 }

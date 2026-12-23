@@ -13,12 +13,12 @@ function gear(S, st, hard) {
   for (let i = 0; i < 80; i++) { const x = ['armR', 'body', 'armL', 'legs', 'head'].map(s => worn(S, s)).filter(x => G.tuneLv(x) < G.tuneMax(x)).sort((a, b) => G.tuneLv(a) - G.tuneLv(b))[0]; if (!x) break; const w = WANT[G.PARTS[x.p].slot], k = [w[G.tuneLv(x) % 3], ...w, 'hp'].find(q => G.canTune(x, q)); if (!G.tune(S, x, k)) break; }
   for (const k in G.TOWN) while (G.buildOk(S, k)) G.build(S, k, 1);
 }
-function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageDef(st, hard); S.screws += Math.round(def.screws * (d ? .6 : 1)); S.kills[k] = G.killsOf(S, k) + 1; if (!hard) S.cleared = Math.max(S.cleared, st); G.addMats(S, st > 5 ? 1 + S.runs % 5 : st, G.matGain(hard, d)); G.gainPart(S, G.rollDrop(b.broken(), st), Math.random, hard); while (G.picksOwed(S, k) > 0) { S.picked[k] = (S.picked[k] || 0) + 1; G.gainPart(S, S5[S.runs % 5] + '_0' + st, Math.random, hard); } }
+function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageDef(st, hard); S.screws += Math.round(def.screws * (d ? .6 : 1)); S.kills[k] = G.killsOf(S, k) + 1; if (!hard) S.cleared = Math.max(S.cleared, st); G.addMats(S, st, G.matGain(hard, d)); G.gainPart(S, G.rollDrop(b.broken(), st), Math.random, hard); while (G.picksOwed(S, k) > 0) { S.picked[k] = (S.picked[k] || 0) + 1; G.gainPart(S, S5[S.runs % 5] + '_0' + st, Math.random, hard); } }
 function go(S, st, P, hard) {
   G.ROBO.lv = S.rl; gear(S, st, hard); S.runs++; const def = G.stageDef(st, hard);
-  const r = trip(gearOf(S), st, { hard, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st > 5 ? 1 : st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });
+  const r = trip(gearOf(S), st, { hard, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });
   S.T += (r.t + r.c * .6 + 12.5 * r.n) / P.speed + r.c * P.think + (r.n - 1) * P.area + P.menu;
-  if (r.win) { G.addXp(S, G.XP.boss, st, hard); reward(S, st, hard, r.b); } else { S.lost++; G.addXp(S, G.XP.boss * G.XP.lose * (r.area >= G.AREAS ? 1 - r.left : 0), st, hard); S.screws += Math.round(def.screws * .5 * (r.area >= G.AREAS ? 1 : 0)); } return r.win;
+  if (r.win) { G.addXp(S, G.XP.boss, st, hard); reward(S, st, hard, r.b); } else { S.lost++; G.addXp(S, G.XP.boss * G.XP.lose * (r.area >= G.areasOf(st) ? 1 - r.left : 0), st, hard); S.screws += Math.round(def.screws * .5 * (r.area >= G.areasOf(st) ? 1 : 0)); } return r.win;
 }
 const TYPES = { '急ぐ人（×2速・ほぼAUTO）': { speed: 2, think: .1, area: 3, menu: 15, min: 1 }, 'ふつうの人（×1速・手で選ぶ）': { speed: 1, think: 1.5, area: 7, menu: 45, min: 1 }, 'じっくりの人（各ボス5回以上）': { speed: 1, think: 2, area: 9, menu: 60, min: 5 } };
 const h = s => (s / 3600).toFixed(1);

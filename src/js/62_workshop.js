@@ -47,12 +47,12 @@ function openTune(it) {
 const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * LAST_STAGE, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] && PARTS[id].series ? s.book[id].length : 0), 0);
 function openBook() {
   modal(`図鑑　クセ ${bookNow(S)}/${bookAll}　改 ${Object.keys(S.kai).length}/${SLOTS.length * LAST_STAGE}`, d => {
-    for (let i = 1; i <= LAST_STAGE; i++) { d.append(el('h3', '', unlocked(S, i) ? `${STAGES[i].boss.name}のパーツ` : `ステージ${i}のボスのパーツ`));
+    for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) { d.append(el('h3', '', unlocked(S, i) ? `${STAGES[i].boss.name}のパーツ` : `ステージ${i}のボスのパーツ`));
       for (const s of SLOTS) { const id = s + '_0' + i, b = S.book[id] || [], r = el('div', 'bk'); r.append(el('b', '', b.length ? PARTS[id].name : '？？？')); if (extraOpen(S)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r); } }
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
-function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '凸・調整・クセは、そのまま残っています。新しいステージ6も開きます。']) d.append(el('p', '', t)); }); }
+function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '凸・調整・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
 // 古いセーブを今の形に直したあとの、1回だけのお知らせ
 function openNews() {
   const back = S.refund; delete S.refund; save();

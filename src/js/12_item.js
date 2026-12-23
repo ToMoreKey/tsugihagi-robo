@@ -1,6 +1,6 @@
 // ロボLv。UI と BOT が、いまのLvをここに入れて使う
-const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => 1 + LEVEL.up * (lv - 1);
-const lvAim = (st, hard) => hard ? LEVEL.perStage * (CHAPTER1 + 1 + st) + 1 : LEVEL.perStage * st + 1;  // そのステージを終えるころのLvの目安
+const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
+const lvAim = (st, hard) => { if (hard) return st <= CHAPTER1 ? 3 * (CHAPTER1 + 1 + st) + 1 : lvAim(CHAPTERS[chapterOf(st)].to) + 3 * ((st - 1) % 5 + 1); let n = 1; for (let i = 1; i <= st; i++) n += CHAPTERS[chapterOf(i)].lv; return n; };  // そのステージを終えるころのLvの目安
 // 目安より上がりすぎると、もらえる経験値が減る。戻り値は上がったLvの数
 function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
 // パーツ1個ずつの計算。個体 = { u:番号, p:パーツID, q:クセ, k:改なら1, r:改の2つめのクセ, t:凸, f:次の凸までに重ねた数, n:{ 項目:伸ばした回数 }, l:鍵, w:新しい }
@@ -41,7 +41,7 @@ const canTune = (it, k) => { const d = STAT[k], v = statsOf(it)[k]; return tuneL
 function statText(it, k, v) {
   const p = PARTS[it.p], d = STAT[k];
   if (k === 'wait') return v.toFixed(2) + '秒'; if (k === 'cool') return v.toFixed(1) + '秒';
-  if (k === 'eff' || k === 'sp') { if (p.power) return String(Math.round(p.power * mul(it.t || 0) * lvMul() * v)); const x = p.stun || p.sec || p.boost; return x ? (x * v).toFixed(1) + '秒' : ((p.times || 4) * v).toFixed(1) + '回'; }
+  if (k === 'eff' || k === 'sp') { if (p.power) return String(Math.round(p.power * mul(it.t || 0) * lvMul() * v)); const x = p.stun || (p.slot === 'head' || p.power === 0 ? p.sec : 0) || p.boost; if (p.gain) return '＋' + Math.round(p.gain * v); return x ? (x * v).toFixed(1) + '秒' : ((p.times || 5) * v).toFixed(1) + '回'; }
   return (k === 'hp' || k === 'load' || k === 'power' ? Math.round(v) : +v.toFixed(1)) + (d.unit || '');
 }
 // わざ（腕）と特徴（どうたい・きゃくぶ）の、強さと説明

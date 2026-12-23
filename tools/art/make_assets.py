@@ -39,7 +39,7 @@ def cut(path, chroma, trim=True):
 def strip(folder, name, m, out):
     """コマ絵を横に並べた1枚にする。戻り値は art.json の1行：[ファイル, x, y, 幅, 高さ, コマ数, 周期, 進め方, まばたき]"""
     ims = [cut(folder / f'{name}_{i}.png', m['chroma'], False) for i in range(m['n'] + m['blink'])]; bb = [i.getbbox() for i in ims]
-    x0, y0, x1, y1 = min(b[0] for b in bb) - 2, min(b[1] for b in bb) - 2, max(b[2] for b in bb) + 2, max(b[3] for b in bb) + 2; k = min(1, 320 / max(x1 - x0, y1 - y0)); w, h = round((x1 - x0) * k), round((y1 - y0) * k)
+    x0, y0, x1, y1 = min(b[0] for b in bb) - 2, min(b[1] for b in bb) - 2, max(b[2] for b in bb) + 2, max(b[3] for b in bb) + 2; k = min(1, (260 if int(name.rsplit('_', 1)[1]) > 6 else 320) / max(x1 - x0, y1 - y0)); w, h = round((x1 - x0) * k), round((y1 - y0) * k)
     sheet = Image.new('RGBA', (w * len(ims), h))
     for i, im in enumerate(ims): sheet.paste(im.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS), (w * i, 0))
     sheet.save(ROOT / out, quality=84, method=6); ox, oy, s = m['view']
@@ -55,12 +55,12 @@ def main():
         if j['kind'] == 'bg':
             im = Image.open(f).convert('RGB'); im = im.resize((round(im.width * 720 / im.height), 720), Image.LANCZOS); im.save(ROOT / out, quality=82, method=6); table[name] = [out.as_posix()]; continue
         an = f.parent / 'anim/anim.json'; meta = json.loads(an.read_text(encoding='utf-8')) if an.exists() else {}
-        if name in meta: table[name] = strip(an.parent, name, meta[name], out); continue
+        if name in meta and (an.parent / f'{name}_0.png').exists(): table[name] = strip(an.parent, name, meta[name], out); continue
         im = cut(f, j['chroma']); bx = j['box']; bw, bh = bx[2] - bx[0], bx[3] - bx[1]; dx, dy, k = ADJUST.get(name, (0, 0, 1))
         s = (bw * bh / (im.width * im.height)) ** .5 * k; w, h = im.width * s, im.height * s
         ratio = (im.width / im.height) / (bw / bh)
         if not .8 < ratio < 1.25: print(f'注意 {name}: 下絵と縦横の比がちがう（{ratio:.2f}倍）')
-        im.thumbnail((512, 512), Image.LANCZOS); im.save(ROOT / out, quality=88, method=6)
+        late = int(name.rsplit('_', 1)[1]) > 6; im.thumbnail((400, 400) if late else (512, 512), Image.LANCZOS); im.save(ROOT / out, quality=82 if late else 88, method=6)  # 2章からは枚数が多いので軽くする
         table[name] = [out.as_posix()] + [round(v, 2) for v in ((bx[0] + bx[2]) / 2 - w / 2 + dx, (bx[1] + bx[3]) / 2 - h / 2 + dy, w, h)]
     aj = ROOT / 'assets/art.json'; table.update({k: v for k, v in (json.loads(aj.read_text(encoding='utf-8')) if aj.exists() else {}).items() if k.startswith('bld_') or k == 'bg_town'})  # 街の絵は make_town.py が作る
     (ROOT / 'assets').mkdir(exist_ok=True); (ROOT / 'assets/art.json').write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

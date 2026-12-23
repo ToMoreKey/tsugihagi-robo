@@ -23,7 +23,7 @@ const terrain = (a, b, c, d) => ({ 平地: a, 水辺: b, 悪路: c, 空中: d })
 
 // ロボLv。ボスやエリアを越えると上がり、付けているパーツすべての威力と耐久に同じだけ効く
 //   だから、パーツの基礎の強さには上下がない（拾ったばかりのパーツも、昔のパーツも、すぐ戦える）
-const LEVEL = { up: .06, max: 60, need: 400, perStage: 3, soft: .3 };
+const LEVEL = { up: .06, bend: 16, late: 1.028, max: 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
 const HP_BASE = { head: 60, armR: 60, armL: 60, body: 120, legs: 60 };
 
 // わざ。腕の攻撃に付く。v は強さ、kv は「改」のときの強さ（省くと1.35倍）。text の {v} に入る。pc は%で見せる
@@ -51,51 +51,51 @@ const TRAITS = {
   static: { name: '帯電', v: .7, text: '攻撃を受けると、相手の行動が{v}秒おくれる' },
   flow: { name: '整流', v: 5, text: '攻撃を当てるたび、必殺ゲージをさらに＋{v}' },
   film: { name: '水の膜', v: 13, kv: 9, text: '{v}秒ごとに1回、受けるダメージが半分になる' },
-  plant: { name: 'ふんばり', v: .3, pc: 1, text: '大技で受けるダメージ−{v}%' },
-  steady: { name: 'すえ置き', v: .12, pc: 1, text: '腕の狙いと命中＋{v}%' },
-  slip: { name: 'すべり', v: 20, text: '攻撃をよけると、必殺ゲージ＋{v}' },
-  bounce: { name: 'はね返り', v: 45, text: '攻撃をよけると、すぐに反撃する（威力{v}）' },
-  float: { name: '浮遊', v: .5, kv: .3, pc: 1, text: '攻撃をよけると、次に動くまでの待ちが{v}%になる' },
-  rush: { name: '急発進', v: .22, pc: 1, text: '戦いが始まってから12秒間、速さ＋{v}%' },
-  dive: { name: 'もぐり', v: .05, pc: 1, text: '攻撃を受けるたび回避＋{v}%。よけると元に戻る' },
+  plant: { name: 'ふんばり', v: 0.35, pc: 1, text: '大技で受けるダメージ−{v}%' },
+  steady: { name: 'すえ置き', v: 0.14, pc: 1, text: '腕の狙いと命中＋{v}%' },
+  slip: { name: 'すべり', v: 45, text: '攻撃をよけると、必殺ゲージ＋{v}' },
+  bounce: { name: 'はね返り', v: 40, text: '攻撃をよけると、すぐに反撃する（威力{v}）' },
+  float: { name: '浮遊', v: 0.45, kv: .3, pc: 1, text: '攻撃をよけると、次に動くまでの待ちが{v}%になる' },
+  rush: { name: '急発進', v: 0.14, pc: 1, text: '戦いが始まってから12秒間、速さ＋{v}%' },
+  dive: { name: 'もぐり', v: 0.057, pc: 1, text: '攻撃を受けるたび回避＋{v}%。よけると元に戻る' },
 };
 
 // wait = 行動したあと、次のゲージがたまるまでの秒数。aim = 狙った部位に当たる確率。威力はロボLv1のときの値
 const PARTS = {
-  head_00: { slot: 'head', series: 0, name: 'ブリキヘッド', skill: 'headbutt', act: 'ずつき', desc: '必ず当たる中ダメージ', power: 90, wait: 2.0, cool: 14 },
+  head_00: { slot: 'head', series: 0, name: 'ブリキヘッド', skill: 'headbutt', act: 'ずつき', desc: '必ず当たる中ダメージ', power: 90, wait: 2.0, cool: 7 },
   armR_00: { slot: 'armR', series: 0, name: 'ブリキパンチ', type: '格闘', art: 'combo', power: 60, wait: 3.0, aim: 0.65 },
-  armL_00: { slot: 'armL', series: 0, name: 'マメでっぽう', type: '射撃', art: 'multi', n: 2, power: 21.5, wait: 2.0, aim: 0.9 },
-  body_00: { slot: 'body', series: 0, name: 'ブリキボディ', armor: '軽装', pas: 'grit', act: '全力タックル', desc: '狙った部位に大ダメージ', power: 170, wait: 2.4 },
+  armL_00: { slot: 'armL', series: 0, name: 'マメでっぽう', type: '射撃', art: 'multi', n: 2, power: 21.6, wait: 2.0, aim: 0.9 },
+  body_00: { slot: 'body', series: 0, name: 'ブリキボディ', armor: '軽装', pas: 'grit', act: '全力タックル', desc: '狙った部位に大ダメージ', power: 154, wait: 2.4 },
   legs_00: { slot: 'legs', series: 0, name: 'ブリキのあし', pas: 'plant', land: terrain('○', '○', '○', '△') },
-  head_01: { slot: 'head', series: 1, name: 'サーチライト', skill: 'search', act: 'サーチ', desc: '次の4回、必ず狙った部位に当たる', power: 0, wait: 0.4, cool: 11 },
-  armR_01: { slot: 'armR', series: 1, name: 'ドリルアーム', type: '格闘', art: 'reck', power: 92, wait: 3.4, aim: 0.65 },
-  armL_01: { slot: 'armL', series: 1, name: 'ショベルクロー', type: '格闘', art: 'crush', power: 37, wait: 2.0, aim: 0.9 },
-  body_01: { slot: 'body', series: 1, name: 'ドリルコア', armor: '軽装', pas: 'rage', act: 'ドリル突進', desc: '狙った部位に大ダメージ', power: 170, wait: 2.4 },
+  head_01: { slot: 'head', series: 1, name: 'サーチライト', skill: 'search', act: 'サーチ', desc: '次の5回、必ず狙った部位に当たり、会心＋25%', power: 0, wait: 0.4, cool: 11 },
+  armR_01: { slot: 'armR', series: 1, name: 'ドリルアーム', type: '格闘', art: 'reck', power: 90, wait: 3.4, aim: 0.65 },
+  armL_01: { slot: 'armL', series: 1, name: 'ショベルクロー', type: '格闘', art: 'crush', power: 37.5, wait: 2.0, aim: 0.9 },
+  body_01: { slot: 'body', series: 1, name: 'ドリルコア', armor: '軽装', pas: 'rage', act: 'ドリル突進', desc: '狙った部位に大ダメージ', power: 169, wait: 2.4 },
   legs_01: { slot: 'legs', series: 1, name: 'キャタピラ', pas: 'steady', land: terrain('○', '△', '◎', '△') },
-  head_02: { slot: 'head', series: 2, name: '汽笛ヘッド', skill: 'stun', act: '汽笛', desc: '敵の行動を2秒おくらせる', power: 0, wait: 0.8, cool: 14, stun: 2 },
-  armR_02: { slot: 'armR', series: 2, name: 'クレーンフック', type: '格闘', art: 'blast', power: 78, wait: 4.3, aim: 0.65 },
-  armL_02: { slot: 'armL', series: 2, name: 'アンカーガン', type: '射撃', art: 'charge', power: 41, wait: 2.4, aim: 0.9 },
-  body_02: { slot: 'body', series: 2, name: 'コンテナボディ', armor: 'バリア', pas: 'brace', act: '鉄球落とし', desc: '大ダメージ。どうたい以外には1.5倍', power: 190, wait: 2.4, partMul: 1.5 },
+  head_02: { slot: 'head', series: 2, name: '汽笛ヘッド', skill: 'stun', act: '汽笛', desc: '敵の行動を2秒おくらせる', power: 0, wait: 0.8, cool: 10, stun: 2 },
+  armR_02: { slot: 'armR', series: 2, name: 'クレーンフック', type: '格闘', art: 'blast', power: 83, wait: 4.3, aim: 0.65 },
+  armL_02: { slot: 'armL', series: 2, name: 'アンカーガン', type: '射撃', art: 'charge', power: 38.2, wait: 2.4, aim: 0.9 },
+  body_02: { slot: 'body', series: 2, name: 'コンテナボディ', armor: 'バリア', pas: 'brace', act: '鉄球落とし', desc: '大ダメージ。どうたい以外には1.5倍', power: 173, wait: 2.4, partMul: 1.5 },
   legs_02: { slot: 'legs', series: 2, name: 'スクリュー', pas: 'slip', land: terrain('△', '◎', '△', '○') },
-  head_03: { slot: 'head', series: 3, name: 'ウッドアイ', skill: 'half', act: 'はやわざ', desc: '次の2回、行動後の待ちが半分', power: 0, wait: 0.6, cool: 14, times: 2 },
-  armR_03: { slot: 'armR', series: 3, name: 'チェーンソー', type: '格闘', art: 'multi', n: 3, power: 18, wait: 2.6, aim: 0.65 },
-  armL_03: { slot: 'armL', series: 3, name: 'ネイルガン', type: '射撃', art: 'mark', power: 24, wait: 1.5, aim: 0.9 },
-  body_03: { slot: 'body', series: 3, name: 'エンジンボディ', armor: '軽装', pas: 'heat', act: '乱れ切り', desc: 'ランダムな部位に5連撃', power: 44, wait: 2.4, multi: 5 },
+  head_03: { slot: 'head', series: 3, name: 'ウッドアイ', skill: 'half', act: 'はやわざ', desc: '次の2回、行動後の待ちが半分', power: 0, wait: 0.6, cool: 11.7, times: 2 },
+  armR_03: { slot: 'armR', series: 3, name: 'チェーンソー', type: '格闘', art: 'multi', n: 3, power: 17, wait: 2.6, aim: 0.65 },
+  armL_03: { slot: 'armL', series: 3, name: 'ネイルガン', type: '射撃', art: 'mark', power: 21, wait: 1.5, aim: 0.9 },
+  body_03: { slot: 'body', series: 3, name: 'エンジンボディ', armor: '軽装', pas: 'heat', act: '乱れ切り', desc: 'ランダムな部位に5連撃', power: 47, wait: 2.4, multi: 5 },
   legs_03: { slot: 'legs', series: 3, name: 'バネあし', pas: 'bounce', land: terrain('◎', '○', '○', '○') },
-  head_04: { slot: 'head', series: 4, name: 'コイルヘッド', skill: 'slow', act: '磁気あらし', desc: '7秒間、敵を35%おそくする', power: 0, wait: 0.8, cool: 14, sec: 7, slow: 0.65 },
+  head_04: { slot: 'head', series: 4, name: 'コイルヘッド', skill: 'slow', act: '磁気あらし', desc: '7秒間、敵を35%おそくする', power: 0, wait: 0.8, cool: 12.1, sec: 7, slow: 0.65 },
   armR_04: { slot: 'armR', series: 4, name: 'ライトニング', type: 'ビーム', art: 'stun', power: 58, wait: 3.0, aim: 0.65 },
-  armL_04: { slot: 'armL', series: 4, name: 'アークトーチ', type: 'ビーム', art: 'acid', power: 28, wait: 2.0, aim: 0.9 },
+  armL_04: { slot: 'armL', series: 4, name: 'アークトーチ', type: 'ビーム', art: 'acid', power: 24.7, wait: 2.0, aim: 0.9 },
   body_04: { slot: 'body', series: 4, name: 'ダイナモコア', armor: 'バリア', pas: 'static', act: '大放電', desc: '敵の全部位にダメージ', power: 84, wait: 2.4, all: true },
   legs_04: { slot: 'legs', series: 4, name: 'マグレブ', pas: 'float', land: terrain('○', '○', '△', '◎') },
-  head_05: { slot: 'head', series: 5, name: '管制ヘッド', skill: 'missile', act: 'ミサイル', desc: '敵の全部位にダメージ', power: 50, wait: 1.8, cool: 14, all: true },
-  armR_05: { slot: 'armR', series: 5, name: 'ロケットランチャー', type: '射撃', art: 'burn', power: 62, wait: 4.2, aim: 0.65 },
-  armL_05: { slot: 'armL', series: 5, name: 'レーザーカッター', type: 'ビーム', art: 'sure', power: 47, wait: 2.4, aim: 0.95 },
+  head_05: { slot: 'head', series: 5, name: '管制ヘッド', skill: 'missile', act: 'ミサイル', desc: '敵の全部位にダメージ', power: 50, wait: 1.8, cool: 10.4, all: true },
+  armR_05: { slot: 'armR', series: 5, name: 'ロケットランチャー', type: '射撃', art: 'burn', power: 68, wait: 4.2, aim: 0.65 },
+  armL_05: { slot: 'armL', series: 5, name: 'レーザーカッター', type: 'ビーム', art: 'sure', power: 53, wait: 2.4, aim: 0.95 },
   body_05: { slot: 'body', series: 5, name: 'ロケットコア', armor: '重装', pas: 'flow', act: 'フルブースト', desc: '5秒間、ゲージの速さが2倍', power: 0, wait: 0.6, boost: 5 },
   legs_05: { slot: 'legs', series: 5, name: 'ブースター', pas: 'rush', land: terrain('◎', '○', '△', '◎') },
-  head_06: { slot: 'head', series: 6, name: 'ソナーヘッド', skill: 'sonar', act: 'ソナー', desc: '10秒間、命中＋15%・会心＋30%', power: 0, wait: 0.4, cool: 14, sec: 10 },
+  head_06: { slot: 'head', series: 6, name: 'ソナーヘッド', skill: 'sonar', act: 'ソナー', desc: '10秒間、命中＋15%・会心＋30%', power: 0, wait: 0.4, cool: 7, sec: 10 },
   armR_06: { slot: 'armR', series: 6, name: 'ギョライポッド', type: '射撃', art: 'homing', power: 92, wait: 3.4, aim: 0.7 },
   armL_06: { slot: 'armL', series: 6, name: 'スミふきアーム', type: '射撃', art: 'smoke', power: 33, wait: 2.0, aim: 0.9 },
-  body_06: { slot: 'body', series: 6, name: 'せんすいボディ', armor: '重装', pas: 'film', act: '水圧砲', desc: '大ダメージ。敵の行動も1.2秒おくらせる', power: 145, wait: 2.4, push: 1.2 },
+  body_06: { slot: 'body', series: 6, name: 'せんすいボディ', armor: '重装', pas: 'film', act: '水圧砲', desc: '大ダメージ。敵の行動も1.2秒おくらせる', power: 129, wait: 2.4, push: 1.2 },
   legs_06: { slot: 'legs', series: 6, name: 'ひれあし', pas: 'dive', land: terrain('○', '◎', '○', '△') },
 };
 // パーツごとの細かいステータス。hit=命中 crit=会心 brk=破壊力（部位への強さ） wt=重さ sens=索敵（腕の命中に足す） need=必殺に要るゲージ def=防御 spd=速さ eva=回避 load=積載
@@ -104,7 +104,7 @@ const SPEC = {
   armL: [{ hit: 88, crit: 10, brk: 95, wt: 8 }, { hit: 86, crit: 6, brk: 100, wt: 10 }, { hit: 88, crit: 10, brk: 100, wt: 13 }, { hit: 90, crit: 10, brk: 90, wt: 9 }, { hit: 88, crit: 6, brk: 90, wt: 11 }, { hit: 100, crit: 10, brk: 95, wt: 12 }, { hit: 90, crit: 6, brk: 90, wt: 9 }],
   head: [{ sens: 9, wt: 7 }, { sens: 12, wt: 8 }, { sens: 9, wt: 10 }, { sens: 10, wt: 7 }, { sens: 8, wt: 9 }, { sens: 9, wt: 12 }, { sens: 14, wt: 9 }],
   body: [{ need: 100, def: 0, wt: 22 }, { need: 100, def: 2, wt: 24 }, { need: 95, def: 13, wt: 30 }, { need: 88, def: 2, wt: 22 }, { need: 100, def: 6, wt: 28 }, { need: 100, def: 3, wt: 30 }, { need: 100, def: 3, wt: 32 }],
-  legs: [{ spd: 102, eva: 10, load: 72 }, { spd: 101, eva: 9, load: 100 }, { spd: 100, eva: 14, load: 78 }, { spd: 100, eva: 14, load: 68 }, { spd: 102, eva: 15, load: 74 }, { spd: 100, eva: 8, load: 82 }, { spd: 98, eva: 8, load: 80 }],
+  legs: [{ spd: 102, eva: 10, load: 72 }, { spd: 101, eva: 9, load: 100 }, { spd: 101, eva: 17, load: 78 }, { spd: 100, eva: 14, load: 68 }, { spd: 102, eva: 15, load: 74 }, { spd: 100, eva: 8, load: 82 }, { spd: 98, eva: 8, load: 80 }],
 };
 for (const id in PARTS) { const p = PARTS[id]; Object.assign(p, SPEC[p.slot][p.series], { id, hp: HP_BASE[p.slot] }); if (p.art) { p.act = ARTS[p.art].name; } }
 
@@ -174,7 +174,7 @@ const BOSS_BASE = { interval: 2.8, intervalNoLegs: 3.6, bigEvery: 4, bigCharge: 
 const STAGES = {
   1: {
     name: 'スクラップ平原', land: '平地', screws: 60,
-    boss: { ...BOSS_BASE, name: 'ガリガドリル', armor: '軽装', type: '格闘', core: 920, part: 180, atk: 19, big: 'ドリル突進' },
+    boss: { ...BOSS_BASE, name: 'ガリガドリル', armor: '軽装', type: '格闘', core: 860, part: 170, atk: 17, big: 'ドリル突進' },
     mob: { name: 'スクラップン', armor: '軽装', type: '格闘', hp: 98, atk: 8, interval: 3.4 },
   },
   2: {
@@ -201,11 +201,11 @@ const STAGES = {
   },
   6: {
     name: '海底トンネル', land: '悪路', screws: 97,
-    boss: { ...BOSS_BASE, name: 'フカモグール', armor: '重装', type: 'ビーム', core: 2880, part: 480, atk: 41, interval: 2.9, big: '魚雷のあらし', move: { k: 'dive', name: 'もぐる', need: 'legs', when: [4, 1], text: 'もぐって、こちらの命中を半分にする（ミサイルは当たる）' } },
+    boss: { ...BOSS_BASE, name: 'フカモグール', armor: '重装', type: 'ビーム', core: 2750, part: 460, atk: 39, interval: 2.9, big: '魚雷のあらし', move: { k: 'dive', name: 'もぐる', need: 'legs', when: [4, 1], text: 'もぐって、こちらの命中を半分にする（ミサイルは当たる）' } },
     mob: { name: 'カニモグ', armor: '重装', type: 'ビーム', hp: 218, atk: 17, interval: 3.4 },
   },
 };
-const LAST_STAGE = 6, CHAPTER1 = 5;     // いまある最後のステージ、1章の最後
+const LAST_STAGE = 20, CHAPTER1 = 5;    // 最後のステージ、1章の最後（2〜4章は 11_data2.js）
 // ---- エリア。1ステージは「入口 → 道 → 道 → ボス」。道は2つから選ぶ。mid=中ボス chest=宝箱 ore=資材 screws=ネジの倍率
 const ROUTES = {
   gate: { name: '入口', waves: [2, 2, 2] },
@@ -213,8 +213,12 @@ const ROUTES = {
   nest: { name: '中ボスの巣', waves: [2, 2], mid: true, chest: true, text: '中ボスがいる。宝箱でパーツが1個', xp: 1.4 },
   yard: { name: '資材置き場', waves: [2, 2, 2, 2], ore: 2, text: '敵が多い。資材が2個', xp: 1.1 },
   vault: { name: 'ネジの倉庫', waves: [2, 2, 2], elite: 1.35, screws: .8, text: '敵が強い。ネジがたくさん', xp: 1.2 },
+  // 2章から出る道。from=何章から
+  duel: { name: '強敵の間', waves: [1], mid: 2, from: 2, screws: .3, chest: true, text: '中ボスが2回つづけて出る。宝箱つき', xp: 1.6 },
+  mist: { name: '霧の道', waves: [2, 2, 2], mist: .12, from: 3, ore: 1, screws: .4, text: '攻撃が当たりにくい。ネジと資材', xp: 1.3 },
+  storm: { name: '嵐の道', waves: [2, 2, 2], haste: .8, from: 4, chest: true, text: '敵の動きが速い。宝箱つき', xp: 1.3 },
 };
-const AREAS = 3, AREA_SCREWS = .25;     // ボスまでのエリア数、1エリアでもらえるネジ（ボスの分に対する割合）
+const AREA_SCREWS = .25;                // ボスまでのエリア数は CHAPTERS。1エリアでもらえるネジ（ボスの分に対する割合）
 const MID = { hp: 4.6, atk: 1.7, bigEvery: 3, bigCharge: 3.6, bigMul: 2.0, interval: 3.0 }; // 中ボス：そのステージのザコの何倍か
 // ---- ハードモード（1章クリア後）。値はステージの上書き。move=ボスに増える動き
 const HARD = {
@@ -236,19 +240,20 @@ const HELPS = {
   sp: { name: '予備電源', text: '必殺ゲージを満タンにし、耐久を15%回復', ok: r => r.sp < 1, go: r => { r.sp = 1; for (const s of SLOTS) if (r.hp[s] > 0) r.hp[s] = Math.min(1, r.hp[s] + .15); } },
 };
 // ---- 街（ステージ1クリア後）。ロボの強さは上げず、集める・育てるを楽にする
-const matOf = st => st <= CHAPTER1 ? st : 1 + Math.floor(Math.random() * CHAPTER1); // 1章より先は、1章の資材のどれか
-const MATS = { 1: '鉄板', 2: 'くさり', 3: '木材', 4: '銅線', 5: '軽合金' };            // ボスごとの資材
+const MATS = { 1: '鉄板', 2: 'くさり', 3: '木材', 4: '銅線', 5: '軽合金', 6: '氷の結晶', 7: '古い歯車', 8: '星のかけら' };            // ボスごとの資材
 const MAT_GAIN = { win: 2, direct: 1, hard: 2, tower: 3 };                         // 通し／ボス直行の1勝。ハードは×2。塔は1区切り
-const BUILD = { max: 5, main: [2, 4, 7, 11, 16], sub: [0, 2, 4, 7, 11], screws: [60, 200, 500, 1200, 2800] }; // Lv1〜5の費用
+// 章ごとの資材（6〜8）は、2〜4章のボスが落とす。建物のLv6・7・8に使う
+const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.ceil(st / 5) + 4, 1 + (st - 1) % 5];
+const BUILD = { max: 8, main: [2, 4, 7, 11, 16, 12, 14, 16], sub: [0, 2, 4, 7, 11, 12, 14, 16], screws: [60, 200, 500, 1200, 2800, 4500, 7000, 10000] }; // Lv1〜8の費用
 const TOWN = {
   craft: { name: '調整工房', mats: [1, 3], what: '調整に使うネジが減る', text: v => `調整のネジ −${v * 4}%` },
   scrap: { name: '解体場', mats: [2, 1], what: '分解でもらえるネジが増える', text: v => `分解のネジ ＋${v * 20}%` },
   mill: { name: 'ネジ工場', mats: [3, 2], what: '遊んでいない間も、ネジがたまる', text: (v, s) => `1時間に ネジ${millRate(v, s)}（8時間分まで）` },
-  shop: { name: '部品屋', mats: [4, 1], what: 'パーツをネジで買える。品ぞろえは、戦うたびに変わる', text: v => ['', '2個ならぶ', '3個ならぶ', '3個・1割引き', '4個・1割引き', '4個・1割引き・「改」もならぶ'][v] },
+  shop: { name: '部品屋', mats: [4, 1], what: 'パーツをネジで買える。品ぞろえは、戦うたびに変わる', text: v => ['', '2個ならぶ', '3個ならぶ', '3個・1割引き', '4個・1割引き', '4個・1割引き・「改」もならぶ', '4個・2割引き・「改」もならぶ', '5個・2割引き・「改」もならぶ', '5個・3割引き・「改」もならぶ'][v] },
   lab: { name: 'クセ研究所', mats: [5, 4], what: 'ボスのパーツのクセを、2つの候補から選べることがある', text: v => `${v * 10}%で選べる` },
-  gate: { name: '塔の案内所', mats: [5, 3], what: '塔で選べる助けが増え、選び直しもできる', text: v => ['', '助けの候補4つ', '候補4つ・選び直し1回', '候補4つ・選び直し2回', '候補4つ・選び直し3回', '候補5つ・選び直し3回'][v] },
+  gate: { name: '塔の案内所', mats: [5, 3], what: '塔で選べる助けが増え、選び直しもできる', text: v => ['', '助けの候補4つ', '候補4つ・選び直し1回', '候補4つ・選び直し2回', '候補4つ・選び直し3回', '候補5つ・選び直し3回', '候補5つ・選び直し4回', '候補5つ・選び直し5回', '候補6つ・選び直し5回'][v] },
 };
 const MILL = { hours: 8, rate: .25 };                    // Lv1で、1時間に「いちばん進んだステージ1周の25%」
-const SHOP = { slots: [0, 2, 3, 3, 4, 4], price: 240, off: .9, kai: 1500, kaiRate: .2 };
-const RANKS = [[0, '空き地'], [1, '集落'], [6, '村'], [12, '町'], [20, '街'], [30, '大工業都市']];
+const SHOP = { slots: [0, 2, 3, 3, 4, 4, 4, 5, 5], price: 240, off: [1, 1, 1, .9, .9, .9, .8, .8, .7], kai: 1500, kaiRate: .2 };
+const RANKS = [[0, '空き地'], [1, '集落'], [6, '村'], [12, '町'], [20, '街'], [30, '大工業都市'], [40, '夢の機械都市'], [48, 'ロボの都']];
 const MOVE_IN = [1, 5, 15];                              // この回数倒すと、そのステージのザコが1体ずつ引っ越してくる。ハードは1回で色ちがい

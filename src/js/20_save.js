@@ -7,7 +7,7 @@ const DEF = {
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
   book: Object.fromEntries(SLOTS.map(s => [s + '_00', ['plain']])), // 見つけたクセ
   kai: {}, // 手に入れたことのある改
-  tower: 0, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
+  tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   mats: null, town: {}, millAt: 0, shop: null, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）
   seen: {}, // 見終わった案内
@@ -27,7 +27,7 @@ function load() {
   return ensureTown(d);
 }
 // ロボLvができる前のセーブに、倒した回数に応じたLvを付ける
-function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? 1 + LEVEL.perStage * s.cleared + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ROBO.lv = s.rl; return s; }
+function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? lvAim(s.cleared) + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ROBO.lv = s.rl; const t = s.trip; if (t && (!STAGES[t.st] || (t.a < areasOf(t.st) && t.route && !ROUTES[t.route]))) s.trip = null; return s; }
 // 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {
   if (s.v >= 3) return false;

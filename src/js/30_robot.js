@@ -148,11 +148,11 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
 function drawMob(c, x, y, k, st = {}, kind = 1) {
   if (IMG['mob_' + kind]) {
     // 歩くとき・攻撃のときに、のび縮みしながら跳ねる
-    const t = st.t || 0, ps = st.pose || {}, fly = kind === 2 || kind > 3, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
+    const t = st.t || 0, ps = st.pose || {}, fly = kind === 2 || kind === 4 || kind === 5 || kind === 9 || kind === 10 || kind === 19, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
     c.save(); c.translate(x, y); c.scale(-k, k); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(ps.x || 0, 0, 28 - hop * .6, 6, 0, 0, 7); c.fill();
     c.translate((ps.x || 0) - (st.recoil || 0) * 12, (ps.y || 0) - hop + (fly ? Math.sin(t * 3) * 4 - 4 : 0)); c.rotate((ps.lean || 0) + Math.sin(t * 2) * .05 - (st.recoil || 0) * .2); c.scale(1 - sq, 1 + sq); drawArt(c, 'mob_' + kind, t);
     if (st.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawArt(c, 'mob_' + kind, t); }
-    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 1, -66, 20, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 5) glow(c, 0, -64, 16, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, -10, -28, 24, '89,224,255', .6);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 1, -66, 20, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 13 || kind === 19) glow(c, 0, kind === 13 ? -52 : -32, 34, '255,170,70', .4 + .2 * Math.sin(t * 7)); if (kind === 5) glow(c, 0, -64, 16, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, -10, -28, 24, '89,224,255', .6);
     c.restore(); return;
   }
   if (kind > 1) return drawMobBox(c, x, y, k, st, kind);
@@ -183,7 +183,7 @@ function drawMobBox(c, x, y, k, st, kind) {
 }
 function partIcon(cv, id, size = 64, col = null) {
   const p = PARTS[id], c = fitCanvas(cv, size, size), o = { head: [32, 50, .82], body: [31, 33, .78], armR: [20, 17, .82], armL: [18, 21, .86], legs: [32, 17, .62] }[p.slot], k = size / 64;
-  if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && p.series === 2) o[2] = .52;
+  if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && (p.series === 2 || p.series === 16 || p.series === 19)) o[2] = .52; if (p.slot === 'legs' && p.series === 7) o[2] = .52; if (p.slot === 'armR' && p.series > 6) { o[0] = 16; o[2] = .62; } if (p.slot === 'head' && [7, 10, 12, 14, 17, 18, 19, 20].includes(p.series)) { o[1] = 55; o[2] = .68; } if (p.id === 'head_019') { o[1] = 51; o[2] = .64; }
   c.translate(o[0] * k, o[1] * k); c.scale(o[2] * k, o[2] * k); drawPart(c, p.slot, p.series, 0, 0, col);
 }
 function fitCanvas(cv, w, h) { const d = Math.min(3, (window.devicePixelRatio || 1) * 1.25); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }

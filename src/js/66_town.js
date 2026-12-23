@@ -1,18 +1,21 @@
 // 街の画面。計算は 52_town.js、絵は 32_town_art.js と assets/town/
 const LOTS = Object.keys(TOWN), LOT_Y = 300, lotW = () => (W - 24) / LOTS.length, lotX = i => 12 + lotW() * (i + .5);
 const townHint = () => !!S.gift || millFull(S) || LOTS.some(k => buildOk(S, k));   // 街でできることがあるか
-const TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'], 6: ['ここの土、ほりがいがあるね', '海の底は、しずかだったよ', 'チョキチョキ'] };
+const TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、おいしいよ', 'きみ、また強くなった？'], 2: ['ぷかぷか…', '港の夕日もきれいだよ', '灯り、つけておくね'], 3: ['木陰をつくるよ', '年輪が1つふえた！', '葉っぱ、いる？'], 4: ['ビリッとするよ', 'じゅうでん、まんたん！', '空から見ると、いい街だよ'], 5: ['星がよく見える街だね', '電波、良好！', 'ロケット、また飛ばしたいな'], 6: ['ここの土、ほりがいがあるね', '海の底は、しずかだったよ', 'チョキチョキ'],
+  7: ['ひんやりする？', 'すべって遊ぼう！', 'さかな、もらったよ'], 8: ['ゆき、とけないかな…', '雪かきなら、まかせて', 'さむいの、すき'], 9: ['さかさまも、いいながめ', 'つらら、あげるね', '夜のほうが元気だよ'], 10: ['あしたは晴れだよ', '光のカーテン、見たい？', '上から手をふるね'],
+  11: ['まぶしいなあ', 'トンネル、ほっていい？', '石、ひろったよ'], 12: ['しめってるのが、おちつく', '胞子は、とばさないよ', 'にょきっ'], 13: ['あったまっていく？', 'おふろ、わかしたよ', 'やけどに気をつけて'], 14: ['きらきらでしょ', '光、わけてあげる', 'みがいてほしいな'], 15: ['……ごきげんよう', '千年ぶりの街だ', 'むかしを思い出すよ'],
+  16: ['風が気持ちいいね', 'ふーっ、てして！', '花をふやしていい？'], 17: ['いっしょに遊ぼ！', 'ふわふわするよ', 'わるい子には、パンッ'], 18: ['おやつの時間だよ', 'ねぼうしてない？', 'チクタク'], 19: ['おはよう！', 'せんたくもの、かわくよ', '夜は小さくなるね'], 20: ['ぼくも、つぎはぎなんだ', '名前、つけてほしいな', 'ここが、ぼくのおうち'] };
 function openTown() {
   B = null; bgm('garage'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
-  T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: residents(S).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, wait: i % 3 })) };
+  const all = residents(S), step = Math.max(1, all.length / 26); T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: Array.from({ length: Math.min(26, all.length) }, (_, i) => all[Math.floor(i * step)]).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, wait: i % 3 })) };
   show('town'); placeTown(); drawTownInfo(); if (S.gift) openGift();
 }
 function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ガレージのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
 function placeTown() { T.c = null; const box = $('lots'), w = lotW(); [...box.children].forEach((b, i) => { b.style.left = 12 + w * i + 'px'; b.style.width = w + 'px'; }); }
 function drawTownInfo() {
   const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });
-  const h = $('tname'); h.textContent = 'ツギハギ' + rankName(S); h.append(el('small', '', `建物 ${townSum(S)}/${LOTS.length * BUILD.max}　住民 ${residents(S).length}/${RESIDENT_MAX}`));
-  const m = $('tmats'); m.innerHTML = ''; m.append(el('b', '', `ネジ ${S.screws}`), el('br')); for (const k in MATS) if (unlocked(S, +k) || S.mats[k]) m.append(el('span', '', `${MATS[k]} ${S.mats[k] || 0}`)); placeTown();
+  const h = $('tname'); h.textContent = 'ツギハギ' + rankName(S); h.append(el('small', '', `建物 ${townSum(S)}/${LOTS.length * buildMax(S)}　住民 ${residents(S).length}`));
+  const m = $('tmats'); m.innerHTML = ''; const mat = k => { if (unlocked(S, MAT_STAGE[k]) || S.mats[k]) m.append(el('span', '', `${MATS[k]} ${S.mats[k] || 0}`)); }; m.append(el('b', '', `ネジ ${S.screws}`)); for (const k in MATS) if (k > 5) mat(k); m.append(el('br')); for (const k in MATS) if (k < 6) mat(k); placeTown();
 }
 // 建物の窓。ネジ工場は受け取り、部品屋は買い物もここで
 function openLot(k) {
@@ -23,11 +26,11 @@ function openLot(k) {
     if (k === 'shop' && v) {
       const g = el('div', 'goods'), put = () => { g.innerHTML = ''; (S.shop || []).forEach((x, i) => { const b = el('button', arm === i ? 'arm' : ''), cv = el('canvas'), pr = priceOf(S, x), have = S.items.filter(y => y.p === x.p && !!y.k === !!x.k).length; b.append(cv, el('b', '', partName(x)), el('small', '', quirkName(x)), el('small', '', `${have}個持っている`), el('em', '', x.sold ? '売り切れ' : arm === i ? '押すと買う' : `ネジ${pr}`)); partIcon(cv, x.p, 44); b.disabled = !!x.sold || S.screws < pr; b.onclick = () => { audioOn(); if (arm !== i) { arm = i; SE.tap(); put(); return; } arm = -1; if (buy(S, i)) { save(); SE.equip(); buzz(25); drawTownInfo(); put(); } }; g.append(b); }); }; put(); d.append(g);
     }
-    const e = el('dl', 'eff'); if (v) e.append(el('dt', '', `いま Lv${v}`), el('dd', '', d0.text(v, S))); if (c) e.append(el('dt', '', `次 Lv${v + 1}`), el('dd', 'up', d0.text(v + 1, S))); else e.append(el('dt', '', ''), el('dd', 'up', 'いちばん大きくなった！')); d.append(e);
+    const e = el('dl', 'eff'); if (v) e.append(el('dt', '', `いま Lv${v}`), el('dd', '', d0.text(v, S))); if (c) e.append(el('dt', '', `次 Lv${v + 1}`), el('dd', 'up', d0.text(v + 1, S))); else e.append(el('dt', '', ''), el('dd', 'up', v < BUILD.max ? '次の章へ進むと、もっと大きくできる' : 'いちばん大きくなった！')); d.append(e);
     if (k === 'gate' && !extraOpen(S)) d.append(el('p', 'sub', '「はてなしの塔」は、1章（ステージ5）をクリアすると開く。'));
     if (!c) return null;
     const n = el('div', 'need'), one = (t, have, need) => n.append(el('span', have < need ? 'lack' : '', `${t} ${have}/${need}`)); one('ネジ', S.screws, c.screws); for (const m in c.mats) one(MATS[m], S.mats[m] || 0, c.mats[m]); d.append(n);
-    if (!ok) { const m = Object.keys(c.mats).find(q => (S.mats[q] || 0) < c.mats[q]); if (m) d.append(el('p', 'sub', `${MATS[m]}は、ステージ${m}${unlocked(S, +m) ? `「${STAGES[m].name}」` : ''}のボスを倒すと手に入る。`)); }
+    if (!ok) { const m = Object.keys(c.mats).find(q => (S.mats[q] || 0) < c.mats[q]); if (m) d.append(el('p', 'sub', +m > 5 ? `${MATS[m]}は、${m - 4}章のボスを倒すと手に入る。` : `${MATS[m]}は、ステージ${m}${unlocked(S, +m) ? `「${STAGES[m].name}」` : ''}のボスを倒すと手に入る。`)); }
     const b = button(v ? `Lv${v + 1}にする` : '建てる', () => { if (!build(S, k)) return; save(); $('modal').hidden = true; layout(); const i = LOTS.indexOf(k); T.pop[k] = .001; for (let j = 0; j < (CALM ? 4 : 16); j++) T.puff.push({ x: lotX(i) + (Math.random() - .5) * lotW() * .9, y: LOT_Y - Math.random() * 40, r: 8 + Math.random() * 12, k: 0 }); SE.brk(); setTimeout(SE.win, 260); buzz(40); drawTownInfo(); }, 'go2'); b.id = 'build'; b.disabled = !ok; return b;
   });
 }

@@ -27,7 +27,7 @@ function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), grp = x => partName(x); list.innerHTML = '';
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u);
   let head = null; for (const x of its) { if (!mode && grp(x) !== head) { head = grp(x); const n = its.filter(y => grp(y) === head).length; list.append(el('p', 'grp', `${head}${n > 1 ? `　${n}個` : ''}`)); } list.append(card(x)); }
-  if (!mode) for (let i = 1; i <= LAST_STAGE; i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp no', `？？？　${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
+  if (!mode) for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp no', `？？？　${unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}`}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - 44);
 }
 function card(x) {
@@ -66,13 +66,14 @@ function drawDetail() {
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
-let stSel = 0, stHard = false;
+let stSel = 0, stHard = false, stCh = 0;
 const quitArm = on => { $('quit').dataset.arm = on ? 1 : ''; $('quit').textContent = on ? '終わる？' : 'やめる'; $('quit').classList.toggle('danger', on); };
 function openStages(sel) {
-  if (stHard && sel > CHAPTER1) sel = CHAPTER1; const more = extraOpen(S), top = Math.min(LAST_STAGE, S.cleared + 1); if (!more) stHard = false; stSel = typeof sel === 'number' ? sel : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = more && S.trip.hard; if (stHard) stSel = Math.min(stSel, CHAPTER1); show('stage');
-  $('again').hidden = $('tower').hidden = $('hard').hidden = !more; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard); $('tower').textContent = S.run && S.run.b ? '塔のつづき' : 'はてなしの塔';
+  const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
+  const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh]; show('stage'); drawChapters();
+  $('tower').hidden = !extraOpen(S); $('again').hidden = $('hard').hidden = !more; $('again').textContent = stCh < CHAPTERS.length - 1 ? `${stCh}章の終わり` : 'エンディング'; $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard); $('tower').textContent = S.run && S.run.b ? '塔のつづき' : 'はてなしの塔';
   const list = $('stlist'); list.innerHTML = '';
-  for (let st = 1; st <= (stHard ? CHAPTER1 : LAST_STAGE); st++) {
+  for (let st = ch.from; st <= ch.to; st++) {
     const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock')); b.dataset.st = st;
     b.append(el('b', '', `${st}　${open ? STAGES[st].name : '？？？'}`), el('small', '', open ? (n ? `撃破 ${n}回` : 'まだ倒していない') : `ステージ${st - 1}を倒すと開く`)); b.disabled = !open; if (picksOwed(S, key) > 0) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
@@ -83,12 +84,18 @@ function openStages(sel) {
   const l = PARTS[worn('legs').p].land[d.land], h = AFF[d.boss.type][PARTS[worn('body').p].armor]; row(d.land, `脚 ${l}`, TERRAIN_UP[l]); row('敵の攻撃', `${d.boss.type} ${h > 1 ? '痛い' : h < 1 ? '軽い' : 'ふつう'}`, 2 - h); inf.append(fit); card.append(inf);
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), ic = el('canvas'); x.append(ic, el('small', '', p ? `${a.length}個${a.length ? ' ' + Math.max(...a.map(q => q.t)) + '凸' : ''}` : '未入手')); partIcon(ic, id, 38); own.append(x); } card.append(own);
   if (mv) card.append(el('p', 'sub cnt mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
-  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}${lvAim(st, stHard) > S.rl ? `目安 Lv${lvAim(st, stHard) - 2}〜　` : ''}ネジ${d.screws}　${MATS[st] || '資材'}${matGain(stHard, false)}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
-  const bt = el('div', 'btns'), hd = stHard, on = tripHere(st, hd); if (on) bt.append(button(on.a >= AREAS ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
+  card.append(el('p', 'sub cnt', `${stHard ? '「改」パーツが落ちる　' : ''}${lvAim(st, stHard) > S.rl ? `目安 Lv${lvAim(st, stHard) - 2}〜　` : ''}ネジ${d.screws}　${matText(st, matGain(stHard, false))}` + (k ? `　ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回` : '') + (k < DIRECT_AFTER ? `　あと${DIRECT_AFTER - k}回でボス直行` : '')));
+  const bt = el('div', 'btns'), hd = stHard, on = tripHere(st, hd); if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (k >= DIRECT_AFTER) bt.append(button('ボス直行', () => startBattle(st, true, hd))); card.append(bt);
+}
+// 章のタブ。クリアした章と、いまの章だけ出る
+function drawChapters() {
+  const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
+  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
+  $('chname').textContent = last > 1 ? `${stCh}章　${CHAPTERS[stCh].name}` : 'ステージ選択';
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
-  $('go').onclick = () => { audioOn(); SE.tap(); guideDone('start'); if (seen('equip')) guideDone('again'); guideHide(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
+  $('go').onclick = () => { audioOn(); SE.tap(); guideDone('start'); if (seen('equip')) guideDone('again'); guideHide(); openStages(); }; $('again').onclick = () => { audioOn(); openEnding(stCh); }; $('endback').onclick = () => { audioOn(); SE.tap(); openGarage(); }; $('back').onclick = () => { audioOn(); SE.tap(); openGarage(); };
   $('tune').onclick = () => { audioOn(); SE.tap(); guideHide(); guideDone('tune'); openTune(itemOf(S, gSel)); };
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   $('stack').onclick = () => { audioOn(); SE.tap(); openFuse(itemOf(S, gSel)); }; $('tidy').onclick = () => { audioOn(); SE.tap(); openTidy(); }; $('book').onclick = () => { audioOn(); SE.tap(); openBook(); };

@@ -4,7 +4,11 @@
 const ART = {};
 const IMG = {};
 function loadArt(done) {
-  const ids = Object.keys(ART); let left = ids.length; if (!left) return;
+  // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
+  const far = id => +id.split('_')[1] > S.cleared + 1, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), () => {}); });
+}
+function loadSome(ids, done) {
+  let left = ids.length; if (!left) return done();
   for (const id of ids) { const im = new Image(), end = () => { if (--left === 0) done(); }; im.onload = () => { IMG[id] = im; end(); }; im.onerror = end; im.src = ART[id][0]; }
 }
 function artFrame(a, t, w) {

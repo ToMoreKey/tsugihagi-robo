@@ -316,6 +316,608 @@
   "w",
   1
  ],
+ "head_07": [
+  "assets/parts/head_07.webp",
+  -28.76,
+  -62.21,
+  60.51,
+  65.91,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_07": [
+  "assets/parts/armR_07.webp",
+  -15.65,
+  -15.56,
+  77.31,
+  59.92
+ ],
+ "armL_07": [
+  "assets/parts/armL_07.webp",
+  -13.61,
+  -13.59,
+  70.23,
+  45.18
+ ],
+ "body_07": [
+  "assets/parts/body_07.webp",
+  -39.63,
+  -34.58,
+  83.26,
+  66.16
+ ],
+ "legs_07": [
+  "assets/parts/legs_07.webp",
+  -50.01,
+  -3.6,
+  112.02,
+  49.59
+ ],
+ "head_08": [
+  "assets/parts/head_08.webp",
+  -27.16,
+  -57.76,
+  54.31,
+  61.51,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_08": [
+  "assets/parts/armR_08.webp",
+  -14.69,
+  -14.69,
+  66.38,
+  64.38,
+  4,
+  0.5,
+  "t",
+  0
+ ],
+ "armL_08": [
+  "assets/parts/armL_08.webp",
+  -12.62,
+  -12.59,
+  66.64,
+  43.18
+ ],
+ "body_08": [
+  "assets/parts/body_08.webp",
+  -37.62,
+  -34.58,
+  76.23,
+  66.17
+ ],
+ "legs_08": [
+  "assets/parts/legs_08.webp",
+  -47.91,
+  -3.88,
+  99.82,
+  47.77,
+  4,
+  0.25,
+  "w",
+  1
+ ],
+ "head_09": [
+  "assets/parts/head_09.webp",
+  -28.73,
+  -61.22,
+  57.45,
+  64.93,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_09": [
+  "assets/parts/armR_09.webp",
+  -14.61,
+  -14.59,
+  82.22,
+  56.59
+ ],
+ "armL_09": [
+  "assets/parts/armL_09.webp",
+  -13.64,
+  -13.57,
+  73.68,
+  54.94
+ ],
+ "body_09": [
+  "assets/parts/body_09.webp",
+  -39.64,
+  -31.57,
+  79.28,
+  65.13
+ ],
+ "legs_09": [
+  "assets/parts/legs_09.webp",
+  -37.39,
+  -3.75,
+  87.64,
+  48.09,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
+ "head_010": [
+  "assets/parts/head_010.webp",
+  -29.73,
+  -63.79,
+  59.47,
+  67.58,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_010": [
+  "assets/parts/armR_010.webp",
+  -15.63,
+  -15.58,
+  76.46,
+  62.15
+ ],
+ "armL_010": [
+  "assets/parts/armL_010.webp",
+  -13.63,
+  -13.58,
+  70.67,
+  40.96
+ ],
+ "body_010": [
+  "assets/parts/body_010.webp",
+  -37.62,
+  -34.58,
+  76.23,
+  66.17
+ ],
+ "legs_010": [
+  "assets/parts/legs_010.webp",
+  -45.63,
+  -3.59,
+  106.66,
+  48.57
+ ],
+ "head_011": [
+  "assets/parts/head_011.webp",
+  -32.7,
+  -50.73,
+  65.41,
+  54.47,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_011": [
+  "assets/parts/armR_011.webp",
+  -14.61,
+  -14.59,
+  76.21,
+  60.19
+ ],
+ "armL_011": [
+  "assets/parts/armL_011.webp",
+  -13.59,
+  -13.61,
+  74.58,
+  47.62
+ ],
+ "body_011": [
+  "assets/parts/body_011.webp",
+  -43.67,
+  -47.14,
+  87.33,
+  78.68
+ ],
+ "legs_011": [
+  "assets/parts/legs_011.webp",
+  -43.83,
+  -3.84,
+  89.66,
+  48.69,
+  4,
+  0.2618,
+  "w",
+  1
+ ],
+ "head_012": [
+  "assets/parts/head_012.webp",
+  -34.94,
+  -59.7,
+  71.8,
+  61.41,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_012": [
+  "assets/parts/armR_012.webp",
+  -14.63,
+  -14.57,
+  79.26,
+  64.15
+ ],
+ "armL_012": [
+  "assets/parts/armL_012.webp",
+  -12.61,
+  -12.59,
+  61.22,
+  45.18
+ ],
+ "body_012": [
+  "assets/parts/body_012.webp",
+  -38.81,
+  -35.59,
+  79.42,
+  67.18
+ ],
+ "legs_012": [
+  "assets/parts/legs_012.webp",
+  -38.7,
+  -3.85,
+  81.4,
+  47.71,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
+ "head_013": [
+  "assets/parts/head_013.webp",
+  -32.77,
+  -60.67,
+  69.06,
+  64.46,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_013": [
+  "assets/parts/armR_013.webp",
+  -23.6,
+  -15.6,
+  86.21,
+  60.6
+ ],
+ "armL_013": [
+  "assets/parts/armL_013.webp",
+  -13.64,
+  -13.58,
+  67.27,
+  42.95
+ ],
+ "body_013": [
+  "assets/parts/body_013.webp",
+  -39.65,
+  -34.56,
+  79.3,
+  66.12
+ ],
+ "legs_013": [
+  "assets/parts/legs_013.webp",
+  -42.85,
+  -3.76,
+  86.71,
+  48.52,
+  4,
+  0.4189,
+  "w",
+  1
+ ],
+ "head_014": [
+  "assets/parts/head_014.webp",
+  -26.67,
+  -61.7,
+  55.34,
+  65.41,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_014": [
+  "assets/parts/armR_014.webp",
+  -32.5,
+  -14.55,
+  102.19,
+  48.91
+ ],
+ "armL_014": [
+  "assets/parts/armL_014.webp",
+  -13.61,
+  -13.59,
+  68.83,
+  46.98
+ ],
+ "body_014": [
+  "assets/parts/body_014.webp",
+  -40.62,
+  -35.59,
+  83.23,
+  68.17
+ ],
+ "legs_014": [
+  "assets/parts/legs_014.webp",
+  -38.68,
+  -4.84,
+  83.36,
+  49.69,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
+ "head_015": [
+  "assets/parts/head_015.webp",
+  -31.71,
+  -62.49,
+  64.41,
+  66.18,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_015": [
+  "assets/parts/armR_015.webp",
+  -15.6,
+  -15.6,
+  73.2,
+  59.2
+ ],
+ "armL_015": [
+  "assets/parts/armL_015.webp",
+  -12.58,
+  -12.61,
+  63.16,
+  49.23
+ ],
+ "body_015": [
+  "assets/parts/body_015.webp",
+  -40.62,
+  -35.58,
+  82.24,
+  67.16
+ ],
+ "legs_015": [
+  "assets/parts/legs_015.webp",
+  -38.64,
+  -4.75,
+  80.27,
+  49.5,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
+ "head_016": [
+  "assets/parts/head_016.webp",
+  -25.44,
+  -58.44,
+  51.87,
+  62.19,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_016": [
+  "assets/parts/armR_016.webp",
+  -14.77,
+  -14.69,
+  80.15,
+  56.98,
+  6,
+  1.0472,
+  "t",
+  0
+ ],
+ "armL_016": [
+  "assets/parts/armL_016.webp",
+  -12.6,
+  -12.6,
+  65.0,
+  46.2
+ ],
+ "body_016": [
+  "assets/parts/body_016.webp",
+  -35.72,
+  -38.85,
+  73.44,
+  70.62,
+  6,
+  2.0944,
+  "t",
+  0
+ ],
+ "legs_016": [
+  "assets/parts/legs_016.webp",
+  -51.5,
+  -3.87,
+  105.14,
+  47.54,
+  4,
+  0.5236,
+  "t",
+  0
+ ],
+ "head_017": [
+  "assets/parts/head_017.webp",
+  -30.71,
+  -70.24,
+  55.74,
+  73.95,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_017": [
+  "assets/parts/armR_017.webp",
+  -14.67,
+  -14.55,
+  81.35,
+  53.1
+ ],
+ "armL_017": [
+  "assets/parts/armL_017.webp",
+  -14.42,
+  -13.58,
+  76.05,
+  56.97
+ ],
+ "body_017": [
+  "assets/parts/body_017.webp",
+  -41.65,
+  -44.56,
+  85.29,
+  76.12
+ ],
+ "legs_017": [
+  "assets/parts/legs_017.webp",
+  -41.68,
+  -3.55,
+  85.36,
+  50.51
+ ],
+ "head_018": [
+  "assets/parts/head_018.webp",
+  -30.7,
+  -62.21,
+  61.39,
+  65.91,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_018": [
+  "assets/parts/armR_018.webp",
+  -14.63,
+  -14.58,
+  83.27,
+  54.16
+ ],
+ "armL_018": [
+  "assets/parts/armL_018.webp",
+  -12.57,
+  -12.62,
+  74.14,
+  43.43
+ ],
+ "body_018": [
+  "assets/parts/body_018.webp",
+  -36.71,
+  -35.73,
+  74.41,
+  67.47,
+  5,
+  1.0,
+  "t",
+  0
+ ],
+ "legs_018": [
+  "assets/parts/legs_018.webp",
+  -35.72,
+  -3.83,
+  79.43,
+  48.66,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
+ "head_019": [
+  "assets/parts/head_019.webp",
+  -38.01,
+  -62.12,
+  76.23,
+  65.85,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_019": [
+  "assets/parts/armR_019.webp",
+  -21.61,
+  -15.59,
+  74.62,
+  58.58
+ ],
+ "armL_019": [
+  "assets/parts/armL_019.webp",
+  -12.58,
+  -12.61,
+  67.16,
+  49.63
+ ],
+ "body_019": [
+  "assets/parts/body_019.webp",
+  -36.62,
+  -35.58,
+  74.24,
+  67.16
+ ],
+ "legs_019": [
+  "assets/parts/legs_019.webp",
+  -52.72,
+  -3.55,
+  107.44,
+  46.5
+ ],
+ "head_020": [
+  "assets/parts/head_020.webp",
+  -24.73,
+  -59.73,
+  49.45,
+  63.46,
+  1,
+  1,
+  "t",
+  1
+ ],
+ "armR_020": [
+  "assets/parts/armR_020.webp",
+  -14.66,
+  -14.56,
+  86.32,
+  53.92
+ ],
+ "armL_020": [
+  "assets/parts/armL_020.webp",
+  -12.62,
+  -12.59,
+  79.64,
+  46.58
+ ],
+ "body_020": [
+  "assets/parts/body_020.webp",
+  -36.62,
+  -35.58,
+  74.24,
+  67.16
+ ],
+ "legs_020": [
+  "assets/parts/legs_020.webp",
+  -36.72,
+  -3.83,
+  79.43,
+  48.66,
+  6,
+  0.8976,
+  "w",
+  1
+ ],
  "mob_1": [
   "assets/mobs/mob_1.webp",
   -26.61,
@@ -358,6 +960,104 @@
   95.07,
   65.35
  ],
+ "mob_7": [
+  "assets/mobs/mob_7.webp",
+  -37.58,
+  -64.62,
+  71.16,
+  65.23
+ ],
+ "mob_8": [
+  "assets/mobs/mob_8.webp",
+  -35.2,
+  -75.6,
+  70.61,
+  76.19
+ ],
+ "mob_9": [
+  "assets/mobs/mob_9.webp",
+  -45.56,
+  -71.42,
+  91.13,
+  57.44
+ ],
+ "mob_10": [
+  "assets/mobs/mob_10.webp",
+  -29.38,
+  -77.63,
+  50.96,
+  73.26
+ ],
+ "mob_11": [
+  "assets/mobs/mob_11.webp",
+  -37.39,
+  -64.61,
+  74.77,
+  63.22
+ ],
+ "mob_12": [
+  "assets/mobs/mob_12.webp",
+  -30.81,
+  -69.59,
+  63.41,
+  67.19
+ ],
+ "mob_13": [
+  "assets/mobs/mob_13.webp",
+  -27.57,
+  -79.64,
+  56.14,
+  78.28
+ ],
+ "mob_14": [
+  "assets/mobs/mob_14.webp",
+  -33.59,
+  -75.61,
+  68.17,
+  71.23
+ ],
+ "mob_15": [
+  "assets/mobs/mob_15.webp",
+  -34.04,
+  -74.36,
+  70.07,
+  71.92
+ ],
+ "mob_16": [
+  "assets/mobs/mob_16.webp",
+  -32.01,
+  -77.99,
+  64.02,
+  80.57
+ ],
+ "mob_17": [
+  "assets/mobs/mob_17.webp",
+  -35.4,
+  -76.0,
+  72.21,
+  74.39
+ ],
+ "mob_18": [
+  "assets/mobs/mob_18.webp",
+  -41.37,
+  -69.63,
+  65.95,
+  71.26
+ ],
+ "mob_19": [
+  "assets/mobs/mob_19.webp",
+  -34.45,
+  -72.75,
+  68.7,
+  65.51
+ ],
+ "mob_20": [
+  "assets/mobs/mob_20.webp",
+  -35.59,
+  -81.02,
+  71.17,
+  80.63
+ ],
  "bg_1": [
   "assets/bg/bg_1.webp"
  ],
@@ -375,6 +1075,48 @@
  ],
  "bg_6": [
   "assets/bg/bg_6.webp"
+ ],
+ "bg_7": [
+  "assets/bg/bg_7.webp"
+ ],
+ "bg_8": [
+  "assets/bg/bg_8.webp"
+ ],
+ "bg_9": [
+  "assets/bg/bg_9.webp"
+ ],
+ "bg_10": [
+  "assets/bg/bg_10.webp"
+ ],
+ "bg_11": [
+  "assets/bg/bg_11.webp"
+ ],
+ "bg_12": [
+  "assets/bg/bg_12.webp"
+ ],
+ "bg_13": [
+  "assets/bg/bg_13.webp"
+ ],
+ "bg_14": [
+  "assets/bg/bg_14.webp"
+ ],
+ "bg_15": [
+  "assets/bg/bg_15.webp"
+ ],
+ "bg_16": [
+  "assets/bg/bg_16.webp"
+ ],
+ "bg_17": [
+  "assets/bg/bg_17.webp"
+ ],
+ "bg_18": [
+  "assets/bg/bg_18.webp"
+ ],
+ "bg_19": [
+  "assets/bg/bg_19.webp"
+ ],
+ "bg_20": [
+  "assets/bg/bg_20.webp"
  ],
  "bld_craft_1": [
   "assets/town/craft_1.webp",

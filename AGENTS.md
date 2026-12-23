@@ -22,7 +22,7 @@
 - **ゲーム名・概要**：ツギハギロボ！（仮）。ボスのパーツを狙って壊し、うばって付け替えるロボットバトル
 - **対象環境**：スマホブラウザ（横画面）。PCでも動作確認できる
 - **技術スタック**：素の HTML / CSS / JavaScript（Canvas 2D・WebAudio）、外部依存なし
-- **仕様の正本**：`docs/spec.md`。試作に入っている数値の正本は `src/js/10_data.js`。仕様や数値を変えたら、同じコミットで `docs/spec.md` も更新する
+- **仕様の正本**：`docs/spec.md`。試作に入っている数値の正本は `src/js/10_data.js` と `11_data2.js`。仕様や数値を変えたら、同じコミットで `docs/spec.md` も更新する
 - **ブランチ運用**：`dev` 開発 → TEST版で確認 → `main` 反映。`main` へのマージは、ユーザーが「公開して」と言った後のみ
 - **ビルドコマンド**：`python3 tools/build.py`（`index.html` はビルド生成物。直接編集しない）
 - **テストコマンド**：`python3 tools/test_smoke.py`、勝率の確認は `node tools/bot_battle.js 400`
