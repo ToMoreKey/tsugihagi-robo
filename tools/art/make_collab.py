@@ -130,9 +130,10 @@ def light(arm):
 def blink(i, head):
     """目をとじた顔。目のまわりをはだの色でうめて、まつげの線を引く"""
     if i == 2: a = head.copy(); b = load('silia_atk'); m = (Y > 68) & (Y < 95) & (X > 70) & (X < 125); a[m & (head[..., 3] > 0)] = b[m & (head[..., 3] > 0)]; return a
-    a = head.copy(); L, R, w, h = EYE[i]; sk = a[int(L[1] + h + 3), int((L[0] + R[0]) / 2)]
+    a = head.copy(); L, R, w, h = EYE[i]; sk = a[int(L[1] + h + 3), int((L[0] + R[0]) / 2)] if i != 4 else head[75, 86]
+    face = X < 115 if i == 4 else X >= 0   # ダインは、かぶとのふちにかからないようにする
     for x, y in (L, R):
-        m = (np.abs(X - x) <= w) & (np.abs(Y - y) <= h) & (a[..., 3] > 0); a[m] = sk; q = np.abs(Y - (y + h * .35 + 2 - ((X - x) / w) ** 2 * 3)) < (1.3 if i < 4 else 1.1); a[q & (np.abs(X - x) <= w - 1)] = OUT
+        m = face & (np.abs(X - x) <= w) & (np.abs(Y - y) <= h) & (a[..., 3] > 0); a[m] = sk; q = np.abs(Y - (y + h * .35 + 2 - ((X - x) / w) ** 2 * 3)) < (1.3 if i < 4 else 1.1); a[q & face & (np.abs(X - x) <= w - 1)] = OUT
     return a
 
 
