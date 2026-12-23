@@ -16,6 +16,7 @@ function rollDrop(broken, series, rng = Math.random) {
 // ---- 手持ちのパーツ（1個ずつ別もの）
 const itemOf = (save, u) => save.items.find(x => x.u === u);
 const wearing = (save, u) => SLOTS.some(s => save.equip[s] === u);
+const NAME_MAX = 6, setNameOk = t => [...String(t == null ? '' : t).replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('');   // セットの名前。ボタンに3文字×2行で入る長さ
 // ---- 装備セット。使っているセット（save.set）の中身は equip、ほかは save.sets にある
 const setHas = (save, i) => i === save.set || !!(save.sets || [])[i], setsOf = (save, u) => (save.sets || []).map((e, i) => i !== save.set && e && SLOTS.some(s => e[s] === u) ? i + 1 : 0).filter(Boolean);
 const kept = (save, u) => wearing(save, u) || setsOf(save, u).length > 0;   // 装備中か、どれかのセットに入っている。材料や分解に使わない
@@ -25,7 +26,7 @@ function useSet(save, i) {
   if (to) for (const s of SLOTS) { const it = itemOf(save, to[s]); if (it && PARTS[it.p].slot === s) save.equip[s] = it.u; } save.sets[i] = null; save.set = i; return copy;
 }
 // セットを空にする。使っているセットなら、残っているセットに移る
-function clearSet(save, i) { if (i === save.set) { const k = save.sets.findIndex((e, n) => n !== i && e); if (k < 0) return false; useSet(save, k); } save.sets[i] = null; return true; }
+function clearSet(save, i) { if (i === save.set) { const k = save.sets.findIndex((e, n) => n !== i && e); if (k < 0) return false; useSet(save, k); } save.sets[i] = null; save.names[i] = ''; return true; }
 function addItem(save, id, q, more) { const it = { u: ++save.nid, p: id, q, t: 0, f: 0, n: {}, ...more }; save.items.push(it); note(save, it); return it; }
 // 図鑑に、見つけたクセを残す。はじめてなら true
 function note(save, it) { const b = save.book[it.p] || (save.book[it.p] = []); if (it.k) save.kai[it.p] = 1; let n = false; for (const q of quirkList(it)) if (!b.includes(q)) { b.push(q); n = true; } return n; }

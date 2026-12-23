@@ -32,6 +32,7 @@ function importSave(text) {
     }
     if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
+    d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
     d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isFig(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
@@ -62,7 +63,7 @@ function helpPane(d) {
     h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
     h('ライバル', 'はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
-    h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、中身の確認と、空にすることができる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
+    h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');

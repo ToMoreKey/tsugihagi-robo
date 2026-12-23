@@ -5,7 +5,7 @@ const pct = v => Math.round(v * 100) + '%';
 let W = 844; const H = 390, FLOOR = 304;
 let forceRotate = false, ctx = null, ready = false;
 function layout() {
-  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
+  if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName) && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
   const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
   const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   $('turn').hidden = !(portrait && !forceRotate);

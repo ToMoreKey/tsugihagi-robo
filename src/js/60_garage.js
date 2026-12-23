@@ -11,17 +11,20 @@ let gFrom = '';
 // 装備セットのボタン。done は切り替えたあとの描き直し。ガレージの外では、作ってあるセットだけを出す
 let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+const setName = i => (S.names || [])[i] || `セット${i + 1}`;
 function setBar(done, all) {
   const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
-  for (const i of use) { const b = el('button', (i === S.set ? 'sel' : '') + (setHas(S, i) ? '' : ' none'), setHas(S, i) ? i + 1 : '＋'); b.dataset.set = i; b.setAttribute('aria-label', `装備セット${i + 1}${setHas(S, i) ? '' : '（空）'}`); b.setAttribute('aria-current', i === S.set);
-    b.onclick = () => { audioOn(); if (i === S.set) { SE.tap(); if (all) openSet(i); return; } const copy = useSet(S, i); save(); SE.equip(); buzz(30); toast(copy ? `セット${i + 1}を作った。いまの装備から付け替えよう` : `セット${i + 1}に切り替えた`); done(); }; box.append(b); }
+  for (const i of use) { const b = el('button', (i === S.set ? 'sel' : '') + (setHas(S, i) ? '' : ' none'), setHas(S, i) ? S.names[i] || i + 1 : '＋'); b.dataset.set = i; b.classList.toggle('named', setHas(S, i) && !!S.names[i]); b.setAttribute('aria-label', `装備セット${i + 1}${S.names[i] ? '「' + S.names[i] + '」' : ''}${setHas(S, i) ? '' : '（空）'}`); b.setAttribute('aria-current', i === S.set);
+    b.onclick = () => { audioOn(); if (i === S.set) { SE.tap(); if (all) openSet(i); return; } const copy = useSet(S, i); save(); SE.equip(); buzz(30); toast(copy ? `セット${i + 1}を作った。いまの装備から付け替えよう` : `「${setName(i)}」に切り替えた`); done(); }; box.append(b); }
   return box;
 }
 function openSet(i) {
   modal(`装備セット${i + 1}`, d => {
+    const r = el('div', 'nameset'), inp = el('input'), put = t => { S.names[i] = setNameOk(t); save(); }; inp.type = 'text'; inp.id = 'set-name'; inp.value = S.names[i]; inp.placeholder = `名前（${NAME_MAX}文字まで）`; inp.autocomplete = 'off'; inp.enterKeyHint = 'done'; inp.setAttribute('aria-label', 'セットの名前');
+    inp.oninput = () => put(inp.value); inp.onchange = () => { inp.value = S.names[i]; }; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) inp.blur(); }; r.append(inp); for (const t of ['ボス用', '周回用', '格闘', '射撃', '守り']) r.append(button(t, () => { put(t); inp.value = t; })); d.append(r);
     const g = el('div', 'goods setview'); for (const s of SLOTS) { const it = worn(s), x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), withStars(el('small', '', `Lv${tuneLv(it)}`), it)); partIcon(cv, it.p, 54, tintOf(it)); g.append(x); } d.append(g);
     d.append(el('p', 'sub', '付け替えると、このセットに自動で残る。セットに入っているパーツは、材料や分解の一覧に出てこない。'));
-    const b = button('このセットを空にする', () => { clearSet(S, i); save(); closeModal(); toast(`セット${i + 1}を空にして、セット${S.set + 1}に切り替えた`); }, 'danger'); b.id = 'set-clear'; b.disabled = !S.sets.some((e, n) => n !== i && e); d.append(b); if (b.disabled) d.append(el('p', 'sub', 'ほかのセットを作ると、空にできる。'));
+    const b = button('このセットを空にする', () => { clearSet(S, i); save(); closeModal(); toast(`空にして、「${setName(S.set)}」に切り替えた`); }, 'danger'); b.id = 'set-clear'; b.disabled = !S.sets.some((e, n) => n !== i && e); d.append(b); if (b.disabled) d.append(el('p', 'sub', 'ほかのセットを作ると、空にできる。'));
   });
 }
 function openGarage(slot, from) {

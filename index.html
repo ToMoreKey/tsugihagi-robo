@@ -53,7 +53,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .slim #garage{grid-template-columns:270px minmax(0,1fr) 220px;gap:10px;padding:10px}.slim #slots{gap:4px}.slim #slots b{font-size:9px;letter-spacing:-.3px}.slim #setfx{max-width:124px;padding:3px 8px}.slim #setfx span,.slim #setfx small{font-size:10.5px}.slim #side{padding:10px}.slim .stats{gap:1px 9px}.slim .stats b{font-size:13px}.slim .stats span{font-size:11px}.slim #bay .stand{left:20px;right:20px}.slim .set.top{gap:4px}.slim .set.top h2{font-size:14px}.slim .set.top h2 small{font-size:11px}.slim .set.top button{padding:0 7px;font-size:12px}.tiny .set.top h2{display:none}.tiny .set.top button{flex:1}.slim #detail h3{font-size:15px}
 /* 装備セット */
 .sets{display:flex;align-items:center;gap:5px}.sets span{font-size:11px;font-weight:900;color:var(--dim)}.sets button{width:40px;height:40px;border-radius:10px;font-size:17px;font-weight:900;background:var(--plate);border:2px solid transparent;flex:none}.sets .sel{background:var(--or)!important;color:var(--ink)}.sets .none{background:rgba(15,23,30,.6);border:2px dashed var(--line);color:var(--dim)}
-#gsets{position:absolute;right:0;top:40px}#gsets .sets{flex-direction:column;gap:4px}#gsets button{width:38px;height:38px}#card .sets{position:absolute;left:8px;top:8px;flex-direction:column;gap:3px}#card .sets button{width:38px;height:37px;background:rgba(48,68,79,.92)}#resbox .sets button{padding:0;height:46px;width:42px}
+#gsets{position:absolute;right:0;top:40px}#gsets .sets{flex-direction:column;gap:4px}#gsets button{width:42px;height:38px}#card .sets{position:absolute;left:8px;top:8px;flex-direction:column;gap:3px}#card .sets button{width:42px;height:37px;background:rgba(48,68,79,.92)}#resbox .sets button{padding:0;height:46px;width:42px}
+.sets .named{font-size:11px!important;line-height:1.15;padding:0 1px!important;white-space:normal;word-break:break-all;letter-spacing:-.3px}.sets .named{display:grid;place-items:center}
+.nameset{display:flex;gap:6px}.nameset input{flex:1;font:900 16px/1.3 inherit;font-family:inherit;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:10px;padding:0 12px;height:44px;user-select:text;-webkit-user-select:text}.mbody .nameset button{min-height:44px;padding:0 11px;font-size:13px;font-weight:900;border-radius:10px;white-space:nowrap}
 .tag.inset{background:#4a606c}.goods.setview{grid-template-columns:repeat(5,1fr);text-align:center}.setview div{background:var(--plate);border-radius:12px;padding:5px 2px}.setview canvas{margin:0 auto}.setview b{display:block;font-size:12px;white-space:nowrap}
 #toast{position:absolute;z-index:8;left:50%;top:14px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:900;border-radius:20px;padding:6px 20px;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 /* ステージを選ぶ */
@@ -1782,6 +1784,7 @@ function rollDrop(broken, series, rng = Math.random) {
 // ---- 手持ちのパーツ（1個ずつ別もの）
 const itemOf = (save, u) => save.items.find(x => x.u === u);
 const wearing = (save, u) => SLOTS.some(s => save.equip[s] === u);
+const NAME_MAX = 6, setNameOk = t => [...String(t == null ? '' : t).replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('');   // セットの名前。ボタンに3文字×2行で入る長さ
 // ---- 装備セット。使っているセット（save.set）の中身は equip、ほかは save.sets にある
 const setHas = (save, i) => i === save.set || !!(save.sets || [])[i], setsOf = (save, u) => (save.sets || []).map((e, i) => i !== save.set && e && SLOTS.some(s => e[s] === u) ? i + 1 : 0).filter(Boolean);
 const kept = (save, u) => wearing(save, u) || setsOf(save, u).length > 0;   // 装備中か、どれかのセットに入っている。材料や分解に使わない
@@ -1791,7 +1794,7 @@ function useSet(save, i) {
   if (to) for (const s of SLOTS) { const it = itemOf(save, to[s]); if (it && PARTS[it.p].slot === s) save.equip[s] = it.u; } save.sets[i] = null; save.set = i; return copy;
 }
 // セットを空にする。使っているセットなら、残っているセットに移る
-function clearSet(save, i) { if (i === save.set) { const k = save.sets.findIndex((e, n) => n !== i && e); if (k < 0) return false; useSet(save, k); } save.sets[i] = null; return true; }
+function clearSet(save, i) { if (i === save.set) { const k = save.sets.findIndex((e, n) => n !== i && e); if (k < 0) return false; useSet(save, k); } save.sets[i] = null; save.names[i] = ''; return true; }
 function addItem(save, id, q, more) { const it = { u: ++save.nid, p: id, q, t: 0, f: 0, n: {}, ...more }; save.items.push(it); note(save, it); return it; }
 // 図鑑に、見つけたクセを残す。はじめてなら true
 function note(save, it) { const b = save.book[it.p] || (save.book[it.p] = []); if (it.k) save.kai[it.p] = 1; let n = false; for (const q of quirkList(it)) if (!b.includes(q)) { b.push(q); n = true; } return n; }
@@ -1870,7 +1873,7 @@ const DEF = {
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
-  sets: [null, null, null, null, null], set: 0, // 装備セット。使っているセットの中身は equip。sets にはほかのセットだけが入る（切り替えるときに入れかえる）
+  sets: [null, null, null, null, null], set: 0, names: ['', '', '', '', ''], // 装備セット。names は付けた名前。使っているセットの中身は equip。sets にはほかのセットだけが入る（切り替えるときに入れかえる）
   book: Object.fromEntries(SLOTS.map(s => [s + '_00', ['plain']])), // 見つけたクセ
   kai: {}, // 手に入れたことのある改
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
@@ -1987,17 +1990,20 @@ let gFrom = '';
 // 装備セットのボタン。done は切り替えたあとの描き直し。ガレージの外では、作ってあるセットだけを出す
 let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+const setName = i => (S.names || [])[i] || `セット${i + 1}`;
 function setBar(done, all) {
   const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
-  for (const i of use) { const b = el('button', (i === S.set ? 'sel' : '') + (setHas(S, i) ? '' : ' none'), setHas(S, i) ? i + 1 : '＋'); b.dataset.set = i; b.setAttribute('aria-label', `装備セット${i + 1}${setHas(S, i) ? '' : '（空）'}`); b.setAttribute('aria-current', i === S.set);
-    b.onclick = () => { audioOn(); if (i === S.set) { SE.tap(); if (all) openSet(i); return; } const copy = useSet(S, i); save(); SE.equip(); buzz(30); toast(copy ? `セット${i + 1}を作った。いまの装備から付け替えよう` : `セット${i + 1}に切り替えた`); done(); }; box.append(b); }
+  for (const i of use) { const b = el('button', (i === S.set ? 'sel' : '') + (setHas(S, i) ? '' : ' none'), setHas(S, i) ? S.names[i] || i + 1 : '＋'); b.dataset.set = i; b.classList.toggle('named', setHas(S, i) && !!S.names[i]); b.setAttribute('aria-label', `装備セット${i + 1}${S.names[i] ? '「' + S.names[i] + '」' : ''}${setHas(S, i) ? '' : '（空）'}`); b.setAttribute('aria-current', i === S.set);
+    b.onclick = () => { audioOn(); if (i === S.set) { SE.tap(); if (all) openSet(i); return; } const copy = useSet(S, i); save(); SE.equip(); buzz(30); toast(copy ? `セット${i + 1}を作った。いまの装備から付け替えよう` : `「${setName(i)}」に切り替えた`); done(); }; box.append(b); }
   return box;
 }
 function openSet(i) {
   modal(`装備セット${i + 1}`, d => {
+    const r = el('div', 'nameset'), inp = el('input'), put = t => { S.names[i] = setNameOk(t); save(); }; inp.type = 'text'; inp.id = 'set-name'; inp.value = S.names[i]; inp.placeholder = `名前（${NAME_MAX}文字まで）`; inp.autocomplete = 'off'; inp.enterKeyHint = 'done'; inp.setAttribute('aria-label', 'セットの名前');
+    inp.oninput = () => put(inp.value); inp.onchange = () => { inp.value = S.names[i]; }; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) inp.blur(); }; r.append(inp); for (const t of ['ボス用', '周回用', '格闘', '射撃', '守り']) r.append(button(t, () => { put(t); inp.value = t; })); d.append(r);
     const g = el('div', 'goods setview'); for (const s of SLOTS) { const it = worn(s), x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), withStars(el('small', '', `Lv${tuneLv(it)}`), it)); partIcon(cv, it.p, 54, tintOf(it)); g.append(x); } d.append(g);
     d.append(el('p', 'sub', '付け替えると、このセットに自動で残る。セットに入っているパーツは、材料や分解の一覧に出てこない。'));
-    const b = button('このセットを空にする', () => { clearSet(S, i); save(); closeModal(); toast(`セット${i + 1}を空にして、セット${S.set + 1}に切り替えた`); }, 'danger'); b.id = 'set-clear'; b.disabled = !S.sets.some((e, n) => n !== i && e); d.append(b); if (b.disabled) d.append(el('p', 'sub', 'ほかのセットを作ると、空にできる。'));
+    const b = button('このセットを空にする', () => { clearSet(S, i); save(); closeModal(); toast(`空にして、「${setName(S.set)}」に切り替えた`); }, 'danger'); b.id = 'set-clear'; b.disabled = !S.sets.some((e, n) => n !== i && e); d.append(b); if (b.disabled) d.append(el('p', 'sub', 'ほかのセットを作ると、空にできる。'));
   });
 }
 function openGarage(slot, from) {
@@ -2355,7 +2361,7 @@ const pct = v => Math.round(v * 100) + '%';
 let W = 844; const H = 390, FLOOR = 304;
 let forceRotate = false, ctx = null, ready = false;
 function layout() {
-  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
+  if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName) && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
   const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
   const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   $('turn').hidden = !(portrait && !forceRotate);
@@ -2748,6 +2754,7 @@ function importSave(text) {
     }
     if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
+    d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
     d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isFig(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
@@ -2778,7 +2785,7 @@ function helpPane(d) {
     h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
     h('ライバル', 'はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
-    h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、中身の確認と、空にすることができる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
+    h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
