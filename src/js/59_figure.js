@@ -22,6 +22,7 @@ function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('
 function drawSpecial() {
   const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
   putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ']]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }
+  { const b = $('sptale'); b.textContent = 'お話'; if (spStoryNew()) b.append(el('i', 'dot')); }
   $('spnote').textContent = spTab === 'collab' ? '「鐘鳴りのダンジョン」から、遊びに来た！' : slim ? '選ばなかった姿と、1対1の勝負' : 'はじめに選ばなかった姿と、1対1の勝負'; list.innerHTML = ''; list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; $('special').classList.toggle('rows2', cols < ids.length);
   for (const i of ids) {
     const open = spOpen(S, i), key = spKey(i), k = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (i === n ? 'sel' : '') + (open ? '' : ' lock') + (k ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.n = i; b.disabled = !open;
@@ -35,4 +36,4 @@ function drawSpecial() {
   bt.append(button(owe ? 'ごほうびを選ぶ' : 'たたかう', () => owe ? pickScreen(key) : startSpecial(n), 'main')); rt.append(bt); card.append(inf, rt, setBar(drawSpecial));
 }
 // ライバルは1対1、コラボはザコから続けて戦う
-function startSpecial(n) { if (isFig(n) && !killsOf(S, rivalKey(n)) && talkNew(`r${n}a`)) { talkOnce(`r${n}a`, FIGURES[n].scene, () => startSpecial(n), +n); return; } const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
+function startSpecial(n) { if (!killsOf(S, spKey(n)) && talkNew(spTalk(n, 'a'))) { talkOnce(spTalk(n, 'a'), spScene(n), () => startSpecial(n), +n); return; } const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }

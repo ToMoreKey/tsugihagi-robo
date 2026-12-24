@@ -21,7 +21,7 @@ function drawHome() {
   tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
   tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, tall ? 58 : W < 840 ? 64 : 74, 60, 'mill'));
   tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
-  tile('torival', 'スペシャル', !rv.length ? '1章クリアで' : rn ? `新しい ${rn}人` : 'コラボ・勝負', rn, rv.length, cv => { const c = fitCanvas(cv, 60, 62); drawRobot(c, 28, 60, .345, serAll(rk), { t: 0 }, true); });
+  tile('torival', 'スペシャル', !rv.length ? '1章クリアで' : rn ? `新しい ${rn}人` : spStoryNew() ? 'お話あり' : 'コラボ・勝負', rn || spStoryNew(), rv.length, cv => { const c = fitCanvas(cv, 60, 62); drawRobot(c, 28, 60, .345, serAll(rk), { t: 0 }, true); });
   tile('book', '図鑑', `${got}/${Object.keys(PARTS).length}`, false, true, BOOK_ICON);
 }
 function guideHome() {

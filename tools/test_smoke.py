@@ -302,13 +302,17 @@ with sync_playwright() as pw:
     p.tap('#memo-1'); assert talk() == 'o1' and get()['talk']['o1'] == 1; skip(); assert p.is_visible('#memo-1') and p.locator('#memo-1 .dot').count() == 0; p.tap('.close'); p.tap('#back')
     # ライバル：はじめての勝負の前と、はじめて勝ったあと。はじめに選んだ姿なら、ひとこと増える。2回目は出ない
     v = {**strong2(start=22), 'talk': {'hello': 1, 'more': 1, 'more2': 1, 'special': 1}}; put(v); p.tap('#torival'); p.tap('#sptabs [data-tab="rival"]'); p.tap('#splist [data-n="22"]'); p.tap('#spcard .main'); assert talk() == 'r22a' and p.inner_text('#tk-name') == 'ルル' and 'はじめの姿' in p.get_attribute('#tkbox', 'aria-label'); skip(); p.wait_for_selector('#talk:not([hidden])', timeout=120000); assert talk() == 'r22z' and p.inner_text('#tk-name') == 'ツバメール'; skip(); assert p.is_visible('#result'); p.locator('#resbox .btns button', has_text='もう一度').tap(); p.wait_for_timeout(100); assert p.is_visible('#battle'); quit()
+    # コラボ：同じく1回だけ話す。6人に勝つと手紙が届く。スペシャルの「お話」で見直せる
+    v['kills'] = {f'c{i}': 1 for i in range(24, 29)}; put(v); p.tap('#torival'); p.tap('#sptabs [data-tab="collab"]'); p.tap('#sptale'); assert p.is_disabled('#letter') and 'あと1人' in p.inner_text('#letter'); p.tap('.close'); p.tap('#splist [data-n="29"]'); p.tap('#spcard .main'); assert talk() == 'g29a'; skip(); p.wait_for_selector('#talk:not([hidden])', timeout=120000); assert talk() == 'g29z' and p.inner_text('#tk-name') == 'リオ'; skip(); assert p.is_visible('#result') and '手紙' in p.inner_text('#resbox'); fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); shot('letter'); p.locator('#resbox .btns button', has_text='ガレージ').tap(); p.tap('#gback'); [p.tap(x) for x in ('#rback',) if p.is_visible(x)]
+    p.tap('#torival'); assert p.locator('#sptale .dot').count() == 1; p.tap('#sptale'); assert p.locator('.duel button').count() == 6; fits('modal', '#mbox button'); p.tap('#letter'); assert talk() == 'letter'; skip(); assert p.locator('#letter .dot').count() == 0; p.tap('.close'); assert p.locator('#sptale .dot').count() == 0; p.tap('#rback')
     # それからの町：ハードのボスに勝った数で開く
     m['kills'] = {f'h{i}': 1 for i in range(1, 6)}; put(m); p.tap('#go'); p.tap('#chaps button:nth-child(4)'); p.tap('#again'); assert [p.is_enabled(f'#after-{i}') for i in (1, 2, 3)] == [True, True, False] and 'あと1体' in p.inner_text('#after-3'); fits('modal', '#mbox button'); p.tap('#after-1'); assert talk() == 'e1'; skip(); assert p.locator('#after-1 .dot').count() == 0 and p.locator('#after-2 .dot').count() == 1; p.tap('.close'); p.tap('#back')
-    m['kills'] = {**{str(i): 10 for i in range(1, 21)}, **{f'h{i}': 1 for i in range(1, 21)}, **{f's{i}': 10 for i in (0, 21, 22, 23)}}; big = "(()=>{const a=document.querySelector('#tk-text');return a.scrollHeight<=a.clientHeight+2})()"
+    m['kills'] = {**{str(i): 10 for i in range(1, 21)}, **{f'h{i}': 1 for i in range(1, 21)}, **{f's{i}': 10 for i in (0, 21, 22, 23)}, **{f'c{i}': 10 for i in range(24, 30)}}; big = "(()=>{const a=document.querySelector('#tk-text');return a.scrollHeight<=a.clientHeight+2})()"
     for w, h in ((667, 375), (390, 664)):
         p.set_viewport_size({'width': w, 'height': h}); put(m); p.tap('#go')
-        for ch in range(1, 5):
-            print('お話', w, ch); p.tap(f'#chaps button:nth-child({ch})'); p.tap('#again'); n = p.locator('.tales button').count()
+        def read(again):
+            """開いている一覧の話を、上から全部読む"""
+            n = p.locator('.tales button').count()
             for i in range(n):
                 if '終わり' in (x := p.locator('.tales button').nth(i).inner_text()) or 'エンディング' in x: continue
                 p.locator('.tales button').nth(i).tap(); p.wait_for_timeout(60); k = 0
@@ -317,9 +321,12 @@ with sync_playwright() as pw:
                     if not p.is_visible('#tk-next'): p.tap('#tkbox')
                     p.tap('#tkbox')
                 p.wait_for_timeout(30)
-                if not p.is_visible('#modal'): p.tap('#again')
-            p.tap('.close')
-        p.tap('#back')
+                if not p.is_visible('#modal'): p.tap(again)
+            print('お話', w, again, n); p.tap('.close')
+        for ch in range(1, 5): p.tap(f'#chaps button:nth-child({ch})'); p.tap('#again'); read('#again')
+        p.tap('#back'); p.tap('#torival'); skip()
+        for tab in ('rival', 'collab'): p.tap(f'#sptabs [data-tab="{tab}"]'); fits('special', '#special .bar>*'); p.tap('#sptale'); read('#sptale')
+        p.tap('#rback')
     p.set_viewport_size({'width': 844, 'height': 390}); put(old); skip()
     menu('set'); p.tap('#lulu-3'); assert get()['opt']['lulu'] == 3; p.wait_for_timeout(300); a = p.get_attribute('#lulu-3 img', 'src'); p.tap('#mback'); assert p.get_attribute('#hlulu img', 'src') == a
     menu('save'); code = p.input_value('#save-out'); put(robo(1, cleared=1)); menu('save'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert get()['talk'].get('a5') == 1 and get()['talk'].get('all') is None, get()['talk']

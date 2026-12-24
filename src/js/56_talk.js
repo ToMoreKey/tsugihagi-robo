@@ -6,7 +6,9 @@ const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
 function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next, foe); }
 // st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
 const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
-const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isFig(n) ? FIGURES[n].boss : STAGES[n].boss.name;
+const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[n].boss.name;
+// スペシャルの相手の、会話の名前と場所。x は a（はじめての勝負の前）・z（はじめて勝ったあと）・q（思い出）
+const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isGuest(n) ? 'c' + n : FIGURES[n].scene;
 function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
 // いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
 function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
@@ -15,10 +17,11 @@ function putLine() {
   const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
 // 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
-const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...FIG.map(n => ({ key: 's' + n, id: 'q' + n, title: RMEMO[n], st: FIGURES[n].scene, foe: n, n: () => killsOf(S, 's' + n), ch: () => rivalCh(S, n) }))];
-const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = () => S.talk.all ? null : MEMOS.find(m => m.n() >= MEMO_AT && !S.talk[m.id]) || null;
+const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
+const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = sp => S.talk.all ? null : MEMOS.find(m => !!m.sp === !!sp && m.n() >= MEMO_AT && !S.talk[m.id]) || null;
 // クリアしたあとの話。ちがうハードのボスに勝った数で開く
 const hardWon = () => { let n = 0; for (let st = 1; st <= LAST_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= LAST_STAGE && !!S.story[CHAPTERS.length - 1] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
+const letterOpen = () => GUEST.every(n => killsOf(S, spKey(n))), spStoryNew = () => !!memoNew(true) || (letterOpen() && talkNew('letter'));
 const storyNew = () => !!memoNew() || afterNew() >= 0;
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
 function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
@@ -65,7 +68,7 @@ let hintN = 0, hintT = 0;
 function luluHints() {
   const st = Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, false), a = [], ty = Object.keys(AFF).find(k => AFF[k][d.boss.armor] > 1), has = ['armR', 'armL'].some(s => PARTS[worn(s).p].type === ty), leg = PARTS[worn('legs').p].land[d.land];
   if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
-  if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`);
+  if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`); const q = memoNew(true); if (q) a.push(`${foeName(q.foe)}さんが、思い出を話してくれるそうです！　「スペシャル」の「お話」で聞けますよ。`); if (letterOpen() && talkNew('letter')) a.push('わたしあてに、手紙が来てるみたいです！　「スペシャル」の「お話」で、いっしょに読みませんか？');
   if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
   if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
@@ -73,6 +76,22 @@ function luluHints() {
 function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
 function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
+// 話の一覧の部品。聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
+function talkList(d, again) {
+  const item = (box, id, bid, title, note, open, st, foe) => { const b = button(open ? title : '？？？', () => { $('modal').hidden = true; S.talk[id] = 1; save(); openTalk(id, st, again, foe); }); b.disabled = !open; b.id = bid; b.append(el('small', '', note)); if (open && !S.talk.all && !S.talk[id]) b.append(el('i', 'dot')); box.append(b); };
+  const group = (name, cls) => { const o = el('div', 'opts tales memo ' + cls); d.append(el('h3', '', name), o); return o; }, memo = (o, m) => { const left = MEMO_AT - m.n(); item(o, m.id, 'memo-' + m.key, m.title, left > 0 ? `${foeName(m.foe)}・あと${left}回` : foeName(m.foe), left <= 0, m.st, m.foe); };
+  return { item, group, memo };
+}
+// スペシャルの相手の話。勝った相手から、勝負の日の会話と思い出が並ぶ
+function openSpStories() {
+  modal(spTab === 'collab' ? 'コラボのお話' : 'ライバルのお話', d => {
+    const again = () => { openSpecial(); openSpStories(); }, { group, item, memo } = talkList(d, again), won = spList(spTab).filter(n => killsOf(S, spKey(n)));
+    if (spTab === 'collab') { const n = GUEST.length - won.length; item(group('手紙', 'mail'), 'letter', 'letter', LETTER, n ? `あと${n}人に勝つと` : '里のルルより', !n, 'town'); }
+    if (!won.length) { d.append(el('p', 'sub', '勝負に勝つと、その相手の話が、ここで聞けるようになる。')); return; }
+    const o = group('勝負の日', 'duel'), q = group('思い出（10回勝つと聞ける）', 'boss');
+    for (const n of won) { const b = button(spName(n), () => { $('modal').hidden = true; openTalk(spTalk(n, 'a'), spScene(n), () => openTalk(spTalk(n, 'z'), spScene(n), again, n), n); }); b.id = 'duel-' + n; o.append(b); memo(q, memoOf(spKey(n))); }
+  });
+}
 // ---- これまでのお話。ステージを選ぶ画面の「お話」から、章ごとに見直せる
 function openStories(ch) {
   const { from, to } = CHAPTERS[ch], back = () => openStages(stSel);
@@ -81,12 +100,9 @@ function openStories(ch) {
     if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
     for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
     if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
-    // 聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
-    const again = () => { back(); openStories(ch); }, item = (box, id, bid, title, note, open, st, foe) => { const b = button(open ? title : '？？？', () => { $('modal').hidden = true; S.talk[id] = 1; save(); openTalk(id, st, again, foe); }); b.disabled = !open; b.id = bid; b.append(el('small', '', note)); if (open && !S.talk.all && !S.talk[id]) b.append(el('i', 'dot')); box.append(b); };
-    const group = (name, cls) => { const o = el('div', 'opts tales memo ' + cls); d.append(el('h3', '', name), o); return o; }, memo = (o, m) => { const left = MEMO_AT - m.n(); item(o, m.id, 'memo-' + m.key, m.title, left > 0 ? `${foeName(m.foe)}・あと${left}回` : foeName(m.foe), left <= 0, m.st, m.foe); };
+    const { group, item, memo } = talkList(d, () => { back(); openStories(ch); });
     if (ch === CHAPTERS.length - 1 && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
-    const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (m.foe === m.st && !isFig(m.foe) && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
-    const n = rivalOrder(S)[ch - 1]; if (rivalOpen(S, n)) { const q = group('ライバル', 'riv'); if (killsOf(S, rivalKey(n))) { const b = button('勝負の日', () => { $('modal').hidden = true; openTalk(`r${n}a`, FIGURES[n].scene, () => openTalk(`r${n}z`, FIGURES[n].scene, again, n), n); }); b.id = 'duel-' + n; b.append(el('small', '', FIGURES[n].boss)); q.append(b); memo(q, memoOf('s' + n)); } else q.append(el('p', 'sub', '「スペシャル」のライバルに勝つと、聞けるようになる。')); }
+    const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (!m.sp && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
   });
 }
 // 見た目を選ぶ（オプション）
