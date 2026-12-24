@@ -1,5 +1,5 @@
 // 街の建物の下絵。原点は地面の中央。look は 1〜3（Lv1・Lv3・Lv5 で姿が変わる）
-//   仕上げの絵は tools/art/make_town.py が、これに描き込んで assets/town/ に作る
+//   ふだんは tools/art/ai_scene.py が作った assets/town/ の絵を使う。これは、絵が読めなかったときの代わり
 const LOOKS = 3, lookOf = lv => lv >= 5 ? 3 : lv >= 3 ? 2 : lv >= 1 ? 1 : 0;
 function gear(c, x, y, r, f, n = 8, hole = '#22303c') { const p = []; for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * Math.PI * 2, q = i % 4 < 2 ? r : r * .76; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } pg(c, p, f); cc(c, x, y, r * .34, hole, INK, 2.5); }
 function win(c, x, y, w, h, on = '#ffe27a') { rr(c, x, y, w, h, 3, on, INK, 2.5); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x + w / 2, y); c.lineTo(x + w / 2, y + h); c.stroke(); }

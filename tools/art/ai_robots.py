@@ -10,25 +10,17 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
+from ai_key import Mk, key, raw_of, solid
 
 ONLY = {int(v) for v in sys.argv[1:] if v.isdigit()}; ALL = len(sys.argv) == 1
 ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(__file__).resolve().parent / 'ai_src'
 
-def key(path):
-    a=np.array(Image.open(path).convert('RGB')).astype(np.float32);bg=np.median(np.concatenate([a[:12].reshape(-1,3),a[-12:].reshape(-1,3)]),0)
-    k=a[...,1]-np.maximum(a[...,0],a[...,2]);kb=bg[1]-max(bg[0],bg[2]);al=1-np.clip((k-12)/(kb*.72-12),0,1);al[np.linalg.norm(a-bg,axis=2)<26]=0
-    m=np.maximum(al,.02)[...,None];f=np.clip((a-bg*(1-m))/m,0,255);f[...,1]=np.where(al<.999,np.minimum(f[...,1],np.maximum(f[...,0],f[...,2])*1.03),f[...,1])
-    return np.dstack([f,al*255]).astype(np.uint8)
 def comps(c,mn=1500):   # 離れた部位ごとに分ける
     s=cv2.dilate((c[...,3]>30).astype(np.uint8),np.ones((5,5),np.uint8));n,l,st,_=cv2.connectedComponentsWithStats(s);r=[]
     for i in range(1,n):
         if st[i,4]>mn: o=c.copy();o[l!=i]=0;r.append((st[i,:4].tolist(),o))
     return r
-def Mk(sz,*ps):
-    W,H=sz;m=Image.new('L',(W*4,H*4));d=ImageDraw.Draw(m)
-    for p in ps: d.polygon([(x*4,y*4) for x,y in p],fill=255)
-    return np.array(m.resize((W,H),1)).astype(np.float32)/255
 SZ = (1152, 864)
 mask = lambda *p: Mk(SZ, *p)
 def cutm(o,m): o=o.copy();o[...,3]=(o[...,3]*m).astype(np.uint8);return o
@@ -77,10 +69,6 @@ R3[1]=dict(L=dict(armL=c['armL'],legs=c['legs'],body=c['body'],head=hd,armR=cutm
  A=dict(body=(628,500),legs=(883,486),armR=(182,514),armL=(832,130),head=(229,342)),S=dict(body=(628,500),legs=(628,500),armR=(482,230),armL=(760,214),head=(616,152)),U=dict(head=.15,armR=.168,armL=.178,legs=.182,body=.185),tilt=10,foot=832,walk=0)
 # ---- ここから下は、部位を自動で見分ける（左上=頭、中央=胴体、右上=ひだりうで、左下=みぎうで、右下=脚）
 SPOT = dict(head=(230, 220), body=(600, 290), armL=(950, 220), armR=(270, 640), legs=(900, 640))
-def raw_of(p): a = np.array(Image.open(p).convert('RGB')).astype(np.float32); return a, np.median(a[:12].reshape(-1, 3), 0)
-def solid(a, bg, c, ex):   # 緑や黄緑の装甲が透けないように、背景から3px以上はなれた所は不透明にする。ex＝半透明のまま残す所
-    b = (np.linalg.norm(a - bg, axis=2) < 24).astype(np.uint8); k, l, st, _ = cv2.connectedComponentsWithStats(b); b = np.isin(l, [i for i in range(1, k) if st[i, 4] > 25]).astype(np.uint8)
-    far = (cv2.dilate(b, np.ones((7, 7), np.uint8)) == 0) & ((mask(*ex) < .5) if ex else True); return np.where(far[..., None], np.dstack([a, np.full(a.shape[:2], 255)]).astype(np.uint8), c)
 def mist(a, bg, c, ps):   # 風や残像：背景に白を混ぜた色の所を、半透明の白にする
     v = 255 - bg; q = a - bg; t = (q @ v) / (v @ v); far = np.linalg.norm(q - t[..., None] * v, axis=2); m = (far < 16) & (t < .8) & (mask(*ps) > .5)
     return np.where(m[..., None], np.dstack([np.full(a.shape, 255), np.clip((t - .03) * 255, 0, 255)]).astype(np.uint8), c)

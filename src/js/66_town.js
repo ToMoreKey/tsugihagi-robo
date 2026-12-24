@@ -34,16 +34,17 @@ function openLot(k) {
     const b = button(v ? `Lv${v + 1}にする` : '建てる', () => { if (!build(S, k)) return; save(); $('modal').hidden = true; layout(); const i = LOTS.indexOf(k); T.pop[k] = .001; for (let j = 0; j < (CALM ? 4 : 16); j++) T.puff.push({ x: lotX(i) + (Math.random() - .5) * lotW() * .9, y: lotY(i) - Math.random() * 40, r: 8 + Math.random() * 12, k: 0 }); SE.brk(); setTimeout(SE.win, 260); buzz(40); drawTownInfo(); }, 'go2'); b.id = 'build'; b.disabled = !ok; return b;
   });
 }
+// えんとつの先（建物の絵の座標）。[Lv3の姿, Lv5の姿]
+const SMOKE = { craft: [[24, -90], [29, -137]], mill: [[34, -105], [39, -119]] };
 function drawTown(dt) {
   T.t += dt; const c = T.c || (T.c = fitCanvas($('tcv'), W, H)), t = T.t, im = IMG.bg_town, k = lotW() / 136; c.clearRect(0, 0, W, H);
-  if (im && tall) {   // 上の通りまでは1枚の絵。下の通りは、絵の「草と道」の部分をもう一度敷く
-    const y1 = townY(0) - 6, y2 = townY(1) - 6, z = y1 / 293, h = 390 * z, w = h * im.width / im.height, gy = im.height * .62, gh = im.height - gy, w2 = 390 * im.width / im.height; c.drawImage(im, (W - w) * .5, 0, w, h);
-    c.drawImage(im, 0, im.height * .76, im.width, im.height * .24, (W - w2) * .3, y1 + 4, w2, y2 - y1); c.drawImage(im, 0, gy, im.width, gh, (W - w2) * .7, y2 - 52, w2, H - y2 + 60);
+  if (im && tall) {   // 上の通りまでは1枚の絵。その下は、広場の地面を縦にのばして敷く
+    const h = (townY(0) - 6) / .77, w = h * im.width / im.height, sy = Math.round(im.height * .7), y0 = h * .7; c.drawImage(im, 0, sy, im.width, im.height - sy, (W - w) / 2, y0 - 1, w, H - y0 + 2); c.drawImage(im, 0, 0, im.width, sy, (W - w) / 2, 0, w, y0);
   } else if (im) { const w = H * im.width / im.height; c.drawImage(im, (W - w) / 2, 0, w, H); } else townBg(c);
   LOTS.forEach((id, i) => {
     const look = lookOf(townLv(S, id)), key = look ? id : 'lot', p = T.pop[id] || 0; if (p) T.pop[id] = p + dt * 1.7 >= 1 ? 0 : p + dt * 1.7; const e = p ? 1 + Math.sin(p * 9) * .16 * (1 - p) : 1;
     c.save(); c.translate(lotX(i), lotY(i)); c.fillStyle = 'rgba(40,30,20,.22)'; c.beginPath(); c.ellipse(0, 2, 60 * k, 6, 0, 0, 7); c.fill(); c.scale(k * (2 - e), k * e); if (!drawArt(c, `bld_${key}_${look || 1}`)) TOWN_ART[key](c, look || 1); c.restore();
-    if (look && !CALM && (id === 'mill' || id === 'craft') && look > 1) for (let j = 0; j < 3; j++) { const q = (t * .28 + j / 3) % 1; cc(c, lotX(i) + (id === 'mill' ? 44 : 38) * k + q * 16, lotY(i) - ((id === 'mill' ? (look > 2 ? 112 : 94) : 90) + q * 34) * k, (4 + q * 9) * k, `rgba(255,255,255,${.6 * (1 - q)})`, null); }
+    if (look && !CALM && SMOKE[id] && look > 1) for (let j = 0; j < 3; j++) { const q = (t * .28 + j / 3) % 1; cc(c, lotX(i) + SMOKE[id][look - 2][0] * k + q * 16, lotY(i) + (SMOKE[id][look - 2][1] - q * 34) * k, (4 + q * 9) * k, `rgba(255,255,255,${.6 * (1 - q)})`, null); }
   });
   T.puff = T.puff.filter(p => (p.k += dt * 1.5) < 1); for (const p of T.puff) cc(c, p.x, p.y - p.k * 26, p.r * (1 + p.k), `rgba(255,246,224,${.85 * (1 - p.k)})`, null);
   // 住民。立ち止まったり、向きを変えたりする

@@ -53,7 +53,7 @@ function drawTalk(dt) {
 }
 // 町の景色。いまの町の建物を、道の向こうにならべる（まだ建てていないものは出さない）
 function townBack(c, t) {
-  const im = IMG.bg_town; if (im) { const h = 390 * FLOOR / 293, w = h * im.width / im.height; c.drawImage(im, (W - w) / 2, 0, w, h); if (h < H) { c.fillStyle = '#7a6248'; c.fillRect(0, h - 1, W, H); } } else townBg(c);
+  const im = IMG.bg_town; if (im) { const h = 390 * FLOOR / 293, w = h * im.width / im.height; c.drawImage(im, (W - w) / 2, 0, w, h); if (h < H) { const sy = Math.round(im.height * .75); c.drawImage(im, 0, sy, im.width, im.height - sy, (W - w) / 2, h * .75, w, H - h * .75 + 2); } } else townBg(c);
   const have = LOTS.filter(k => lookOf(townLv(S, k))).slice(0, tall ? 2 : 6), gap = tall ? 118 : W / have.length; have.forEach((k, i) => { c.save(); c.translate(W / 2 + gap * (i - (have.length - 1) / 2), FLOOR - 22); c.scale(.7, .7); if (!drawArt(c, `bld_${k}_${lookOf(townLv(S, k))}`)) TOWN_ART[k](c, lookOf(townLv(S, k))); c.restore(); });
 }
 // 金の糸。ルルの胸の歯車から、自分のロボの胸へ、ゆれながらつながる
