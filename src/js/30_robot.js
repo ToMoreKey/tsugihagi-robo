@@ -111,10 +111,15 @@ const DRAW = {
 // 光る部分：[x, y, 半径, 色, 明滅の速さ]
 const GLOWS = {};
 const PUFF = {};   // けむりの出るところ
+const SPIN = {};   // 回る羽根：[軸のx, y, 速さ, 縦のつぶし]
+function drawSpin(c, id, t, col) {
+  const q = SPIN[id], n = 'spin_' + id; if (!q || !IMG[n]) return; const fast = q[2] > 6 && !CALM;
+  for (let i = fast ? 2 : 0; i >= 0; i--) { c.save(); c.translate(q[0], q[1]); c.scale(1, q[3]); c.rotate(CALM ? .5 : t * q[2] - i * .2 + .5); c.globalAlpha *= [1, .4, .2][i]; drawArt(c, n, 0, 0, col); c.restore(); }   // 速い羽根は、残像を重ねる
+}
 function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); const o = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = o; }
 function drawPart(c, slot, series, t = 0, w = 0, col = null) {
   const id = slot + '_0' + series; if (!IMG[id]) { DRAW[slot][series](c, PAL[series], t, w); return; }
-  c.save(); if (slot === 'legs' && series === 4) c.translate(0, Math.sin(t * 3) * 2.2); drawArt(c, id, t, w, col);
+  c.save(); if (slot === 'legs' && series === 4) c.translate(0, Math.sin(t * 3) * 2.2); drawArt(c, id, t, w, col); drawSpin(c, id, t, col);
   const g = GLOWS[id]; if (g) glow(c, g[0], g[1], g[2], g[3], .36 + .2 * Math.sin(t * g[4]));
   const pf = PUFF[id]; if (pf) for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; cc(c, pf[0] - k * 16, pf[1] - k * 22, 3 + k * 6, `rgba(255,255,255,${.5 * (1 - k)})`, null); }
   c.restore();
@@ -188,10 +193,12 @@ function drawMobBox(c, x, y, k, st, kind) {
   const t = st.t || 0; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y); c.scale(-k, k);
   c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 28, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)'; c.translate(0, -8 + Math.sin(t * 3) * (kind === 3 ? 0 : 4)); c.rotate(Math.sin(t * 2) * (kind === 3 ? .05 : .08)); MOB_ART[kind](c, t); c.restore();
 }
+// 絵の範囲。回る羽根もふくめる
+function boxOf(id) { const a = ART[id], q = SPIN[id], b = ART['spin_' + id]; if (!a || !q || !b) return a; const r = Math.max(b[3], b[4]) * .46, x0 = Math.min(a[1], q[0] - r), y0 = Math.min(a[2], q[1] - r * q[3]); return [a[0], x0, y0, Math.max(a[1] + a[3], q[0] + r) - x0, Math.max(a[2] + a[4], q[1] + r * q[3]) - y0]; }
 function partIcon(cv, id, size = 64, col = null) {
   const p = PARTS[id], c = fitCanvas(cv, size, size), o = { head: [32, 50, .82], body: [31, 33, .78], armR: [20, 17, .82], armL: [18, 21, .86], legs: [32, 17, .62] }[p.slot], k = size / 64;
   if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && (p.series === 2 || p.series === 16 || p.series === 19)) o[2] = .52; if (p.slot === 'legs' && p.series === 7) o[2] = .52; if (p.slot === 'armR' && p.series > 6) { o[0] = 16; o[2] = .62; } if (p.slot === 'head' && [7, 10, 12, 14, 17, 18, 19, 20].includes(p.series)) { o[1] = 55; o[2] = .68; } if (p.id === 'head_019') { o[1] = 51; o[2] = .64; }
-  const a = (p.series > 20 || id === 'body_00' || CJ[p.series] && !CJ[p.series].f) && ART[id]; if (a) { const q = Math.min(58 / a[3], 58 / a[4], .95); o[0] = 32 - (a[1] + a[3] / 2) * q; o[1] = 32 - (a[2] + a[4] / 2) * q; o[2] = q; }  // 人型は形がさまざまなので、枠の中央に合わせる
+  const a = (p.series > 20 || id === 'body_00' || CJ[p.series] && !CJ[p.series].f) && boxOf(id); if (a) { const q = Math.min(58 / a[3], 58 / a[4], .95); o[0] = 32 - (a[1] + a[3] / 2) * q; o[1] = 32 - (a[2] + a[4] / 2) * q; o[2] = q; }  // 人型は形がさまざまなので、枠の中央に合わせる
   // 描き直したロボ：さげた腕は横に寝かせて、枠に大きく入れる
   const f = CJ[p.series] && CJ[p.series].f && ART[id]; let r = 0;
   if (f) { r = p.slot === 'armL' ? -1.3 : p.slot === 'armR' ? .1 : 0; const cs = Math.cos(r), sn = Math.sin(r), xs = [], ys = []; for (const x of [f[1], f[1] + f[3]]) for (const y of [f[2], f[2] + f[4]]) { xs.push(x * cs - y * sn); ys.push(x * sn + y * cs); }

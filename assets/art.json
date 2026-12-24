@@ -600,10 +600,10 @@
  ],
  "armR_016": [
   "assets/parts/armR_016.webp",
-  -10.73,
-  -20.16,
-  72.89,
-  74.74
+  -10.91,
+  -7.4,
+  54.2,
+  61.98
  ],
  "armL_016": [
   "assets/parts/armL_016.webp",
@@ -614,17 +614,17 @@
  ],
  "body_016": [
   "assets/parts/body_016.webp",
-  -26.09,
-  -55.13,
-  49.58,
-  69.0
+  -26.27,
+  -52.35,
+  44.59,
+  66.23
  ],
  "legs_016": [
   "assets/parts/legs_016.webp",
-  -30.6,
-  -5.95,
-  62.05,
-  55.93
+  -26.52,
+  -6.46,
+  53.55,
+  44.54
  ],
  "head_017": [
   "assets/parts/head_017.webp",
@@ -1032,46 +1032,60 @@
   68
  ],
  "bg_1": [
-  "assets/bg/bg_1.webp"
+  "assets/bg/bg_1.webp",
+  1
  ],
  "bg_2": [
-  "assets/bg/bg_2.webp"
+  "assets/bg/bg_2.webp",
+  1
  ],
  "bg_3": [
-  "assets/bg/bg_3.webp"
+  "assets/bg/bg_3.webp",
+  1
  ],
  "bg_4": [
-  "assets/bg/bg_4.webp"
+  "assets/bg/bg_4.webp",
+  1
  ],
  "bg_5": [
-  "assets/bg/bg_5.webp"
+  "assets/bg/bg_5.webp",
+  1
  ],
  "bg_6": [
-  "assets/bg/bg_6.webp"
+  "assets/bg/bg_6.webp",
+  1
  ],
  "bg_7": [
-  "assets/bg/bg_7.webp"
+  "assets/bg/bg_7.webp",
+  1
  ],
  "bg_8": [
-  "assets/bg/bg_8.webp"
+  "assets/bg/bg_8.webp",
+  1
  ],
  "bg_9": [
-  "assets/bg/bg_9.webp"
+  "assets/bg/bg_9.webp",
+  1
  ],
  "bg_10": [
-  "assets/bg/bg_10.webp"
+  "assets/bg/bg_10.webp",
+  1
  ],
  "bg_11": [
-  "assets/bg/bg_11.webp"
+  "assets/bg/bg_11.webp",
+  1
  ],
  "bg_12": [
-  "assets/bg/bg_12.webp"
+  "assets/bg/bg_12.webp",
+  1
  ],
  "bg_13": [
-  "assets/bg/bg_13.webp"
+  "assets/bg/bg_13.webp",
+  1
  ],
  "bg_14": [
-  "assets/bg/bg_14.webp"
+  "assets/bg/bg_14.webp",
+  1
  ],
  "bg_15": [
   "assets/bg/bg_15.webp"
@@ -1697,5 +1711,26 @@
   0.74,
   29.41,
   23.86
+ ],
+ "spin_body_016": [
+  "assets/parts/spin_body_016.webp",
+  -31.08,
+  -31.08,
+  61.98,
+  62.34
+ ],
+ "spin_armR_016": [
+  "assets/parts/spin_armR_016.webp",
+  -26.27,
+  -25.9,
+  50.13,
+  49.77
+ ],
+ "spin_legs_016": [
+  "assets/parts/spin_legs_016.webp",
+  -28.56,
+  -28.39,
+  57.12,
+  57.12
  ]
 }

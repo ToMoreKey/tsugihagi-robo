@@ -168,9 +168,21 @@ add(14, dict(head=[box(235, 301, 290, 345), [(213, 255), (225, 255), (247, 268),
 add(15, dict(solid=[box(945, 120, 1115, 362)], head=[box(190, 313, 260, 350)], armR=[box(302, 470, 340, 520)]),
     dict(body=(582, 455), legs=(898, 438), head=(225, 311), armR=(228, 455), armL=(838, 135)), dict(head=(587, 152), armR=(466, 216), armL=(690, 215)),
     dict(head=.175, armR=.17, armL=.17, legs=.178, body=.19), G=dict(body=(627, 247, 18, '90,225,230', 2)), tilt=10, foot=830, walk=898, hips=(955, 840))
-add(16, dict(solid=[], mist=[box(258, 440, 510, 700), box(1040, 170, 1140, 295), box(700, 640, 1090, 815)], head=[box(238, 281, 292, 320), [(230, 252), (243, 254), (253, 266), (248, 281), (230, 281)], [(278, 258), (292, 258), (292, 281), (280, 280)]],
-              armR=[box(194, 512, 218, 548)], body=[[(602, 402), (612, 404), (622, 420), (622, 485), (545, 485), (545, 447), (588, 457), (592, 452)], [(628, 414), (655, 412), (676, 402), (694, 392), (694, 440), (682, 485), (625, 485)], box(618, 420, 632, 434)]),
-    dict(body=(636, 385), legs=(893, 520), head=(262, 280), armR=(168, 526), armL=(842, 126)), dict(head=(611, 142), armR=(553, 188), armL=(676, 188)), dict(legs=.17), tilt=-4, foot=800, walk=0)
+# 16 カザグルマー：回る羽根3つを、別の絵にしたシート（robo_16_parts.jpg）から作る。頭とひだりうでは、もとのシート
+add(16, dict(solid=[], mist=[box(1040, 170, 1140, 295)], head=[box(238, 281, 292, 320), [(230, 252), (243, 254), (253, 266), (248, 281), (230, 281)], [(278, 258), (292, 258), (292, 281), (280, 280)]]),
+    dict(body=(243, 355), legs=(575, 522), head=(262, 280), armR=(168, 526), armL=(842, 126)), dict(head=(218, 112), armR=(160, 158), armL=(283, 158)), dict(legs=.17), tilt=-4, foot=802, walk=0)
+def spin16():
+    f = SRC / 'robo_16_parts.jpg'; c = key(f); c = solid(*raw_of(f), c, []); k, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 30).astype(np.uint8), np.ones((5, 5), np.uint8))); o = {}
+    for name, (x, y) in dict(body=(220, 260), rotor=(576, 234), pin=(935, 232), armR=(250, 650), legs=(577, 615), prop=(936, 636)).items():
+        i = min(range(1, k), key=lambda i: (st[i, 0] + st[i, 2] / 2 - x) ** 2 + (st[i, 1] + st[i, 3] / 2 - y) ** 2 - (1e6 if st[i, 4] > 8000 else 0)); o[name] = cutm(c, (l == i).astype(np.float32))
+    mv = lambda ps: [(x - 393, y - 30) for x, y in ps]
+    o['body'] = clean(cutm(o['body'], 1 - mask(mv([(602, 402), (612, 404), (622, 420), (622, 485), (545, 485), (545, 447), (588, 457), (592, 452)]), mv([(628, 414), (655, 412), (676, 402), (694, 392), (694, 440), (682, 485), (625, 485)]), mv(box(618, 420, 632, 434)))))
+    o['armR'] = cutm(o['armR'], 1 - mask(box(194, 512, 218, 548))); return o
+if 16 in R3:
+    _o = spin16(); q = R3[16]
+    for _k in ('body', 'armR', 'legs'): q['L'][_k] = _o[_k]
+    # 羽根：絵、羽根の中心、付ける部位と、その絵の中の軸の位置、速さ、つぶし（真上から見た羽根を、横から見た形にする）
+    q['SP'] = dict(body=(_o['rotor'], (576, 234), (256, 183), 1.1, 1), armR=(_o['pin'], (938, 238), (385, 570), 2.2, 1), legs=(_o['prop'], (936, 636), (575, 738), 13, .26))
 add(17, dict(head=[box(165, 364, 250, 412)], armR=[box(212, 510, 248, 550)]),
     dict(body=(583, 462), legs=(900, 488), head=(217, 361), armR=(182, 515), armL=(832, 145)), dict(head=(582, 138), armR=(456, 214), armL=(708, 214)),
     dict(head=.155, armR=.16, armL=.16, legs=.158, body=.17), tilt=14, foot=812, walk=0)
@@ -208,7 +220,7 @@ def walk(q,t):
         p=Image.new('RGBA',o.size);p.paste(Image.fromarray(cutm(g0,cond.astype(np.float32))),(850-q['A']['legs'][0],850-q['A']['legs'][1]-round(max(0,c*m)*14)));o=Image.alpha_composite(o,p.rotate(s*m*11,Image.BICUBIC,center=(850+hx-q['A']['legs'][0],850)))
     return o
 def put(R,ns=None,K=.8):
-    ns=ns or sorted(R3);gl={};pf={};R=Path(R);J=R/'assets/art.json';art=json.loads(J.read_text(encoding='utf-8'));cj={}
+    ns=ns or sorted(R3);gl={};pf={};sp={};R=Path(R);J=R/'assets/art.json';art=json.loads(J.read_text(encoding='utf-8'));cj={}
     for n in ns:
         q=R3[n];U=lambda k:q['U'].get(k,.185);tot=0
         for k in q['L']:
@@ -217,15 +229,18 @@ def put(R,ns=None,K=.8):
             f=f'assets/parts/{k}_0{n}.webp';o.save(R/f,quality=88,method=6);tot+=(R/f).stat().st_size;art[f'{k}_0{n}']=[f]+[round(v*U(k),2) for v in(x0-850,y0-850,x1-x0,y1-y0)]+([8,.898,'w',1] if len(ims)>1 else [])
         def at(k,x,y): a=math.radians(turn(q,k));u,v=(x-q['A'][k][0])*U(k),(y-q['A'][k][1])*U(k);return [round(u*math.cos(a)+v*math.sin(a),1),round(v*math.cos(a)-u*math.sin(a),1)]
         for k,v in q.get('G',{}).items(): gl[f'{k}_0{n}']=at(k,*v[:2])+list(v[2:])
+        for k,(im,ce,ax,v,sq) in q.get('SP',{}).items():
+            p=Image.fromarray(im);b=p.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();u=U(k);f=f'assets/parts/spin_{k}_0{n}.webp';p.crop(b).resize((round((b[2]-b[0])*K),round((b[3]-b[1])*K)),Image.LANCZOS).save(R/f,quality=88,method=6)
+            art[f'spin_{k}_0{n}']=[f]+[round(x*u,2) for x in(b[0]-ce[0],b[1]-ce[1],b[2]-b[0],b[3]-b[1])];sp[f'{k}_0{n}']=at(k,*ax)+[v,sq]
         for k,v in q.get('P',{}).items(): pf[f'{k}_0{n}']=at(k,*v)
         r=lambda k:[round((q['S'][k][i]-q['S']['body'][i])*U('body'),1) for i in(0,1)];cj[n]=dict(h=round((q['foot']-q['A']['legs'][1])*U('legs'),1),**{k:r(k) for k in('head','armR','armL')});print(n,cj[n],tot//1024,'KB')
-    J.write_text(json.dumps(art,ensure_ascii=False,indent=1)+'\n',encoding='utf-8');return cj,gl,pf
+    J.write_text(json.dumps(art,ensure_ascii=False,indent=1)+'\n',encoding='utf-8');return cj,gl,pf,sp
 
 if __name__ == '__main__':
     if ALL or 'mob' in sys.argv: mobs(ROOT)
     p = ROOT / 'src/js/34_collab.js'; s = p.read_text(encoding='utf-8'); J = lambda v: json.dumps(dict(sorted(v.items(), key=lambda t: (int(t[0].split('_')[-1]), t[0]))), ensure_ascii=False)
-    m = re.search(r'(// AI素材のロボ[^\n]*\n)Object\.assign\(CJ, (\{.*\})\);\nObject\.assign\(GLOWS, (\{.*?\})\); Object\.assign\(PUFF, (\{.*?\})\);\n', s); ns = sorted(R3 if ALL else ONLY & set(R3))
+    m = re.search(r'(// AI素材のロボ[^\n]*\n)Object\.assign\(CJ, (\{.*\})\);\nObject\.assign\(GLOWS, (\{.*?\})\); Object\.assign\(PUFF, (\{.*?\})\); Object\.assign\(SPIN, (\{.*?\})\);\n', s); ns = sorted(R3 if ALL else ONLY & set(R3))
     if ns:
-        new = put(ROOT, ns); old = [json.loads(m[i]) for i in (2, 3, 4)]
+        new = put(ROOT, ns); old = [json.loads(m[i]) for i in (2, 3, 4, 5)]
         old = [{k: v for k, v in o.items() if int(k.split('_')[-1]) not in ns} for o in old]; out = [J({**o, **{str(k): v for k, v in q.items()}}) for o, q in zip(old, new)]
-        p.write_text(s[:m.start()] + m[1] + f'Object.assign(CJ, {out[0]});\nObject.assign(GLOWS, {out[1]}); Object.assign(PUFF, {out[2]});\n' + s[m.end():], encoding='utf-8', newline='\n')
+        p.write_text(s[:m.start()] + m[1] + f'Object.assign(CJ, {out[0]});\nObject.assign(GLOWS, {out[1]}); Object.assign(PUFF, {out[2]}); Object.assign(SPIN, {out[3]});\n' + s[m.end():], encoding='utf-8', newline='\n')

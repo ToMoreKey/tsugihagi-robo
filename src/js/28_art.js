@@ -5,7 +5,7 @@ const ART = {};
 const IMG = {};
 function loadArt(done) {
   // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
-  const far = id => { if (id.startsWith('lulu_')) return id.slice(0, -1) !== luluId('');  const n = +id.split('_')[1]; return Number.isNaN(n) || (n > S.cleared + 1 && n <= LAST_STAGE) || (n > 23 && !SLOTS.some(s => PARTS[worn(s).p].series === n)); }, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
+  const far = id => { if (id.startsWith('lulu_')) return id.slice(0, -1) !== luluId('');  const n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1]; return Number.isNaN(n) || (n > S.cleared + 1 && n <= LAST_STAGE) || (n > 23 && !SLOTS.some(s => PARTS[worn(s).p].series === n)); }, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
 }
 function loadSome(ids, done) {
   let left = ids.length; if (!left) return done();
@@ -33,6 +33,12 @@ function drawArt(c, id, t = 0, w = 0, col = null) {
   return true;
 }
 // 背景。左右反転した絵を交互に並べて、継ぎ目なくスクロールさせる
+// 地面までふくむ1枚の背景（art.json の2つ目が 1）。地面の所だけ縦にのばして、画面の下まで届かせる。左右の反転を交互に並べる
+const BGF = { h: 450, y: -78, cut: .83, low: 430 };
+function drawBgFull(c, id, scroll) {
+  const im = IMG[id], { h, y, cut, low } = BGF, w = h * im.width / im.height, o = scroll * .5, k = Math.floor(o / w), sy = Math.round(im.height * cut), dy = y + h * cut;
+  for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, 0); c.scale(-1, 1); } else c.translate(x, 0); c.drawImage(im, 0, sy, im.width, im.height - sy, 0, dy - .5, w + 1, low - dy); c.drawImage(im, 0, 0, im.width, sy, 0, y, w + 1, dy - y); c.restore(); }
+}
 function drawBgArt(c, id, scroll) {
   const im = IMG[id]; if (!im) return false; const h = 344, w = h * im.width / im.height, o = scroll * .3, k = Math.floor(o / w);
   for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, -10); c.scale(-1, 1); } else c.translate(x, -10); c.drawImage(im, 0, 0, w + .5, h); c.restore(); }
