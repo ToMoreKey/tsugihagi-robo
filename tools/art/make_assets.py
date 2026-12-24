@@ -48,7 +48,7 @@ def strip(folder, name, m, out):
 
 def main():
     srcs = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT / 'art_src', ROOT / 'tools/art_kit/painted']; table = {}
-    redrawn = {int(p.stem[1:]) for p in (Path(__file__).parent / 'robots').glob('r[0-9][0-9].py')}   # 描き直したロボは robots/make.py が作る
+    redrawn = {int(p.stem[1:]) for p in (Path(__file__).parent / 'robots').glob('r[0-9][0-9].py')} | {int(p.stem[5:]) for p in (Path(__file__).parent / 'ai_src').glob('robo_*.jpg')}   # 描き直したロボは robots/make.py と ai_robots.py が作る
     for name, j in JOBS.items():
         if j['kind'] == 'part' and int(name.split('_')[1]) in redrawn: continue
         f = next((q for src in srcs for e in ('.png', '.jpg', '.jpeg', '.webp') if (q := src / (name + e)).exists()), None)
@@ -64,7 +64,7 @@ def main():
         if not .8 < ratio < 1.25: print(f'注意 {name}: 下絵と縦横の比がちがう（{ratio:.2f}倍）')
         late = int(name.rsplit('_', 1)[1]) > 6; im.thumbnail((400, 400) if late else (512, 512), Image.LANCZOS); im.save(ROOT / out, quality=82 if late else 88, method=6)  # 2章からは枚数が多いので軽くする
         table[name] = [out.as_posix()] + [round(v, 2) for v in ((bx[0] + bx[2]) / 2 - w / 2 + dx, (bx[1] + bx[3]) / 2 - h / 2 + dy, w, h)]
-    aj = ROOT / 'assets/art.json'; table.update({k: v for k, v in (json.loads(aj.read_text(encoding='utf-8')) if aj.exists() else {}).items() if k.startswith(('bld_', 'mob_c', 'bg_c', 'lulu_')) or k == 'bg_town' or k[-3:-2] == '0' and k[-2:].isdigit() and int(k[-2:]) > 23 or k.split('_')[0] in ('head', 'armR', 'armL', 'body', 'legs') and int(k.split('_')[1]) in redrawn})  # 街の絵は make_town.py、コラボの絵は make_collab.py が作る
+    aj = ROOT / 'assets/art.json'; table.update({k: v for k, v in (json.loads(aj.read_text(encoding='utf-8')) if aj.exists() else {}).items() if k.startswith(('bld_', 'mob_c', 'bg_c', 'lulu_')) or k == 'bg_town' or k[-3:-2] == '0' and k[-2:].isdigit() and int(k[-2:]) > 23 or k.split('_')[0] in ('head', 'armR', 'armL', 'body', 'legs', 'back') and int(k.split('_')[1]) in redrawn})  # 街の絵は make_town.py、コラボの絵は make_collab.py が作る
     (ROOT / 'assets').mkdir(exist_ok=True); (ROOT / 'assets/art.json').write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     size = sum((ROOT / v[0]).stat().st_size for v in table.values()); print(f'{len(table)}/{len(JOBS) - 1} 枚を組み込み、合計 {size / 1024:.0f} KB。次は python3 tools/build.py'); rest = [n for n in JOBS if n not in table and JOBS[n]['kind'] != 'style']
     if rest: print('まだの絵:', ' '.join(rest))
