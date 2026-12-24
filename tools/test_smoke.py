@@ -120,7 +120,7 @@ with sync_playwright() as pw:
         assert p.is_visible('#tk-next') and p.get_attribute('#talk', 'data-i') == str(n); n += 1; p.tap('#tkbox')
     assert n >= 3
     # はじめの姿を選ぶ。選ぶまでは進めず、保存もされない
-    assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); assert p.is_visible('#talk'); skip(); s = get(); assert s['talk'] == {'meet1': 1, 'meet2': 1, 'hello': 1, 'more': 1}, s['talk']; assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
+    assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); assert p.is_visible('#talk'); skip(); s = get(); assert s['talk'] == {'meet1': 1, 'meet2': 1, 'hello': 1, 'more': 1, 'more2': 1}, s['talk']; assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
     # はじめから：ステージ2は閉じている。案内の「出撃」が光る
     assert '出撃' in p.inner_text('#guide'); shot('guide0')
     p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
@@ -298,13 +298,17 @@ with sync_playwright() as pw:
     # お話の見直しと、見た目の変更。書き出しにも、見たお話が入る
     p.tap('#go'); p.tap('#chaps button:nth-child(1)'); p.tap('#again'); n = p.locator('.tales:not(.memo) button').count(); assert n == 7, n; p.locator('.tales button').nth(1).tap(); skip(); assert p.is_visible('#stage'); p.tap('#back')
     # ボスの思い出：ふつうとハードを合わせて10回で開く。聞く前は印が付き、聞いたら消える。全部の会話が、縦でも横でも箱に収まる
-    m = robo(5, 5, cleared=20, rl=99, kills={'1': 6, 'h1': 4, '2': 9}); m['talk'] = {'hello': 1, 'more': 1}; put(m); p.tap('#go'); p.tap('#chaps button:nth-child(1)'); assert p.locator('#again .dot').count() == 1; p.tap('#again'); assert p.is_enabled('#memo-1') and p.is_disabled('#memo-2') and 'あと1回' in p.inner_text('#memo-2'); fits('modal', '#mbox button'); shot('memo')
+    m = robo(5, 5, cleared=20, rl=99, kills={'1': 6, 'h1': 4, '2': 9}); m['talk'] = {'hello': 1, 'more': 1}; m['story'] = {str(i): 1 for i in range(1, 5)}; put(m); assert talk() == 'more2'; skip(); m['talk']['more2'] = 1; p.tap('#go'); p.tap('#chaps button:nth-child(1)'); assert p.locator('#again .dot').count() == 1; p.tap('#again'); assert p.is_enabled('#memo-1') and p.is_disabled('#memo-2') and 'あと1回' in p.inner_text('#memo-2'); fits('modal', '#mbox button'); shot('memo')
     p.tap('#memo-1'); assert talk() == 'o1' and get()['talk']['o1'] == 1; skip(); assert p.is_visible('#memo-1') and p.locator('#memo-1 .dot').count() == 0; p.tap('.close'); p.tap('#back')
-    m['kills'] = {str(i): 10 for i in range(1, 21)}; big = "(()=>{const a=document.querySelector('#tk-text');return a.scrollHeight<=a.clientHeight+2})()"
+    # ライバル：はじめての勝負の前と、はじめて勝ったあと。はじめに選んだ姿なら、ひとこと増える。2回目は出ない
+    v = {**strong2(start=22), 'talk': {'hello': 1, 'more': 1, 'more2': 1, 'special': 1}}; put(v); p.tap('#torival'); p.tap('#sptabs [data-tab="rival"]'); p.tap('#splist [data-n="22"]'); p.tap('#spcard .main'); assert talk() == 'r22a' and p.inner_text('#tk-name') == 'ルル' and 'はじめの姿' in p.get_attribute('#tkbox', 'aria-label'); skip(); p.wait_for_selector('#talk:not([hidden])', timeout=120000); assert talk() == 'r22z' and p.inner_text('#tk-name') == 'ツバメール'; skip(); assert p.is_visible('#result'); p.locator('#resbox .btns button', has_text='もう一度').tap(); p.wait_for_timeout(100); assert p.is_visible('#battle'); quit()
+    # それからの町：ハードのボスに勝った数で開く
+    m['kills'] = {f'h{i}': 1 for i in range(1, 6)}; put(m); p.tap('#go'); p.tap('#chaps button:nth-child(4)'); p.tap('#again'); assert [p.is_enabled(f'#after-{i}') for i in (1, 2, 3)] == [True, True, False] and 'あと1体' in p.inner_text('#after-3'); fits('modal', '#mbox button'); p.tap('#after-1'); assert talk() == 'e1'; skip(); assert p.locator('#after-1 .dot').count() == 0 and p.locator('#after-2 .dot').count() == 1; p.tap('.close'); p.tap('#back')
+    m['kills'] = {**{str(i): 10 for i in range(1, 21)}, **{f'h{i}': 1 for i in range(1, 21)}, **{f's{i}': 10 for i in (0, 21, 22, 23)}}; big = "(()=>{const a=document.querySelector('#tk-text');return a.scrollHeight<=a.clientHeight+2})()"
     for w, h in ((667, 375), (390, 664)):
         p.set_viewport_size({'width': w, 'height': h}); put(m); p.tap('#go')
         for ch in range(1, 5):
-            p.tap(f'#chaps button:nth-child({ch})'); p.tap('#again'); n = p.locator('.tales button').count()
+            print('お話', w, ch); p.tap(f'#chaps button:nth-child({ch})'); p.tap('#again'); n = p.locator('.tales button').count()
             for i in range(n):
                 if '終わり' in (x := p.locator('.tales button').nth(i).inner_text()) or 'エンディング' in x: continue
                 p.locator('.tales button').nth(i).tap(); p.wait_for_timeout(60); k = 0

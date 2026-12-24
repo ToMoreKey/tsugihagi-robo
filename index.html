@@ -711,7 +711,7 @@ const spDef = (save, n) => isGuest(n) ? guestDef(save, n) : rivalDef(save, n);
 
 // 案内人ルルと、物語の会話。画面は 56_talk.js、絵は tools/art/make_lulu.py（assets/guide/）
 //   1行は [表情か話し手, 文, 演出]。n=ふつう j=よろこび s=おどろき（ルル）、b=そのステージのボス
-//   演出：g=ルルと自分のロボを金の糸がつなぐ、r=工場の思い出（ハジマリが映る）、p=スクラップ置き場の思い出（たおれた自分のロボが映る）、w=その続き（目を覚ましたロボと、金の糸）
+//   演出：g=ルルと自分のロボを金の糸がつなぐ、r=工場の思い出（ハジマリが映る）、p=スクラップ置き場の思い出（たおれた自分のロボが映る）、w=その続き（目を覚ましたロボと、金の糸）、n=みんなの部品で生まれた、新しいロボ
 const LULU_LOOK = { 1: 'おだんご', 2: 'ゴーグル', 3: '三つ編み' };
 const TALK = {
   // はじめて遊ぶとき。姿を選ぶ前と、選んだあと
@@ -720,6 +720,7 @@ const TALK = {
   // 前から遊んでいる人には、とちゅうから出会う
   hello: [['s', 'あっ、やっと見つけました！'], ['j', 'わたしはルル。スクラップ置き場の、ぬいもの係です。あなたのつぎはぎ、とってもすてきですね！'], ['n', 'これからは、わたしがとなりで案内します。ホームにいるわたしを押すと、次のボスのことをお話ししますよ。'], ['n', 'ステージを選ぶ画面の「お話」では、これまでのお話と、ボスさんの思い出が聞けます。']],
   more: [['j', 'お話が、ふえましたよ！'], ['n', 'ステージを選ぶ画面の「お話」で、これまでのお話を、はじめから見直せます。'], ['s', '同じボスさんを10回倒すと、そのボスさんの思い出も聞けるんですって！']],
+  more2: [['j', 'またまた、お話がふえましたよ！'], ['n', '「スペシャル」のライバルさんたちが、旅のわけを話してくれるそうです。'], ['n', '大きな旅が終わったあとの、町のお話も、「お話」の4章に入れておきますね！']],
   // 1章　だれかの、よぶ声
   a2: [['n', 'さびた港です。足もとに水がたまっているので、脚によっては動きにくいですよ。'], ['b', 'ツメ……ツメ……。ゼンブ、海ヘ……！'], ['s', '荷物を、ぜんぶ投げちゃってます！　グランクレーンさん、いま行きますからね！']],
   a3: [['n', 'まよいの森……。木の根っこで、でこぼこの道です。'], ['n', 'ザクリーパーさんは、木を切りすぎないように、森を守る係だったんですよ。'], ['b', 'キル……キル……。ヨブ声ガ、トマラナイ……！'], ['s', 'よぶ声？　わたしには、なんにも聞こえません……。']],
@@ -791,7 +792,38 @@ const TALK = {
   o18: [['b', 'わたしの針は、1日に1度だけ、わざと1分おくれる。'], ['s', '時計なのに、いいんですか？'], ['b', 'むかし、「ねむるまで、あと1分だけ、いっしょにいて」と言う子がいてね。毎晩、1分だけ、時をとめてやった。'], ['b', 'その子を寝かしつける、つぎはぎの手の子が、いつも小声で「ありがとう」と言った。'], ['n', '……おぼえてます。あの1分が、いちばん、すきでした。', 'r'], ['b', 'では、今夜からまた、おくれるとしよう。町のみんなには、ないしょだよ。']],
   o19: [['b', 'わたしはね、夜がきらいだったの。照らしても、照らしても、かげができるんですもの。'], ['b', 'でも、あの子が言ったの。「かげがあるから、ぬい目が見えるんだよ」って。'], ['b', 'それから、あの子がぬいものをする夜は、ななめから、やさしく照らすことにしたわ。', 'r'], ['n', 'わたしのぬい目が、まっすぐなのは……ヒマワリオンさんの、おかげだったんですね。'], ['b', 'いいえ。ところどころ、まがっているわよ。ないていたの。できあがるのが、うれしくて。'], ['j', '……まがってるところ、いちばんのお気に入りに、します！']],
   o20: [['b', 'ルル。きみの糸のこと、ぼくは、ずっとまちがえていたんだ。'], ['b', 'ぼくひとりで、つむいだと思っていた。でも、石を運んだのは、トロッコング。とかしたのは、ドロドロス。'], ['b', '針は、クリスタロン。つむいだのは、カザグルマーの風。照らしてくれたのは、ヒマワリオン。'], ['b', 'こもりうたの夜も、1分のおくれも。……ずっと、みんなが、いたんだ。'], ['j', '港の倉庫には、ハジマリさんあての荷物が、山もりですよ。毎年、だれかが、少しずつ。'], ['b', '……ぼくは、はじめから、ひとりじゃなかったんだね。'], ['j', 'はい。金の糸は、みんなでつむいだ糸です。だから、だれの心にも、とどくんですよ！', 'g']],
+  // ライバル。a=はじめての勝負の前、z=はじめて勝ったあと、q=10回勝つと聞ける思い出（題は RMEMO）。数字は FIGURES の番号
+  r0a: [['b', 'おう、そこの、つぎはぎ！　この平原で、おいらより古いロボは、いないぜ！'], ['s', 'わあ、ブリキのおもちゃさんです！　ゼンマイが、ついてます！'], ['b', 'おもちゃって言うな！　……いや、おもちゃだけどよ。おいらは、まけるのだけは、きらいなんだ。勝負しろ！']],
+  r0z: [['b', 'くうーっ、まけた！　……でも、まだ動くぞ。ほら、まだ立てる！'], ['n', 'どうして、そんなに、がんばるんですか？'], ['b', 'むかし、いっしょに遊んだ子がいてよ。何回ころんでも、おいらが起きあがると、その子も起きあがったんだ。'], ['b', 'だから、おいらは、ずっと起きあがる。どこかで、あの子が見てるかもしれねえだろ？'], ['j', '……かっこいいです！　わたし、おうえんします！']],
+  q0: [['b', 'あの子が大きくなって、町を出る日によ。おいらのゼンマイを、めいっぱい巻いてくれたんだ。'], ['b', '「ずっと動いててね」ってな。だから、大事に、ちょっとずつ使ってきた。'], ['n', 'それって、いつのことですか？'], ['b', '80年前だ。あと、ひと巻きぶんくらい、のこってるかなあ。'], ['s', '80年！？　……あの。わたしが、巻いてもいいですか？'], ['b', '……へへっ。なんだよ。ゼンマイって、こんなに、あったかかったっけな。']],
+  r21a: [['b', 'あら、お客さま？　ここは、雨の舞台。雨がふるかぎり、わたしは、おどるの。'], ['n', 'きれい……。でも、だれも見ていませんよ？'], ['b', 'ええ。だから、さがしているの。わたしと、最後までおどれる相手を。……さあ、お手をどうぞ！']],
+  r21z: [['b', 'ふう……。こんなに楽しくおどったのは、ひさしぶり。'], ['b', 'ねえ、ぬいものの子。あなたとは、前にも会っているわ。雨の夜に。'], ['s', 'えっ？　ごめんなさい、わたし、おぼえてなくて……。'], ['b', 'いいの。あなた、ずぶぬれで、なにかを、いっしょうけんめいぬっていた。だから、そっと傘をさしたのよ。'], ['n', 'ありがとう、ございました。……なんだか、胸が、ぎゅっとします。']],
+  q21: [['b', 'わたしの傘はね、もとは、駅のわすれものだったの。'], ['b', '持ち主をまって、まって。雨の日も、晴れの日も、ひらいていたわ。'], ['n', '……来なかったんですか？'], ['b', 'ええ。でも、雨やどりの人が、たくさん来たの。みんな、雨がやむまで、話をしてくれた。'], ['b', 'それで、気がついたの。わたしは、わすれられた傘じゃない。だれの傘にもなれる傘なんだって。'], ['j', 'こんどの雨の日は、わたしたちも入れてください！'], ['b', 'ふふ。3人で入ると、せまいわよ？']],
+  r22a: [['b', 'はいはい、どいてどいて！　速達だよ！'], ['s', 'わわっ、速いです！'], ['b', 'きみも、いい動きだね？　ちょうどいい、練習につきあって！　もっと高く飛べるようにならなきゃ、いけないんだ！']],
+  r22z: [['b', 'まいった！　でも、いまの宙返り、いままででいちばん高かった！'], ['n', 'どうして、そんなに高く飛びたいんですか？'], ['b', 'とどけられない手紙があるんだ。あて先は、空のずっと上。ぼくのつばさだと、あと少しで、息が切れちゃう。'], ['n', '空の上……。だれかが、そこにいるんですね。'], ['b', '返事が来ないのは、さみしいだろ？　だから、ぼくは、あきらめないんだ！']],
+  q22: [['b', '港に、毎年ひとつ、名前のない荷物がとどくだろ？　あれ、集めてるの、ぼくなんだ。'], ['s', 'ツバメールさんが！？'], ['b', '「空の明かりが気になる」って人に会うたびに、ひとつずつ、あずかるんだ。貝がらとか、どんぐりとか、雪だるまの絵とか。'], ['b', '重くて、ぼくには運べない。だから、いちばん高くまでとどく、港のクレーンさんにたのんでる。'], ['n', 'いつか、とどくでしょうか。'], ['b', 'とどかない手紙なんて、ないよ。まだ、とどいていない手紙が、あるだけ！'], ['j', 'それ、すてきです！　わたしも、1通、書きます！']],
+  r23a: [['b', '止まれ。ここから先は、暗い海。あかりを持たぬ者は、通せぬ。'], ['n', 'わたしの耳、光りますよ？　ほら。'], ['b', '……む。そういう話ではない。その子を守る力が、あるかどうか。わが盾で、ためさせてもらう！'], ['s', 'えっ、わたしのこと、ですか？']],
+  r23z: [['b', '見事だ。これなら、まかせられる。'], ['n', 'あの……どうして、わたしを？'], ['b', 'ある晩、空から、小さな星が落ちてきた。暗い海に落ちぬよう、わたしは、力のかぎり照らした。'], ['b', '星は、浜におりて、ぺこりとおじぎをして、走っていった。元気でいるか、ずっと気になっていたのだ。'], ['s', 'それって……もしかして……。'], ['b', 'さあな。灯台は、照らすだけだ。行き先は、自分で決めるといい。']],
+  q23: [['b', '1度だけ、灯を消したことがある。ひどいあらしの夜、油が、つきたのだ。'], ['n', 'それで……どうしたんですか？'], ['b', '沖に、船が1せきいた。わたしは、声のかぎり、さけんだ。朝まで、ずっとな。'], ['b', '船は、声をたよりに帰ってきた。船長は言った。「今夜のあんたが、いちばん明るかった」と。'], ['j', '光らなくても、灯台は、灯台なんですね。'], ['b', 'うむ。……それから、のどは、ずっと、こんな声だ。']],
+  // クリアしたあとの、町の話（題と開く条件は AFTER）。話し手の数字は、ボスの番号
+  e1: [['j', 'ハジマリさん、ここが、わたしたちの町です！'], [20, '……ひとが、いっぱい。ぼく、ここにいても、いいのかな。'], [1, 'いいに決まってるだろう！　ほら、井戸の水、のんでいきな。つめたくて、うまいぞ。'], [20, '……おいしい。ひとりでのむ水と、味がちがうんだね。'], [2, 'おまえさんの家の柱は、わしがはこぼう。どこに住みたいんじゃ？'], [20, '……いちばん、にぎやかなところ！'], [1, 'よし、きまりだ。つぎはぎの。こんどは正気で、本気の勝負をしよう。ハードで、まってるぞ！']],
+  e2: [['j', 'きょうから、ハジマリさんの、ぬいもの教室です！'], [8, 'ぬうっ……。針が、小さすぎて、見えんぞ！'], [3, 'ぬのを切るのは、まかせてくれ。……切るのは、線の上だけ。線の上だけだ。'], [20, 'ルル。きみの糸、半分のままだったね。もとどおりに、なおそうか？'], ['n', 'ううん。このままが、いいんです。'], ['j', 'のこりの半分は、いちばんのともだちが、持っていてくれますから！', 'g'], [20, '……そうか。それは、もとどおりより、ずっといいね。']],
+  e3: [['s', 'わあっ、たかーい！　ハジマリさん、下を見てください！'], [17, 'きょうは、予約席に、ぜんいんのってるよ！　ゴンドラ、ふやしておいて、よかったあ。'], [20, '町の明かりは、工場からも、ずっと見えていた。きれいで、遠くて、さわれない光だった。'], [20, 'でも、あの明かりのひとつが、いまは、ぼくの部屋なんだね。'], [5, 'では、もっと高い所からも見てみるか？　わたしの、初めてのお客さんだ。'], [20, 'うん！　……でも、夕ごはんまでには、帰りたいな。'], ['j', 'ふふ。帰るところが、あるんですもんね！']],
+  e4: [['n', '地の底のオオイニシエさんが、歩いて町へ向かってるそうです。もう、3か月も。'], [11, 'のせてやるって言ったのによ。「自分の足で行きたい」んだと。だから、となりを、ゆっくり走ってるぜ。'], [7, '川は、わしがこおらせた。石の足でも、わたれるようにな。'], [15, '……ついたぞ。千年、声だけのともだちよ。'], [20, '……大きいね。声より、ずっと、ずっと大きいね。'], [15, 'おまえは、思ったより、小さい。……それなのに、あんなに大きな空を、ひとりで守っていたのか。'], ['j', 'おふたりとも、泣いたら、さびちゃいますよ！　はい、ハンカチ、ぬっておきました！']],
+  e5: [['n', '雨ですね……。あの夜も、こんな雨でした。スクラップ置き場で、あなたを見つけた夜。', 'p'], ['n', 'いまも、どこかで、だれかが、ぬれているのかな。'], [1, 'なら、屋根をつくろう。柱の穴は、もうほった！'], [4, '明かりも、つけるよ。まよった子が、遠くからでも見つけられるように。'], [20, 'だれでも、いつでも、なおしてもらえる場所。……ぼくの工場より、ずっといい工場だ。'], ['j', '名前は、もう決めてあります。「つぎはぎ工房」です！'], ['j', 'ぬいもの係は、わたし。いちばんの助手は、もちろん、あなたです！', 'g']],
+  e6: [[20, 'みんな、部品は、そろったかな。'], [13, 'とびきりの鉄を、ひと冬かけて、とかしておいた。'], [16, '糸も、つむげたぞ。こんどは、町じゅうの風でな。'], [19, '手もとは、わたしが照らすわ。……ルル、まがっても、いいのよ。'], ['n', 'はい。ひと針、ひと針……。みんなの分、ぜんぶ、つなぎますね。', 'g'], ['s', '……あっ！　いま、目が光りました！', 'n'], ['j', 'よかったぁ。わたしは、ルル。つぎはぎ工房の、ぬいもの係です！', 'n'], ['j', 'はじめまして。ねえ、あなたは、どんな姿に、なりたいですか？', 'n']],
 };
+// 物語が進んだあとに聞くと、返事が変わる会話 [クリアしたステージ, 文]
+const LATE = {
+  r21z: [19, [['b', 'ふう……。こんなに楽しくおどったのは、ひさしぶり。'], ['s', 'あの……！　雨の夜に、傘をさしてくれたの、レイニーナさんですよね！'], ['b', 'あら。思い出してくれたのね。'], ['b', 'あなたの手が、ぬれないように。あの夜は、それだけを考えていたわ。', 'p'], ['j', 'おかげで、ひと針も、まちがえませんでした。……ずっと、お礼が言いたかったんです！']]],
+  r22z: [20, [['b', 'まいった！　でも、いまの宙返り、いままででいちばん高かった！'], ['n', 'どうして、そんなに高く飛びたいんですか？'], ['b', '空のずっと上に、とどけられない手紙があるんだ。……って、きみたち、あの子に会ったのかい！？'], ['j', 'はい！　ハジマリさんなら、いま、町にいますよ！'], ['b', 'なんだってー！？　速達、速達！　すぐ行かなくちゃ！　……あっ、宙返り、いらなかったなあ！']]],
+  r23z: [17, [['b', '見事だ。これなら、まかせられる。'], ['b', 'ある晩、空から、小さな星が落ちてきた。暗い海に落ちぬよう、わたしは、力のかぎり照らした。'], ['s', 'それ、わたしです！　空からおりてきた夜、下のほうに、あったかい光が見えたんです。'], ['b', '……そうか。あのときの星は、こんなに、大きくなったか。'], ['j', 'まっくらで、こわかったけど、あの光のおかげで、おりられました。ありがとうございました！'], ['b', 'うむ。……目に、潮が入ったようだ。']]],
+};
+const NEWBORN = { head: 1, body: 13, armR: 2, armL: 20, legs: 10 };   // 新しいロボの部品（ボスの番号）
+const SAME = ['s', 'あれっ？　あなたの、はじめの姿に、そっくりです！'];   // はじめに選んだ姿と勝負するときだけ、最初に足す
+const RMEMO = { 0: '80年のゼンマイ', 21: '駅のわすれもの', 22: '名前のない荷物', 23: 'いちばん明るい夜' };
+// クリアしたあとの話。[題, 開くのに必要な、ちがうハードのボスに勝った数]
+const AFTER = [['はじめての町', 0], ['ぬいもの教室', 3], ['予約席の、お客さん', 6], ['千年目のはじめまして', 10], ['雨の日の屋根', 15], ['はじめまして', 20]];
 const MEMO = { 1: '100回目の井戸', 2: 'あて先は、空の上', 3: '切れなかった木', 4: '1時間の停電', 5: '飛べない流れ星', 6: 'コンコン', 7: '3回は、おやすみ', 8: '雪だるまの行列', 9: 'とけない花', 10: '100年の日記', 11: '軽くて重い荷物', 12: 'こもりうた', 13: 'いちばん小さな火', 14: 'まん中の針', 15: '千年のともだち', 16: '風がつむいだ糸', 17: '予約席', 18: '1分のおくれ', 19: 'まがったぬい目', 20: 'みんなの糸' };
 // ホームでの雑談。c は、出はじめる章（クリアしたステージの数で見る）
 const CHAT = [
@@ -2159,14 +2191,23 @@ let TK = null;   // 会話 { id, lines, i, n: 出した文字数, st: 場所, do
 const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex}`, luluSrc = ex => (ART[luluId(ex)] || [''])[0];
 const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
 // まだ見ていない会話なら出して、終わったら next へ。見ていれば、すぐ next へ
-function talkOnce(id, st, next) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next); }
-function openTalk(id, st, next) { TK = { id, lines: TALK[id], i: 0, n: 0, st, next, t: 0, hop: 0, boss: TALK[id].some(l => l[0] === 'b') }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next, foe); }
+// st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
+const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
+const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isFig(n) ? FIGURES[n].boss : STAGES[n].boss.name;
+function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+// いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
+function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
   Object.assign($('talk').dataset, { id: TK.id, i: TK.i });
-  const [who, text] = TK.lines[TK.i], boss = who === 'b'; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? STAGES[TK.st].boss.name : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
+  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
-// ボスの思い出。ふつうとハードを合わせて、同じボスを10回倒すと聞ける
-const MEMO_AT = 10, memoN = st => killsOf(S, st) + killsOf(S, 'h' + st), memoNew = () => S.talk.all ? 0 : +Object.keys(MEMO).find(st => memoN(st) >= MEMO_AT && !S.talk['o' + st]) || 0;
+// 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
+const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...FIG.map(n => ({ key: 's' + n, id: 'q' + n, title: RMEMO[n], st: FIGURES[n].scene, foe: n, n: () => killsOf(S, 's' + n), ch: () => rivalCh(S, n) }))];
+const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = () => S.talk.all ? null : MEMOS.find(m => m.n() >= MEMO_AT && !S.talk[m.id]) || null;
+// クリアしたあとの話。ちがうハードのボスに勝った数で開く
+const hardWon = () => { let n = 0; for (let st = 1; st <= LAST_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= LAST_STAGE && !!S.story[CHAPTERS.length - 1] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
+const storyNew = () => !!memoNew() || afterNew() >= 0;
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
 function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
 function talkEnd() { if (!TK) return; const f = TK.next; TK = null; f(); }
@@ -2175,22 +2216,28 @@ const LULU_H = .7, luluH = (...bots) => Math.round(LULU_H * Math.min(...bots.map
 function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) return; const w = h * im.width / im.height, b = CALM ? 0 : Math.sin(t * 2.6) * .012; c.save(); c.translate(x, y); c.scale(1 - b, 1 + b); c.drawImage(im, -w / 2, -h, w, h); c.restore(); }
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
-  const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
+  const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], foe = foeNow(), says = foeOf(who) != null, fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
   const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? LAST_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
-  c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); scene(c, st, t); if (!past) ambient(c, st, t, false); c.restore();
+  c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); if (st === 'town') townBack(c, t); else { scene(c, st, t); if (!past) ambient(c, st, t, false); } c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
   // 映るロボ。ルルの大きさが行ごとに変わらないように、この会話に出るロボぜんぶから決める
-  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bk = 1.36 * fitS(serAll(TK.st), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r');
-  const bots = [...(can ? [[ser, mk]] : []), ...(TK.boss ? [[serAll(TK.st), bk]] : []), ...(old ? [[serAll(LAST_STAGE), hk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
+  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(LAST_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
   $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join(); $('talk').dataset.fx = fx || '';
-  const boss = TK.boss && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
+  const born = fx === 'n', boss = foe != null && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
   if (me && fx === 'p') { c.save(); c.translate(mx - tallS(ser) * mk * .45, fl - 40); c.rotate(1.42); drawRobot(c, 0, 0, mk, ser, { t: 0, pose: { gs: 0 }, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true); c.restore(); }   // たおれている
   else if (me) drawRobot(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
-  if (boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (who === 'b' ? hop : 0), bk, serAll(TK.st), { t }, true);
+  if (born) { const x = tall ? W * .71 : W * .8, r = c.createRadialGradient(x, fl - 90, 0, x, fl - 90, 150); r.addColorStop(0, `rgba(255,232,150,${.75 * TK.fx})`); r.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = r; c.fillRect(x - 150, fl - 240, 300, 300); drawRobot(c, x, fl + 4, nk, NEWBORN, { t }, true); }
+  else if (boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true);
   if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(LAST_STAGE), { t: t * .6 }, true);
-  drawLulu(c, lx, fl + 8 - (who === 'b' ? 0 : hop), lh, who === 'b' ? 'n' : who, t);
+  drawLulu(c, lx, fl + 8 - (says ? 0 : hop), lh, says ? 'n' : who, t);
   if (past) { c.save(); c.globalAlpha = TK.fx; c.globalCompositeOperation = 'color'; c.fillStyle = '#b98d52'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, fl * .6, fl * .35, W / 2, fl * .6, Math.max(W, fl) * .75); v.addColorStop(0, 'rgba(255,236,190,.16)'); v.addColorStop(1, 'rgba(50,30,14,.72)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
   if ((fx === 'g' || fx === 'w') && me) goldThread(c, lx, fl - lh * .4, mx, fl - tallS(ser) * mk * .46, t, TK.fx);
+}
+// 町の景色。いまの町の建物を、道の向こうにならべる（まだ建てていないものは出さない）
+function townBack(c, t) {
+  const im = IMG.bg_town; if (im) { const h = 390 * FLOOR / 293, w = h * im.width / im.height; c.drawImage(im, (W - w) / 2, 0, w, h); if (h < H) { c.fillStyle = '#7a6248'; c.fillRect(0, h - 1, W, H); } } else townBg(c);
+  const have = LOTS.filter(k => lookOf(townLv(S, k))).slice(0, tall ? 2 : 6), gap = tall ? 118 : W / have.length; have.forEach((k, i) => { c.save(); c.translate(W / 2 + gap * (i - (have.length - 1) / 2), FLOOR - 22); c.scale(.7, .7); if (!drawArt(c, `bld_${k}_${lookOf(townLv(S, k))}`)) TOWN_ART[k](c, lookOf(townLv(S, k))); c.restore(); });
 }
 // 金の糸。ルルの胸の歯車から、自分のロボの胸へ、ゆれながらつながる
 function goldThread(c, x1, y1, x2, y2, t, k) {
@@ -2206,7 +2253,7 @@ let hintN = 0, hintT = 0;
 function luluHints() {
   const st = Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, false), a = [], ty = Object.keys(AFF).find(k => AFF[k][d.boss.armor] > 1), has = ['armR', 'armL'].some(s => PARTS[worn(s).p].type === ty), leg = PARTS[worn('legs').p].land[d.land];
   if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
-  const m = memoNew(); if (m) a.push(`${STAGES[m].boss.name}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`);
+  if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`);
   if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
   if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
@@ -2222,9 +2269,12 @@ function openStories(ch) {
     if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
     for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
     if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
-    const o = el('div', 'opts tales memo'); d.append(el('h3', '', 'ボスの思い出'), o);
-    for (let st = from; st <= to; st++) { if (st > S.cleared) continue; const left = MEMO_AT - memoN(st), b = button(left > 0 ? '？？？' : MEMO[st], () => { $('modal').hidden = true; S.talk['o' + st] = 1; save(); openTalk('o' + st, st, () => { back(); openStories(ch); }); }); b.disabled = left > 0; b.id = 'memo-' + st; b.append(el('small', '', left > 0 ? `${STAGES[st].boss.name}・あと${left}回` : STAGES[st].boss.name)); if (left <= 0 && !S.talk.all && !S.talk['o' + st]) b.append(el('i', 'dot')); o.append(b); }
-    if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
+    // 聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
+    const again = () => { back(); openStories(ch); }, item = (box, id, bid, title, note, open, st, foe) => { const b = button(open ? title : '？？？', () => { $('modal').hidden = true; S.talk[id] = 1; save(); openTalk(id, st, again, foe); }); b.disabled = !open; b.id = bid; b.append(el('small', '', note)); if (open && !S.talk.all && !S.talk[id]) b.append(el('i', 'dot')); box.append(b); };
+    const group = (name, cls) => { const o = el('div', 'opts tales memo ' + cls); d.append(el('h3', '', name), o); return o; }, memo = (o, m) => { const left = MEMO_AT - m.n(); item(o, m.id, 'memo-' + m.key, m.title, left > 0 ? `${foeName(m.foe)}・あと${left}回` : foeName(m.foe), left <= 0, m.st, m.foe); };
+    if (ch === CHAPTERS.length - 1 && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
+    const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (m.foe === m.st && !isFig(m.foe) && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
+    const n = rivalOrder(S)[ch - 1]; if (rivalOpen(S, n)) { const q = group('ライバル', 'riv'); if (killsOf(S, rivalKey(n))) { const b = button('勝負の日', () => { $('modal').hidden = true; openTalk(`r${n}a`, FIGURES[n].scene, () => openTalk(`r${n}z`, FIGURES[n].scene, again, n), n); }); b.id = 'duel-' + n; b.append(el('small', '', FIGURES[n].boss)); q.append(b); memo(q, memoOf('s' + n)); } else q.append(el('p', 'sub', '「スペシャル」のライバルに勝つと、聞けるようになる。')); }
   });
 }
 // 見た目を選ぶ（オプション）
@@ -2291,7 +2341,7 @@ function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG
 function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
-  if (S.start == null) { openStart(); return; } if (talkNew('hello')) { S.talk.more = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; }
+  if (S.start == null) { openStart(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
   ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
 }
 function drawHome() {
@@ -2327,7 +2377,7 @@ function drawStart() {
 function putStart() { const b = $('startgo'); b.disabled = stPick == null; b.textContent = stPick == null ? '姿を選んでね' : `「${FIGURES[stPick].kind}」で始める`; }
 function chooseStart() {
   if (stPick == null) return; if (recover()) { openHome(); return; }   // 保存データが見つかったら、そちらを続ける
-  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); S.talk.hello = S.talk.more = 1; talkOnce('meet2', 1, openHome);
+  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); S.talk.hello = S.talk.more = S.talk.more2 = 1; talkOnce('meet2', 1, openHome);
 }
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
 let spTab = 'collab', spSel = { rival: null, collab: null };
@@ -2349,7 +2399,7 @@ function drawSpecial() {
   bt.append(button(owe ? 'ごほうびを選ぶ' : 'たたかう', () => owe ? pickScreen(key) : startSpecial(n), 'main')); rt.append(bt); card.append(inf, rt, setBar(drawSpecial));
 }
 // ライバルは1対1、コラボはザコから続けて戦う
-function startSpecial(n) { const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
+function startSpecial(n) { if (isFig(n) && !killsOf(S, rivalKey(n)) && talkNew(`r${n}a`)) { talkOnce(`r${n}a`, FIGURES[n].scene, () => startSpecial(n), +n); return; } const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
 
 // ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
 const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
@@ -2459,7 +2509,7 @@ let stSel = 0, stHard = false, stCh = 0;
 function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
   const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh], slim = W < 840; show('stage'); drawChapters();
-  $('hard').hidden = !more; $('again').hidden = !S.cleared; $('again').textContent = 'お話'; { const m = memoNew(); if (m) $('again').append(el('i', 'dot')); } $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard);
+  $('hard').hidden = !more; $('again').hidden = !S.cleared; $('again').textContent = 'お話'; { if (storyNew()) $('again').append(el('i', 'dot')); } $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard);
   const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5, ch2 = tall ? H - 210 : 234, pw = (W - 24) * (tall ? .46 : .3); list.innerHTML = '';
   for (let st = ch.from; st <= ch.to; st++) {
     const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock') + (n ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.st = st;
@@ -3134,7 +3184,8 @@ function finish(win) {
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
     if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
-    if (!isR && memoN(st) === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${MEMO[st]}」が、「お話」で聞けるようになった！`));
+    const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、「お話」で聞けるようになった！`));
+    const af = lastRun.hard && S.kills[key] === 1 ? AFTER.findIndex((a, i) => a[1] === hardWon() && afterOpen(i)) : -1; if (af >= 0) g.append(el('p', 'news', `それからの町の話「${AFTER[af][0]}」が、「お話」で聞けるようになった！`));
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
@@ -3143,7 +3194,7 @@ function finish(win) {
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
-  if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result'));   // 目を覚ましたボスと話してから、結果を見せる
+  if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && isFig(rv) && S.kills[key] === 1) talkOnce(`r${rv}z`, FIGURES[rv].scene, () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
 function quirkPick(it, alt) {

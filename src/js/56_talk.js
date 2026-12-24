@@ -3,14 +3,23 @@ let TK = null;   // 会話 { id, lines, i, n: 出した文字数, st: 場所, do
 const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex}`, luluSrc = ex => (ART[luluId(ex)] || [''])[0];
 const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
 // まだ見ていない会話なら出して、終わったら next へ。見ていれば、すぐ next へ
-function talkOnce(id, st, next) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next); }
-function openTalk(id, st, next) { TK = { id, lines: TALK[id], i: 0, n: 0, st, next, t: 0, hop: 0, boss: TALK[id].some(l => l[0] === 'b') }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next, foe); }
+// st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
+const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
+const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isFig(n) ? FIGURES[n].boss : STAGES[n].boss.name;
+function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+// いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
+function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
   Object.assign($('talk').dataset, { id: TK.id, i: TK.i });
-  const [who, text] = TK.lines[TK.i], boss = who === 'b'; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? STAGES[TK.st].boss.name : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
+  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
-// ボスの思い出。ふつうとハードを合わせて、同じボスを10回倒すと聞ける
-const MEMO_AT = 10, memoN = st => killsOf(S, st) + killsOf(S, 'h' + st), memoNew = () => S.talk.all ? 0 : +Object.keys(MEMO).find(st => memoN(st) >= MEMO_AT && !S.talk['o' + st]) || 0;
+// 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
+const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...FIG.map(n => ({ key: 's' + n, id: 'q' + n, title: RMEMO[n], st: FIGURES[n].scene, foe: n, n: () => killsOf(S, 's' + n), ch: () => rivalCh(S, n) }))];
+const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = () => S.talk.all ? null : MEMOS.find(m => m.n() >= MEMO_AT && !S.talk[m.id]) || null;
+// クリアしたあとの話。ちがうハードのボスに勝った数で開く
+const hardWon = () => { let n = 0; for (let st = 1; st <= LAST_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= LAST_STAGE && !!S.story[CHAPTERS.length - 1] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
+const storyNew = () => !!memoNew() || afterNew() >= 0;
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
 function talkTap() { if (!TK) return; audioOn(); SE.tap(); const t = TK.lines[TK.i][1]; if (TK.n < t.length) { TK.n = t.length; typeOut(); return; } if (++TK.i < TK.lines.length) putLine(); else talkEnd(); }
 function talkEnd() { if (!TK) return; const f = TK.next; TK = null; f(); }
@@ -19,22 +28,28 @@ const LULU_H = .7, luluH = (...bots) => Math.round(LULU_H * Math.min(...bots.map
 function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) return; const w = h * im.width / im.height, b = CALM ? 0 : Math.sin(t * 2.6) * .012; c.save(); c.translate(x, y); c.scale(1 - b, 1 + b); c.drawImage(im, -w / 2, -h, w, h); c.restore(); }
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
-  const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
+  const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], foe = foeNow(), says = foeOf(who) != null, fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
   const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? LAST_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
-  c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); scene(c, st, t); if (!past) ambient(c, st, t, false); c.restore();
+  c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); if (st === 'town') townBack(c, t); else { scene(c, st, t); if (!past) ambient(c, st, t, false); } c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
   // 映るロボ。ルルの大きさが行ごとに変わらないように、この会話に出るロボぜんぶから決める
-  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bk = 1.36 * fitS(serAll(TK.st), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r');
-  const bots = [...(can ? [[ser, mk]] : []), ...(TK.boss ? [[serAll(TK.st), bk]] : []), ...(old ? [[serAll(LAST_STAGE), hk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
+  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(LAST_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
   $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join(); $('talk').dataset.fx = fx || '';
-  const boss = TK.boss && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
+  const born = fx === 'n', boss = foe != null && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
   if (me && fx === 'p') { c.save(); c.translate(mx - tallS(ser) * mk * .45, fl - 40); c.rotate(1.42); drawRobot(c, 0, 0, mk, ser, { t: 0, pose: { gs: 0 }, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true); c.restore(); }   // たおれている
   else if (me) drawRobot(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
-  if (boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (who === 'b' ? hop : 0), bk, serAll(TK.st), { t }, true);
+  if (born) { const x = tall ? W * .71 : W * .8, r = c.createRadialGradient(x, fl - 90, 0, x, fl - 90, 150); r.addColorStop(0, `rgba(255,232,150,${.75 * TK.fx})`); r.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = r; c.fillRect(x - 150, fl - 240, 300, 300); drawRobot(c, x, fl + 4, nk, NEWBORN, { t }, true); }
+  else if (boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true);
   if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(LAST_STAGE), { t: t * .6 }, true);
-  drawLulu(c, lx, fl + 8 - (who === 'b' ? 0 : hop), lh, who === 'b' ? 'n' : who, t);
+  drawLulu(c, lx, fl + 8 - (says ? 0 : hop), lh, says ? 'n' : who, t);
   if (past) { c.save(); c.globalAlpha = TK.fx; c.globalCompositeOperation = 'color'; c.fillStyle = '#b98d52'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, fl * .6, fl * .35, W / 2, fl * .6, Math.max(W, fl) * .75); v.addColorStop(0, 'rgba(255,236,190,.16)'); v.addColorStop(1, 'rgba(50,30,14,.72)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
   if ((fx === 'g' || fx === 'w') && me) goldThread(c, lx, fl - lh * .4, mx, fl - tallS(ser) * mk * .46, t, TK.fx);
+}
+// 町の景色。いまの町の建物を、道の向こうにならべる（まだ建てていないものは出さない）
+function townBack(c, t) {
+  const im = IMG.bg_town; if (im) { const h = 390 * FLOOR / 293, w = h * im.width / im.height; c.drawImage(im, (W - w) / 2, 0, w, h); if (h < H) { c.fillStyle = '#7a6248'; c.fillRect(0, h - 1, W, H); } } else townBg(c);
+  const have = LOTS.filter(k => lookOf(townLv(S, k))).slice(0, tall ? 2 : 6), gap = tall ? 118 : W / have.length; have.forEach((k, i) => { c.save(); c.translate(W / 2 + gap * (i - (have.length - 1) / 2), FLOOR - 22); c.scale(.7, .7); if (!drawArt(c, `bld_${k}_${lookOf(townLv(S, k))}`)) TOWN_ART[k](c, lookOf(townLv(S, k))); c.restore(); });
 }
 // 金の糸。ルルの胸の歯車から、自分のロボの胸へ、ゆれながらつながる
 function goldThread(c, x1, y1, x2, y2, t, k) {
@@ -50,7 +65,7 @@ let hintN = 0, hintT = 0;
 function luluHints() {
   const st = Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, false), a = [], ty = Object.keys(AFF).find(k => AFF[k][d.boss.armor] > 1), has = ['armR', 'armL'].some(s => PARTS[worn(s).p].type === ty), leg = PARTS[worn('legs').p].land[d.land];
   if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
-  const m = memoNew(); if (m) a.push(`${STAGES[m].boss.name}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`);
+  if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`);
   if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
   if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
@@ -66,9 +81,12 @@ function openStories(ch) {
     if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
     for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
     if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
-    const o = el('div', 'opts tales memo'); d.append(el('h3', '', 'ボスの思い出'), o);
-    for (let st = from; st <= to; st++) { if (st > S.cleared) continue; const left = MEMO_AT - memoN(st), b = button(left > 0 ? '？？？' : MEMO[st], () => { $('modal').hidden = true; S.talk['o' + st] = 1; save(); openTalk('o' + st, st, () => { back(); openStories(ch); }); }); b.disabled = left > 0; b.id = 'memo-' + st; b.append(el('small', '', left > 0 ? `${STAGES[st].boss.name}・あと${left}回` : STAGES[st].boss.name)); if (left <= 0 && !S.talk.all && !S.talk['o' + st]) b.append(el('i', 'dot')); o.append(b); }
-    if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
+    // 聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
+    const again = () => { back(); openStories(ch); }, item = (box, id, bid, title, note, open, st, foe) => { const b = button(open ? title : '？？？', () => { $('modal').hidden = true; S.talk[id] = 1; save(); openTalk(id, st, again, foe); }); b.disabled = !open; b.id = bid; b.append(el('small', '', note)); if (open && !S.talk.all && !S.talk[id]) b.append(el('i', 'dot')); box.append(b); };
+    const group = (name, cls) => { const o = el('div', 'opts tales memo ' + cls); d.append(el('h3', '', name), o); return o; }, memo = (o, m) => { const left = MEMO_AT - m.n(); item(o, m.id, 'memo-' + m.key, m.title, left > 0 ? `${foeName(m.foe)}・あと${left}回` : foeName(m.foe), left <= 0, m.st, m.foe); };
+    if (ch === CHAPTERS.length - 1 && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
+    const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (m.foe === m.st && !isFig(m.foe) && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
+    const n = rivalOrder(S)[ch - 1]; if (rivalOpen(S, n)) { const q = group('ライバル', 'riv'); if (killsOf(S, rivalKey(n))) { const b = button('勝負の日', () => { $('modal').hidden = true; openTalk(`r${n}a`, FIGURES[n].scene, () => openTalk(`r${n}z`, FIGURES[n].scene, again, n), n); }); b.id = 'duel-' + n; b.append(el('small', '', FIGURES[n].boss)); q.append(b); memo(q, memoOf('s' + n)); } else q.append(el('p', 'sub', '「スペシャル」のライバルに勝つと、聞けるようになる。')); }
   });
 }
 // 見た目を選ぶ（オプション）
