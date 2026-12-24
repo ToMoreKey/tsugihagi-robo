@@ -109,8 +109,8 @@ const DRAW = {
       for (const [x, k] of [[14, 1], [-15, -1]]) { const s = Math.sin(w * 7) * 8 * k * (w ? 1 : 0), u = w ? Math.max(0, Math.cos(w * 7) * k) * 7 : 0; rr(c, x - 6 + s * .4, -2, 13, 24, 5, p.m); rr(c, x - 9 + s, 17 - u, 20, 16, 6, p.d); pg(c, [[x - 9 + s, 30 - u], [x + 11 + s, 27 - u], [x + 29 + s, 40 - u * .5], [x + 19 + s, 43 - u * .5], [x - 13 + s, 43 - u * .5]], p.a); c.strokeStyle = p.l; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2 + s, 33 - u); c.lineTo(x + 10 + s, 40 - u * .5); c.moveTo(x + 9 + s, 32 - u); c.lineTo(x + 20 + s, 39 - u * .5); c.stroke(); } }],
 };
 // 光る部分：[x, y, 半径, 色, 明滅の速さ]
-const GLOWS = { body_01: [6, -41, 20, '255,90,60', 3], body_02: [0, -18, 20, '90,215,255', 2.4], body_04: [0, -19, 26, '89,224,255', 5], body_05: [0, -16, 18, '90,140,255', 2.6], armR_04: [42, 40, 22, '89,224,255', 17], armL_05: [-4, 50, 20, '255,95,148', 9], head_01: [13, -35, 16, '255,240,170', 2], legs_05: [0, 41, 26, '255,170,70', 21], legs_04: [0, 27, 36, '89,224,255', 5], body_06: [8, -4, 22, '90,200,255', 2], head_06: [8, -23, 18, '200,255,130', 1.8] };
-const PUFF = { head_02: [-27, -61], body_01: [-30, -80] };   // けむりの出るところ
+const GLOWS = {};
+const PUFF = {};   // けむりの出るところ
 function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); const o = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = o; }
 function drawPart(c, slot, series, t = 0, w = 0, col = null) {
   const id = slot + '_0' + series; if (!IMG[id]) { DRAW[slot][series](c, PAL[series], t, w); return; }
@@ -133,6 +133,7 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   // 正面を向いた体（CJ の f）では、ひだりうでは体の向こう側。攻撃するときだけ、いちばん手前に出す
   const front = isFront(ser), reach = ps.spin === 'armL' ? ps.reach || 0 : 0;
   for (const s of front && reach > .02 ? ['legs', 'body', 'head', 'armR', 'armL'] : ['armL', 'legs', 'body', 'head', 'armR']) {
+    if (s === (front && reach > .02 ? 'legs' : 'armL')) { const hr = 'hair_0' + ser.head; if (IMG[hr] && !g.head) { c.save(); c.translate(J.head[0], J.head[1] + lag); c.rotate((rot.head || 0) + (w ? Math.sin(w * 7) * .03 : Math.sin(t * 1.1) * .022)); drawArt(c, hr, t, w, st.tint && st.tint.head); c.restore(); } }   // 長い髪は、体のうしろ
     if (s === 'legs' && IMG['back_0' + ser.body] && !g.body) { c.save(); c.translate(J.body[0], J.body[1] + bob); c.rotate(rot.body || 0); drawArt(c, 'back_0' + ser.body, t, w, st.tint && st.tint.body); c.restore(); }   // スカートの奥など、脚のうしろに見える所
     const [jx, jy] = J[s]; c.save(); c.translate(jx, jy + (s === 'legs' ? 0 : s === 'head' ? lag : bob));
     if (g[s]) { // 壊れた跡：火花とけむり
@@ -154,11 +155,11 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
 function drawMob(c, x, y, k, st = {}, kind = 1) {
   if (IMG['mob_' + kind]) {
     // 歩くとき・攻撃のときに、のび縮みしながら跳ねる
-    const t = st.t || 0, ps = st.pose || {}, fly = kind === 2 || kind === 4 || kind === 5 || kind === 9 || kind === 10 || kind === 19, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
+    const t = st.t || 0, ps = st.pose || {}, fly = kind === 5 || kind === 9 || kind === 10 || kind === 19, hop = st.walk ? Math.abs(Math.sin(t * 8)) * 9 : 0, sq = st.walk ? Math.cos(t * 16) * .06 : Math.sin(t * 4) * .025;
     c.save(); c.translate(x, y); c.scale(-k, k); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(ps.x || 0, ps.gy || 0, (28 - hop * .6) * (ps.gs ?? 1), 6, 0, 0, 7); c.fill();
     c.translate((ps.x || 0) - (st.recoil || 0) * 12, (ps.y || 0) - hop + (fly ? Math.sin(t * 3) * 4 - 4 : 0)); c.rotate((ps.lean || 0) + Math.sin(t * 2) * .05 - (st.recoil || 0) * .2); c.scale(1 - sq, 1 + sq); drawArt(c, 'mob_' + kind, t);
     if (st.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; drawArt(c, 'mob_' + kind, t); }
-    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 1, -66, 20, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 13 || kind === 19) glow(c, 0, kind === 13 ? -52 : -32, 34, '255,170,70', .4 + .2 * Math.sin(t * 7)); if (kind === 5) glow(c, 0, -64, 16, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, -10, -28, 24, '89,224,255', .6);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; if (kind === 2) glow(c, 4, -63, 14, '255,226,122', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 13 || kind === 19) glow(c, 0, kind === 13 ? -52 : -32, 34, '255,170,70', .4 + .2 * Math.sin(t * 7)); if (kind === 5) glow(c, -9, -61, 9, '255,95,95', Math.sin(t * 6) > 0 ? .7 : .1); if (kind === 4 && Math.sin(t * 8) > .5) glow(c, 4, -58, 20, '255,240,150', .6);
     c.restore(); return;
   }
   if (kind > 1) return drawMobBox(c, x, y, k, st, kind);
