@@ -312,7 +312,7 @@ function scene(c, st, t) {
   if (ART['bg_' + st][1] === 1) return drawBgFull(c, 'bg_' + st, V.scroll);
   drawBgArt(c, 'bg_' + st, V.scroll); c.save(); c.beginPath(); c.rect(-20, FLOOR - 14, W + 40, H); c.clip(); SCENE[st](c, t); c.restore();
 }
-const BACKLIT = new Set([4, 6, 11, 13, 18]);   // 暗い背景では、ロボのうしろをほんのり明るくする
+const BACKLIT = new Set([4, 6, 11, 13, 18, 20]);   // 暗い背景では、ロボのうしろをほんのり明るくする
 function render() {
   const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate((Math.random() - .5) * V.shake, (Math.random() - .5) * V.shake);
   if (tall) { paneBg(c, t, false); band(c); } else { scene(c, scn(), t); ambient(c, scn(), t, false); }
