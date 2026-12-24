@@ -37,7 +37,7 @@ function drawArt(c, id, t = 0, w = 0, col = null) {
 const BGF = { h: 450, y: -78, cut: .83, low: 430 };
 function drawBgFull(c, id, scroll) {
   const im = IMG[id], { h, y, cut, low } = BGF, w = h * im.width / im.height, o = scroll * .5, k = Math.floor(o / w), sy = Math.round(im.height * cut), dy = y + h * cut;
-  for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, 0); c.scale(-1, 1); } else c.translate(x, 0); c.drawImage(im, 0, sy, im.width, im.height - sy, 0, dy - .5, w + 1, low - dy); c.drawImage(im, 0, 0, im.width, sy, 0, y, w + 1, dy - y); c.restore(); }
+  for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, 0); c.scale(-1, 1); } else c.translate(x, 0); c.drawImage(im, 0, sy, im.width, im.height - sy, 0, dy - .5, w + 1, low - dy); c.drawImage(im, 0, im.height - 5, im.width, 3, 0, low - 1, w + 1, 400); c.drawImage(im, 0, 0, im.width, sy, 0, y, w + 1, dy - y); c.restore(); }
 }
 function drawBgArt(c, id, scroll) {
   const im = IMG[id]; if (!im) return false; const h = 344, w = h * im.width / im.height, o = scroll * .3, k = Math.floor(o / w);
