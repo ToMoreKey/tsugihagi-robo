@@ -37,7 +37,7 @@ function drawTitle(dt) {
 const VIEWS = [['auto', '自動'], ['tall', '縦'], ['wide', '横']], VIEW_NOTE = { auto: 'スマホの持ち方に合わせて、縦と横が切り替わる。', tall: 'いつでも縦画面で表示する。', wide: 'いつでも横画面で表示する。' };
 function viewRows(d) {
   const g = el('div', 'seg'), p = el('p', 'sub', ''), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', b.dataset.v === S.opt.view); p.textContent = VIEW_NOTE[S.opt.view]; };
-  for (const [k, name] of VIEWS) { const b = button(name, () => { S.opt.view = k; save(); layout(); put(); }); b.dataset.v = k; b.id = 'view-' + k; g.append(b); } put(); d.append(el('h3', '', '画面の向き'), g, p);
+  for (const [k, name] of VIEWS) { const b = button(name, () => { S.opt.view = k; save(); holdView(); layout(); put(); }); b.dataset.v = k; b.id = 'view-' + k; g.append(b); } put(); d.append(el('h3', '', '画面の向き'), g, p);
 }
 function soundRows(d) {
   const g = el('div', 'opts snd'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };

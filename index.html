@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall #mine{left:auto;right:8px;top:calc(var(--by) + 30px);width:154px;padding:5px 8px}.tall #mine{transition:opacity .12s}.tall #mine.pass{opacity:.45}.tall .hp{grid-template-columns:57px 1fr 28px;gap:5px;font-size:11px}.tall #land{left:auto;right:8px;top:calc(var(--by) + 126px);font-size:12px}.tall #wave{left:8px;top:8px;line-height:34px;font-size:12px;word-spacing:4px;border-radius:11px;padding:0 9px;max-width:206px;white-space:nowrap;overflow:hidden}.tall #top{right:8px;gap:5px}.tall #top button{height:38px;min-width:42px;padding:0 7px}
 .tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
 .low .hp{line-height:15px}.low #land{top:calc(var(--by) + 119px)}.tall #endstat{left:12px;right:12px;bottom:66px;text-align:center}
-.tall #guide{left:10px!important;right:10px;width:auto!important;font-size:13px}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{right:auto;width:250px!important;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:calc(var(--bh) + 92px)}
+.tall #guide{left:10px!important;right:10px;width:auto!important;font-size:13px}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{right:auto;width:250px!important;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px)}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}
 .tall #toast{top:56px;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
 <div id="safe"><main id="game">
@@ -2384,7 +2384,7 @@ function drawTitle(dt) {
 const VIEWS = [['auto', '自動'], ['tall', '縦'], ['wide', '横']], VIEW_NOTE = { auto: 'スマホの持ち方に合わせて、縦と横が切り替わる。', tall: 'いつでも縦画面で表示する。', wide: 'いつでも横画面で表示する。' };
 function viewRows(d) {
   const g = el('div', 'seg'), p = el('p', 'sub', ''), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', b.dataset.v === S.opt.view); p.textContent = VIEW_NOTE[S.opt.view]; };
-  for (const [k, name] of VIEWS) { const b = button(name, () => { S.opt.view = k; save(); layout(); put(); }); b.dataset.v = k; b.id = 'view-' + k; g.append(b); } put(); d.append(el('h3', '', '画面の向き'), g, p);
+  for (const [k, name] of VIEWS) { const b = button(name, () => { S.opt.view = k; save(); holdView(); layout(); put(); }); b.dataset.v = k; b.id = 'view-' + k; g.append(b); } put(); d.append(el('h3', '', '画面の向き'), g, p);
 }
 function soundRows(d) {
   const g = el('div', 'opts snd'), tg = (k, name) => { const b = el('button', '', ''), put = () => { b.textContent = `${name}　${S.opt[k] ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt[k]); }; put(); b.id = 'opt-' + k; b.onclick = () => { S.opt[k] = !S.opt[k]; save(); audioOn(); put(); SE.tap(); if (k === 'vib') buzz(40); }; g.append(b); };
@@ -2784,7 +2784,9 @@ const GUIDE = {
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
 function guideHide() { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; }
-function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; $('guide').classList.toggle('boss', !!B && B.isBoss); if (screen === 'home') $('guide').style.setProperty('--gy', `${H - $('hbay').offsetTop - $('hbay').offsetHeight + 172}px`); $('guide').style.backgroundImage = `url("${luluSrc('n')}")`; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
+function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; if (screen !== 'battle') $('guide').append(button('とじる', () => { guideDone(id); guideHide(); }, 'gx'));
+  if (screen === 'garage') $('guide').style.setProperty('--gy', `${H - $('side').offsetTop - $('garage').offsetTop + 8}px`);   // 縦画面では、性能の欄のすぐ上に出す
+  $('guide').classList.toggle('boss', !!B && B.isBoss); if (screen === 'home') $('guide').style.setProperty('--gy', `${H - $('hbay').offsetTop - $('hbay').offsetHeight + 172}px`); $('guide').style.backgroundImage = `url("${luluSrc('n')}")`; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
 // 戦闘で時間が止まったときに、出す案内を決める
 function guidePick() {
   if (S.opt.auto) return null; const f = B.foes[0], sp = B.speed();
@@ -2873,9 +2875,15 @@ const pct = v => Math.round(v * 100) + '%';
 let W = 844, H = 390, tall = false; const FLOOR = 304;   // tall は縦画面。W・H は画面の大きさ、FLOOR は背景の絵の地面の高さ
 let ctx = null, ready = false, stale = false;
 const screen0 = () => { const o = window.screen && window.screen.orientation; return o ? o.type === 'landscape-secondary' : window.orientation === -90; };   // 右に倒して持っているか
+// 「縦」「横」に決めたら、スマホの向きそのものを固定する。できるのは Android のアプリ（ホーム画面から開いたとき）だけで、できないときは layout が画面を回して合わせる
+function holdView() { const o = window.screen && window.screen.orientation, v = S.opt.view; if (!o || !o.lock) return; try { if (v === 'tall' || v === 'wide') { const p = o.lock(v === 'tall' ? 'portrait' : 'landscape'); if (p) p.catch(() => {}); } else o.unlock(); } catch (e) { /* 固定できない環境 */ } }
+let sized = '';
+const sizeNow = () => `${innerWidth}x${innerHeight}${screen0()}`;
+// 回した直後は、古い画面の大きさが返ることがある。落ち着くまで確かめて、ちがっていたら並べ直す
+function watchSize() { const again = () => { if (sizeNow() !== sized) layout(); }; for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { layout(); for (const t of [120, 400, 900, 1600]) setTimeout(again, t); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { holdView(); again(); setTimeout(again, 400); } }); }
 function layout() {
   if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName) && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
-  const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
+  sized = sizeNow(); const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
   const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   // 画面の向き。オプションで縦か横に決めると、スマホでは持ち方と合わないときに画面を回して見せる（パソコンでは回さない）
   const oldH = H, was = tall, view = S.opt.view, touch = matchMedia('(pointer:coarse)').matches; tall = view === 'tall' || (view !== 'wide' && portrait);
@@ -3382,7 +3390,7 @@ function appPane(d) {
 }
 
 for (const s of SLOTS) { const r = el('div', 'hp'), i = el('i'), u = el('u'); u.id = 'hp-' + s; i.append(u); r.append(el('b', '', SLOT_NAME[s]), i, el('span')); $('mine').append(r); }
-bindUI(); bindScroll(); addEventListener('resize', layout); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame);
+bindUI(); bindScroll(); watchSize(); holdView(); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame);
 for (const ms of [300, 1200]) setTimeout(() => { if ((screen === 'title' || screen === 'start') && recover()) openTitle(); }, ms);
 
 }

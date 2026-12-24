@@ -20,7 +20,9 @@ const GUIDE = {
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
 function guideHide() { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; }
-function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; $('guide').classList.toggle('boss', !!B && B.isBoss); if (screen === 'home') $('guide').style.setProperty('--gy', `${H - $('hbay').offsetTop - $('hbay').offsetHeight + 172}px`); $('guide').style.backgroundImage = `url("${luluSrc('n')}")`; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
+function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = g.text; $('guide').dataset.at = screen; if (screen !== 'battle') $('guide').append(button('とじる', () => { guideDone(id); guideHide(); }, 'gx'));
+  if (screen === 'garage') $('guide').style.setProperty('--gy', `${H - $('side').offsetTop - $('garage').offsetTop + 8}px`);   // 縦画面では、性能の欄のすぐ上に出す
+  $('guide').classList.toggle('boss', !!B && B.isBoss); if (screen === 'home') $('guide').style.setProperty('--gy', `${H - $('hbay').offsetTop - $('hbay').offsetHeight + 172}px`); $('guide').style.backgroundImage = `url("${luluSrc('n')}")`; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
 // 戦闘で時間が止まったときに、出す案内を決める
 function guidePick() {
   if (S.opt.auto) return null; const f = B.foes[0], sp = B.speed();

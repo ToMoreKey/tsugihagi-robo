@@ -5,9 +5,15 @@ const pct = v => Math.round(v * 100) + '%';
 let W = 844, H = 390, tall = false; const FLOOR = 304;   // tall は縦画面。W・H は画面の大きさ、FLOOR は背景の絵の地面の高さ
 let ctx = null, ready = false, stale = false;
 const screen0 = () => { const o = window.screen && window.screen.orientation; return o ? o.type === 'landscape-secondary' : window.orientation === -90; };   // 右に倒して持っているか
+// 「縦」「横」に決めたら、スマホの向きそのものを固定する。できるのは Android のアプリ（ホーム画面から開いたとき）だけで、できないときは layout が画面を回して合わせる
+function holdView() { const o = window.screen && window.screen.orientation, v = S.opt.view; if (!o || !o.lock) return; try { if (v === 'tall' || v === 'wide') { const p = o.lock(v === 'tall' ? 'portrait' : 'landscape'); if (p) p.catch(() => {}); } else o.unlock(); } catch (e) { /* 固定できない環境 */ } }
+let sized = '';
+const sizeNow = () => `${innerWidth}x${innerHeight}${screen0()}`;
+// 回した直後は、古い画面の大きさが返ることがある。落ち着くまで確かめて、ちがっていたら並べ直す
+function watchSize() { const again = () => { if (sizeNow() !== sized) layout(); }; for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { layout(); for (const t of [120, 400, 900, 1600]) setTimeout(again, t); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { holdView(); again(); setTimeout(again, 400); } }); }
 function layout() {
   if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName) && !document.activeElement.readOnly) return; // 文字入力中は、キーボードで画面が縮んでも配置を変えない
-  const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
+  sized = sizeNow(); const cs = getComputedStyle($('safe')), pw = innerWidth, ph = innerHeight, portrait = ph > pw;
   const oldW = W; let w = pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   // 画面の向き。オプションで縦か横に決めると、スマホでは持ち方と合わないときに画面を回して見せる（パソコンでは回さない）
   const oldH = H, was = tall, view = S.opt.view, touch = matchMedia('(pointer:coarse)').matches; tall = view === 'tall' || (view !== 'wide' && portrait);
