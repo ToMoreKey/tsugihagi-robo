@@ -48,7 +48,7 @@ def strip(folder, name, m, out):
 
 def main():
     srcs = [Path(sys.argv[1])] if len(sys.argv) > 1 else [ROOT / 'art_src', ROOT / 'tools/art_kit/painted']; table = {}
-    redrawn = {int(p.stem[1:]) for p in (Path(__file__).parent / 'robots').glob('r[0-9][0-9].py')} | {int(p.stem[5:]) for p in (Path(__file__).parent / 'ai_src').glob('robo_*.jpg')}   # 描き直したロボは robots/make.py と ai_robots.py が作る
+    redrawn = {int(p.stem[1:]) for p in (Path(__file__).parent / 'robots').glob('r[0-9][0-9].py')} | {int(p.stem[5:]) for p in (Path(__file__).parent / 'ai_src').glob('robo_[0-9][0-9].jpg')}   # 描き直したロボは robots/make.py と ai_robots.py が作る
     for name, j in JOBS.items():
         if j['kind'] == 'part' and int(name.split('_')[1]) in redrawn: continue
         f = next((q for src in srcs for e in ('.png', '.jpg', '.jpeg', '.webp') if (q := src / (name + e)).exists()), None)
