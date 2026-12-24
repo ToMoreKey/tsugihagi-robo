@@ -57,3 +57,12 @@ python3 tools/art/make_lulu.py   # tools/art/lulu_src/ から、3つの見た目
 ```
 
 元の絵は、同じ作者の「鐘鳴りのダンジョン」のルル。髪・服の色を変え、耳あて、髪かざり、歯車、つぎ当てを描き足す。
+
+## 描き直したロボ（2026-12-24〜）
+
+```
+python3 tools/art/robots/sheet.py 出力.png 1 2 3   # 並べて見る（混ぜた姿も出る）
+python3 tools/art/robots/make.py 1 2 3             # 5つの部位を assets/parts/ に作る
+```
+
+1体が1ファイル（`r01.py` など）。形はすべてプログラムで描いた自作で、`kit.py` が影と輪郭を付けて、ルルと同じ粗さのドット絵にする。`make.py` が画面に出すつなぎ目の位置を `src/js/34_collab.js` の `CJ` に写す。`make_assets.py` は、ここにあるロボには触らない。確認用の画像はコミットしない。

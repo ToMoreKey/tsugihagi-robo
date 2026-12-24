@@ -25,6 +25,7 @@ function poseOf(a) {
     if (a.up) { p.gy = -way * a.up; p.gs = Math.max(0, Math.abs(way * 2 - 1) * 3 - 2); }   // 段を移る間は、足元の影を消す
     p.x = way * a.dist - crouch * 14 + go * 8; p.y = -way * a.up + crouch * 5 - Math.sin(bk * 3.14) * 40 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
     p.lean = (run ? .2 : 0) - crouch * .14 + go * .1 - Math.sin(bk * 3.14) * .2; if (run) p.run = t * 2.2;
+    p.reach = go;   // さげた腕を、前へのばす度合い
     if (kind === 'punch') { p.rot[s] = .22 + wind * 1.1 - go * .42; p.push[s] = go * 18 - wind * 11; }
     if (kind === 'swing') p.rot[s] = .22 - wind * 2.4 + go * .75;
     if (kind === 'drill') { p.rot[s] = .22 - Math.max(wind, go) * .5; p.push[s] = go * 16 - wind * 9; p.shake = go * 1.8; }
@@ -34,6 +35,7 @@ function poseOf(a) {
     if (kind === 'flurry') { p.rot.armR = .22 - wind * 1.2 + go * Math.sin(t * 46) * .95; p.rot.armL = .22 + wind * .8 - go * Math.sin(t * 46) * .8; p.shake = go; p.spin = 'armR'; }
   } else {
     const heavy = kind === 'rocket' || kind === 'homing', f = h * FIRE, aim = seg(t, 0, f * .8) * (1 - seg(t, d - .14, d)), k = t < f ? 0 : Math.max(0, 1 - (t - f) / .2);
+    p.reach = aim;
     if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * (heavy ? .34 : .2); p.push[s] = -k * 13; p.x = -k * (heavy ? 26 : 11) - aim * 4; p.lean = -aim * .03 - k * (heavy ? .17 : .08); }
     else { p.y = -Math.sin(Math.min(1, t / d) * 3.14) * 16; p.rot.armR = .22 - aim * .75; p.rot.armL = .22 - aim * 1.7; p.rot.head = -aim * .14; p.x = -k * 12; }
   }
