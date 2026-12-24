@@ -120,7 +120,7 @@ with sync_playwright() as pw:
         assert p.is_visible('#tk-next') and p.get_attribute('#talk', 'data-i') == str(n); n += 1; p.tap('#tkbox')
     assert n >= 3
     # はじめの姿を選ぶ。選ぶまでは進めず、保存もされない
-    assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); assert p.is_visible('#talk'); skip(); s = get(); assert s['talk'] == {'meet1': 1, 'meet2': 1, 'hello': 1}, s['talk']; assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
+    assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); assert p.is_visible('#talk'); skip(); s = get(); assert s['talk'] == {'meet1': 1, 'meet2': 1, 'hello': 1, 'more': 1}, s['talk']; assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
     # はじめから：ステージ2は閉じている。案内の「出撃」が光る
     assert '出撃' in p.inner_text('#guide'); shot('guide0')
     p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
@@ -287,7 +287,7 @@ with sync_playwright() as pw:
     for _ in range(6): p.tap('#hlulu'); seen.add(p.inner_text('#hsay'))
     assert len(seen) >= 2; fits('home', '#home button,#hsay')
     go(5); p.wait_for_timeout(100); assert talk() == 'a5'; skip(); assert p.is_visible('#battle'); quit(); go(5); p.wait_for_timeout(100); assert p.is_visible('#battle'); quit()
-    old = {**strong(cleared=4, rl=99), 'talk': {'hello': 1, 'a5': 1}}; put(old); go(5)
+    old = {**strong(cleared=4, rl=99), 'talk': {'hello': 1, 'a5': 1}}; put(old); assert talk() == 'more'; skip(); go(5)
     for _ in range(9):
         p.wait_for_selector('#talk:not([hidden]),#result:not([hidden])', timeout=120000); p.wait_for_timeout(200)
         if talk(): break
@@ -296,9 +296,29 @@ with sync_playwright() as pw:
     for t, scr in (('#totown', 'town'), ('#tower', 'tower'), ('#torival', 'special')):
         p.tap(t); p.wait_for_timeout(100); assert talk() == scr, scr; skip(); shot('first_' + scr); assert get()['talk'][scr] == 1; [p.tap(x) for x in ('.close', '#fromtown', '#rback') if p.is_visible(x)]; p.wait_for_timeout(80)
     # お話の見直しと、見た目の変更。書き出しにも、見たお話が入る
-    p.tap('#go'); p.tap('#chaps button:nth-child(1)'); p.tap('#again'); n = p.locator('.tales button').count(); assert n == 7, n; p.locator('.tales button').nth(1).tap(); skip(); assert p.is_visible('#stage'); p.tap('#back')
+    p.tap('#go'); p.tap('#chaps button:nth-child(1)'); p.tap('#again'); n = p.locator('.tales:not(.memo) button').count(); assert n == 7, n; p.locator('.tales button').nth(1).tap(); skip(); assert p.is_visible('#stage'); p.tap('#back')
+    # ボスの思い出：ふつうとハードを合わせて10回で開く。聞く前は印が付き、聞いたら消える。全部の会話が、縦でも横でも箱に収まる
+    m = robo(5, 5, cleared=20, rl=99, kills={'1': 6, 'h1': 4, '2': 9}); m['talk'] = {'hello': 1, 'more': 1}; put(m); p.tap('#go'); p.tap('#chaps button:nth-child(1)'); assert p.locator('#again .dot').count() == 1; p.tap('#again'); assert p.is_enabled('#memo-1') and p.is_disabled('#memo-2') and 'あと1回' in p.inner_text('#memo-2'); fits('modal', '#mbox button'); shot('memo')
+    p.tap('#memo-1'); assert talk() == 'o1' and get()['talk']['o1'] == 1; skip(); assert p.is_visible('#memo-1') and p.locator('#memo-1 .dot').count() == 0; p.tap('.close'); p.tap('#back')
+    m['kills'] = {str(i): 10 for i in range(1, 21)}; big = "(()=>{const a=document.querySelector('#tk-text');return a.scrollHeight<=a.clientHeight+2})()"
+    for w, h in ((667, 375), (390, 664)):
+        p.set_viewport_size({'width': w, 'height': h}); put(m); p.tap('#go')
+        for ch in range(1, 5):
+            p.tap(f'#chaps button:nth-child({ch})'); p.tap('#again'); n = p.locator('.tales button').count()
+            for i in range(n):
+                if '終わり' in (x := p.locator('.tales button').nth(i).inner_text()) or 'エンディング' in x: continue
+                p.locator('.tales button').nth(i).tap(); p.wait_for_timeout(60); k = 0
+                while p.is_visible('#talk') and k < 60:
+                    k += 1; assert p.evaluate(big), ('文がはみ出す', w, talk(), p.inner_text('#tk-text')); small()
+                    if not p.is_visible('#tk-next'): p.tap('#tkbox')
+                    p.tap('#tkbox')
+                p.wait_for_timeout(30)
+                if not p.is_visible('#modal'): p.tap('#again')
+            p.tap('.close')
+        p.tap('#back')
+    p.set_viewport_size({'width': 844, 'height': 390}); put(old); skip()
     menu('set'); p.tap('#lulu-3'); assert get()['opt']['lulu'] == 3; p.wait_for_timeout(300); a = p.get_attribute('#lulu-3 img', 'src'); p.tap('#mback'); assert p.get_attribute('#hlulu img', 'src') == a
-    menu('save'); code = p.input_value('#save-out'); put(robo(1, cleared=1)); menu('save'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert get()['talk'].get('z5') == 1 and get()['talk'].get('all') is None, get()['talk']
+    menu('save'); code = p.input_value('#save-out'); put(robo(1, cleared=1)); menu('save'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert get()['talk'].get('a5') == 1 and get()['talk'].get('all') is None, get()['talk']
     # 縦画面：どの画面もはみ出さず、続きから遊べる。横に持ち替えると、いつでも横画面になる
     LAND = SIZES; SIZES = ((390, 600), (390, 664), (360, 640), (390, 844), (430, 932), (768, 1024)); view = lambda w, h: (p.set_viewport_size({'width': w, 'height': h}), p.wait_for_timeout(250)); isTall = lambda: p.evaluate("document.querySelector('#game').classList.contains('tall')")
     view(390, 664); put(robo(0, 2)); assert isTall(); fits('home', '#home *'); view(390, 664); slot(2); fits('garage', '#garage>div,#slots *,#side,#side button,#gsets *,#mid,.set.top *,#plist'); view(390, 664); p.tap('#gback')
