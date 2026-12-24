@@ -4,17 +4,19 @@ const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex
 const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
 // まだ見ていない会話なら出して、終わったら next へ。見ていれば、すぐ next へ
 function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next, foe); }
+// 行を変えてよい所に、見えない印（U+200B）を入れる。「、。」などのあとと、ひらがなから漢字・カタカナ・数字・「 に変わる所だけ（お客・ご飯の「お・ご」は、後ろの字とつなげる。「思い出す」のような言葉も切らない）
+const brk = t => t.replace(/([、。！？…　」])(?![、。！？…　」])/g, '$1\u200b').replace(/([ぁ-ん])(?=[一-龠々ァ-ヴ0-9「])/g, (m, a, i, s) => 'おご'.includes(a) && /[一-龠々]/.test(s[i + 1]) ? (/[ぁ-ん]/.test(s[i - 1] || '') ? '\u200b' : '') + a : /[出込返続直合切付始終]/.test(s[i + 1]) && /[一-龠]/.test(s[i - 1] || '') && !'をがはにでとのへも'.includes(a) ? a : a + '\u200b');
 // st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
 const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
 const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[n].boss.name;
 // スペシャルの相手の、会話の名前と場所。x は a（はじめての勝負の前）・z（はじめて勝ったあと）・q（思い出）
 const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
 // いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
 function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
   Object.assign($('talk').dataset, { id: TK.id, i: TK.i });
-  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
+  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text.replace(/\u200b/g, '')); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
 // 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
 const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
@@ -73,7 +75,7 @@ function luluHints() {
   if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
-function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
+function luluSay(text) { const b = $('hsay'); b.textContent = brk(text); b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
 function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
 // 話の一覧の部品。聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印

@@ -33,10 +33,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 #sptale{position:relative;height:44px;padding:0 14px;font-size:14px;font-weight:900;white-space:nowrap}.slim #spnote{display:none}
 /* ルルの会話 */
 #talk{background:#16212b}#tkcv{position:absolute;inset:0;cursor:pointer}#tkskip{position:absolute;right:12px;top:10px;height:42px;padding:0 18px;font-size:14px;font-weight:900;background:rgba(48,68,79,.92)}
-#tkbox{position:absolute;left:16px;right:16px;bottom:14px;height:104px;background:rgba(22,33,43,.96);border:3px solid var(--tc,#54beb8);border-radius:18px;padding:20px 44px 8px 24px;text-align:left}#tkbox.boss{--tc:#ff9b85}#tkbox b{position:absolute;left:18px;top:-17px;background:var(--tc,#54beb8);color:var(--ink);border-radius:15px;padding:3px 18px;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap}#tk-text{height:100%;word-break:auto-phrase;text-wrap:pretty;font-size:18px;font-weight:900;line-height:1.55}#tk-text span{opacity:0}#tk-next{position:absolute;right:18px;bottom:12px;border:9px solid transparent;border-top:13px solid var(--or);border-bottom:0;animation:nx .9s infinite}@keyframes nx{50%{transform:translateY(4px)}}
+#tkbox{position:absolute;left:16px;right:16px;bottom:14px;height:104px;background:rgba(22,33,43,.96);border:3px solid var(--tc,#54beb8);border-radius:18px;padding:20px 44px 8px 24px;text-align:left}#tkbox.boss{--tc:#ff9b85}#tkbox b{position:absolute;left:18px;top:-17px;background:var(--tc,#54beb8);color:var(--ink);border-radius:15px;padding:3px 18px;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap}#tk-text{height:100%;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;font-size:18px;font-weight:900;line-height:1.55}#tk-text span{opacity:0}#tk-next{position:absolute;right:18px;bottom:12px;border:9px solid transparent;border-top:13px solid var(--or);border-bottom:0;animation:nx .9s infinite}@keyframes nx{50%{transform:translateY(4px)}}
 .tall #tkbox{left:12px;right:12px;bottom:16px;height:164px;padding:24px 20px 12px}.tall #tk-text{font-size:17px;line-height:1.6}
 #hlulu{position:absolute;left:4px;bottom:26px;width:108px;background:none;border-radius:20px}#hlulu img{display:block;width:100%;pointer-events:none;transform-origin:50% 100%;animation:br 2.6s ease-in-out infinite}#hlulu img.hop{animation:hop .45s}@keyframes br{50%{transform:scale(1.012,.985)}}@keyframes hop{40%{transform:translateY(-14px) scale(.98,1.04)}}
-#hsay{word-break:auto-phrase;position:absolute;z-index:2;left:12px;bottom:178px;width:236px;background:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 12px;font-size:13.5px;font-weight:900;line-height:1.45;pointer-events:none}#hsay::after{content:'';position:absolute;left:34px;bottom:-12px;border:9px solid transparent;border-top:12px solid #54beb8;border-bottom:0}
+#hsay{word-break:keep-all;overflow-wrap:anywhere;position:absolute;z-index:2;left:12px;bottom:178px;width:236px;background:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 12px;font-size:13.5px;font-weight:900;line-height:1.45;pointer-events:none}#hsay::after{content:'';position:absolute;left:34px;bottom:-12px;border:9px solid transparent;border-top:12px solid #54beb8;border-bottom:0}
 .slim #hlulu{width:96px}.slim #hsay{bottom:162px;width:220px;font-size:13px}.tall #hlulu{left:10px;bottom:8px;width:116px}.tall #hsay{left:14px;bottom:172px;width:250px}
 .looks img{display:block;height:84px;margin:4px auto 0}.mbody .looks button{padding:0 2px 6px;font-size:12px;line-height:1.3}.mbody .looks span{white-space:nowrap}.tales button{position:relative}.memo small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}#again{position:relative}.tales{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 @media(prefers-reduced-motion:reduce){#hlulu img,#hlulu img.hop,#tk-next{animation:none}}
@@ -2216,17 +2216,19 @@ const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex
 const talkNew = id => !!TALK[id] && !S.talk.all && !S.talk[id];
 // まだ見ていない会話なら出して、終わったら next へ。見ていれば、すぐ next へ
 function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.talk[id] = 1; if (S.start != null) save(); openTalk(id, st, next, foe); }
+// 行を変えてよい所に、見えない印（U+200B）を入れる。「、。」などのあとと、ひらがなから漢字・カタカナ・数字・「 に変わる所だけ（お客・ご飯の「お・ご」は、後ろの字とつなげる。「思い出す」のような言葉も切らない）
+const brk = t => t.replace(/([、。！？…　」])(?![、。！？…　」])/g, '$1\u200b').replace(/([ぁ-ん])(?=[一-龠々ァ-ヴ0-9「])/g, (m, a, i, s) => 'おご'.includes(a) && /[一-龠々]/.test(s[i + 1]) ? (/[ぁ-ん]/.test(s[i - 1] || '') ? '\u200b' : '') + a : /[出込返続直合切付始終]/.test(s[i + 1]) && /[一-龠]/.test(s[i - 1] || '') && !'をがはにでとのへも'.includes(a) ? a : a + '\u200b');
 // st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
 const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
 const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[n].boss.name;
 // スペシャルの相手の、会話の名前と場所。x は a（はじめての勝負の前）・z（はじめて勝ったあと）・q（思い出）
 const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
 // いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
 function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
   Object.assign($('talk').dataset, { id: TK.id, i: TK.i });
-  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
+  const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text.replace(/\u200b/g, '')); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
 // 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
 const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
@@ -2285,7 +2287,7 @@ function luluHints() {
   if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
-function luluSay(text) { const b = $('hsay'); b.textContent = text; b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
+function luluSay(text) { const b = $('hsay'); b.textContent = brk(text); b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
 function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
 // 話の一覧の部品。聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
