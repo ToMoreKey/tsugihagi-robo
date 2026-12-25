@@ -418,7 +418,7 @@ function band(c) {
   if (V.walk <= 0) { c.translate(-W / 2, 0); timeAxis(c, 58, W - 86, 0); } c.restore();
 }
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
-const axisW = () => { const L = 212, R = W - 180, w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
+const axisW = () => { const L = 212, R = W - (DR ? 180 : 232), w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
   const [x0, w] = axisW(), by = drillTop() ? DR_CHIP + 38 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
   const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }

@@ -77,9 +77,12 @@ const TIPS = [
     { at: 'garage', say: () => `次のボスの場所は「${nextLand()}」です。\n「きゃくぶ」を押してみましょう`, hl: ['#slots [data-s=legs]'] },
     { at: 'garage', say: '脚には、得意な地形があります。\n「くわしく」を押してみましょう', hl: ['#more'] },
     { at: 'garage', pop: 1, say: '◎は速く、△はおそくなります。\nステージを選ぶ画面でも、分かりますよ', hl: ['#mbox .land'], go: 'any' }] },
-  { id: 'set', name: 'シリーズ効果', when: 'ステージ3をクリアして、あと1つで同じ系列が3つそろうとき', need: () => S.cleared >= 3 && !!tipSet(), steps: [
+  { id: 'set', name: 'シリーズ効果', when: 'ステージ3をクリアして、あと1つで同じ系列が3つそろうとき', need: () => S.cleared >= 3 && !seen('setsee') && !!tipSet(), steps: [
     { at: 'garage', prep: () => tipSel(tipSet()), say: '同じロボのパーツを3つ付けると、\n効果が出ます。これを付けてみましょう', hl: ['#equip'] },
     { at: 'garage', say: '効果が付きました！\n5つそろえると、もっと強くなります', hl: ['#setfx'], go: 'any' }] },
+  { id: 'setsee', name: 'シリーズ効果（見る所）', when: 'ステージ6をクリアしても、上の案内が出ていないとき', need: () => S.cleared > CHAPTER1 && !seen('set'), steps: [
+    { at: 'garage', say: 'ここに「シリーズ効果」が出ます。\n押してみましょう', hl: ['#setfx'], ok: () => !$('modal').hidden },
+    { at: 'garage', pop: 1, say: '同じロボのパーツを3つ付けると、\n効果が付きますよ', go: 'any' }] },
   { id: 'sets', name: '装備セット', when: 'ステージ6をクリアして、ガレージを開いたとき', need: () => S.cleared > CHAPTER1 && !S.sets.some(e => e), steps: [
     { at: 'garage', say: () => `「装備セット」は、${SLOTS.length}か所の装備を\nまとめて残せます。押してみましょう`, hl: ['#gsets button:nth-of-type(2)'] },
     { at: 'garage', say: '新しいセットができました！ 付け替えは、\n選んだセットに、自動で残りますよ', hl: ['#gsets .sel'], go: 'any' }] },

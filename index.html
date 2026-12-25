@@ -148,7 +148,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 /* 指の印。先が、押す所のまん中に来る */
 #hand{position:absolute;z-index:9;width:46px;height:54px;margin:-4px 0 0 -15px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));animation:hand 1s infinite}@keyframes hand{0%,100%{transform:translate(5px,9px)}45%,55%{transform:none}}#guide.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){#hand,#guide.nudge{animation:none}}
 /* 練習場 */
-#skip{display:none}.drill :is(#auto,#spd,#quit,#land){display:none!important}.drill #skip{display:block;padding:0 13px}.carded :is(#top,#targets,#bar,#mine,#wave){visibility:hidden}
+#skip{display:none}.drill :is(#auto,#spd,#quit,#land,#q-battle){display:none!important}.drill #skip{display:block;padding:0 13px}.carded :is(#top,#targets,#bar,#mine,#wave){visibility:hidden}
 #dcard{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(8,12,16,.6)}.dc{width:min(600px,calc(100% - 24px));max-height:calc(100% - 14px);background:var(--ink);border:3px solid #54beb8;border-radius:20px;padding:12px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}.dc{position:relative}.dc>*{flex:none}.dc .dskip{position:absolute;right:9px;top:8px;height:36px;padding:0 11px;font-size:12.5px;font-weight:900;opacity:.9}.dc.two2 .dskip{right:auto;left:9px}.tall .dc .dskip{height:34px;padding:0 8px;font-size:12px}.dc .say,.dgot small,.fchips span{word-break:keep-all;overflow-wrap:anywhere}.fchips canvas{margin:0 auto 2px}.dc h2{font-size:22px;font-weight:900;color:var(--or);line-height:1.3}.dc .ok{font-size:14px;font-weight:900;color:var(--good)}.dc .say{font-size:14.5px;font-weight:900;line-height:1.5}.dc .btns{margin-top:3px;align-self:stretch}.dc .btns button{height:52px;padding:0 22px;font-size:15.5px}.dc .btns .main{min-width:210px}.dc .blue{background:var(--blue);color:#fff;font-size:18px!important;min-width:190px}
 .fbars{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:7px 12px;align-items:center;width:100%;max-width:470px;font-size:14px;text-align:left}.fbars b{font-weight:900;white-space:nowrap}.fbars i{height:20px;border-radius:7px;background:var(--deep);overflow:hidden}.fbars u{display:block;height:100%;border-radius:7px;background:#8fb4c8}.fbars .good u{background:#6fd08c}.fbars .bad u{background:#ff8a6a}.fbars span{font-weight:900;font-size:15px;white-space:nowrap}.fbars span.good{color:var(--good)}.fbars span.bad{color:var(--bad)}.fbars small{grid-column:1/-1;text-align:center;color:var(--dim);font-size:12px}
 .fchips{display:flex;gap:8px;justify-content:center;width:100%}.fchips div{flex:1;background:var(--plate);border-radius:12px;padding:7px 8px;line-height:1.4;font-size:13px}.fchips b{display:block;color:#ffd98a;font-weight:900;font-size:14px}.fpair{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}.fcol{display:flex;flex-direction:column;gap:9px;align-items:center;width:100%}.fswap{display:flex;align-items:center;justify-content:center;gap:16px}.fswap div{display:flex;flex-direction:column;align-items:center;line-height:1.35}.fswap b{font-weight:900;font-size:14px}.fswap span{font-size:12.5px;color:var(--dim)}.fswap i{font-style:normal;font-size:26px;font-weight:900;color:var(--or)}
@@ -186,6 +186,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall .drill.low1 .cap{top:157px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
 .low .hp{line-height:15px}.low #land{top:calc(var(--by) + 119px)}.tall #endstat{left:12px;right:12px;bottom:66px;text-align:center}
 .tall #guide{left:10px!important;right:10px;font-size:13px}.tall #guide:not(.free){width:auto!important}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px);font-size:12.5px;padding-left:76px!important;background-size:76px auto;background-position:-5px 3px}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
+/* 「？」と、ルルのノート */
+.qb{width:44px!important;height:44px!important;min-width:0!important;margin:0 -5px;padding:0!important;font-size:0!important;flex:none;position:relative;background:none!important;border:0!important;box-shadow:none!important}.qb::before{content:'？';position:absolute;inset:5px;border-radius:50%;background:rgba(15,23,30,.86);border:2px solid #54beb8;color:#d8f3f0;font-size:17px;font-weight:900;line-height:1;display:grid;place-items:center}#top{align-items:center}#q-garage{position:absolute!important;margin:0;left:135px;top:1px}#bay .trip~#q-garage{left:88px}#setfx,#load{cursor:pointer}
+.note input{height:46px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--cream);padding:0 14px;font-size:16px;font-family:inherit;font-weight:700;user-select:text;-webkit-user-select:text}.note input::placeholder{color:#8ea0aa}.note .ncats{display:flex;flex-wrap:nowrap;gap:6px}.note .ncats button{flex:1;min-height:42px;padding:2px 6px;font-size:13.5px;font-weight:900;white-space:nowrap}.note .ncats [aria-pressed=true]{background:var(--or);color:var(--ink)}.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.notes button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;padding:9px 12px;min-height:66px;line-height:1.35}.notes b{font-size:14.5px;font-weight:900}.notes small{font-size:12px;color:var(--dim);word-break:keep-all;overflow-wrap:anywhere}.notes .lock{background:transparent;border:2px dashed var(--line);box-shadow:none}.notes .lock b{color:var(--dim)}.notes .lock small{color:#ffd98a}.notes i{position:absolute;right:11px;top:8px;font-style:normal;font-weight:900;color:var(--good)}.notes .les{border-left:5px solid #54beb8}.notes .les b{padding-right:16px}
+.nbox .ntabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.nbox .ntabs button{min-height:40px;padding:2px 12px;font-size:13px;font-weight:900;white-space:nowrap;flex:none}.nbox .ntabs button:last-child{margin-left:0}.nbox .ntabs .sel{background:var(--or);color:var(--ink)}.nrow{display:grid;grid-template-columns:302px minmax(0,1fr);gap:16px;align-items:center}.nfig{background:rgba(48,68,79,.45);border-radius:16px;padding:7px;min-height:156px;display:grid;place-items:center;min-width:0}.nfig>*{min-width:0;max-width:100%}.nlines{display:flex;flex-direction:column;gap:9px}.nlines p{font-size:15px;font-weight:900;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.nmore{display:flex;flex-direction:column;gap:6px;border-top:2px dashed var(--line);padding-top:8px}.nbtns button{font-weight:900}
+.flulu{display:flex;align-items:center;gap:12px}.flulu img{width:104px}.flulu p{background:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:900;line-height:1.45;word-break:keep-all}.fset{display:flex;align-items:center;gap:6px;justify-content:center}.fset canvas{background:var(--plate);border-radius:11px}.fset i{font-style:normal;font-size:20px;font-weight:900;color:var(--or)}.fset b{font-size:13.5px;font-weight:900;color:var(--good);line-height:1.35}.ftown{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 12px}.ftown div{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:900}.fhut{display:flex;align-items:center;gap:12px}.fhut i{font-style:normal;font-size:22px;font-weight:900;color:var(--or)}.fchips.four{flex-wrap:wrap}.fchips.four div{flex:1 1 44%}.nfig .fchips div{padding:7px 5px;font-size:12px;text-align:center}.nfig .fchips b{font-size:13px}.nfig .fbars{grid-template-columns:auto minmax(60px,1fr) auto}.nfig .reqs{width:100%}.affs{width:100%;border-collapse:collapse;text-align:center;font-weight:900;font-size:13px}.affs th,.affs td{border:2px solid var(--line);padding:7px 3px}.affs th{color:#ffd98a}
+.tall .notes{grid-template-columns:1fr 1fr}.tall .note .ncats{flex-wrap:wrap}.tall .note .ncats button{flex:1 1 30%}.tall .nrow{grid-template-columns:minmax(0,1fr);gap:12px}.tall .qb::before{inset:6px}.tall #q-garage{left:137px}
 .tall .dc{padding:14px 14px 16px;gap:12px}.tall .dc h2{font-size:20px}.tall .fpair{grid-template-columns:1fr;gap:12px}.tall .fbars{gap:7px 9px;font-size:13px}.tall .fbars span{font-size:14px}.tall .fchips:has(:nth-child(3)){gap:6px}.tall .fchips div{font-size:12px;padding:7px 5px}.tall .fchips b{font-size:13px}.tall .dc.two2{grid-template-columns:minmax(0,1fr);justify-items:center}.tall .dsw{width:100%}.tall .dall{grid-template-columns:1fr}.tall .dc .btns{flex-wrap:nowrap}.tall .dc .btns button{padding:0 12px;font-size:14px}.tall .dc .btns .main{min-width:0;flex:1}.tall .drill #skip{font-size:12.5px;padding:0 10px}
 #game #guide.free{left:var(--fx)!important;top:var(--fy)!important;right:auto!important;bottom:auto!important;text-align:center!important;padding:7px 42px 7px 86px!important;font-size:13px!important}#game #guide.free:not(:has(.gx)){padding-right:16px!important}#game.tall #guide.free{font-size:12.5px!important;padding-left:74px!important;background-size:74px auto;background-position:-5px 3px}#game.tall #guide.free:has(.gx){padding-right:36px!important}#guide.pop{z-index:8}
 .tall #guide[data-at=battle]:not(.boss):not([hidden])~#toast{top:116px!important}.tall #toast{top:56px;width:max-content;max-width:94%;white-space:normal;text-align:center}
@@ -203,18 +209,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <section id="start" class="scr wall" hidden><h2>どのロボで始める？</h2><p class="sub">強さはどれも同じ。選ばなかったロボは、あとで「ライバル」として現れ、倒すとパーツがもらえる</p><div id="figs" class="figs"></div><button id="startgo" class="main"></button></section>
 <section id="special" class="scr wall" hidden><header class="bar"><button id="rback" class="back">ホームへ</button><div id="sptabs"></div><p id="spnote" class="sub"></p><b class="nj"></b><button id="sptale">お話</button></header><div id="splist"></div><div id="spcard" class="card"></div></section>
 <section id="garage" class="scr hangar" hidden>
- <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><button id="tolook">見た目</button><div id="gsets"></div><div id="slots"></div><div id="load"></div></div>
+ <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><button id="q-garage" class="qb" aria-label="ガレージの見かた">？</button><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><button id="tolook">見た目</button><div id="gsets"></div><div id="slots"></div><div id="load"></div></div>
  <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="filter">絞る</button><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
  <div id="side"><div id="detail"></div><button id="lock">鍵</button><button id="equip"></button><div class="two"><button id="tune"></button><button id="stack"></button><button id="more">くわしく</button></div></div>
 </section>
-<section id="stage" class="scr wall" hidden><header class="bar"><button id="back" class="back">ホームへ</button><h2 id="chname">ステージ</h2><div id="chaps" hidden></div><button id="again" hidden>1章の終わり</button><button id="hard" hidden></button></header><div id="stlist"></div><div id="card" class="card"></div></section>
+<section id="stage" class="scr wall" hidden><header class="bar"><button id="back" class="back">ホームへ</button><h2 id="chname">ステージ</h2><button id="q-stage" class="qb" aria-label="ステージを選ぶ画面の見かた">？</button><div id="chaps" hidden></div><button id="again" hidden>1章の終わり</button><button id="hard" hidden></button></header><div id="stlist"></div><div id="card" class="card"></div></section>
 <section id="battle" class="scr" hidden><canvas id="cv"></canvas><div id="mine"></div><div id="wave"></div><div id="land"></div><div id="targets"></div>
- <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">一時停止</button><button id="skip"></button></div>
+ <div id="top"><button id="q-battle" class="qb" aria-label="戦いの見かた">？</button><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">一時停止</button><button id="skip"></button></div>
  <div id="stop" hidden><span><i>時間停止中　</i>行動を選んでね</span></div><div id="bar"></div><div id="dcard" hidden></div></section>
 <section id="result" class="scr" hidden><div id="resbox"></div></section>
 <section id="ending" class="scr" hidden><canvas id="ecv"></canvas><p id="endstat" hidden></p><button id="endback">ホームへ</button></section>
-<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><button id="toreq">依頼</button><p id="tmats"></p></header><div id="lots"></div></section>
-<section id="gacha" class="scr" hidden><canvas id="gacv"></canvas><header class="bar"><button id="fromhut" class="back">街へ</button><h2>ガチャ小屋</h2><p id="gmoney"></p></header><p id="gsay" hidden></p><div id="gpanel"></div><div id="gshow"></div></section>
+<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><button id="q-town" class="qb" aria-label="街の見かた">？</button><button id="toreq">依頼</button><p id="tmats"></p></header><div id="lots"></div></section>
+<section id="gacha" class="scr" hidden><canvas id="gacv"></canvas><header class="bar"><button id="fromhut" class="back">街へ</button><h2>ガチャ小屋</h2><button id="q-gacha" class="qb" aria-label="ガチャ小屋の見かた">？</button><p id="gmoney"></p></header><p id="gsay" hidden></p><div id="gpanel"></div><div id="gshow"></div></section>
 <section id="menu" class="scr wall" hidden><header class="bar"><button id="mback" class="back">ホームへ</button><h2>メニュー</h2></header><nav id="mtabs"></nav><div id="mpane"></div></section>
 <div id="guide" hidden></div><div id="hand" hidden aria-hidden="true"><svg width="46" height="54" viewBox="0 0 46 54"><path d="M10 7a5 5 0 0 1 10 0v15l13 3a7 7 0 0 1 6 8l-2 11a8 8 0 0 1-8 7H19a9 9 0 0 1-8-5L4 34a4.500 4.500 0 0 1 7-5z" fill="#fff" stroke="#16212b" stroke-width="3.500" stroke-linejoin="round"/></svg></div><div id="toast" role="status" hidden></div>
 <div id="modal" hidden><div id="mbox"></div></div>
@@ -1151,9 +1157,12 @@ const TIPS = [
     { at: 'garage', say: () => `次のボスの場所は「${nextLand()}」です。\n「きゃくぶ」を押してみましょう`, hl: ['#slots [data-s=legs]'] },
     { at: 'garage', say: '脚には、得意な地形があります。\n「くわしく」を押してみましょう', hl: ['#more'] },
     { at: 'garage', pop: 1, say: '◎は速く、△はおそくなります。\nステージを選ぶ画面でも、分かりますよ', hl: ['#mbox .land'], go: 'any' }] },
-  { id: 'set', name: 'シリーズ効果', when: 'ステージ3をクリアして、あと1つで同じ系列が3つそろうとき', need: () => S.cleared >= 3 && !!tipSet(), steps: [
+  { id: 'set', name: 'シリーズ効果', when: 'ステージ3をクリアして、あと1つで同じ系列が3つそろうとき', need: () => S.cleared >= 3 && !seen('setsee') && !!tipSet(), steps: [
     { at: 'garage', prep: () => tipSel(tipSet()), say: '同じロボのパーツを3つ付けると、\n効果が出ます。これを付けてみましょう', hl: ['#equip'] },
     { at: 'garage', say: '効果が付きました！\n5つそろえると、もっと強くなります', hl: ['#setfx'], go: 'any' }] },
+  { id: 'setsee', name: 'シリーズ効果（見る所）', when: 'ステージ6をクリアしても、上の案内が出ていないとき', need: () => S.cleared > CHAPTER1 && !seen('set'), steps: [
+    { at: 'garage', say: 'ここに「シリーズ効果」が出ます。\n押してみましょう', hl: ['#setfx'], ok: () => !$('modal').hidden },
+    { at: 'garage', pop: 1, say: '同じロボのパーツを3つ付けると、\n効果が付きますよ', go: 'any' }] },
   { id: 'sets', name: '装備セット', when: 'ステージ6をクリアして、ガレージを開いたとき', need: () => S.cleared > CHAPTER1 && !S.sets.some(e => e), steps: [
     { at: 'garage', say: () => `「装備セット」は、${SLOTS.length}か所の装備を\nまとめて残せます。押してみましょう`, hl: ['#gsets button:nth-of-type(2)'] },
     { at: 'garage', say: '新しいセットができました！ 付け替えは、\n選んだセットに、自動で残りますよ', hl: ['#gsets .sel'], go: 'any' }] },
@@ -3405,6 +3414,105 @@ function expDue(now = Date.now()) {
   S.expAsk = dayKey(new Date(now)); save(); return true;
 }
 
+// ルルのノートの表（メニューの「遊び方」と、各画面の「？」）。項目・文・開く条件を直すときは、ここだけを直せばよい（画面は 82_note.js、図は 61_figs.js）
+// ---- 書き方
+//   id 番号の代わりの名前　cat 分類　name 項目の名前　words 探すときの、ほかの言い方　drill 練習場の課
+//   open 開いているか（無ければ、いつでも）　when 開く条件。開くまでは、名前とこの1行だけを出す
+//   lines 3行まで、1行は22字まで　fig 図か動く見本を1つ作る　more 「くわしく」の中身。文、[見出し, 文…]、部品のどれか。数字は、データから入れる
+const NOTE_CAT = [['drill', '練習場'], ['fight', '戦い'], ['parts', 'パーツ'], ['grow', '育てる'], ['town', '街と毎日'], ['deep', 'やりこみ']];
+// 各画面の「？」で開く項目。いちばん左が、はじめに出る
+const NOTE_AT = { battle: ['stop', 'aim', 'big', 'skill', 'aff', 'wait', 'auto'], garage: ['equip', 'quirk', 'load', 'tune', 'star', 'set', 'arts', 'stat', 'sets'], stage: ['way', 'aff', 'land', 'drop', 'hard'], town: ['town', 'reqs'], gacha: ['hut', 'gold'] };
+const nPct = v => +(v * 100).toFixed(1) + '%', nTimes = v => `${+v.toFixed(2)}倍`, kaiTo = n => `${n}章をクリアすると開く`;
+const NOTE = [
+  // ---- 戦い
+  { id: 'goal', cat: 'fight', name: '目的と、進み方', words: 'はじめ ストーリー 章 ステージ クリア', lines: ['ボスを倒すと、パーツがもらえます。', '付け替えて、ロボを強くします。', 'そして、つぎのステージへ進みます。'], fig: () => figSwap(),
+    more: () => ['ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。閉じても続きから遊べる。', `ステージは「${CHAPTERS[1].areas}〜${Math.max(...CHAPTERS.filter(Boolean).map(c => c.areas))}つのエリア＋ボス」。全部で${END_CH}章、${END_STAGE}ステージ。${OPEN.moon ? `エンディングのあとに、5章「${CHAPTERS[5].name}」が開く。` : ''}`, '章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。'] },
+  { id: 'way', cat: 'fight', name: '道を選ぶ', words: 'エリア 近道 中ボス 宝箱 耐久 持ちこす 直行', lines: ['エリアを越えるたびに、道を選びます。', '敵の強さと、もらえる物がちがいます。', '減った耐久は、次のエリアへ持ちこします。'], fig: () => figRoad(),
+    more: () => ['エリアの間では、ガレージで付け替えもできる。', ['道の種類', ...Object.keys(ROUTES).filter(k => ROUTES[k].get && chapterOf(Math.min(LAST_STAGE, S.cleared + 1)) >= (ROUTES[k].from || 1)).map(k => `${ROUTES[k].name}：${ROUTES[k].foe}。もらえる物は、${ROUTES[k].get}`)], ['ボス直行', `同じボスを${DIRECT_AFTER}回倒すと、エリアを飛ばして、ボスと戦える。エリアのネジは手に入らない。`]] },
+  { id: 'stop', cat: 'fight', name: '時間が止まる', words: 'ゲージ 行動 いま 線 順番 待つ', drill: 1, lines: ['ゲージがたまると、時間が止まります。', '行動を1つ選ぶと、時間が動きます。', '止まっているあいだは、急がなくて大丈夫。'], fig: () => figFlow(),
+    more: () => [`${tall ? 'まん中' : '上'}の「いま」の線は、自分と敵がいつ動くかの予定。「自」が自分、「敵」が敵、赤い「大」は敵の大技。`, 'どうたいが壊れると負け。ステージの途中では回復しない。'] },
+  { id: 'wait', cat: 'fight', name: '重い攻撃と軽い攻撃', words: '秒 待ち 速さ おそい はやい うで', drill: 2, lines: ['強い攻撃ほど、次の番がおそくなります。', 'ボタンの下の「秒」が、待つ長さです。', '敵が先に動くかも、見てみましょう。'], fig: () => figWait(),
+    more: () => ['待つ長さは、パーツの「次まで」の秒数。脚の速さ、重さ、地形、クセ、調整で変わる。', 'きゃくぶが壊れると、動きがおそくなる。'] },
+  { id: 'aim', cat: 'fight', name: '狙って壊す', words: '部位 ねらう うで あたま きゃくぶ どうたい 勝ち', drill: 3, lines: [`ボスは、${SLOTS.length}つの部位でできています。`, '部位を押すと、そこを狙えます。', '壊すと、敵が弱くなります。'], fig: () => figAim(),
+    more: () => [`うでを壊す：敵の攻撃が、1本につき${nPct(BOSS_BASE.armCut.armR)}弱くなる。`, `きゃくぶを壊す：敵の動く間が、${BOSS_BASE.interval}秒から${BOSS_BASE.intervalNoLegs}秒にのびる（ふつうのボスのとき）。`, 'あたまを壊す：大技が弱くなる。', 'どうたいを0にすると勝ち。', 'ボタンの「狙い」は、選んだ部位に当たる確率。外れても、ほかの部位に当たる。', '自分のうでが壊れると、そのうでは使えない。両方壊れると「体当たり」で戦う。'] },
+  { id: 'big', cat: 'fight', name: '大技とガード', words: '大 防御 ダメージ へらす 直前 赤い', drill: 4, lines: ['赤い「大」は、敵の大技です。', '来る直前に「ガード」を押しましょう。', `受けるダメージが、${DR_CUT}%へります。`], fig: () => figBig(),
+    more: () => [`ガードのあと、次に動けるまでは${RULE.guardWait}秒（脚の速さで変わる）。早すぎると、先に自分の番が来てしまう。`, 'ひだりうでなどの軽い攻撃で時間を合わせると、直前にガードしやすい。', 'ボスだけの動きは、ステージを選ぶ画面に出る。書いてある部位を壊すと止まる。'] },
+  { id: 'skill', cat: 'fight', name: 'スキルと必殺技', words: 'あたま どうたい ゲージ 休む 再使用', drill: 5, lines: ['「あたま」は、スキル。使うと少し休みます。', '「どうたい」は、必殺技です。', 'ゲージが100%になると、使えます。'], fig: () => figSkill(),
+    more: () => [`必殺ゲージは、攻撃を当てると＋${RULE.spHit}、受けると＋${RULE.spHurt}。いっぱいになる量は、どうたいの「必要ゲージ」で変わる。`, 'スキルの休む長さは「再使用」の秒数。クセや調整でみじかくなる。'] },
+  { id: 'aff', cat: 'fight', name: '相性', words: '有利 不利 格闘 射撃 ビーム 軽装 重装 バリア ▲ ▼', drill: 6, lines: ['攻撃の種類と、敵の守りで決まります。', '▲は有利、▼は不利のしるしです。', '不利なときは、うでを付け替えましょう。'], fig: () => figAff(),
+    more: () => { const v = Object.values(AFF.格闘), hi = Math.max(...v), lo = Math.min(...v); return [`有利なら${nTimes(hi)}、不利なら${nTimes(lo)}のダメージ。`, `自分のどうたいの守りも、同じように決まる。受けるときは、差が半分になる（${nTimes(1 + (hi - 1) * DEF_SOFT)}と${nTimes(1 - (1 - lo) * DEF_SOFT)}）。`, 'ステージを選ぶ画面で、いまの装備の相性が分かる。']; } },
+  { id: 'auto', cat: 'fight', name: 'AUTOと、×2', words: '自動 オート はやく 設定 ほしい部位', lines: ['「AUTO」で、ロボが自分で戦います。', '「×2」で、戦いが速く進みます。', 'どちらも、いつでも切り替えられます。'], fig: () => figAuto(),
+    more: () => ['ボスで狙う場所は、メニューの「設定」で「どうたい」か「ほしい部位」に変えられる。「ほしい部位」は、まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。', '戦闘中に自分で狙いを選んだときは、そちらを優先する。'] },
+  { id: 'lose', cat: 'fight', name: '負けたとき', words: 'まけ こわれた 回復 やり直し もう一度', lines: ['どうたいが壊れると、負けです。', 'でも、なくなる物はありません。', '付け替えて、もう一度いどみましょう。'], fig: () => figLulu('負けても、だいじょうぶ！'),
+    more: () => ['ステージの途中では回復しない。', '越えたエリアは残っている。負けたエリアの最初から、また始められる。', 'ボスに負けたときも、ネジの半分と、けずった分の経験値がもらえる。'] },
+  // ---- パーツ
+  { id: 'equip', cat: 'parts', name: '付け替え', words: '装備 ガレージ ▲ ▼ 変える 付ける', drill: 7, lines: [`ガレージで、${SLOTS.length}か所を付け替えます。`, '▲は上がる所、▼は下がる所です。', '姿も、できることも変わります。'], fig: () => figSwap(),
+    more: () => ['パーツの基礎の強さは全部同じ。昔のパーツも、拾ったばかりのパーツも、すぐ使える。ちがうのは、わざ・特徴・クセ・重さ。', '同じパーツを、何個でも持てる。', 'エリアの間の画面からも、ガレージへ行ける。'] },
+  { id: 'drop', cat: 'parts', name: 'もらえるパーツ', words: 'ドロップ 落ちる 確率 ほしい 10回 ごほうび', drill: 7, lines: ['ボスに勝つと、必ず1個もらえます。', `壊した部位は、${BREAK_WEIGHT}倍もらいやすくなります。`, `さらに${nPct(EXTRA_DROP)}で、もう1個もらえます。`], fig: () => figDrop(),
+    more: () => [`ボスを倒すと、必ずパーツが1個落ちる。壊した部位は${BREAK_WEIGHT}倍落ちやすい。`, `さらに、壊した部位ごとに${nPct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。何も壊さずに倒すと、どうたいが落ちやすい。`, ['壊した数と、落ちる確率', ...[1, 2, 3, 4].map(n => { const b = ['armR', 'armL', 'head', 'legs'].slice(0, n), c = dropChance(b); return `${n}か所：壊した部位 ${Math.round(c.armR * 100)}%、どうたい ${Math.round(c.body * 100)}%`; })], ['ごほうび', `同じボスを${PICK_EVERY}回倒すごとに、好きなパーツを1個選べる。`]] },
+  { id: 'arts', cat: 'parts', name: 'わざと、特徴', words: 'コンボ ナパーム 連射 しびれ ミサイル 逆境 能力', lines: ['うでには「わざ」が付いています。', 'どうたいと脚には「特徴」があります。', 'ガレージの「くわしく」で読めます。'], fig: () => figArts(),
+    more: () => [['うでの「わざ」', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`)], ['どうたいと、きゃくぶの「特徴」', ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`)]] },
+  { id: 'quirk', cat: 'parts', name: 'クセ', words: 'せっかち がんこ 得意 苦手 別もの ちがい', lines: ['パーツに1つ付く、得意と苦手です。', '同じ名前でも、1個ずつちがいます。', '見つけたクセは、図鑑に残ります。'], fig: () => figQuirk(),
+    more: () => ['落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '「改」のパーツには、クセが2つ付く。', ['クセの種類', ...Object.keys(QUIRKS).map(q => { const s = QUIRKS[q].at[0]; return `${QUIRKS[q].name}：${modText({ p: s + '_00', q })}`; })]] },
+  { id: 'load', cat: 'parts', name: '重さと、積載', words: 'おもい おそい 脚 せおう 速さ 積みすぎ', lines: ['「積載」は、脚がせおえる重さです。', 'こえると、動きがおそくなります。', '余裕があると、少し速くなります。'], fig: () => figLoad(),
+    more: () => ['合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。', `こえた重さ1につき、${nPct(RULE.overStep)}おそくなる（${nPct(1 - RULE.overMin)}まで）。余裕1につき、${nPct(RULE.spareStep)}速くなる（${nPct(RULE.spareMax)}まで）。きゃくぶの重さは数えない。`] },
+  { id: 'land', cat: 'parts', name: '脚と、地形', words: '平地 水辺 悪路 空中 ◎ ○ △ 速さ', lines: ['脚には、得意な地形があります。', '◎は速く、△はおそくなります。', 'ステージを選ぶ画面で、分かります。'], fig: () => figLand(),
+    more: () => [`脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ゲージの速さは、◎が${nTimes(TERRAIN_UP['◎'])}、△が${nTimes(TERRAIN_UP['△'])}。`, 'ステージ選択の画面で、今の装備が合っているか分かる。', ['ステージの地形', ...Object.keys(TERRAIN_LIST()).map(l => `${l}：ステージ ${TERRAIN_LIST()[l].join('・')}`)]] },
+  { id: 'set', cat: 'parts', name: 'シリーズ効果', words: '系列 そろえる 3つ 5つ 同じロボ', lines: ['同じロボのパーツを3つ付けると、', '効果が付きます。', '5つそろえると、もっと強くなります。'], fig: () => figSet(),
+    more: () => ['同じシリーズを3つ、5つとそろえると効果が付く。ガレージの左上に、いまの効果が出る。', ['持っているシリーズの効果', ...Object.keys(SET_TEXT).filter(n => SLOTS.some(s => S.book[`${s}_0${n}`]) && openSer(+n)).map(n => `${SERIES[n]}系：3つで ${SET_TEXT[n][0].replace(/　/g, '・')}、5つで ${SET_TEXT[n][1].replace(/　/g, '・')}`)]] },
+  { id: 'stat', cat: 'parts', name: '数字の見かた', words: 'ステータス 命中 会心 破壊力 防御 索敵 必要ゲージ 回避', lines: ['狙い：選んだ部位に当たる確率です。', '命中：攻撃が当たる確率です。', '会心：大きなダメージになる確率です。'], fig: () => figStat(),
+    more: () => ['狙い：ボスの、狙った部位に当たる確率。', '命中：攻撃が当たる確率（あたまの「索敵」が足される）。', `会心：${RULE.critMul}倍になる確率。`, '破壊力：どうたい以外の部位への強さ。', '防御：受けるダメージを減らす。', '回避：攻撃をよける確率。', '必要ゲージ：少ないほど必殺が早くたまる。', '次まで（待ち）：行動してから、次に動けるまでの秒数。', '速さ：ゲージがたまる速さ。', '索敵：命中に足される。'] },
+  // ---- 育てる
+  { id: 'lv', cat: 'grow', name: 'ロボLv', words: 'レベル 経験値 目安 強く', lines: ['戦うほど、ロボLvが上がります。', '付けたパーツ全部が、強くなります。', '負けても、少し上がります。'], fig: () => figLv(),
+    more: () => ['エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。', 'パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。', `いちばん上は、Lv${LEVEL.max}。ステージの「目安」より上がりすぎると、もらえる経験値がへる。`] },
+  { id: 'star', cat: 'grow', name: '★と、重ねる', words: 'ほし 材料 合成 特性 凸', lines: ['同じ名前のパーツを重ねると、★が増えます。', '★が増えると、威力や耐久が伸びます。', '材料にしたパーツは、なくなります。'], fig: () => figStar(),
+    more: () => [`同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は ${TOTSU_COST.join('・')}個）。★1つごとに威力や耐久が${nPct(TOTSU_UP)}ずつ伸び、★${TRAIT_AT}で特性が付く。`, `★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら${TOTSU_COST.slice(0, 3).reduce((a, b) => a + b, 1)}個分）。材料はなくなり、クセは残した側のものが続く。`, [`★${TRAIT_AT}の特性`, ...SLOTS.map(s => `${SLOT_NAME[s]}：${TRAIT_TEXT[s]}`)]] },
+  { id: 'tune', cat: 'grow', name: '調整', words: 'チューニング ネジ 伸ばす 上限 剛力', lines: ['ネジで、好きな項目を伸ばします。', `上限は、${TUNE_BASE}＋★の数です。`, 'やり直しは、できません。'], fig: () => figTune(),
+    more: () => [`「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は${TUNE_BASE}＋★の数。やり直しはできない。同じ項目を${TITLE_AT}回伸ばすと、呼び名と色が変わる。`, ['1回で伸びる量と、呼び名', ...Object.keys(STAT).filter(k => STAT[k].title).map(k => `${STAT[k].name}：${STAT[k].mul ? (STAT[k].tune > 0 ? '＋' : '−') + nPct(Math.abs(STAT[k].tune)) : (STAT[k].tune > 0 ? '＋' : '−') + Math.abs(STAT[k].tune) + (STAT[k].unit || '')}（${STAT[k].title}）`)]] },
+  { id: 'nut', cat: 'grow', name: 'ネジと、分解', words: '鍵 かぎ 売る お金 ためる いらない', lines: ['ネジは、エリアやボスに勝つともらえます。', 'いらないパーツは「分解」でネジになります。', '残したいパーツには「鍵」をかけます。'], fig: () => figNut(),
+    more: () => ['残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。', `分解は、1個につきネジ${SCRAP}個。★の付いたパーツは、重ねた数だけ増える。`, '装備中のパーツと、装備セットに入っているパーツも、材料や分解に出てこない。'] },
+  { id: 'sets', cat: 'grow', name: '装備セット', words: '1〜5 まとめて 切り替え 名前', lines: [`${SLOTS.length}か所の装備を、まとめて残せます。`, `「1〜${DEF.sets.length}」を押すと、切り替わります。`, '付け替えは、選んだセットに残ります。'], fig: () => figSets(),
+    more: () => ['ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。', 'セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。'] },
+  { id: 'find', cat: 'grow', name: 'パーツをさがす', words: '絞る 並べる 系列順 お気に入り 図鑑', lines: ['「絞る」で、種類や★から探せます。', '「系列順」を押すと、並び方が変わります。', '「♡」で、お気に入りにできます。'], fig: () => figFind(),
+    more: () => ['「絞る」と並び方は、ガレージの、パーツの一覧の上にある。', '「♡ お気に入り」は「くわしく」の中にある。「絞る」で、お気に入りだけを出せる。', '図鑑は、見つけたパーツとクセの一覧。まだ持っていないパーツを、だれが落とすかも分かる。'] },
+  // ---- 街と毎日
+  { id: 'town', cat: 'town', name: '街', words: '建物 資材 住民 工場 部品屋 研究所', open: () => townOpen(S), when: 'ステージ1をクリアすると開く', lines: ['ボスの資材とネジで、建物を建てます。', 'ネジの節約や、パーツ集めを助けてくれます。', 'ロボの強さは、変わりません。'], fig: () => figTown(),
+    more: () => ['ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。', ['建物', ...Object.keys(TOWN).map(k => `${TOWN[k].name}：${TOWN[k].what}`)]] },
+  { id: 'reqs', cat: 'town', name: '依頼', words: '住民 たのみごと 塗装 色', open: () => townOpen(S), when: 'ステージ1をクリアすると開く', lines: ['街の人の、たのみごとです。', 'かなえると、ネジと資材がもらえます。', '期限は、ありません。'], fig: () => figReqs(),
+    more: () => ['街の「依頼」に、住民のたのみごとが、いつでも3件まで届く。期限はない。かなえると、ネジと資材がもらえる。10件ごとに、塗装の色がふえる。'] },
+  { id: 'hut', cat: 'town', name: 'ガチャ小屋', words: '金のネジ 設計図 限定 確率 課金 お金', open: () => hutOpen(S), when: kaiTo(1), hide: () => !OPEN.gacha, lines: ['「金のネジ」で回します。お金は使いません。', '限定ロボのパーツが出ることがあります。', `設計図${GACHA.plan}枚で、好きなパーツを選べます。`], fig: () => figHut(),
+    more: () => ['街に建つ。「金のネジ」で回すと、限定ロボのパーツが出ることがある。お金で回すことはできない。確率は、ガチャの画面の「確率」で見られる。', `1回まわすと設計図が1枚たまり、${GACHA.plan}枚で好きなパーツと交換できる。`, `${GACHA.miss}回続けて「ふつう」なら、次は限定以上。${GACHA.bigMiss}回続けて大当たりが出なければ、次は大当たり。`, `ガラクタガチャは、ふつうのネジで回す。1日${GACHA.junkMax}回まで。`] },
+  { id: 'gold', cat: 'town', name: '金のネジのもらい方', words: 'ログインボーナス 目標 毎日 きょう', open: () => hutOpen(S), when: kaiTo(1), hide: () => !OPEN.gacha, lines: ['毎日はじめて開くと、もらえます。', '「きょうの目標」1つで、1個もらえます。', 'はじめてのクリアでも、もらえます。'], fig: () => figGold(),
+    more: () => ['金のネジは、毎日はじめて開いたとき、「きょうの目標」、はじめてのステージクリアなどでもらえる。', '「きょうの目標」は、1日に3つ。気に入らない1つは、1日1回だけ変えられる。', `ログインボーナスは${LOGIN.gold.length}日で1周。休んでも、次に開いた日が続きの日になる。`, OPEN.week ? `「きょうの相手」の曜日のロボに、その日はじめて勝つと、${WEEK_GOLD}個もらえる。` : ''].filter(Boolean) },
+  { id: 'week', cat: 'town', name: '曜日のロボ', words: 'スペシャル 毎日 日替わり', open: () => weekOpen(S), when: kaiTo(1), hide: () => !OPEN.week, lines: ['曜日ごとに、相手が変わります。', '勝つと、そのロボのパーツがもらえます。', `その日はじめて勝つと、金のネジ${WEEK_GOLD}個です。`], fig: () => figRobots([weekNow()]),
+    more: () => ['「スペシャル」の「曜日」で戦える。曜日ごとに、相手が変わる。一度勝った相手とは、いつでも戦える。「きょうの相手」に、その日はじめて勝つと、金のネジがもらえる。'] },
+  { id: 'save', cat: 'town', name: 'セーブと、控え', words: 'データ 機種変更 消えた 書き出し もどす', lines: ['データは、このブラウザの中にあります。', '「セーブ」で書き出しておくと、安心です。', `${BAK_MAX}日ぶんの控えも、自動で残ります。`], fig: () => figLulu('ときどき、書き出してくださいね'),
+    more: () => ['メニューの「セーブ」で、データを文字にして書き出せる。機種を変えるときは、その文字を新しい端末で読み込む。', 'ブラウザのデータを消すと、セーブも消える。'] },
+  // ---- やりこみ
+  { id: 'hard', cat: 'deep', name: 'ハードと「改」', words: 'むずかしい 強い パーツ 2つ', open: () => extraOpen(S), when: '章をクリアすると、その章で開く', lines: ['敵が強くなり、新しい動きが増えます。', '勝つと、「改」のパーツが落ちます。', '「改」には、クセが2つ付きます。'], fig: () => figKai(),
+    more: () => ['ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。'] },
+  { id: 'tower', cat: 'deep', name: 'はてなしの塔', words: '階 助け 記録 のぼる', open: () => extraOpen(S), when: kaiTo(1), lines: [`${TOWER.step}階ごとにボスが出る、終わりのない塔です。`, 'ボスのあとに、助けを1つ選べます。', '「続ける」か「帰る」かを、決めましょう。'], fig: () => figTower(),
+    more: () => [`${TOWER.step}階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。`, `${TOWER.kaiEvery}階ごとに「改」パーツを1個もらえる。負けたり途中でやめたりすると、ごほうびは半分になる。`, '減った耐久は次の階へ持ちこす。ボスのあとの休けい中なら、ゲームを閉じても続きから遊べる。'] },
+  { id: 'rival', cat: 'deep', name: 'ライバル', words: 'スペシャル 姿 1対1', open: () => rivalSeen().length > 0, when: kaiTo(1), lines: ['選ばなかった姿のロボと、戦えます。', '章をクリアするたびに、1体ずつ増えます。', '倒すと、そのロボのパーツがもらえます。'], fig: () => figRobots(rivalSeen()),
+    more: () => ['「スペシャル」で戦える。はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツがもらえる。'] },
+  { id: 'collab', cat: 'deep', name: 'コラボ', words: 'スペシャル 鐘鳴りのダンジョン ルビィ ステラ', open: () => guestOpen(S), when: kaiTo(1), lines: [`「鐘鳴りのダンジョン」の${GUEST.length}人と戦えます。`, '勝つと、本人のパーツがもらえます。', '何度でも、いどめます。'], fig: () => figRobots(GUEST),
+    more: () => [`「スペシャル」で開く。「鐘鳴りのダンジョン」の${GUEST.length}人のステージで、ザコ、中ボス、本人の順に続けて戦う。勝つと、本人のパーツがもらえる。何度でも挑める。強さは、クリアしたステージに合わせて変わる。`] },
+  { id: 'look', cat: 'deep', name: '塗装・名前・撮影', words: '見た目 色 写真 組み合わせ 影', lines: ['ガレージの「見た目」で使えます。', '色ぬり、名前、写真ができます。', '強さは、変わりません。'], fig: () => figPaint(),
+    more: () => ['ガレージの「見た目」で、パーツの塗装、ロボの名前、写真、組み合わせの文字が使える。塗装は、強さに関係しない。', '組み合わせの文字を友だちに送ると、そのロボの「影」と1戦だけ勝負できる。', `塗装は、1回ネジ${PAINT_COST}個。元に戻すのは、ただ。`] },
+  { id: 'ach', cat: 'deep', name: '実績と、称号', words: 'トロフィー 記録 名のる', lines: ['やったことに合わせて、達成になります。', '達成すると、称号が選べます。', 'メニューの「実績」で見られます。'], fig: () => figAch(),
+    more: () => ['メニューの「実績」を達成すると、ロボの称号が選べる。称号は、ホームと写真の名札に出る。'] },
+  { id: 'story', cat: 'deep', name: 'ルルと、お話', words: '会話 ストーリー ヒント 見直す', lines: ['ルルは、スクラップ置き場のぬいもの係。', 'ホームでルルを押すと、ヒントを話します。', '見たお話は「お話」で見直せます。'], fig: () => figLulu('いつでも、話しかけてくださいね'),
+    more: () => ['スクラップ置き場の、ぬいもの係。ステージの前や、ボスに勝ったあとに話しかけてくれる。ホームにいるルルを押すと、次のボスのヒントを話す。見たお話は、ステージを選ぶ画面の「お話」で見直せる。見た目は「設定」で変えられる。'] },
+  { id: 'moon', cat: 'deep', name: '5章', words: '月 うら側', open: () => S.cleared >= END_STAGE, when: kaiTo(4), hide: () => !OPEN.moon, lines: ['エンディングのあとの、新しい章です。', `月のうら側に、${LAST_STAGE - END_STAGE}体のロボがいます。`, '準備ができたら、行ってみましょう。'], fig: () => figRobots([30, 31, 32]),
+    more: () => [`5章「${CHAPTERS[5].name}」は、ステージ${CHAPTERS[5].from}〜${CHAPTERS[5].to}。クリアすると、5章のハードが開く。`] },
+  { id: 'ai', cat: 'deep', name: 'イラストについて', words: '絵 AI Gemini', lines: ['ロボや街の人などのイラストに、', '画像生成AI（Gemini）を使っています。'], fig: () => figLulu('絵の、お知らせです'), more: () => ['ロボ、ザコ、街の人と建物、背景、タイトル、エフェクトなどのイラストに、画像生成AI（Gemini）を使っています。'] },
+];
+const TERRAIN_LIST = () => { const o = {}; for (let st = 1; st <= Math.min(LAST_STAGE, S.cleared + 1); st++) (o[STAGES[st].land] = o[STAGES[st].land] || []).push(st); return o; };
+const noteOpen = n => !n.open || n.open(), noteList = () => NOTE.filter(n => !(n.hide && n.hide()));
+// 言葉で探す。ひらがなとカタカナ、大きい字と小さい字のちがいは見ない。開いていない項目は、名前だけで探す
+const noteKey = t => String(t).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s・、。「」]/g, '');
+function noteFind(q) { const a = String(q).split(/[\s　]+/).map(noteKey).filter(Boolean); if (!a.length) return null; return noteList().filter(n => { const flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join('') : '', t = noteKey(noteOpen(n) ? n.name + n.words + n.lines.join('') + n.more().map(flat).join('') : n.name), hit = a.every(w => t.includes(w)); return hit; }).sort((x, y) => a.some(w => noteKey(y.name).includes(w)) - a.some(w => noteKey(x.name).includes(w))); }
+
 // ルルの会話の画面と、ホームのルル。文は 15_story.js
 let TK = null;   // 会話 { id, lines, i, n: 出した文字数, st: 場所, done }
 const luluId = (ex = 'n') => `lulu_${LULU_LOOK[S.opt.lulu] ? S.opt.lulu : 1}${ex}`, luluSrc = ex => (ART[luluId(ex)] || [''])[0];
@@ -3853,6 +3961,60 @@ const figFlow = (w = 330, h = 92) => figCv(w, h, (c, t) => {
 function figHand(c, x, y, k = 1) { c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#16212b'; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-5, 0, 10, 26, 5); c.roundRect(-9, 17, 28, 20, 8); c.stroke(); c.fill(); c.beginPath(); c.roundRect(-3.5, 1.5, 7, 26, 3.5); c.fill(); c.restore(); }
 // ロボの全身を1体。ser は系列の番号5つ
 function figBot(ser, w, h, { flip = false, tint = null } = {}) { return figCv(w, h, (c, t) => { const k = (h - 14) / 178 * fitS(ser, 168); drawIdle(c, w / 2 - (flip ? -4 : 4) * k, h - 8, k, ser, { t, tint }, flip); }, 0); }
+// ---- ルルのノート（24_note.js）の図。大きさは、縦画面と横画面で少し変える。数字と絵は、できるだけ自分のロボのものを使う
+const FW = () => tall ? 326 : 288, FH = 142, fTxt = (c, t, x, y, z = 13, col = '#fff3d6', al = 'center') => { c.font = `900 ${z}px ${FONT}`; c.textAlign = al; c.fillStyle = col; c.fillText(t, x, y); };
+const mySer = () => S.start || 0, fSer = () => [...new Set([mySer(), ...S.items.filter(x => PARTS[x.p].slot === 'armR' && !isSpSer(PARTS[x.p].series)).map(x => PARTS[x.p].series), 1])].slice(0, 4);
+const fBot = (c, x, y, h, ser, o = {}, flip = false) => drawIdle(c, x, y, h / 178 * fitS(ser, 168), ser, o, flip, 0, {});   // 高さ h のロボ。(x, y) は足もと
+const fPill = (c, t, x, y, w, on) => { rr(c, x - w / 2, y - 12, w, 24, 12, on ? '#ffcf4a' : '#30444f', null, 0); fTxt(c, t, x, y + 4.5, 12.5, on ? '#16212b' : '#c9d3da'); };
+// 腕が次々に替わる
+const figSwap = () => { const a = fSer(); return figCv(FW(), FH, (c, t, w, h) => { const n = Math.floor(t / 1.8) % a.length, k = t % 1.8, p = PARTS['armR_0' + a[n]]; fBot(c, w * .3, h - 8, h - 22, { ...serAll(mySer()), armR: a[n] }, { t, pop: k < .4 && t > 1.8 ? { slot: 'armR', k: k / .4 } : null }); fPill(c, 'みぎうで', w * .74, 32, 92); fTxt(c, p.name, w * .74, 72, 15, '#ffd98a'); fTxt(c, `わざ「${ARTS[p.art].name}」`, w * .74, 96, 12.5, '#c9d3da'); }); };
+// 道のり
+const figRoad = () => figCv(FW(), FH, (c, t, w) => {
+  const n = CHAPTERS[1].areas, X = i => 32 + i * (w - 64) / n, u = CALM ? 1.5 : t * .45 % (n + .6), at = Math.min(n, Math.floor(u)), names = ['near', 'nest', 'yard']; c.strokeStyle = '#5b6670'; c.lineWidth = 5; c.beginPath(); c.moveTo(X(0), 84); c.lineTo(X(n), 84); c.stroke();
+  for (let i = 0; i <= n; i++) { cc(c, X(i), 84, i === n ? 21 : 17, i < at ? '#3c8a5a' : i === at ? '#ffcf4a' : '#30444f', '#16212b', 3); fTxt(c, i === n ? 'ボス' : String(i + 1), X(i), 89, i === n ? 11 : 14, i === at ? '#16212b' : '#fff3d6'); }
+  const x = X(Math.min(n, u)); pg(c, [[x - 7, 46], [x + 7, 46], [x, 58]], '#6fd0ff', null); fTxt(c, '自分', x, 40, 12, '#9fdcff'); if (at < n) { const a = ROUTES[names[at % 3]], b = ROUTES[names[(at + 1) % 3]], q = (X(at) + X(at + 1)) / 2; fTxt(c, `${a.name}　か　${b.name}`, Math.max(92, Math.min(w - 92, q)), 128, 12.5, '#ffd98a'); } else fTxt(c, 'この先はボス！', w - 60, 128, 12.5, '#ff9a7a');
+}, 1);
+// 2本のうでの、待つ長さのちがい
+const figWait = () => { const a = ['armR', 'armL'].map(s => [SLOT_NAME[s], statsOf(worn(s)).wait]); return figCv(FW(), FH, (c, t, w) => a.forEach(([n, s], i) => { const y = 46 + i * 62, k = t % 5; fTxt(c, `${n}　${s.toFixed(1)}秒`, 14, y - 20, 13, '#ffd98a', 'left'); const X = v => 20 + v / 5 * (w - 40); c.strokeStyle = '#5b6670'; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), y); c.lineTo(X(5), y); c.stroke(); for (let v = 0; v <= 5; v++) { c.fillStyle = v ? '#5b6670' : '#ffcf4a'; c.fillRect(X(v) - 1.5, y - 7, 3, 14); } const left = Math.max(0, s - k % (s + .35)); cc(c, X(left), y, 12, left < .06 ? '#ffcf4a' : '#2f7fb8', '#fff', 2); fTxt(c, '自', X(left), y + 4, 11, left < .06 ? '#16212b' : '#fff'); }), .8); };
+// ボスの部位を、順に狙う
+const figAim = () => { const n = bossSer(Math.max(1, Math.min(LAST_STAGE, S.cleared))), ser = serAll(n), a = [['armR', '攻撃が弱くなる'], ['legs', '動きがおそくなる'], ['head', '大技が弱くなる'], ['body', '0になると、勝ち！']]; return figCv(FW(), FH, (c, t, w, h) => { const [s, m] = a[Math.floor(t / 1.6) % 4], k = (h - 22) / 178 * fitS(ser, 168), z = zoneOf(ser, s), x = w * .3, y = h - 8; fBot(c, x, y, h - 22, ser, { t }, true); const r = 19 + Math.sin(t * 5) * 1.5, p = [x - z[0] * k, y - GROUND * k + z[1] * k]; for (const [q, v] of [[INK, 6], ['#ffcf4a', 3]]) { c.strokeStyle = q; c.lineWidth = v; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.stroke(); } fPill(c, SLOT_NAME[s], w * .73, 52, 96, true); fTxt(c, m, w * .73, 88, 13); }); };
+// 大技が来る直前に、ガード
+const figBig = () => figCv(FW(), FH, (c, t, w) => {
+  const u = CALM ? 3.4 : t % 5, left = Math.max(0, 4 - u), g = u > 3.35, hit = u > 4; figLine(c, 34, 44, w - 62, [[left, 'big']]); cc(c, w / 2 - 74, 102, 27, g ? '#2f7fb8' : '#22333f', g ? '#bfe8ff' : '#4a606c', 4); fTxt(c, 'ガード', w / 2 - 74, 106, 12); if (g && !hit) figHand(c, w / 2 - 66, 110, .7);
+  fTxt(c, hit ? `ダメージ −${DR_CUT}%！` : g ? '来る直前に、押す' : '「大」が近づいてくる…', w / 2 + 48, 107, 13.5, hit ? '#9fe0b4' : g ? '#ffd98a' : '#fff3d6');
+}, 3.4);
+// スキルは休む。必殺技は、ゲージがたまると使える
+const figSkill = () => figCv(FW(), FH, (c, t, w) => {
+  const u = t % 5, x1 = w * .27, x2 = w * .73, on = u < 1, sp = Math.min(1, u / 4); cc(c, x1, 58, 36, on ? '#22333f' : '#1a242c', on ? '#ffcf4a' : '#4a606c', 4); fTxt(c, 'あたま', x1, 58, 13, on ? '#fff3d6' : '#8e9aa3'); fTxt(c, on ? '使える！' : `あと${Math.ceil((5 - u) * 1.6)}秒`, x1, 75, 11.5, on ? '#9fe0b4' : '#8e9aa3');
+  cc(c, x2, 58, 36, sp >= 1 ? '#a34a1c' : '#22333f', '#4a606c', 4); c.strokeStyle = sp >= 1 ? '#ffcf4a' : '#6fd08c'; c.lineWidth = 6; c.beginPath(); c.arc(x2, 58, 36, -1.57, -1.57 + 6.283 * sp); c.stroke(); fTxt(c, 'どうたい', x2, 58, 13); fTxt(c, sp >= 1 ? '必殺！' : Math.floor(sp * 100) + '%', x2, 75, 11.5, '#ffd98a'); fTxt(c, 'スキル：休みながら使う', x1, 122, 12, '#c9d3da'); fTxt(c, '必殺技：100%で使う', x2, 122, 12, '#c9d3da');
+}, .5);
+const figAff = () => { const t = el('table', 'affs'), row = (...a) => { const r = el('tr'); a.forEach((x, i) => r.append(el(i ? 'td' : 'th', /有利/.test(x) ? 'up' : /不利/.test(x) ? 'down' : '', x))); t.append(r); }, A = Object.keys(AFF.格闘); row('攻撃 → 守り', ...A); for (const a in AFF) row(a, ...A.map(k => AFF[a][k] > 1 ? '▲有利' : AFF[a][k] < 1 ? '▼不利' : '―')); return t; };
+const figAuto = () => figChips([['AUTO', 'ロボが自分で戦う'], ['×2', '戦いが速く進む']]);
+const figLulu = text => { const d = el('div', 'flulu'), im = el('img'); im.src = luluSrc('j'); im.alt = ''; d.append(im, el('p', '', brk(text))); return d; };
+const figDrop = () => { const c = dropChance(['armR']), p = v => Math.round(v * 100) + '%'; return figBars([['壊した部位', c.armR, p(c.armR), 'good'], ['ほかの部位', c.legs, p(c.legs)]], { cap: '「みぎうで」だけを壊したときの、もらえる確率' }); };
+const figArts = () => figChips(['armR', 'armL', 'body'].map(s => [featOf(worn(s)) ? featOf(worn(s)).name : '', SLOT_NAME[s], worn(s).p]));
+const figQuirk = () => { const id = 'armR_0' + mySer(); return figChips(['hasty', 'tough'].map(q => [QUIRKS[q].name, modText({ p: id, q }).replace(/　/g, '、'), id])); };
+// 重さがふえて、積載をこえるまで
+const figLoad = () => { const L = Math.round(loadNow().load); return figCv(FW(), FH, (c, t, w) => { const u = CALM ? .6 : .5 - .5 * Math.cos(t * .9), v = Math.round(L * (.55 + .75 * u)), o = v - L, k = o > 0 ? Math.max(RULE.overMin, 1 - RULE.overStep * o) : 1 + Math.min(RULE.spareMax, -o * RULE.spareStep), x = 24, m = w - 48, q = m / 1.35; rr(c, x, 58, m, 22, 8, '#0d151c', null, 0); rr(c, x, 58, Math.max(8, q * v / L), 22, 8, o > 0 ? '#ff5a3c' : v > L * .9 ? '#ffc247' : '#6fd08c', null, 0); c.fillStyle = '#fff'; c.fillRect(x + q - 1.5, 50, 3, 38); fTxt(c, `積載 ${L}`, x + q, 43, 12, '#c9d3da'); fTxt(c, `重さ ${v}`, x, 106, 15, '#fff3d6', 'left'); fTxt(c, o > 0 ? `▼ 速さ −${Math.round((1 - k) * 100)}%` : `▲ 速さ ＋${Math.round((k - 1) * 100)}%`, w - 24, 106, 15, o > 0 ? '#ff9a7a' : '#9fe0b4', 'right'); }, 0); };
+const figLand = () => { const a = PARTS[worn('legs').p].land, w = { '◎': '速い', '○': 'ふつう', '△': 'おそい' }, g = figChips(Object.keys(a).map(l => [`${l} ${a[l]}`, w[a[l]]])); g.classList.add('four'); return g; };
+const figSet = () => { const n = SET_TEXT[mySer()] ? mySer() : 1, d = el('div', 'fcol'), g = el('div', 'fset'); for (const s of ['armR', 'armL', 'legs']) { const cv = el('canvas'); g.append(cv); partIcon(cv, `${s}_0${n}`, 56); } g.append(el('i', '', '→'), el('b', '', tight(SET_TEXT[n][0]))); d.append(g, el('p', 'sub', `「${SERIES[n]}系」を3つそろえたとき`)); return d; };
+const figStat = () => { const s = statsOf(worn('armR')), p = v => Math.round(v) + '%'; return figBars([['狙い', s.aim, p(s.aim)], ['命中', s.hit, p(s.hit)], ['会心', s.crit, p(s.crit)]], { cap: `いまの「${SLOT_NAME.armR}」の数字` }); };
+const figLv = () => figCv(FW(), FH, (c, t, w) => { const u = CALM ? .6 : t / 2.4, n = S.rl + Math.floor(u) % 3, k = u % 1; fTxt(c, `ロボLv${n}`, w / 2, 48, 22, '#ffd98a'); rr(c, 40, 66, w - 80, 16, 8, '#0d151c', null, 0); rr(c, 40, 66, Math.max(10, (w - 80) * k), 16, 8, '#6fd08c', null, 0); fTxt(c, `威力・耐久　${(lvMul(n) / lvMul(S.rl)).toFixed(2)}倍`, w / 2, 112, 13.5, '#c9d3da'); }, 0);
+const fIcon = (id, z) => { const cv = document.createElement('canvas'); cv.keep = true; partIcon(cv, id, z); return cv; };
+const figStar = () => { const id = worn('armR').p, ic = fIcon(id, 64); return figCv(FW(), FH, (c, t, w) => { const u = CALM ? .9 : t % 3.2 / 1.4, k = Math.min(1, u), x = w / 2, d = 78 * (1 - k); if (k < 1) { c.drawImage(ic, x - 32 - d, 34, 64, 64); c.globalAlpha = 1 - k * .5; c.drawImage(ic, x - 32 + d, 34, 64, 64); c.globalAlpha = 1; fTxt(c, '＋', x, 74, 22, '#ffcf4a'); } else { const z = 64 * (1 + .25 * Math.max(0, 1 - (u - 1) * 3)); c.drawImage(ic, x - z / 2, 66 - z / 2, z, z); } fTxt(c, k < 1 ? '☆☆☆☆☆' : '★☆☆☆☆', x, 26, 17, '#ffcf4a'); fTxt(c, k < 1 ? '同じ名前のパーツを重ねる' : `★1つで、威力も耐久も ＋${Math.round(TOTSU_UP * 100)}%`, x, 128, 13); }, 2); };
+const figTune = () => { const it = worn('armR'), v = [0, 1, 2, 3].map(n => Math.round(statsOf({ ...it, n: { ...it.n, power: n } }).power)); return figCv(FW(), FH, (c, t, w) => { const n = CALM ? 2 : Math.floor(t / 1.1) % 4, x = w / 2; rr(c, x - 104, 18, 208, 84, 14, '#30444f', n >= TITLE_AT ? '#ffcf4a' : null, 3); fTxt(c, '威力', x, 44, 15); fTxt(c, `${v[0]} → ${v[n]}`, x, 70, 17, '#ffd98a'); for (let i = 0; i < 3; i++) cc(c, x - 16 + i * 16, 86, 4.5, i < n ? '#ffcf4a' : '#16212b', null); fTxt(c, n >= TITLE_AT ? `「${STAT.power.title}」になった！` : `ネジで伸ばす（${n}回）`, x, 128, 13, n >= TITLE_AT ? '#ffcf4a' : '#c9d3da'); }, 2.2); };
+const figNut = () => figChips([['勝つ', 'エリアとボスで、ネジがもらえる'], ['分解', `パーツ1個 → ネジ${SCRAP}個`], ['鍵', '材料や分解に出てこない']]);
+const figSets = () => { const a = fSer(); return figCv(FW(), FH, (c, t, w, h) => { const n = Math.floor(t / 1.9) % 2, k = t % 1.9; fBot(c, w * .3, h - 8, h - 22, serAll(a[n % a.length]), { t }); for (let i = 0; i < 3; i++) { rr(c, w * .56 + i * 40, 40, 34, 34, 9, i === n ? '#ffcf4a' : '#30444f', null, 0); fTxt(c, String(i + 1), w * .56 + i * 40 + 17, 63, 16, i === n ? '#16212b' : '#c9d3da'); } fTxt(c, `セット${n + 1}`, w * .56 + 57, 102, 14); if (k < .5) figHand(c, w * .56 + n * 40 + 22, 62, .7); }, .9); };
+const figFind = () => figChips([['絞る', '種類・★・クセで探す'], ['系列順', '押すと、並び方が変わる'], ['♡', 'お気に入り']]);
+const figTown = () => { const g = el('div', 'ftown'); for (const k of Object.keys(TOWN)) { const d = el('div'), cv = el('canvas'); d.append(cv, el('span', '', TOWN[k].name)); thumbBld(cv, 46, 44, k); g.append(d); } return g; };
+const figReqs = () => { const g = el('div', 'reqs'), x = el('div'), cv = el('canvas'), t = el('div'), c = fitCanvas(cv, 52, 46); drawMob(c, 26, 44, .56, { t: 0 }, 1); t.append(el('small', '', `${STAGES[1].mob.name}より`), el('span', '', REQS[0][2])); x.append(cv, t, el('em', '', `0/${REQS[0][1]}`)); g.append(x); return g; };
+const figHut = () => { const g = el('div', 'fhut'); g.append(gcImg('gold', 44), el('i', '', '→'), gcImg('box_gold', 118), el('i', '', '→'), gcImg('cap_b', 52)); return g; };
+const figGold = () => { const g = week7(1); g.classList.add('small'); return g; };
+const figRobots = a => figCv(FW(), FH, (c, t, w, h) => a.forEach((n, i) => { const m = Math.min(6, a.length), z = m > 4 ? .74 : m > 3 ? .86 : 1; if (i < 6) fBot(c, w * (i + .5) / m, h - 8, (h - 20) * z, serAll(n), { t: t + i * .7 }, true); }));
+const figKai = () => figChips([['ふつう', 'クセ 1つ', 'armR_01'], ['改', 'クセ 2つ、わざも強い', 'armR_01']]);
+const figTower = () => figCv(FW(), FH, (c, t, w, h) => { const im = IMG.bld_gate_2, n = CALM ? 5 : 1 + Math.floor(t / .8) % 10, boss = n % TOWER.step === 0; if (im) { const k = (h - 16) / im.height; c.drawImage(im, w * .27 - im.width * k / 2, 8, im.width * k, im.height * k); } fTxt(c, `${n}階`, w * .72, 70, 34, boss ? '#ff9a7a' : '#ffd98a'); fTxt(c, boss ? 'ボスが出る！' : 'ザコと戦う', w * .72, 100, 14, boss ? '#ff9a7a' : '#c9d3da'); }, 3.3);
+const figPaint = () => figCv(FW(), FH, (c, t, w, h) => { const n = Math.floor(t / 1.5) % 4, P = PAINTS[[-1, 0, 5, 8][n]]; fBot(c, w * .33, h - 8, h - 22, serAll(mySer()), { t, tint: P ? Object.fromEntries(SLOTS.map(s => [s, `${P.col}|0|${P.lit || 0}`])) : null }); fPill(c, P ? P.name : 'もとの色', w * .75, 72, 96, !!P); }, 1.6);
+const figAch = () => figChips(['c1', 'w10', 'p25'].map(k => [`「${ACHS[k].title}」`, ACHS[k].name]));
 
 // 工房：重ねる（★）・調整・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
@@ -4914,7 +5076,7 @@ function band(c) {
   if (V.walk <= 0) { c.translate(-W / 2, 0); timeAxis(c, 58, W - 86, 0); } c.restore();
 }
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
-const axisW = () => { const L = 212, R = W - 180, w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
+const axisW = () => { const L = 212, R = W - (DR ? 180 : 232), w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
   const [x0, w] = axisW(), by = drillTop() ? DR_CHIP + 38 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
   const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }
@@ -5023,11 +5185,11 @@ for (const k in BORROW) {
   THEME[n] = THEME5[n]; ELEM[n] = ELEM5[n]; const q = KIND5[n]; ['armR', 'armL', 'body', 'head'].forEach((s, i) => { if (q[i]) KIND[`${s}_0${n}`] = q[i]; });
 }
 
-// 設定・遊び方・セーブの書き出しと読み込み
+// 設定・セーブの書き出しと読み込み（「遊び方」の中身は 82_note.js）
 function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
 function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(a || null); if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); tipNow(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
-const MENU = [['book', '図鑑', d => bookPane(d)], ['ach', '実績', d => achPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
+const MENU = [['book', '図鑑', d => bookPane(d)], ['ach', '実績', d => achPane(d)], ['help', '遊び方', d => notePane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {
   $('modal').hidden = true; const old = screen === 'menu' && $('mpane').dataset.tab === tab && $('mpane').firstChild ? $('mpane').firstChild.scrollTop : 0, box = $('mtabs'), body = el('div', 'mbody'); box.innerHTML = ''; show('menu');
   for (const [k, name] of MENU) { const b = button(name, () => openMenu(k), k === tab ? 'sel' : ''); b.dataset.tab = k; box.append(b); }
@@ -5101,33 +5263,37 @@ function savePane(d) {
 }
 const artText = d => d.text.replace('{v}', +(d.pc ? d.v * 100 : d.v).toFixed(2)).replace('{n}回当たる', '1回の攻撃で何度も当たる');
 const featOn = (T, k) => { const on = new Set(Object.values(PARTS).filter(p => openSer(p.series)).map(p => p[k])); return Object.keys(T).filter(x => on.has(x)).map(x => T[x]); };   // いまの版に出てよいわざだけ
-function helpPane(d) {
-    const h = (t, ...ps) => { d.append(el('h3', '', t)); for (const p of ps) d.append(el('p', '', p)); };
-    h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。ステージは「3〜5つのエリア＋ボス」。エリアの間で道を選び、ガレージで付け替えもできる。閉じても続きから遊べる。');
-    h('ルル', 'スクラップ置き場の、ぬいもの係。ステージの前や、ボスに勝ったあとに話しかけてくれる。ホームにいるルルを押すと、次のボスのヒントを話す。見たお話は、ステージを選ぶ画面の「お話」で見直せる。見た目は「設定」で変えられる。');
-    h('ロボLv', 'エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。');
-    h('章', `全部で4章、20ステージ。${OPEN.moon ? 'エンディングのあとに、5章「月のうら側」が開く。' : ''}章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。`);
-    h('わざと特徴', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`), ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`));
-    h('戦い方', 'ゲージがたまると時間が止まる。行動を1つ選ぶと、時間が動く。強い攻撃ほど、次に動けるまでが長い。', '上の「いま」の線は、自分と敵がいつ動くかの予定。赤い「大」はボスの大技なので、直前にガードを合わせる。', 'どうたいが壊れると負け。ステージの途中では回復しない。');
-    h('ドロップ', 'ボスを倒すと、必ずパーツが1個落ちる。壊した部位は3倍落ちやすい。', `さらに、壊した部位ごとに${pct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。何も壊さずに倒すと、どうたいが落ちやすい。`, '同じボスを10回倒すごとに、好きなパーツを1個選べる。');
-    h('パーツは1個ずつ別もの', '落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は 1・2・3・5・10個）。★1つごとに威力や耐久が伸び、★3で特性が付く。★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら7個分）。材料はなくなり、クセは残した側のものが続く。', '「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は5＋★の数。やり直しはできない。同じ項目を3回伸ばすと、呼び名と色が変わる。', '残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。');
-    h('重さと積載', '合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。');
-    h('ステータス', '狙い：ボスの、狙った部位に当たる確率。命中：攻撃が当たる確率（あたまの「索敵」が足される）。会心：1.75倍になる確率。破壊力：どうたい以外の部位への強さ。防御：受けるダメージを減らす。必要ゲージ：少ないほど必殺が早くたまる。');
-    h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
-    h('コラボ', '1章をクリアすると「スペシャル」で開く。「鐘鳴りのダンジョン」の6人のステージで、ザコ、中ボス、本人の順に続けて戦う。勝つと、本人のパーツがもらえる。何度でも挑める。強さは、クリアしたステージに合わせて変わる。');
-    h('ライバル', '「スペシャル」で戦える。はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツがもらえる。');
-    if (OPEN.week) h('曜日のロボ', '「スペシャル」の「曜日」で戦える。曜日ごとに、相手が変わる。一度勝った相手とは、いつでも戦える。「きょうの相手」に、その日はじめて勝つと、金のネジがもらえる。');
-    if (OPEN.gacha) h('ガチャ小屋', '1章をクリアすると、街に建つ。「金のネジ」で回すと、限定ロボのパーツが出ることがある。お金で回すことはできない。確率は、ガチャの画面の「確率」で見られる。', '金のネジは、毎日はじめて開いたとき、「きょうの目標」、はじめてのステージクリアなどでもらえる。1回まわすと設計図が1枚たまり、30枚で好きなパーツと交換できる。', 'ガラクタガチャは、ふつうのネジで回す。1日10回まで。');
-    h('見た目', 'ガレージの「見た目」で、パーツの塗装、ロボの名前、写真、組み合わせの文字が使える。塗装は、強さに関係しない。組み合わせの文字を友だちに送ると、そのロボの「影」と1戦だけ勝負できる。');
-    h('依頼と実績', '街の「依頼」に、住民のたのみごとが、いつでも3件まで届く。期限はない。かなえると、ネジと資材がもらえる。10件ごとに、塗装の色がふえる。', 'メニューの「実績」を達成すると、ロボの称号が選べる。');
-    h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
-    h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
-    h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
-    d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
-    h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
-    h('イラストについて', 'ロボ、街の人、背景などのイラストに、画像生成AI（Gemini）を使っています。');
-}
 function buzz(ms) { if (S.opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* 非対応 */ } }
+
+// ルルのノートの画面。メニューの「遊び方」と、各画面の「？」で使う。項目の表は 24_note.js、図は 61_figs.js
+const NB = { cat: 'fight', q: '' };   // 見ていた分類と、探した言葉
+const drillHit = q => { const a = String(q).split(/[\s　]+/).map(noteKey).filter(Boolean); return DRILLS.map((l, i) => i + 1).filter(n => a.length && a.every(w => noteKey(DRILLS[n - 1].name + DRILLS[n - 1].key).includes(w))); };
+function notePane(d) {
+  d.classList.add('note'); const s = el('input'), nav = el('div', 'chips ncats'), g = el('div', 'notes'), info = el('p', 'sub ninfo');
+  const card = n => { const ok = noteOpen(n), b = button('', () => openNote(n.id), ok ? '' : 'lock'); b.dataset.id = n.id; b.append(el('b', '', n.name), el('small', '', brk(ok ? n.lines[0] : n.when))); return b; };
+  const les = n => { const l = DRILLS[n - 1], ok = S.drill && S.drill.ok[n], b = button('', () => openDrill(n, 'note'), 'les' + (ok ? ' got' : '')); b.dataset.n = n; b.append(el('b', '', `${n}　${l.name}`), el('small', '', brk(l.key))); if (ok) b.append(el('i', '', '✓')); return b; };
+  const put = () => {
+    const q = noteFind(NB.q); for (const b of nav.children) b.setAttribute('aria-pressed', !q && b.dataset.c === NB.cat); g.innerHTML = '';
+    if (q) { const l = drillHit(NB.q); info.textContent = q.length + l.length ? `「${NB.q.trim()}」で、${q.length + l.length}個 見つかりました` : `「${NB.q.trim()}」は、見つかりませんでした。ほかの言葉で、ためしてみてください`; g.append(...q.map(card), ...l.map(les)); return; }
+    if (NB.cat === 'drill') { info.textContent = '貸し出しのロボで、いつでもやり直せます。いまのパーツやネジは変わりません'; for (let n = 1; n <= DRILL_N; n++) g.append(les(n)); return; }
+    info.textContent = '押すと、図と説明が出ます'; g.append(...noteList().filter(n => n.cat === NB.cat).map(card));
+  };
+  s.type = 'text'; s.id = 'note-q'; s.value = NB.q; s.placeholder = '言葉で探す（例：ガード、★、重さ）'; s.autocomplete = 'off'; s.enterKeyHint = 'search'; s.setAttribute('aria-label', 'ノートを言葉で探す'); s.oninput = () => { NB.q = s.value; put(); }; s.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) s.blur(); };
+  for (const [k, name] of NOTE_CAT) { const b = button(name, () => { NB.cat = k; NB.q = s.value = ''; put(); }); b.dataset.c = k; nav.append(b); } d.append(s, nav, info, g); put();
+}
+// 1項目。図か動く見本と、3行までの文。くわしい数字は「くわしく」で開く。ids は「？」から来たとき、その画面のほかの項目
+function openNote(id, ids = null) {
+  const n = NOTE.find(x => x.id === id); if (!n) return; const ok = noteOpen(n);
+  modal(n.name, d => {
+    d.classList.add('nbox'); if (ids) { const r = el('div', 'chips ntabs'); for (const k of ids) { const m = NOTE.find(x => x.id === k); if (!m || !noteOpen(m) || (m.hide && m.hide())) continue; const b = button(m.name, () => openNote(k, ids), k === id ? 'sel' : ''); b.dataset.id = k; r.append(b); } d.append(r); requestAnimationFrame(() => { const on = r.querySelector('.sel'); if (on) r.scrollLeft = on.offsetLeft - r.offsetLeft - 40; }); }
+    if (!ok) { d.append(el('p', 'msg', n.when)); return; } const r = el('div', 'nrow'), f = el('div', 'nfig'), t = el('div', 'nlines'), more = n.more(); f.append(n.fig()); for (const l of n.lines) t.append(el('p', '', brk(l))); r.append(f, t); d.append(r);
+    const bt = el('div', 'opts nbtns'), box = el('div', 'nmore'); box.hidden = true;
+    if (more.length) { const b = button('くわしく', () => { box.hidden = !box.hidden; b.textContent = box.hidden ? 'くわしく' : 'とじる'; b.setAttribute('aria-expanded', !box.hidden); if (!box.hidden) box.scrollIntoView({ block: 'nearest' }); }); b.id = 'note-more'; b.setAttribute('aria-expanded', false); bt.append(b); for (const m of more) if (Array.isArray(m)) { box.append(el('h3', '', m[0])); for (const x of m.slice(1)) box.append(el('p', '', x)); } else box.append(typeof m === 'string' ? el('p', '', m) : m); }
+    if (n.drill && screen === 'menu') { const b = button(`練習場でためす（${n.drill}課）`, () => { $('modal').hidden = true; NB.cat = 'drill'; openDrill(n.drill, 'note'); }); b.id = 'note-drill'; bt.append(b); } if (bt.children.length) d.append(bt); d.append(box);
+  });
+}
+// 各画面の「？」
+function bindNote() { for (const k in NOTE_AT) { const b = $('q-' + k); b.onclick = () => { audioOn(); SE.tap(); openNote(NOTE_AT[k][0], NOTE_AT[k]); }; } for (const [q, id] of [['setfx', 'set'], ['load', 'load']]) $(q).onclick = () => { audioOn(); SE.tap(); openNote(id, NOTE_AT.garage); }; }
 
 // ホーム画面への追加とオフライン対応。オフラインの中身は src/sw.js
 const APP = {
@@ -5151,7 +5317,7 @@ function appPane(d) {
 }
 
 for (const s of SLOTS) { const r = el('div', 'hp'), i = el('i'), u = el('u'); u.id = 'hp-' + s; i.append(u); r.append(el('b', '', SLOT_NAME[s]), i, el('span')); $('mine').append(r); }
-backup(); bindUI(); bindScroll(); watchSize(); holdView(); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame); setTimeout(warmFxTex, 900);
+backup(); bindUI(); bindNote(); bindScroll(); watchSize(); holdView(); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame); setTimeout(warmFxTex, 900);
 for (const ms of [300, 1200]) setTimeout(() => { if ((screen === 'title' || screen === 'start') && recover()) openTitle(); }, ms);
 
 }

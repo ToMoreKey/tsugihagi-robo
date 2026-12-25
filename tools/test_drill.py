@@ -164,7 +164,7 @@ def drill_sizes(b):
 
 
 # ---- 開いたときの案内（22_tips.js）
-TIPS = ('start', 'way', 'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'moon', 'reqs', 'hard', 'auto', 'tune', 'fuse', 'quirk', 'load', 'land', 'set', 'sets', 'look')
+TIPS = ('start', 'way', 'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'moon', 'reqs', 'hard', 'auto', 'tune', 'fuse', 'quirk', 'load', 'land', 'set', 'setsee', 'sets', 'look')
 FIGHT = ('arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard', 'sp')
 MATS = {str(i): 30 for i in range(1, 10)}
 SKIP = {'at': 0, 'ok': {}, 'end': 'skip', 'said': 1}
@@ -178,14 +178,15 @@ def tipsave(only=(), cleared=5, **k):
 
 # 案内ごとの、セーブと、はじめに開く画面
 HOW = {'start': (dict(cleared=0, items=None), ''), 'way': (dict(cleared=1, trip={'st': 2, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: .8 for x in SLOTS}, 'sp': .2}), 'drawTrip()'), 'equip': (dict(cleared=1), ''), 'town': (dict(cleared=1), ''), 'moon': (dict(cleared=20), ''), 'reqs': (dict(cleared=6), ''),
-       'hard': ({}, 'openStages(2)'), 'auto': ({}, 'startBattle(5)'), 'tune': ({}, 'openGarage()'), 'fuse': ({}, 'openGarage()'), 'quirk': ({}, 'openGarage()'), 'load': ({}, 'openGarage()'), 'land': ({}, 'openGarage()'), 'set': ({}, 'openGarage()'), 'sets': (dict(cleared=6), 'openGarage()'), 'look': (dict(cleared=6), 'openGarage()')}
+       'hard': ({}, 'openStages(2)'), 'auto': ({}, 'startBattle(5)'), 'tune': ({}, 'openGarage()'), 'fuse': ({}, 'openGarage()'), 'quirk': ({}, 'openGarage()'), 'load': ({}, 'openGarage()'), 'land': ({}, 'openGarage()'), 'set': ({}, 'openGarage()'), 'setsee': (dict(cleared=6), 'openGarage()'), 'sets': (dict(cleared=6), 'openGarage()'), 'look': (dict(cleared=6), 'openGarage()')}
 
 
 def tipgame(b, id, tall=False, **more):
     k, go = HOW.get(id, ({}, '')); k = {**k, **more}
     s = tipsave((id,), **{x: v for x, v in k.items() if x != 'items'})
     if 'items' in k: s['items'] = s['items'][:5]
-    if id == 'set': s['equip'] = {**s['equip'], 'armR': 20, 'legs': 22}
+    if id == 'setsee': s['seen'].pop('set')
+    if id == 'set': s['seen'].pop('setsee'); s['equip'] = {**s['equip'], 'armR': 20, 'legs': 22}
     g = Game(b, s, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); g.home()
     if go: g.ev(go); g.wait(60)
     return g
@@ -306,6 +307,57 @@ def skip_run(b):
             seen = set(g.saved()['seen'])
             if {'arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard'} <= seen: break
         print('  ', sorted(seen)); assert {'arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard'} <= seen, seen; g.close()
+
+
+# ---- ルルのノート（24_note.js・82_note.js）
+# 作り直す前の「遊び方」にあった話。1つも消えていないこと
+KEEP = ('欲しい部位を狙って壊し、パーツをうばって', '3〜5つのエリア＋ボス', '全部で4章、20ステージ', '5章「月のうら側」', 'エリアの数と、道の種類がふえる', '同じ章のほかのザコもまざって', '閉じても続きから', 'ぬいもの係', '次のボスのヒントを話す', '「お話」で見直せる', '見た目は「設定」で', '威力と耐久に、同じだけ効く', '負けても、少し上がる', '基礎の強さは全部同じ',
+        'コンボ：', 'ナパーム：', '逆境：', '赤い「大」', '途中では回復しない', '壊した部位は3倍', '50%で、もう1個ずつ', 'どうたいが落ちやすい', '10回倒すごとに、好きなパーツを1個', '見つけたクセは図鑑に残る', '1・2・3・5・10個', '★3で特性', '7個分', 'クセは残した側', '上限は5＋★', 'やり直しはできない', '3回伸ばすと、呼び名と色', '「鍵」をかけると', '「分解」でネジに',
+        'こえたぶんだけ動きが遅く', '力のある脚を選ぶ', '1.75倍', '「索敵」が足される', 'どうたい以外の部位への強さ', '必殺が早くたまる', '「改」パーツが落ちる', 'クセが2つ付き、わざや特徴が強い', '★を増やせる', '終わりのない塔', '助けを1つ選び', '途中の階からも', '6人のステージ', '強さは、クリアしたステージに合わせて', '1体ずつ現れる', 'はじめに選んだ姿も出る',
+        '曜日ごとに、相手が変わる', '「きょうの相手」', '限定ロボのパーツ', 'お金で回すことはできない', '「確率」で見られる', '30枚で好きなパーツ', '1日10回まで', '塗装は、強さに関係しない', '「影」と1戦だけ', 'いつでも3件まで', '10件ごとに、塗装の色', '称号が選べる', '資材はステージごとに違い', 'ハードは2倍、塔でも', 'ロボの強さは変わらない', '住民として街に引っ越して',
+        'いまの装備を写して始まる', '空にしたりできる', 'ライバルを選ぶ画面でも', '3つ、5つとそろえる', '◎ 速い ／ ○ ふつう ／ △ 遅い', '画像生成AI（Gemini）')
+TXT = "(()=>{const f=x=>typeof x==='string'?x:Array.isArray(x)?x.map(f).join('\\n'):'';return noteList().map(n=>n.lines.join('\\n')+n.more().map(f).join('\\n')).join('\\n')})()"
+WIDE = "(()=>{const q=__t.box($('game')),m=$('mbox'),b=__t.box(m);return [b[0]>=q[0]-1&&b[1]>=q[1]-1&&b[2]<=q[2]+1&&b[3]<=q[3]+1,[...m.querySelectorAll('*')].filter(e=>e.offsetParent&&!e.closest('.ntabs')&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.className||e.tagName)]})()"
+
+
+@test
+def note_items(b):
+    """全部の項目が開き、図1つと3行までの文。「くわしく」も開く。前の「遊び方」の話が残っている"""
+    s = tipsave((), cleared=20, rl=60, book={f'{x}_0{n}': ['plain'] for x in SLOTS for n in range(0, 21)}); s['seen'] = {'all': 1}
+    for tall in (False, True):
+        g = Game(b, s, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); g.ev("openMenu('help')"); g.wait(120); t = g.ev(TXT); lost = [k for k in KEEP if k not in t.replace('上の「', '「')]; assert not lost, lost
+        ids = g.ev('noteList().map(n=>n.id)'); assert len(ids) == len(set(ids)) >= 38
+        for id in ids:
+            g.ev(f"openNote('{id}')"); g.wait(50); n = g.ev("(()=>{const l=[...document.querySelectorAll('.nlines p')].map(p=>p.textContent.replace(/\\u200b/g,''));return [l.length,Math.max(...l.map(x=>x.length)),document.querySelectorAll('.nfig>*').length]})()"); assert 1 <= n[0] <= 3 and n[1] <= 22 and n[2] == 1, (id, n)
+            q = g.ev(WIDE); assert q == [True, []], (id, q)
+            if g.p.locator('#note-more').count(): g.p.locator('#note-more').tap(); g.wait(40); assert len(g.p.inner_text('.nmore')) > 10; q = g.ev(WIDE); assert q == [True, []], (id, 'more', q)
+            g.ev('closeModal()')
+        # 開いたまま回しても、そのまま読める
+        g.ev("openNote('aff')"); g.p.set_viewport_size({'width': 844, 'height': 390} if tall else {'width': 390, 'height': 844}); g.wait(200); assert g.p.is_visible('.nlines') and g.ev(WIDE) == [True, []]; g.close()
+
+
+@test
+def note_find(b):
+    """言葉で探せる。開いていない機能は、名前と開く条件だけ"""
+    g = Game(b, {**tipsave((), cleared=0), 'kills': {}, 'seen': {'all': 1}}, tall=True, open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); g.ev("openMenu('help')"); p = g.p
+    names = lambda q: (p.fill('#note-q', q), g.wait(60), p.locator('.notes b').all_inner_texts())[2]
+    a = names('ガード'); assert '大技とガード' in a and '4　大技とガード' in a, a; assert names('がーど') == a and names(' ｶﾞｰﾄﾞ ') == a; assert names('★ 材料')[0] == '★と、重ねる'; assert 'クセ' in names('せっかち') and '重さと、積載' in names('おそい'); assert names('ぬるぽ') == [] and '見つかりません' in p.inner_text('.ninfo'); g.shot('nt_none')
+    assert names('ガチャ') == ['ガチャ小屋'] and '1章をクリアすると開く' in p.inner_text('.notes').replace('\u200b', '') and 'お金' not in p.inner_text('.notes'); assert 'ガチャ小屋' not in names('設計図'); p.locator('.notes button').first.tap() if p.locator('.notes button').count() else None; g.ev('closeModal()')
+    p.fill('#note-q', ''); g.wait(50); g.tap('[data-c=deep]'); lock = p.locator('.notes .lock').all_inner_texts(); assert len(lock) >= 5 and all('開く' in x.replace('\u200b', '') for x in lock), lock; g.shot('nt_lock'); p.locator('.notes .lock').first.tap(); g.wait(60); assert not p.locator('.nlines').count() and '開く' in p.inner_text('#mbox'); g.ev('closeModal()')
+    g.tap('[data-c=drill]'); assert p.locator('.notes .les').count() == 8; p.locator('.notes .les').nth(3).tap(); g.wait(100); assert g.ev('[DR.n,DR.from]') == [4, 'note']; g.tap('#skip', 60); g.tap('#skip-note', 100); assert g.ev('screen') == 'menu' and p.locator('.notes .les').count() == 8; g.close()
+
+
+@test
+def note_mark(b):
+    """「？」から、その画面の項目が直接開く。閉じると元の画面のまま。戦闘中は時間が止まる"""
+    for tall in (False, True):
+        g = Game(b, {**tipsave((), cleared=5), 'seen': {'all': 1}}, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); p = g.p
+        for go, k in (('openGarage()', 'garage'), ('openStages(5)', 'stage'), ('openTown()', 'town'), ("openHut('gold')", 'gacha'), ('S.talk.all=1;startBattle(3)', 'battle')):
+            g.ev(go); g.wait(150); r = p.locator(f'#q-{k}').bounding_box(); assert r and r['width'] >= 24; g.tap(f'#q-{k}', 120); assert p.is_visible('.nlines') and p.inner_text('#mbox h2').replace('、', '') == g.ev(f"NOTE.find(n=>n.id===NOTE_AT.{k}[0]).name").replace('、', '')
+            for i in range(p.locator('.ntabs button').count()): p.locator('.ntabs button').nth(i).tap(); g.wait(40); assert p.is_visible('.nlines') and g.ev(WIDE) == [True, []]
+            if k == 'battle': a = g.ev('B.time'); g.wait(500); assert g.ev('B.time') == a and not p.locator('#note-drill').count()
+            p.locator('#mbox .close').tap(); g.wait(80); assert g.ev('screen') == k and not p.is_visible('#modal')
+        g.ev('openGarage()'); g.wait(100); g.tap('#setfx', 80); assert p.inner_text('#mbox h2') == 'シリーズ効果'; p.locator('#mbox .close').tap(); g.wait(80); g.tap('#load', 80); assert '積載' in p.inner_text('#mbox h2'); g.close()
 
 
 if __name__ == '__main__': T.main()
