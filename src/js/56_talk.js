@@ -76,7 +76,7 @@ function luluHints() {
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
 function luluSay(text) { const b = $('hsay'); b.textContent = brk(text); b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
-function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
+function putHomeLulu(bot) { const h = Math.min(tall ? 158 : W < 840 ? 131 : 148, luluH([bot.ser, bot.s * fitS(bot.ser, bot.max)])); $('hlulu').style.width = Math.round(h * .73) + 'px'; const lx = Math.round(h * .73) + (tall ? 20 : 14); $('game').style.setProperty('--lx', lx + 'px'); $('game').style.setProperty('--lw', bot.w - lx - 10 + 'px'); $('hbay').style.setProperty('--fy', bot.y + 'px'); $('hlulu').firstElementChild.src = luluSrc('n'); $('hsay').hidden = true; }
 function tapLulu() { audioOn(); SE.tap(); guideHide(); const a = luluHints(), i = $('hlulu').firstElementChild; luluSay(a[hintN++ % a.length]); i.src = luluSrc('j'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); setTimeout(() => { i.src = luluSrc('n'); }, 1600); }
 // 話の一覧の部品。聞ける話はボタン、まだの話は「？？？」と条件を出す。聞いていない話には印
 function talkList(d, again) {

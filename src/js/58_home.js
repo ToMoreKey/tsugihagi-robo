@@ -1,5 +1,6 @@
 // ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
 let hbot = null, hport = null;
+const SAY = 116;   // 縦画面で、ロボの足もとに空ける高さ。ルルのセリフの枠が、真横に入る
 const lvLine = box => { box.innerHTML = ''; const i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); box.append(el('span', '', `ロボLv${S.rl}`), i); };
 const putScrews = () => document.querySelectorAll('.nj').forEach(e => { e.textContent = `ネジ ${S.screws.toLocaleString()}`; });
 // 背景の絵を、枠いっぱいに切りぬいて描く。絵がまだ無いときは、うすい色だけ
@@ -13,7 +14,7 @@ function openHome() {
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
-  hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - 32 : 344, s: tall ? Math.min(2.1, (bh - 88) / 162) : slim ? 1.55 : 1.76, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
+  hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
   putHomeLulu(hbot); lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
   const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id]).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
