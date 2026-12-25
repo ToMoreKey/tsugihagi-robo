@@ -12,8 +12,9 @@ const DEF = {
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   mats: null, town: {}, millAt: 0, shop: null, npc: {}, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）、あいさつした施設の人（53_npc.js）
+  away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
-  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
+  opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
 // 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す
@@ -25,7 +26,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; if (!('start' in s) || (s.start !== null && !isFig(s.start))) s.start = 0; // 姿を選べる前のセーブは、ブリキで始めたことにする
       // 案内ができる前から遊んでいる人には出さない
-      return ensureLv(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } })); }
+      return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
 }
@@ -44,5 +45,35 @@ function migrate(s) {
   delete s.parts; delete s.lv; delete s.best; delete s.tut; return true;
 }
 // 読み直して、保存データが見つかったら true
-function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; return true; }
-function save() { if (recover()) return; fresh = false; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 同上 */ } }
+function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; backup(); return true; }
+function save() {
+  if (recover()) return; fresh = false; const t = JSON.stringify(S);
+  for (;;) try { localStorage.setItem(SAVE_KEY, t); return; } catch (e) { if (!dropBak()) return; }   // 入りきらないときは、控えを古い順に減らして、本体を残す
+}
+// 閉じている機能のパーツは、消さずに away へよける。開いている版で読むと、手持ちに戻る
+function stow(s) {
+  const off = x => !!PARTS[x.p] && !openSer(PARTS[x.p].series), back = (s.away || []).filter(x => x && PARTS[x.p] && !off(x)), out = s.items.filter(off); if (!back.length && !out.length) return s;
+  s.away = [...(s.away || []).filter(x => x && !back.includes(x)), ...out]; s.items = [...s.items.filter(x => !off(x)), ...back]; const has = u => s.items.some(x => x.u === u);
+  for (const k of SLOTS) if (!has(s.equip[k])) { const a = s.items.filter(x => PARTS[x.p].slot === k).sort((x, y) => y.t - x.t || tuneLv(y) - tuneLv(x))[0]; s.equip[k] = (a || addItem(s, k + '_0' + (s.start || 0), 'plain')).u; }
+  s.sets = (s.sets || []).map(e => e && SLOTS.every(k => has(e[k])) ? e : null); return s;
+}
+// ---- 控え：その日はじめて開いたときのセーブを、日付のちがう3つまで残す。中身は「通し番号|セーブ」
+const BAK = SAVE_KEY + '-bak-', BAK_MAX = 3;
+function backups() {
+  const a = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith(BAK)) continue; const v = localStorage.getItem(k), j = v.indexOf('|'); a.push({ k, day: k.slice(BAK.length), n: +v.slice(0, j) || 0, text: v.slice(j + 1) }); } } catch (e) { /* 控えなしとして扱う */ }
+  return a.sort((x, y) => y.n - x.n);   // 新しい順。端末の日付が動いても、書いた順で数える
+}
+function dropBak() { const a = backups(); if (!a.length) return false; localStorage.removeItem(a[a.length - 1].k); return true; }
+function backup() {
+  if (fresh) return; const a = backups(), k = BAK + dayKey(); if (a.some(x => x.k === k)) return; let t = null; try { t = localStorage.getItem(SAVE_KEY); } catch (e) { return; } if (!t) return;
+  for (const x of a.slice(BAK_MAX - 1)) localStorage.removeItem(x.k);
+  for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
+}
+// 控えの中身を、いまの形で読む。こわれていれば null
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+// ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
+const EXP_DAYS = 7;
+function expDue(now = Date.now()) {
+  if (!S.expAt || S.expAt > now + 864e5) { S.expAt = now; save(); return false; } if (!S.cleared || S.expAsk === dayKey(new Date(now)) || now - S.expAt < EXP_DAYS * 864e5) return false;
+  S.expAsk = dayKey(new Date(now)); save(); return true;
+}

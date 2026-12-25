@@ -37,24 +37,43 @@ function drawGarage(anim) {
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
-    if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
+    if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; fil.art = ''; if (!['armR', 'armL'].includes(s) || !['格闘', '射撃', 'ビーム'].includes(fil.type)) fil.type = ''; if (fil.q && !QUIRKS[fil.q].at.includes(s)) fil.q = ''; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
   $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); guideGarage(); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
-  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
+  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0]; $('filter').textContent = filOn() ? `絞り中${filOn()}` : '絞る'; $('filter').classList.toggle('on', filOn() > 0);
 }
 // 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
+// 絞りこみ。部位を変えても、その部位に合う条件だけ残す。セーブには残さない
+const fil = { type: '', art: '', q: '', t: -1, fav: false }, filClear = () => { fil.type = fil.art = fil.q = ''; fil.t = -1; fil.fav = false; };
+const actOf = p => p.art ? ARTS[p.art].name : p.pas ? TRAITS[p.pas].name : p.act || '', typeOf0 = p => p.type && p.art ? p.type : p.armor || '';
+const filOn = () => [fil.type, fil.art, fil.q, fil.t >= 0, fil.fav].filter(Boolean).length;
+const filHit = x => { const p = PARTS[x.p]; return (!fil.type || typeOf0(p) === fil.type) && (!fil.art || actOf(p) === fil.art) && (!fil.q || quirkList(x).includes(fil.q)) && (fil.t < 0 || x.t === fil.t) && (!fil.fav || !!x.h); };
+function openFilter() {
+  const its = S.items.filter(x => PARTS[x.p].slot === gSlot), uniq = a => [...new Set(a.filter(Boolean))];
+  modal('パーツを絞りこむ', d => {
+    d.classList.add('fil'); const foot = el('div', 'opts duo2'), n = button('', closeModal, 'go2'), put = () => { d.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-pressed', String(fil[b.dataset.k]) === b.dataset.v)); n.textContent = `${its.filter(filHit).length}個を見る`; };
+    const row = (t, k, a, off) => { if (!a.length) return; const g = el('div', 'chips wrap'); for (const [v, s] of a) { const b = button(s, () => { fil[k] = fil[k] === v ? off : v; put(); }); b.dataset.k = k; b.dataset.v = v; g.append(b); } d.append(el('h3', '', t), g); };
+    row(gSlot === 'body' ? '装甲' : '攻撃タイプ', 'type', uniq(its.map(x => typeOf0(PARTS[x.p]))).map(v => [v, v]), '');
+    row('★', 't', uniq(its.map(x => String(x.t))).sort().map(v => [+v, '★' + v]), -1); row('お気に入り', 'fav', [[true, 'お気に入りだけ']], false);
+    row(gSlot === 'body' || gSlot === 'legs' ? '特徴' : gSlot === 'head' ? 'スキル' : 'わざ', 'art', uniq(its.map(x => actOf(PARTS[x.p]))).map(v => [v, v]), ''); row('クセ', 'q', uniq(its.flatMap(quirkList)).map(v => [v, QUIRKS[v].name]), '');
+    const c = button('条件をはずす', () => { filClear(); put(); }); c.id = 'fil-clear'; n.id = 'fil-go'; foot.append(c, n); put(); return foot;
+  });
+}
 const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
+// 札の絵は、見えるところまで来たときに描く。何百個あっても重くしないため
+let icoEye = null; const icoDo = new WeakMap();
+function lazyIcon(root, cv, fn) { if (!window.IntersectionObserver) { fn(); return; } if (!icoEye) icoEye = new IntersectionObserver(a => { for (const e of a) if (e.isIntersecting) { const f = icoDo.get(e.target); icoEye.unobserve(e.target); if (f) f(); } }, { root, rootMargin: '160px' }); icoDo.set(cv, fn); icoEye.observe(cv); }
 function drawList() {
-  const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
+  const list = $('plist'), mode = S.opt.sort || 0, all = S.items.filter(x => PARTS[x.p].slot === gSlot), some = filOn() > 0, its = some ? all.filter(filHit) : all, ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.replaceChildren(el('span', '', SLOT_NAME[gSlot] + ' ')); h.append(el('small', '', some ? `${its.length}/${all.length}個` : `${its.length}個`)); if (icoEye) icoEye.disconnect();
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
-  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
+  if (some) { if (!its.length) list.append(el('p', 'grp', 'あてはまるパーツがない')); } else for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); if (!some) for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - Math.min(60, Math.max(4, (list.clientHeight - 100) / 2)));
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u; if (isGuest(PARTS[x.p].series)) b.classList.add('guest');
   b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a'; else if (!x.k && quirkName(x).length > 5) b.children[1].style.fontSize = '11px';
   const ns = on ? [] : setsOf(S, x.u); if (on) b.append(el('u', 'tag on', '装備中')); else if (ns.length) b.append(el('u', 'tag inset', `セット${ns.join('')}`)); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
-  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 42 : 52, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
+  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } const sz = x.k && !k ? 42 : 52; cv.style.width = cv.style.height = sz + 'px'; lazyIcon($('plist'), cv, () => partIcon(cv, x.p, sz, tintOf(x))); if (x.h) b.append(el('u', 'fav', '♥')); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
 function drawSet(its) {
   const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = Object.keys(SET_TEXT).find(n => cnt[n] >= 3), near = Object.keys(SET_TEXT).find(n => cnt[n] === 2), f = $('setfx'); f.innerHTML = '';
@@ -82,6 +101,7 @@ function openPart(x) {
     const h = el('p', 'totsu'); h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
     for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', '', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
     const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
+    const f = button('', () => { if (x.h) delete x.h; else x.h = 1; save(); put(); }), put = () => { f.textContent = x.h ? '♥ お気に入り' : '♡ お気に入りにする'; f.setAttribute('aria-pressed', !!x.h); }; f.id = 'fav'; put(); d.append(f);
   });
 }
 function drawDetail() {
@@ -140,7 +160,7 @@ function bindUI() {
   on('t-go', openHome); on('t-opt', openOption);
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => { guideDone('town'); talkOnce('town', 1, openTown); }); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
-  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
+  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };

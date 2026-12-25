@@ -60,6 +60,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 #setfx{position:absolute;left:0;top:84px;max-width:128px;line-height:1.4}#setfx b{display:block;color:var(--or)}#setfx span,#setfx small{display:block;font-size:11px}#setfx small{color:var(--dim)}
 #slots{position:absolute;left:0;right:0;top:268px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#slots button{position:relative;height:76px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1px 0 3px}#slots .dot{top:20px}#slots b{font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap}#slots em{font-style:normal;font-size:10px;line-height:1.2;white-space:nowrap}
 #slots .sel,#plist .sel{border-color:var(--or);background:var(--sel)}#load{position:absolute;left:0;right:0;top:349px;height:20px;display:flex;align-items:center;gap:9px;white-space:nowrap}#load i{flex:1}
+.set.top .on{box-shadow:inset 0 0 0 2px var(--or);color:var(--or)}.pc .fav{position:absolute;right:4px;top:1px;color:#ff7a8a;font-size:14px;line-height:16px;text-decoration:none}.pc .key~.fav{right:32px}
+#game:not(.tall) #slotname span{display:none}.cap{white-space:nowrap}.duo2 button{min-height:46px}.chips.wrap{flex-wrap:wrap}.chips.wrap button:last-child{margin-left:0}.chips [aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 2px var(--or)}.duo2{grid-template-columns:1fr 1.4fr}.seg.duo{grid-template-columns:1fr 1fr}.mbody .bak{display:flex;align-items:center;gap:12px;text-align:left}.bak b{white-space:nowrap}.bak small{font-size:12px;color:var(--dim)}
 .set.top{display:flex;align-items:center;gap:6px;height:38px;margin-bottom:8px;flex:none}.set.top h2{font-size:16px;font-weight:900;white-space:nowrap;flex:1}.set.top h2 small{font-size:12px;color:var(--dim)}.set.top button{height:38px;padding:0 10px;font-size:13px;border-radius:10px;white-space:nowrap}#pick{height:44px;flex:none;margin-bottom:7px;background:var(--or);color:var(--ink);font-size:15px;font-weight:900}
 #plist{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;align-content:start;overflow:hidden auto;touch-action:pan-y;scrollbar-width:none}#plist::-webkit-scrollbar{display:none}
 .pc{position:relative;height:104px;border:3px solid transparent!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px}.pc.sel{border-color:var(--or)!important}.pc b{font-size:13px;font-weight:900;line-height:1.25;white-space:nowrap}.pc small{font-size:11px;line-height:1.3;white-space:nowrap}.pc small .st{font-size:10px}.pc.kai{box-shadow:inset 0 0 0 1px #b98a22}.pc.kai b{white-space:pre;text-align:center;font-size:12px;line-height:1.1}
@@ -119,11 +121,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 #top{position:absolute;right:10px;top:8px;display:flex;gap:7px}#top button{height:42px;min-width:46px;padding:0 9px;background:rgba(15,23,30,.86);font-size:13px;font-weight:900}#quit{font-size:0!important;display:flex;align-items:center;justify-content:center}#quit::before{content:'';width:14px;height:16px;border:solid var(--cream);border-width:0 4.5px}
 #wave,#land{position:absolute;left:12px;top:110px;font-size:12.5px;background:rgba(15,23,30,.84);border-radius:9px;padding:2px 10px}#land{top:136px}
 .tg{position:absolute;width:114px;height:42px;background:rgba(15,23,30,.86);border:3px solid transparent;padding:1px 7px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center}.tg b{font-size:12.5px;font-weight:900;white-space:nowrap}.tg small{font-size:11px;color:var(--or)}.tg i{grid-column:1/3}.tg.sel{border-color:var(--or);background:var(--sel)}.tg.dead{opacity:.6}.tg.dead b{font-size:11.5px;letter-spacing:-.5px}.tg.dead small{color:var(--good)}
+.tg em{position:absolute;right:-3px;top:-9px;padding:0 5px;border-radius:7px;font-size:10px;line-height:15px;font-style:normal;font-weight:900;background:#4a606c;color:#ffe9b0}.tg em.no{background:var(--or);color:var(--ink)}
 .tg.sm{width:90px;height:40px}.tg.sm b{grid-column:1/3}.tg.sm i{grid-column:1;grid-row:2}.tg.sm small{grid-column:2;grid-row:2;margin-left:5px;line-height:1.1}
 .hot{position:absolute;width:48px;height:48px;background:none;border-radius:50%}#stop{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none}#stop span{background:var(--or);color:var(--ink);font-size:14px;font-weight:900;border-radius:20px;padding:4px 18px}
 .act{padding:0;overflow:hidden;position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(22,33,43,.93);border:4px solid var(--or);line-height:1.2;white-space:nowrap}.act canvas{margin:-6px 0 -5px}.act b{font-size:14px;font-weight:900}.act b.long{font-size:11px;letter-spacing:-.4px}.act span{font-size:11px;line-height:1.2;color:var(--good)}.act span:empty{display:none}.act span+span{color:var(--dim)}.act.guard{border-color:#8fd0ee}
 .act:disabled{background:rgba(22,33,43,.8);color:#a9b8c0;border-color:#4a606c}.act:disabled canvas,.act:disabled svg{opacity:.45}.act:disabled span{color:var(--dim)}.act.body:disabled{background:conic-gradient(rgba(31,122,77,.95) var(--sp),rgba(22,33,43,.8) 0)}.act.full:not(:disabled){background:#7a3a12;box-shadow:0 0 0 4px rgba(255,207,74,.45)}
-.cap{position:absolute;right:10px;top:100px;width:114px;height:22px;display:grid;place-items:center;font-size:11.5px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}
+.cap{position:absolute;right:10px;top:100px;height:22px;display:grid;place-items:center;font-size:11.5px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}
 /* エンディング・案内・窓 */
 #ending{background:#141a44}#ecv{position:absolute;inset:0}#endback{position:absolute;right:14px;bottom:12px;height:44px;padding:0 18px;background:rgba(22,33,43,.88);font-weight:900}#endstat{position:absolute;left:14px;bottom:16px;font-size:13.5px;color:#fff;background:rgba(22,33,43,.88);border-radius:10px;padding:7px 14px}
 #guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background-color:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:58px;display:grid;align-content:center;padding-left:72px!important;background-repeat:no-repeat;background-size:84px auto;background-position:-7px 1px}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=home]{left:var(--lx,122px);width:var(--lw,276px);bottom:16px;word-break:keep-all;overflow-wrap:anywhere;min-height:0;padding-left:12px!important;background-image:none!important;text-align:left}#guide[data-at=garage]{left:12px;width:330px;top:190px;font-size:13px}.slim #guide[data-at=home]{font-size:12.5px}.slim #guide[data-at=garage]{left:10px;width:290px;font-size:12.5px;padding:7px 8px}
@@ -174,7 +177,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <section id="special" class="scr wall" hidden><header class="bar"><button id="rback" class="back">ホームへ</button><div id="sptabs"></div><p id="spnote" class="sub"></p><b class="nj"></b><button id="sptale">お話</button></header><div id="splist"></div><div id="spcard" class="card"></div></section>
 <section id="garage" class="scr hangar" hidden>
  <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><div id="gsets"></div><div id="slots"></div><div id="load"></div></div>
- <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
+ <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="filter">絞る</button><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
  <div id="side"><div id="detail"></div><button id="lock">鍵</button><button id="equip"></button><div class="two"><button id="tune"></button><button id="stack"></button><button id="more">くわしく</button></div></div>
 </section>
 <section id="stage" class="scr wall" hidden><header class="bar"><button id="back" class="back">ホームへ</button><h2 id="chname">ステージ</h2><div id="chaps" hidden></div><button id="again" hidden>1章の終わり</button><button id="hard" hidden></button></header><div id="stlist"></div><div id="card" class="card"></div></section>
@@ -191,6 +194,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <script>
 {
 // 数値・定義データ（数値の正本）
+// 作りかけの機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
+// テスト版だけは、設定から一時的にオンにできる（端末に OPEN_KEY で残し、開きなおしたときに読む）
+const OPEN = { gacha: false, week: false, moon: false }, OPEN_KEY = 'tsugihagi-dev-open';
+if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (o[k] === true) OPEN[k] = true; } catch (e) { /* 読めなければオフのまま */ }
+// 系列の番号が、いまの版で出てよいものか。30〜34=5章、35〜46=ガチャの限定、47〜53=曜日
+const openSer = n => n < 30 || (n < 35 ? OPEN.moon : n < 47 ? OPEN.gacha : OPEN.week);
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 端末の時刻での日付
 const SLOTS = ['head', 'armR', 'armL', 'body', 'legs'];
 const SLOT_NAME = { head: 'あたま', armR: 'みぎうで', armL: 'ひだりうで', body: 'どうたい', legs: 'きゃくぶ' };
 const TOTSU_UP = 0.06;                  // ★1ごとの性能の伸び
@@ -1004,14 +1014,33 @@ document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? 
 //   パーツとザコ: { 'armR_01': [ファイル, x, y, 幅, 高さ] }（関節を原点とした位置）、背景: { 'bg_1': [ファイル] }
 //   コマ絵は続けて [コマ数, 周期, 進め方, おまけのコマ]。進め方は t=いつも w=歩くとき pp=行って戻る r=ちらつき
 const ART = {"head_00": ["assets/parts/head_00.webp?v=32394a6a", -17.28, -44.55, 35.91, 44.96], "armR_00": ["assets/parts/armR_00.webp?v=739d87e2", -7.35, -7.5, 54.45, 36.3], "armL_00": ["assets/parts/armL_00.webp?v=3b9126b1", -9.92, -10.07, 55.8, 32.86], "body_00": ["assets/parts/body_00.webp?v=4167222a", -23.25, -61.38, 44.64, 67.73], "legs_00": ["assets/parts/legs_00.webp?v=fbf20d8e", -38.88, -8.64, 76.64, 66.08, 8, 0.898, "w", 1], "head_01": ["assets/parts/head_01.webp?v=9c8e4e8d", -19.05, -42.6, 39.3, 46.65], "armR_01": ["assets/parts/armR_01.webp?v=1840fe1f", -13.27, -9.24, 107.02, 45.53], "armL_01": ["assets/parts/armL_01.webp?v=c7b1023c", -9.61, -19.4, 67.64, 61.77], "body_01": ["assets/parts/body_01.webp?v=bc3405e5", -37.37, -80.66, 64.01, 85.28], "legs_01": ["assets/parts/legs_01.webp?v=7f8f2524", -37.67, -4.73, 79.9, 68.8], "head_02": ["assets/parts/head_02.webp?v=3593579e", -14.85, -49.66, 39.6, 54.45], "armR_02": ["assets/parts/armR_02.webp?v=788a55b1", -6.35, -12.71, 85.87, 45.88], "armL_02": ["assets/parts/armL_02.webp?v=9a607fb3", -9.74, -17.16, 71.45, 54.45], "body_02": ["assets/parts/body_02.webp?v=d7f74c14", -32.22, -72.9, 61.02, 77.58], "legs_02": ["assets/parts/legs_02.webp?v=5f32a9a3", -45.05, -4.95, 85.31, 52.97], "head_03": ["assets/parts/head_03.webp?v=dcbc6f23", -17.02, -40.88, 35.15, 42.37], "armR_03": ["assets/parts/armR_03.webp?v=9b208a31", -8.32, -7.21, 106.38, 36.08], "armL_03": ["assets/parts/armL_03.webp?v=83e72df0", -6.1, -7.58, 55.87, 34.96], "body_03": ["assets/parts/body_03.webp?v=0534f017", -16.28, -48.1, 30.34, 57.16], "legs_03": ["assets/parts/legs_03.webp?v=9ddcf7bc", -39.96, -7.21, 84.91, 92.87, 8, 0.898, "w", 1], "head_04": ["assets/parts/head_04.webp?v=decc72f1", -21.89, -49.73, 44.66, 50.6], "armR_04": ["assets/parts/armR_04.webp?v=029da05f", -8.64, -7.36, 77.44, 45.28], "armL_04": ["assets/parts/armL_04.webp?v=c71a7803", -10.56, -9.92, 69.6, 53.44], "body_04": ["assets/parts/body_04.webp?v=e6d0435c", -26.01, -66.13, 49.81, 71.74], "legs_04": ["assets/parts/legs_04.webp?v=5296ebfb", -39.56, -5.85, 79.29, 57.1], "head_05": ["assets/parts/head_05.webp?v=876b3308", -15.4, -38.67, 32.73, 39.72], "armR_05": ["assets/parts/armR_05.webp?v=ce64fe41", -7.96, -7.58, 101.75, 37.55], "armL_05": ["assets/parts/armL_05.webp?v=8a8e468a", -7.77, -9.06, 69.38, 39.03], "body_05": ["assets/parts/body_05.webp?v=a0f02328", -37.55, -54.58, 61.42, 62.53], "legs_05": ["assets/parts/legs_05.webp?v=3a86fdc4", -51.43, -9.06, 95.09, 93.61, 8, 0.898, "w", 1], "head_06": ["assets/parts/head_06.webp?v=b77c3995", -24.3, -44.25, 53.55, 45.6], "armR_06": ["assets/parts/armR_06.webp?v=7452ce5a", -8.96, -10.24, 70.56, 44.48], "armL_06": ["assets/parts/armL_06.webp?v=0a518650", -9.76, -9.92, 57.44, 36.32], "body_06": ["assets/parts/body_06.webp?v=c4471655", -25.25, -57.26, 48.18, 66.83], "legs_06": ["assets/parts/legs_06.webp?v=6e7330aa", -42.34, -9.32, 86.27, 76.63, 8, 0.898, "w", 1], "head_07": ["assets/parts/head_07.webp?v=de58a5b1", -13.76, -48.8, 36.8, 49.6], "armR_07": ["assets/parts/armR_07.webp?v=1f91e33a", -9.46, -10.23, 64.48, 45.88], "armL_07": ["assets/parts/armL_07.webp?v=0f75903f", -12.4, -9.14, 60.3, 39.52], "body_07": ["assets/parts/body_07.webp?v=9918b25a", -23.56, -58.59, 43.87, 64.79], "legs_07": ["assets/parts/legs_07.webp?v=e1a2fb3c", -33.83, -5.78, 77.18, 49.81], "head_08": ["assets/parts/head_08.webp?v=50659c17", -18.19, -57.63, 40.29, 58.48], "armR_08": ["assets/parts/armR_08.webp?v=ea613d89", -8.21, -7.44, 74.09, 49.45], "armL_08": ["assets/parts/armL_08.webp?v=d11606a5", -11.22, -7.43, 63.2, 40.09], "body_08": ["assets/parts/body_08.webp?v=5125f7a5", -28.87, -62.82, 71.22, 75.42], "legs_08": ["assets/parts/legs_08.webp?v=b9d95626", -41.75, -7.26, 86.3, 50.66], "head_09": ["assets/parts/head_09.webp?v=c8a71699", -15.54, -40.7, 29.23, 41.62], "armR_09": ["assets/parts/armR_09.webp?v=b8db2ed2", -18.68, -8.32, 122.84, 33.48], "armL_09": ["assets/parts/armL_09.webp?v=1e06c318", -6.29, -7.96, 63.27, 27.57], "body_09": ["assets/parts/body_09.webp?v=0beb0db7", -33.12, -49.58, 58.83, 74.74], "legs_09": ["assets/parts/legs_09.webp?v=0cd7b1f0", -39.03, -8.14, 83.44, 94.16, 8, 0.898, "w", 1], "head_010": ["assets/parts/head_010.webp?v=58a9cc79", -17.76, -41.44, 38.85, 42.37], "armR_010": ["assets/parts/armR_010.webp?v=6781d87a", -8.5, -7.82, 79.05, 42.33], "armL_010": ["assets/parts/armL_010.webp?v=7f0e14e5", -9.06, -8.51, 59.38, 30.89], "body_010": ["assets/parts/body_010.webp?v=f08114ba", -28.49, -48.47, 50.13, 78.62], "legs_010": ["assets/parts/legs_010.webp?v=0c171953", -47.09, -6.63, 86.7, 49.3], "head_011": ["assets/parts/head_011.webp?v=b62dce7b", -15.13, -44.88, 41.48, 47.43], "armR_011": ["assets/parts/armR_011.webp?v=160c330f", -13.33, -10.38, 75.95, 69.13], "armL_011": ["assets/parts/armL_011.webp?v=7542a913", -10.07, -9.14, 58.44, 61.23], "body_011": ["assets/parts/body_011.webp?v=1e9b0c4b", -33.83, -66.47, 62.39, 72.93], "legs_011": ["assets/parts/legs_011.webp?v=f5cf60c4", -41.65, -8.33, 85.34, 52.7], "head_012": ["assets/parts/head_012.webp?v=555dad6f", -33.3, -39.96, 60.3, 67.68], "armR_012": ["assets/parts/armR_012.webp?v=928386f6", -9.99, -14.43, 64.75, 61.42], "armL_012": ["assets/parts/armL_012.webp?v=1b86d39e", -8.51, -7.96, 62.34, 30.34], "body_012": ["assets/parts/body_012.webp?v=9a9b2aca", -30.34, -49.21, 55.87, 64.01], "legs_012": ["assets/parts/legs_012.webp?v=ad52e5a0", -39.96, -7.96, 84.55, 92.87, 8, 0.898, "w", 1], "head_013": ["assets/parts/head_013.webp?v=295796f5", -20.15, -42.78, 41.85, 43.55], "armR_013": ["assets/parts/armR_013.webp?v=e1553d30", -7.84, -7.04, 73.92, 45.12], "armL_013": ["assets/parts/armL_013.webp?v=50855214", -10.4, -6.88, 56.32, 40.16], "body_013": ["assets/parts/body_013.webp?v=b909ac8c", -30.27, -65.27, 51.1, 71.92], "legs_013": ["assets/parts/legs_013.webp?v=06b3dc32", -42.08, -7.92, 83.16, 53.46], "head_014": ["assets/parts/head_014.webp?v=374e51c8", -14.24, -44.95, 31.27, 45.88], "armR_014": ["assets/parts/armR_014.webp?v=489f626f", -5.55, -5.55, 92.5, 31.82], "armL_014": ["assets/parts/armL_014.webp?v=a6f3a84b", -8.7, -5.55, 54.76, 34.23], "body_014": ["assets/parts/body_014.webp?v=3217b5cf", -43.29, -50.88, 62.16, 75.48], "legs_014": ["assets/parts/legs_014.webp?v=d0b173b5", -38.85, -8.32, 81.77, 92.87, 8, 0.898, "w", 1], "head_015": ["assets/parts/head_015.webp?v=8af00ed4", -16.45, -44.27, 36.75, 45.15], "armR_015": ["assets/parts/armR_015.webp?v=92eac738", -12.07, -10.03, 71.06, 60.35], "armL_015": ["assets/parts/armL_015.webp?v=88f49cda", -12.92, -13.43, 64.77, 44.37], "body_015": ["assets/parts/body_015.webp?v=508ab464", -31.73, -68.21, 58.14, 79.04], "legs_015": ["assets/parts/legs_015.webp?v=93d57970", -47.53, -10.68, 95.05, 84.73, 8, 0.898, "w", 1], "head_016": ["assets/parts/head_016.webp?v=54506657", -19.24, -43.84, 37.0, 44.59], "armR_016": ["assets/parts/armR_016.webp?v=c20017db", -10.91, -7.4, 54.2, 61.98], "armL_016": ["assets/parts/armL_016.webp?v=f5697ae5", -9.06, -7.77, 65.12, 32.38], "body_016": ["assets/parts/body_016.webp?v=a9f89a10", -26.27, -52.35, 44.59, 66.23], "legs_016": ["assets/parts/legs_016.webp?v=02771306", -26.52, -6.46, 53.55, 44.54], "head_017": ["assets/parts/head_017.webp?v=209c5926", -15.04, -49.76, 35.03, 51.77], "armR_017": ["assets/parts/armR_017.webp?v=7af645ab", -7.36, -6.08, 72.8, 36.0], "armL_017": ["assets/parts/armL_017.webp?v=57a1421b", -10.4, -6.88, 56.8, 29.6], "body_017": ["assets/parts/body_017.webp?v=22bedbdb", -26.35, -59.5, 52.02, 65.62], "legs_017": ["assets/parts/legs_017.webp?v=cb06ebe9", -33.02, -7.58, 65.41, 60.51], "head_018": ["assets/parts/head_018.webp?v=cf7f87e8", -16.09, -46.44, 33.85, 47.36], "armR_018": ["assets/parts/armR_018.webp?v=c5c4cf7f", -8.92, -16.62, 71.4, 60.2], "armL_018": ["assets/parts/armL_018.webp?v=2be5a788", -5.95, -23.27, 51.1, 53.55], "body_018": ["assets/parts/body_018.webp?v=d6b4cfe0", -19.3, -59.07, 35.15, 66.5], "legs_018": ["assets/parts/legs_018.webp?v=3e35a705", -35.03, -7.47, 74.2, 83.5, 8, 0.898, "w", 1], "head_019": ["assets/parts/head_019.webp?v=fb98a2cf", -23.41, -51.15, 50.69, 53.01], "armR_019": ["assets/parts/armR_019.webp?v=3fa440c1", -8.16, -8.16, 88.32, 42.88], "armL_019": ["assets/parts/armL_019.webp?v=de03f168", -11.88, -14.03, 57.92, 39.93], "body_019": ["assets/parts/body_019.webp?v=00d434ed", -27.69, -67.25, 52.12, 75.34], "legs_019": ["assets/parts/legs_019.webp?v=47e49cca", -36.89, -5.61, 72.08, 64.09], "head_020": ["assets/parts/head_020.webp?v=5ffcc35c", -15.13, -38.93, 32.13, 39.44], "armR_020": ["assets/parts/armR_020.webp?v=b8f441b5", -10.56, -9.41, 76.23, 43.56], "armL_020": ["assets/parts/armL_020.webp?v=d17dddb7", -5.12, -7.26, 52.14, 26.4], "body_020": ["assets/parts/body_020.webp?v=f2b2a921", -17.49, -43.23, 28.88, 50.0], "legs_020": ["assets/parts/legs_020.webp?v=40191df0", -34.88, -6.35, 73.0, 78.12, 8, 0.898, "w", 1], "head_021": ["assets/parts/head_021.webp?v=e7abcadb", -48.1, -37.55, 79.55, 74.92], "armR_021": ["assets/parts/armR_021.webp?v=9d95dd26", -12.6, -5.22, 91.26, 50.04], "armL_021": ["assets/parts/armL_021.webp?v=6a40b138", -4.62, -19.98, 60.12, 57.53], "body_021": ["assets/parts/body_021.webp?v=c35b2277", -34.96, -49.58, 58.64, 76.03], "legs_021": ["assets/parts/legs_021.webp?v=ba1c4f9d", -38.3, -8.14, 82.88, 93.42, 8, 0.898, "w", 1], "head_022": ["assets/parts/head_022.webp?v=cc5cb328", -18.68, -31.27, 32.01, 41.99], "armR_022": ["assets/parts/armR_022.webp?v=8faf7211", -13.32, -7.96, 123.21, 69.0], "armL_022": ["assets/parts/armL_022.webp?v=3b050ba4", -4.62, -9.25, 53.46, 28.68], "body_022": ["assets/parts/body_022.webp?v=8a3052b1", -34.96, -51.43, 53.84, 78.81], "legs_022": ["assets/parts/legs_022.webp?v=31eb54de", -38.11, -8.14, 82.88, 92.87, 8, 0.898, "w", 1], "head_023": ["assets/parts/head_023.webp?v=060f6d3e", -20.54, -44.03, 35.52, 45.7], "armR_023": ["assets/parts/armR_023.webp?v=0d5258dc", -9.62, -10.18, 129.31, 54.95], "armL_023": ["assets/parts/armL_023.webp?v=eacdec48", -7.21, -19.79, 61.6, 57.53], "body_023": ["assets/parts/body_023.webp?v=9e81f388", -46.06, -49.95, 63.82, 61.6], "legs_023": ["assets/parts/legs_023.webp?v=8f1b023f", -39.59, -8.32, 83.44, 92.87, 8, 0.898, "w", 1], "mob_1": ["assets/mobs/mob_1.webp?v=0413d337", -27.82, -58, 55.84, 60], "mob_2": ["assets/mobs/mob_2.webp?v=9930352a", -29.93, -68, 59.86, 70], "mob_3": ["assets/mobs/mob_3.webp?v=92c955ab", -30.31, -68, 60.61, 70], "mob_4": ["assets/mobs/mob_4.webp?v=dfc0d68f", -19.5, -68, 38.99, 70], "mob_5": ["assets/mobs/mob_5.webp?v=c93b5b8f", -47.06, -62, 94.12, 64], "mob_6": ["assets/mobs/mob_6.webp?v=4cec7925", -36.12, -58, 72.24, 60], "mob_7": ["assets/mobs/mob_7.webp?v=8cb37c8b", -25.98, -62, 51.96, 64], "mob_8": ["assets/mobs/mob_8.webp?v=b8a6db9b", -27.09, -72, 54.37, 74], "mob_9": ["assets/mobs/mob_9.webp?v=7327c680", -47.88, -60, 95.76, 62], "mob_10": ["assets/mobs/mob_10.webp?v=63ad9220", -25.35, -76, 50.7, 78], "mob_11": ["assets/mobs/mob_11.webp?v=365421b6", -29.92, -64, 59.84, 66], "mob_12": ["assets/mobs/mob_12.webp?v=8890f4c8", -27.76, -64, 55.51, 66], "mob_13": ["assets/mobs/mob_13.webp?v=bd0440ba", -30.63, -74, 61.26, 76], "mob_14": ["assets/mobs/mob_14.webp?v=a7712ee2", -25.62, -74, 51.24, 76], "mob_15": ["assets/mobs/mob_15.webp?v=1ccf5bd3", -29.7, -72, 59.2, 74], "mob_16": ["assets/mobs/mob_16.webp?v=d794b06d", -32.04, -76, 72.73, 78], "mob_17": ["assets/mobs/mob_17.webp?v=2c16736a", -31.04, -66, 62.08, 68], "mob_18": ["assets/mobs/mob_18.webp?v=90b17101", -29.87, -68, 59.53, 70], "mob_19": ["assets/mobs/mob_19.webp?v=5614baa1", -34.53, -70, 69.05, 72], "mob_20": ["assets/mobs/mob_20.webp?v=6e4cd426", -22.6, -66, 45.19, 68], "bg_1": ["assets/bg/bg_1.webp?v=ce49bbf9", 1], "bg_2": ["assets/bg/bg_2.webp?v=36488dba", 1], "bg_3": ["assets/bg/bg_3.webp?v=67df7989", 1], "bg_4": ["assets/bg/bg_4.webp?v=17d4d55b", 1], "bg_5": ["assets/bg/bg_5.webp?v=e347bb84", 1], "bg_6": ["assets/bg/bg_6.webp?v=aef81bf6", 1], "bg_7": ["assets/bg/bg_7.webp?v=0ef4f840", 1], "bg_8": ["assets/bg/bg_8.webp?v=f5789605", 1], "bg_9": ["assets/bg/bg_9.webp?v=7d20f5b5", 1], "bg_10": ["assets/bg/bg_10.webp?v=e8d5c4b8", 1], "bg_11": ["assets/bg/bg_11.webp?v=a6ab31c1", 1], "bg_12": ["assets/bg/bg_12.webp?v=c261d66e", 1], "bg_13": ["assets/bg/bg_13.webp?v=e6e69249", 1], "bg_14": ["assets/bg/bg_14.webp?v=ece52bae", 1], "bg_15": ["assets/bg/bg_15.webp?v=f1e07027", 1], "bg_16": ["assets/bg/bg_16.webp?v=bc36180c", 1], "bg_17": ["assets/bg/bg_17.webp?v=0b4ecd7d", 1], "bg_18": ["assets/bg/bg_18.webp?v=7fda4fe4", 1], "bg_19": ["assets/bg/bg_19.webp?v=ff30695c", 1], "bg_20": ["assets/bg/bg_20.webp?v=784aa7c6", 1], "bld_craft_1": ["assets/town/craft_1.webp?v=4d0f56f6", -45.98, -78.43, 91.96, 80.43], "bld_craft_2": ["assets/town/craft_2.webp?v=863ee056", -63.14, -88.81, 126.27, 90.81], "bld_craft_3": ["assets/town/craft_3.webp?v=d9e9ca79", -64.0, -136.38, 128.0, 138.38], "bld_scrap_1": ["assets/town/scrap_1.webp?v=049f363d", -42.71, -68.31, 85.43, 70.31], "bld_scrap_2": ["assets/town/scrap_2.webp?v=efca5879", -52.93, -114.73, 105.86, 116.73], "bld_scrap_3": ["assets/town/scrap_3.webp?v=1eb9022b", -65.0, -137.82, 130.0, 139.82], "bld_mill_1": ["assets/town/mill_1.webp?v=34b8e44c", -39.57, -62.41, 79.15, 64.41], "bld_mill_2": ["assets/town/mill_2.webp?v=6061c5c7", -57.59, -103.89, 115.17, 105.89], "bld_mill_3": ["assets/town/mill_3.webp?v=bd628a28", -64.0, -117.54, 128.0, 119.54], "bld_shop_1": ["assets/town/shop_1.webp?v=5b2d1eb0", -44.04, -94.41, 88.08, 96.41], "bld_shop_2": ["assets/town/shop_2.webp?v=940872bb", -61.6, -96.49, 123.19, 98.49], "bld_shop_3": ["assets/town/shop_3.webp?v=e42cbfc1", -61.0, -145.0, 122.0, 147.0], "bld_lab_1": ["assets/town/lab_1.webp?v=c447ca86", -35.29, -69.1, 70.57, 71.1], "bld_lab_2": ["assets/town/lab_2.webp?v=a1bf58f2", -54.65, -102.53, 109.31, 104.53], "bld_lab_3": ["assets/town/lab_3.webp?v=2c671446", -65.0, -121.63, 130.0, 123.63], "bld_gate_1": ["assets/town/gate_1.webp?v=d0f24b3a", -27.56, -131.24, 55.12, 133.24], "bld_gate_2": ["assets/town/gate_2.webp?v=e3c57e8e", -36.42, -138.66, 72.85, 140.66], "bld_gate_3": ["assets/town/gate_3.webp?v=63f43032", -52.0, -165.74, 104.0, 167.74], "bld_lot_1": ["assets/town/lot_1.webp?v=73574693", -56.0, -38.04, 112.0, 40.04], "bg_town": ["assets/town/bg.webp?v=2767026e", 1], "head_024": ["assets/parts/head_024.webp?v=5d1fcbe8", -64.28, -92.66, 123.41, 111.37, 1, 1, "t", 1], "body_024": ["assets/parts/body_024.webp?v=de8d803b", -23.22, -43.64, 45.8, 44.29], "armR_024": ["assets/parts/armR_024.webp?v=c127fd94", -8.81, -7.74, 33.97, 41.92], "armL_024": ["assets/parts/armL_024.webp?v=80b78d25", -6.88, -5.38, 25.37, 38.48], "legs_024": ["assets/parts/legs_024.webp?v=13a6b598", -21.5, -1.5, 41.28, 15.91, 4, 0.8976, "w", 1], "head_025": ["assets/parts/head_025.webp?v=839a560f", -68.37, -89.22, 104.27, 97.61, 1, 1, "t", 1], "body_025": ["assets/parts/body_025.webp?v=794c1508", -27.09, -47.95, 49.88, 48.59], "armR_025": ["assets/parts/armR_025.webp?v=58105069", -10.32, -4.95, 69.23, 49.66], "armL_025": ["assets/parts/armL_025.webp?v=0739bc28", -5.16, -5.8, 26.02, 43.86], "legs_025": ["assets/parts/legs_025.webp?v=008ed2b7", -19.57, -1.5, 31.39, 15.91, 4, 0.8976, "w", 1], "head_026": ["assets/parts/head_026.webp?v=7f9c2a50", -56.55, -84.06, 107.93, 120.61, 1, 1, "t", 1], "body_026": ["assets/parts/body_026.webp?v=5008d119", -24.72, -55.69, 51.17, 55.47], "armR_026": ["assets/parts/armR_026.webp?v=807f9153", -11.18, -2.15, 19.13, 41.49], "armL_026": ["assets/parts/armL_026.webp?v=78a610ce", -7.09, -5.59, 34.83, 42.57], "legs_026": ["assets/parts/legs_026.webp?v=91166ae1", -13.54, -1.5, 28.81, 11.61, 4, 0.8976, "w", 1], "head_027": ["assets/parts/head_027.webp?v=5b3d737e", -53.1, -85.78, 100.19, 93.31, 1, 1, "t", 1], "body_027": ["assets/parts/body_027.webp?v=265021cd", -48.8, -37.62, 70.09, 57.19], "armR_027": ["assets/parts/armR_027.webp?v=9c33a827", -11.82, -3.01, 40.2, 36.77], "armL_027": ["assets/parts/armL_027.webp?v=820a3036", -4.08, -4.51, 52.67, 36.98], "legs_027": ["assets/parts/legs_027.webp?v=6649d47a", -19.35, -1.5, 40.42, 29.67, 4, 0.8976, "w", 1], "head_028": ["assets/parts/head_028.webp?v=1dd6adc0", -35.05, -70.3, 64.07, 71.81, 1, 1, "t", 1], "body_028": ["assets/parts/body_028.webp?v=ba8e882c", -28.16, -55.47, 56.33, 56.98], "armR_028": ["assets/parts/armR_028.webp?v=3157e03c", -27.95, -12.69, 76.33, 95.03], "armL_028": ["assets/parts/armL_028.webp?v=3255232a", -6.02, -10.54, 62.35, 93.74], "legs_028": ["assets/parts/legs_028.webp?v=a328e6d1", -28.16, -1.5, 57.19, 32.25, 4, 0.8976, "w", 1], "head_029": ["assets/parts/head_029.webp?v=8bfead17", -51.17, -82.99, 94.6, 90.3, 1, 1, "t", 1], "body_029": ["assets/parts/body_029.webp?v=e4d91b27", -48.59, -49.45, 70.73, 73.31], "armR_029": ["assets/parts/armR_029.webp?v=4f640fd8", -4.3, -1.72, 15.05, 32.03], "armL_029": ["assets/parts/armL_029.webp?v=f3734235", -2.58, -30.75, 33.97, 79.77], "legs_029": ["assets/parts/legs_029.webp?v=c2079456", -18.7, -1.5, 37.41, 30.53, 4, 0.8976, "w", 1], "mob_c24a": ["assets/mobs/mob_c24a.webp?v=4a74c6d8", -33.23, -52.0, 66.46, 54.0], "mob_c24b": ["assets/mobs/mob_c24b.webp?v=8b037882", -26.26, -52.0, 52.52, 54.0], "mob_c24c": ["assets/mobs/mob_c24c.webp?v=89f14462", -31.0, -60.0, 62.0, 62.0], "bg_c24": ["assets/bg/bg_c24.webp?v=361c0ed0"], "mob_c25a": ["assets/mobs/mob_c25a.webp?v=9c0324c9", -28.1, -52.0, 56.2, 54.0], "mob_c25b": ["assets/mobs/mob_c25b.webp?v=812abcb5", -33.75, -40.71, 67.5, 42.71], "mob_c25c": ["assets/mobs/mob_c25c.webp?v=a20692de", -38.75, -48.86, 77.5, 50.86], "bg_c25": ["assets/bg/bg_c25.webp?v=63e1286a"], "mob_c26a": ["assets/mobs/mob_c26a.webp?v=b5909795", -24.36, -52.0, 48.73, 54.0], "mob_c26b": ["assets/mobs/mob_c26b.webp?v=ddde6645", -12.76, -52.0, 25.52, 54.0], "mob_c26c": ["assets/mobs/mob_c26c.webp?v=24bce26b", -34.66, -60.0, 69.31, 62.0], "bg_c26": ["assets/bg/bg_c26.webp?v=31e60173"], "mob_c27a": ["assets/mobs/mob_c27a.webp?v=8fc0c7b2", -33.75, -42.56, 67.5, 44.56], "mob_c27b": ["assets/mobs/mob_c27b.webp?v=6e37cc93", -33.75, -45.72, 67.5, 47.72], "mob_c27c": ["assets/mobs/mob_c27c.webp?v=5728756d", -38.75, -57.34, 77.5, 59.34], "bg_c27": ["assets/bg/bg_c27.webp?v=7696a63b"], "mob_c28a": ["assets/mobs/mob_c28a.webp?v=17a6c06e", -27.0, -52.0, 54.0, 54.0], "mob_c28b": ["assets/mobs/mob_c28b.webp?v=9c75ee20", -27.0, -52.0, 54.0, 54.0], "mob_c28c": ["assets/mobs/mob_c28c.webp?v=762ba015", -33.07, -60.0, 66.13, 62.0], "bg_c28": ["assets/bg/bg_c28.webp?v=2f833586"], "mob_c29a": ["assets/mobs/mob_c29a.webp?v=55854d4c", -27.0, -52.0, 54.0, 54.0], "mob_c29b": ["assets/mobs/mob_c29b.webp?v=a931e7a5", -33.75, -50.47, 67.5, 52.47], "mob_c29c": ["assets/mobs/mob_c29c.webp?v=89a7b900", -30.03, -60.0, 60.06, 62.0], "bg_c29": ["assets/bg/bg_c29.webp?v=e4538cc3"], "lulu_1n": ["assets/guide/lulu_1n.webp?v=80a4a05e"], "lulu_1j": ["assets/guide/lulu_1j.webp?v=92a50ad4"], "lulu_1s": ["assets/guide/lulu_1s.webp?v=3579621a"], "lulu_2n": ["assets/guide/lulu_2n.webp?v=c33c35d9"], "lulu_2j": ["assets/guide/lulu_2j.webp?v=24a56fdd"], "lulu_2s": ["assets/guide/lulu_2s.webp?v=8ee3ab7d"], "lulu_3n": ["assets/guide/lulu_3n.webp?v=5e567cda"], "lulu_3j": ["assets/guide/lulu_3j.webp?v=8c924b95"], "lulu_3s": ["assets/guide/lulu_3s.webp?v=5557c2a3"], "back_021": ["assets/parts/back_021.webp?v=709ce9be", -11.84, -7.58, 28.49, 34.04], "back_022": ["assets/parts/back_022.webp?v=031bc708", -16.28, -7.21, 30.52, 34.04], "hair_09": ["assets/parts/hair_09.webp?v=a7cc3460", -37.74, -40.7, 61.98, 73.44], "back_09": ["assets/parts/back_09.webp?v=2904101d", -14.8, -7.4, 33.3, 36.45], "back_010": ["assets/parts/back_010.webp?v=b6c0fb2f", -66.42, -14.8, 82.51, 44.77], "back_014": ["assets/parts/back_014.webp?v=023578cb", -15.17, 0.74, 29.41, 23.86], "spin_body_016": ["assets/parts/spin_body_016.webp?v=4c61aafb", -31.08, -31.08, 61.98, 62.34], "spin_armR_016": ["assets/parts/spin_armR_016.webp?v=7d3e7093", -26.27, -25.9, 50.13, 49.77], "spin_legs_016": ["assets/parts/spin_legs_016.webp?v=fe208c2a", -28.56, -28.39, 57.12, 57.12], "npc_craft_n": ["assets/npc/craft_n.webp?v=f68425e6", 1.088], "npc_craft_j": ["assets/npc/craft_j.webp?v=342a5f7b", 1.088], "npc_craft_s": ["assets/npc/craft_s.webp?v=f55f947f", 1.088], "npc_gate_n": ["assets/npc/gate_n.webp?v=a4d82948", 1.218], "npc_gate_j": ["assets/npc/gate_j.webp?v=f018c35e", 1.218], "npc_gate_s": ["assets/npc/gate_s.webp?v=cfce9a08", 1.218], "npc_lab_n": ["assets/npc/lab_n.webp?v=b27386ae", 1.037], "npc_lab_j": ["assets/npc/lab_j.webp?v=84d06eff", 1.037], "npc_lab_s": ["assets/npc/lab_s.webp?v=e7ee3ab2", 1.037], "npc_mill_n": ["assets/npc/mill_n.webp?v=1e4d86f1", 1.031], "npc_mill_j": ["assets/npc/mill_j.webp?v=eb182f7a", 1.031], "npc_mill_s": ["assets/npc/mill_s.webp?v=f4fe3b25", 1.031], "npc_scrap_n": ["assets/npc/scrap_n.webp?v=738ff69c", 1.046], "npc_scrap_j": ["assets/npc/scrap_j.webp?v=f2946c64", 1.046], "npc_scrap_s": ["assets/npc/scrap_s.webp?v=4f0f23ad", 1.046], "npc_shop_n": ["assets/npc/shop_n.webp?v=2164a431", 1.014], "npc_shop_j": ["assets/npc/shop_j.webp?v=f1ea0d93", 1.014], "npc_shop_s": ["assets/npc/shop_s.webp?v=485b155a", 1.014], "look_00": ["assets/parts/look_00.webp?v=fe80616e", -17.28, -44.55, 35.91, 44.96], "look_03": ["assets/parts/look_03.webp?v=944c04d1", -17.02, -40.88, 35.15, 42.37], "look_04": ["assets/parts/look_04.webp?v=a9d2bd1d", -21.89, -49.73, 44.66, 50.6], "look_05": ["assets/parts/look_05.webp?v=0325c509", -15.4, -38.67, 32.73, 39.72], "look_09": ["assets/parts/look_09.webp?v=f7483ff5", -15.54, -40.7, 29.23, 41.62], "look_012": ["assets/parts/look_012.webp?v=a4b8ff5a", -33.3, -39.96, 60.3, 67.68], "look_014": ["assets/parts/look_014.webp?v=b541955e", -14.24, -44.95, 31.27, 45.88], "look_016": ["assets/parts/look_016.webp?v=d8aafde2", -19.24, -43.84, 37.0, 44.59], "look_018": ["assets/parts/look_018.webp?v=e48b43ed", -16.09, -46.44, 33.85, 47.36], "look_020": ["assets/parts/look_020.webp?v=56a4065a", -15.13, -38.93, 32.13, 39.44], "look_021": ["assets/parts/look_021.webp?v=b2b9e732", -48.1, -37.55, 79.55, 74.92], "look_022": ["assets/parts/look_022.webp?v=ed8f9a7a", -18.68, -31.27, 32.01, 41.99], "look_023": ["assets/parts/look_023.webp?v=691f2b27", -20.54, -44.03, 35.52, 45.7]};
-const IMG = {};
+const ART_BUSY = new Set(), ART_WAIT = new Map(); let artQ = [], artLive = false, artRedraw = null, artT = 0;
+// まだ読めていない絵を使おうとしたら、順番を待たずに読む（want）
+const IMG = new Proxy({}, { get: (o, k) => { const v = o[k]; if (!v && artLive && ART[k]) want(k); return v; } });
+// 読む順番：0=いまの装備・次の相手・ホームの絵、1=クリアしたステージまでと街、2=残り
+function artTier(id) {
+  if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
+  const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], first = S.start == null;
+  if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
+  if (SLOTS.some(s => PARTS[worn(s).p].series === n) && !/^(bg|mob)/.test(id)) return 0; if (n === on || (first && isFig(n))) return 0;
+  return n >= 1 && n <= S.cleared + 1 && n <= LAST_STAGE ? 1 : 2;
+}
 function loadArt(done) {
-  // すぐ使う絵（クリアしたステージの次まで）を先に読み、残りはそのあとに読む
-  const far = id => { if (id.startsWith('lulu_')) return id.slice(0, -1) !== luluId('');  const n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1]; return Number.isNaN(n) || (n > S.cleared + 1 && n <= LAST_STAGE) || (n > 23 && !SLOTS.some(s => PARTS[worn(s).p].series === n)); }, all = Object.keys(ART), first = all.filter(id => !far(id)); loadSome(first, () => { done(); loadSome(all.filter(far), done); });
+  const a = [[], [], []]; for (const id in ART) a[artTier(id)].push(id); artRedraw = done;
+  loadSome(a[0], () => { artLive = true; done(); artQ = [...a[1], ...a[2]]; for (let i = 0; i < 4; i++) artNext(); });
+}
+// 残りの絵は、4枚ずつ静かに読む。急ぎの絵（want）はこの列を待たない
+function artNext() { while (artQ.length) { const id = artQ.shift(); if (Reflect.has(IMG, id) || ART_BUSY.has(id)) continue; fetchArt(id, artNext); return; } }
+function want(id) { if (!ART_BUSY.has(id)) fetchArt(id, () => { clearTimeout(artT); artT = setTimeout(artRedraw, 60); }); }
+// 読めたら fn を呼ぶ。小さな絵（パーツの札など）だけを描き直すときに使う
+function onArt(id, fn) { if (!ART[id]) return; const a = ART_WAIT.get(id); if (a) a.push(fn); else ART_WAIT.set(id, [fn]); }
+function fetchArt(id, end) {
+  const im = new Image(); ART_BUSY.add(id); im.onload = () => { IMG[id] = im; ART_BUSY.delete(id); const a = ART_WAIT.get(id); ART_WAIT.delete(id); if (a) for (const f of a) f(); end(); };
+  im.onerror = () => { setTimeout(() => ART_BUSY.delete(id), 8000); end(); }; im.src = ART[id][0];   // 読めなかった絵は、少しあとに必要になったとき、もう1度読む
 }
 function loadSome(ids, done) {
-  let left = ids.length; if (!left) return done();
-  for (const id of ids) { const im = new Image(), end = () => { if (--left === 0) done(); }; im.onload = () => { IMG[id] = im; end(); }; im.onerror = end; im.src = ART[id][0]; }
+  let left = ids.length; if (!left) return done(); const end = () => { if (--left === 0) done(); };
+  for (const id of ids) if (ART_BUSY.has(id)) { onArt(id, end); } else fetchArt(id, end);
 }
 function artFrame(a, t, w) {
   const [, , , , , n, period, mode, extra] = a; if (!n) return -1;
@@ -1252,6 +1281,7 @@ function drawMobBox(c, x, y, k, st, kind) {
 // 絵の範囲。回る羽根もふくめる
 function boxOf(id) { const a = ART[id], q = SPIN[id], b = ART['spin_' + id]; if (!a || !q || !b) return a; const r = Math.max(b[3], b[4]) * .46, x0 = Math.min(a[1], q[0] - r), y0 = Math.min(a[2], q[1] - r * q[3]); return [a[0], x0, y0, Math.max(a[1] + a[3], q[0] + r) - x0, Math.max(a[2] + a[4], q[1] + r * q[3]) - y0]; }
 function partIcon(cv, id, size = 64, col = null) {
+  if (!IMG[id]) onArt(id, () => { if (cv.isConnected) partIcon(cv, id, size, col); });   // 絵が届いたら、この札だけ描き直す
   const p = PARTS[id], c = fitCanvas(cv, size, size), o = { head: [32, 50, .82], body: [31, 33, .78], armR: [20, 17, .82], armL: [18, 21, .86], legs: [32, 17, .62] }[p.slot], k = size / 64;
   if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && (p.series === 2 || p.series === 16 || p.series === 19)) o[2] = .52; if (p.slot === 'legs' && p.series === 7) o[2] = .52; if (p.slot === 'armR' && p.series > 6) { o[0] = 16; o[2] = .62; } if (p.slot === 'head' && [7, 10, 12, 14, 17, 18, 19, 20].includes(p.series)) { o[1] = 55; o[2] = .68; } if (p.id === 'head_019') { o[1] = 51; o[2] = .64; }
   const a = (p.series > 20 || id === 'body_00' || CJ[p.series] && !CJ[p.series].f) && boxOf(id); if (a) { const q = Math.min(58 / a[3], 58 / a[4], .95); o[0] = 32 - (a[1] + a[3] / 2) * q; o[1] = 32 - (a[2] + a[4] / 2) * q; o[2] = q; }  // 人型は形がさまざまなので、枠の中央に合わせる
@@ -2524,8 +2554,9 @@ const DEF = {
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   mats: null, town: {}, millAt: 0, shop: null, npc: {}, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）、あいさつした施設の人（53_npc.js）
+  away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
-  opt: { bgm: true, se: true, vib: true, auto: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
+  opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
 // 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す
@@ -2537,7 +2568,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; if (!('start' in s) || (s.start !== null && !isFig(s.start))) s.start = 0; // 姿を選べる前のセーブは、ブリキで始めたことにする
       // 案内ができる前から遊んでいる人には出さない
-      return ensureLv(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } })); }
+      return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
 }
@@ -2556,8 +2587,38 @@ function migrate(s) {
   delete s.parts; delete s.lv; delete s.best; delete s.tut; return true;
 }
 // 読み直して、保存データが見つかったら true
-function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; return true; }
-function save() { if (recover()) return; fresh = false; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* 同上 */ } }
+function recover() { if (!fresh) return false; const s = load(); if (fresh) return false; S = s; backup(); return true; }
+function save() {
+  if (recover()) return; fresh = false; const t = JSON.stringify(S);
+  for (;;) try { localStorage.setItem(SAVE_KEY, t); return; } catch (e) { if (!dropBak()) return; }   // 入りきらないときは、控えを古い順に減らして、本体を残す
+}
+// 閉じている機能のパーツは、消さずに away へよける。開いている版で読むと、手持ちに戻る
+function stow(s) {
+  const off = x => !!PARTS[x.p] && !openSer(PARTS[x.p].series), back = (s.away || []).filter(x => x && PARTS[x.p] && !off(x)), out = s.items.filter(off); if (!back.length && !out.length) return s;
+  s.away = [...(s.away || []).filter(x => x && !back.includes(x)), ...out]; s.items = [...s.items.filter(x => !off(x)), ...back]; const has = u => s.items.some(x => x.u === u);
+  for (const k of SLOTS) if (!has(s.equip[k])) { const a = s.items.filter(x => PARTS[x.p].slot === k).sort((x, y) => y.t - x.t || tuneLv(y) - tuneLv(x))[0]; s.equip[k] = (a || addItem(s, k + '_0' + (s.start || 0), 'plain')).u; }
+  s.sets = (s.sets || []).map(e => e && SLOTS.every(k => has(e[k])) ? e : null); return s;
+}
+// ---- 控え：その日はじめて開いたときのセーブを、日付のちがう3つまで残す。中身は「通し番号|セーブ」
+const BAK = SAVE_KEY + '-bak-', BAK_MAX = 3;
+function backups() {
+  const a = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith(BAK)) continue; const v = localStorage.getItem(k), j = v.indexOf('|'); a.push({ k, day: k.slice(BAK.length), n: +v.slice(0, j) || 0, text: v.slice(j + 1) }); } } catch (e) { /* 控えなしとして扱う */ }
+  return a.sort((x, y) => y.n - x.n);   // 新しい順。端末の日付が動いても、書いた順で数える
+}
+function dropBak() { const a = backups(); if (!a.length) return false; localStorage.removeItem(a[a.length - 1].k); return true; }
+function backup() {
+  if (fresh) return; const a = backups(), k = BAK + dayKey(); if (a.some(x => x.k === k)) return; let t = null; try { t = localStorage.getItem(SAVE_KEY); } catch (e) { return; } if (!t) return;
+  for (const x of a.slice(BAK_MAX - 1)) localStorage.removeItem(x.k);
+  for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
+}
+// 控えの中身を、いまの形で読む。こわれていれば null
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+// ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
+const EXP_DAYS = 7;
+function expDue(now = Date.now()) {
+  if (!S.expAt || S.expAt > now + 864e5) { S.expAt = now; save(); return false; } if (!S.cleared || S.expAsk === dayKey(new Date(now)) || now - S.expAt < EXP_DAYS * 864e5) return false;
+  S.expAsk = dayKey(new Date(now)); save(); return true;
+}
 
 // ルルの会話の画面と、ホームのルル。文は 15_story.js
 let TK = null;   // 会話 { id, lines, i, n: 出した文字数, st: 場所, done }
@@ -2734,20 +2795,20 @@ function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_$
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
   if (S.start == null) { openStart(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
   hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
   putHomeLulu(hbot); lvLine($('hlv')); putScrews(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
-  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(id => PARTS[id]).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
+  const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(partOn).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
   const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
   tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
   tile('totown', '街', !tw ? 'ステージ1で' : millFull(S) || (townLv(S, 'mill') && millNow(S)) ? `ネジ ＋${millNow(S)}` : townHint() ? '建てられる' : `建物 ${townSum(S)}`, tw && townHint(), tw, cv => thumbBld(cv, tall ? 58 : W < 840 ? 64 : 74, 60, 'mill'));
   tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
   tile('torival', 'スペシャル', !rv.length ? '1章クリアで' : rn ? `新しい ${rn}人` : spStoryNew() ? 'お話あり' : 'コラボ・勝負', rn || spStoryNew(), rv.length, cv => { const c = fitCanvas(cv, 60, 62); drawRobot(c, 28, 60, .345, serAll(rk), { t: 0 }, true); });
-  tile('book', '図鑑', `${got}/${Object.keys(PARTS).length}`, false, true, BOOK_ICON);
+  tile('book', '図鑑', `${got}/${serOn.length * SLOTS.length}`, false, true, BOOK_ICON);
 }
 function guideHome() {
   guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
@@ -2833,24 +2894,43 @@ function drawGarage(anim) {
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
-    if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; gSel = S.equip[s]; drawGarage(); }; box.append(b);
+    if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; fil.art = ''; if (!['armR', 'armL'].includes(s) || !['格闘', '射撃', 'ビーム'].includes(fil.type)) fil.type = ''; if (fil.q && !QUIRKS[fil.q].at.includes(s)) fil.q = ''; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
   $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); guideGarage(); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
-  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0];
+  const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0]; $('filter').textContent = filOn() ? `絞り中${filOn()}` : '絞る'; $('filter').classList.toggle('on', filOn() > 0);
 }
 // 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
+// 絞りこみ。部位を変えても、その部位に合う条件だけ残す。セーブには残さない
+const fil = { type: '', art: '', q: '', t: -1, fav: false }, filClear = () => { fil.type = fil.art = fil.q = ''; fil.t = -1; fil.fav = false; };
+const actOf = p => p.art ? ARTS[p.art].name : p.pas ? TRAITS[p.pas].name : p.act || '', typeOf0 = p => p.type && p.art ? p.type : p.armor || '';
+const filOn = () => [fil.type, fil.art, fil.q, fil.t >= 0, fil.fav].filter(Boolean).length;
+const filHit = x => { const p = PARTS[x.p]; return (!fil.type || typeOf0(p) === fil.type) && (!fil.art || actOf(p) === fil.art) && (!fil.q || quirkList(x).includes(fil.q)) && (fil.t < 0 || x.t === fil.t) && (!fil.fav || !!x.h); };
+function openFilter() {
+  const its = S.items.filter(x => PARTS[x.p].slot === gSlot), uniq = a => [...new Set(a.filter(Boolean))];
+  modal('パーツを絞りこむ', d => {
+    d.classList.add('fil'); const foot = el('div', 'opts duo2'), n = button('', closeModal, 'go2'), put = () => { d.querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-pressed', String(fil[b.dataset.k]) === b.dataset.v)); n.textContent = `${its.filter(filHit).length}個を見る`; };
+    const row = (t, k, a, off) => { if (!a.length) return; const g = el('div', 'chips wrap'); for (const [v, s] of a) { const b = button(s, () => { fil[k] = fil[k] === v ? off : v; put(); }); b.dataset.k = k; b.dataset.v = v; g.append(b); } d.append(el('h3', '', t), g); };
+    row(gSlot === 'body' ? '装甲' : '攻撃タイプ', 'type', uniq(its.map(x => typeOf0(PARTS[x.p]))).map(v => [v, v]), '');
+    row('★', 't', uniq(its.map(x => String(x.t))).sort().map(v => [+v, '★' + v]), -1); row('お気に入り', 'fav', [[true, 'お気に入りだけ']], false);
+    row(gSlot === 'body' || gSlot === 'legs' ? '特徴' : gSlot === 'head' ? 'スキル' : 'わざ', 'art', uniq(its.map(x => actOf(PARTS[x.p]))).map(v => [v, v]), ''); row('クセ', 'q', uniq(its.flatMap(quirkList)).map(v => [v, QUIRKS[v].name]), '');
+    const c = button('条件をはずす', () => { filClear(); put(); }); c.id = 'fil-clear'; n.id = 'fil-go'; foot.append(c, n); put(); return foot;
+  });
+}
 const grown = x => x.t * 100 + tuneLv(x) * 10 + (x.f || 0);
+// 札の絵は、見えるところまで来たときに描く。何百個あっても重くしないため
+let icoEye = null; const icoDo = new WeakMap();
+function lazyIcon(root, cv, fn) { if (!window.IntersectionObserver) { fn(); return; } if (!icoEye) icoEye = new IntersectionObserver(a => { for (const e of a) if (e.isIntersecting) { const f = icoDo.get(e.target); icoEye.unobserve(e.target); if (f) f(); } }, { root, rootMargin: '160px' }); icoDo.set(cv, fn); icoEye.observe(cv); }
 function drawList() {
-  const list = $('plist'), mode = S.opt.sort || 0, its = S.items.filter(x => PARTS[x.p].slot === gSlot), ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.textContent = SLOT_NAME[gSlot] + ' '; h.append(el('small', '', `${its.length}個`));
+  const list = $('plist'), mode = S.opt.sort || 0, all = S.items.filter(x => PARTS[x.p].slot === gSlot), some = filOn() > 0, its = some ? all.filter(filHit) : all, ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.replaceChildren(el('span', '', SLOT_NAME[gSlot] + ' ')); h.append(el('small', '', some ? `${its.length}/${all.length}個` : `${its.length}個`)); if (icoEye) icoEye.disconnect();
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
-  for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
+  if (some) { if (!its.length) list.append(el('p', 'grp', 'あてはまるパーツがない')); } else for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); if (!some) for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - Math.min(60, Math.max(4, (list.clientHeight - 100) / 2)));
 }
 function card(x) {
   const b = el('button', 'pc' + (x.u === gSel ? ' sel' : '')), cv = el('canvas'), k = titleOf(x), on = wearing(S, x.u); b.dataset.u = x.u; if (isGuest(PARTS[x.p].series)) b.classList.add('guest');
   b.append(cv, el('b', '', k ? STAT[k].title : x.k ? quirkName(x).replace('・', '\n') : quirkName(x)), withStars(el('small', '', `Lv${tuneLv(x)}`), x)); if (k) b.children[1].style.color = '#ffcf4a'; else if (!x.k && quirkName(x).length > 5) b.children[1].style.fontSize = '11px';
   const ns = on ? [] : setsOf(S, x.u); if (on) b.append(el('u', 'tag on', '装備中')); else if (ns.length) b.append(el('u', 'tag inset', `セット${ns.join('')}`)); else if (x.w) b.append(el('u', 'tag new', 'NEW')); if (x.l) b.append(el('u', 'tag key', '鍵'));
-  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } partIcon(cv, x.p, x.k && !k ? 42 : 52, tintOf(x)); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
+  if (x.k) { b.classList.add('kai'); b.append(el('u', 'tag kaitag', '改')); } const sz = x.k && !k ? 42 : 52; cv.style.width = cv.style.height = sz + 'px'; lazyIcon($('plist'), cv, () => partIcon(cv, x.p, sz, tintOf(x))); if (x.h) b.append(el('u', 'fav', '♥')); b.onclick = () => { audioOn(); SE.tap(); gSel = x.u; if (x.w) { delete x.w; save(); } drawGarage(); }; return b;
 }
 function drawSet(its) {
   const cnt = {}; for (const s of SLOTS) { const n = PARTS[its[s].p].series; cnt[n] = (cnt[n] || 0) + 1; } const m = Object.keys(SET_TEXT).find(n => cnt[n] >= 3), near = Object.keys(SET_TEXT).find(n => cnt[n] === 2), f = $('setfx'); f.innerHTML = '';
@@ -2878,6 +2958,7 @@ function openPart(x) {
     const h = el('p', 'totsu'); h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
     for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', '', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
     const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
+    const f = button('', () => { if (x.h) delete x.h; else x.h = 1; save(); put(); }), put = () => { f.textContent = x.h ? '♥ お気に入り' : '♡ お気に入りにする'; f.setAttribute('aria-pressed', !!x.h); }; f.id = 'fav'; put(); d.append(f);
   });
 }
 function drawDetail() {
@@ -2936,7 +3017,7 @@ function bindUI() {
   on('t-go', openHome); on('t-opt', openOption);
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => { guideDone('town'); talkOnce('town', 1, openTown); }); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
-  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy);
+  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
@@ -2990,12 +3071,13 @@ function openTune(it) {
   draw();
 }
 // 図鑑：見つけたクセ
-const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * SERIES.length, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] ? s.book[id].length : 0), 0);
+const serOn = SERIES.map((_, i) => i).filter(openSer);   // いまの版に出てよい系列
+const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * serOn.length, partOn = id => !!PARTS[id] && openSer(PARTS[id].series), bookNow = s => Object.keys(s.book).reduce((a, id) => a + (partOn(id) ? s.book[id].length : 0), 0);
 // 部位ごと、またはボスごとに並べる。押すと、見つけたクセが見られる
 let bkSlot = 'armR';
 function bookPane(d) {
-  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id]).length;
-  n('パーツ', own, SLOTS.length * SERIES.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(partOn).length;
+  n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
   for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
   const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
   const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S), ...GUEST];
@@ -3260,7 +3342,7 @@ function bindScroll() {
   addEventListener('click', e => { if (dragEnd && e.timeStamp - dragEnd < 60) { e.stopPropagation(); e.preventDefault(); } }, true);   // スクロールの終わりを、押したことにしない
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') { const y = $('plist').scrollTop; drawGarage(); $('plist').scrollTop = y; } if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') { const y = $('mpane').firstChild.scrollTop; openMenu('book'); $('mpane').firstChild.scrollTop = y; } }
 function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
@@ -3299,16 +3381,20 @@ function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y -
 const MEPOS = [156, FLOOR + 4, 1.12];
 function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
 
+// ほしい部位：2=まだ持っていない、1=★が足りない（★5まで）、0=足りている。落とすパーツが決まっているボスだけ
+function wishOf(p) { if (!B || !B.isBoss || lastRun.tower) return null; const id = p + '_0' + foeSer(), a = S.items.filter(x => x.p === id && (!lastRun.hard || x.k)); if (!a.length) return { v: 2, t: 0 }; const t = Math.max(...a.map(x => x.t)); return { v: t < 5 ? 1 : 0, t }; }
+// AUTOが狙う部位。1か所だけ壊すと、いちばん落ちやすい
+function wishPlan() { const a = SLOTS.map(p => [p, wishOf(p)]).filter(x => x[1] && x[1].v).sort((x, y) => y[1].v - x[1].v || x[1].t - y[1].t); return a.length && a[0][0] !== 'body' ? [a[0][0]] : []; }
 // 敵の部位チップ（狙いの選択）
 function buildTargets() {
   const box = $('targets'); box.innerHTML = '';
   B.foes.forEach((f, i) => (f.boss ? SLOTS : ['body']).forEach(p => {
     const b = el('button', 'tg'); b.dataset.i = i; b.dataset.p = p;
-    b.append(el('b', '', f.boss ? SLOT_NAME[p] : f.d.name), el('small'), el('i')); b.lastChild.append(el('u'));
+    b.append(el('b', '', f.boss ? SLOT_NAME[p] : f.d.name), el('small'), el('i')); b.lastChild.append(el('u')); { const w = f.boss && wishOf(p); if (w && w.v) { b.append(el('em', w.v > 1 ? 'no' : '', w.v > 1 ? '未' : '★' + w.t)); b.title = w.v > 1 ? 'まだ持っていない' : '★が足りない'; } }
     b.onclick = () => { if (B.setTarget(i, p)) { guideTarget(i, p); V.plan = p; audioOn(); SE.tap(); refresh(); } }; box.append(b);
     { const h = el('button', 'hot'); h.dataset.i = i; h.dataset.p = p; h.tabIndex = -1; h.setAttribute('aria-label', (f.boss ? SLOT_NAME[p] : f.d.name) + 'を狙う'); h.onclick = b.onclick; box.append(h); }
   }));
-  if (B.isBoss && !lastRun.tower) box.append(el('p', 'cap', '％は落ちる確率'));
+  if (B.isBoss && !lastRun.tower) box.append(el('p', 'cap', '％は落ちる確率' + (SLOTS.some(s => wishOf(s).v > 1) ? '　未＝未入手' : '')));
   placeTargets();
 }
 function placeTargets() {
@@ -3481,7 +3567,7 @@ function tick(dt) {
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
   if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
-  if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : [])); } return; }
+  if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
   V.acc = (V.acc || 0) + dt; if (V.hold <= 0 && (B.state !== c0 || V.acc > .1)) { V.acc = 0; refresh(); }
 }
@@ -3698,10 +3784,10 @@ function openMenu(tab) {
   $('mpane').innerHTML = ''; $('mpane').dataset.tab = tab; $('mpane').append(body); MENU.find(m => m[0] === tab)[2](body); body.scrollTop = tab === 'book' ? 0 : old;
 }
 function setPane(d) {
-    viewRows(d); luluRows(d); soundRows(d);
+    viewRows(d); luluRows(d); soundRows(d); wishRows(d); openRows(d);
     const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); }), button('タイトルへもどる', openTitle)); d.append(el('h3', '', 'そのほか'));
     let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
-    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of SERIES.keys()) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
+    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of serOn) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);
 }
 // ---- セーブの書き出し：中身を文字にして、写しまちがいを見つける合い印を付ける
@@ -3713,27 +3799,55 @@ function importSave(text) {
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)))), n = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), d = JSON.parse(JSON.stringify(DEF));
     // 知らない項目や、ありえない値は受け取らない
     migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.kai = {}; d.nid = 0; const nu = {}; d.start = isFig(raw.start) && raw.start !== null ? +raw.start : 0;
-    for (const r of (Array.isArray(raw.items) ? raw.items : []).slice(0, 5000)) {
+    for (const r of [...(Array.isArray(raw.items) ? raw.items : []), ...(Array.isArray(raw.away) ? raw.away : [])].slice(0, 5000)) {
       if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isSpSer(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
-      for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
+      for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.h) it.h = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
-    if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
+    d.expAt = Date.now(); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
     d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
-    for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
+    for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}`;
+// AUTOの狙い
+function wishRows(d) {
+  const g = el('div', 'seg duo'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', !!+b.dataset.v === !!S.opt.wish); };
+  for (const [v, t] of [[0, 'どうたい'], [1, 'ほしい部位']]) { const b = button(t, () => { S.opt.wish = !!v; save(); put(); }); b.dataset.v = v; b.id = 'wish-' + v; g.append(b); } put();
+  d.append(el('h3', '', 'AUTOがボスを狙う場所'), g, el('p', 'sub', '「ほしい部位」は、まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。戦闘中に自分で狙いを選んだときは、そちらを優先する。'));
+}
+// 作りかけの機能のためし見。テスト版だけ
+const OPEN_NAME = { gacha: 'ガチャ', week: '曜日のロボ', moon: '5章' };
+function openRows(d) {
+  if (!$('devBadge')) return; const g = el('div', 'opts snd');
+  for (const k in OPEN) { const b = button(`${OPEN_NAME[k]}　${OPEN[k] ? 'ON' : 'OFF'}`, () => { try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...OPEN, [k]: !OPEN[k] })); } catch (e) { return; } save(); location.reload(); }); b.setAttribute('aria-pressed', OPEN[k]); b.id = 'open-' + k; g.append(b); }
+  d.append(el('h3', '', 'テスト用：作りかけの機能'), g, el('p', 'sub', '押すと、画面を開きなおして切り替わる。絵は仮のもの。オフにしても、手に入れたパーツは消えない。'));
+}
+// 書き出しのおすすめ（1日1回）
+function openExpAsk() {
+  modal('セーブの写しを取りませんか？', d => {
+    d.append(el('p', '', 'データは、このブラウザの中だけにあります。書き出した文字をメモ帳などに残しておくと、消えてしまったときに戻せます。')); const b = button('書き出す', () => { $('modal').hidden = true; openMenu('save'); }, 'go2'); b.id = 'exp-go'; d.append(b, el('p', 'sub', `前の書き出しから${EXP_DAYS}日たつと、1日1回だけお知らせします。`));
+  });
+}
+// 端末の中の控え
+function bakRows(d) {
+  const a = backups(); d.append(el('h3', '', '自動の控え')); if (!a.length) { d.append(el('p', 'sub', 'まだありません。日をまたいで開くと、その日の始めのデータを、3日ぶんまで残します。')); return; }
+  d.append(el('p', 'sub', 'その日はじめて開いたときのデータです。選ぶと、中身を見てから戻せます。'));
+  for (const x of a) { const r = readBak(x.text), b = button('', () => modal('この控えに戻しますか？', q => {
+      q.append(el('p', '', `戻す控え（${x.day}）：${about(r)}`), el('p', '', 'いまのデータ：' + about(S)), el('p', 'msg', 'いまのデータは消えます。心配なときは、先に書き出してください。'));
+      const go = button('いまのデータを消して、控えに戻す', () => { r.opt = { ...r.opt, ...S.opt }; r.expAt = S.expAt; S = r; ROBO.lv = S.rl; fresh = false; save(); $('modal').hidden = true; SE.up(); layout(); openHome(); }, 'danger'); go.id = 'bak-go'; q.append(go);
+    }), 'bak'); b.append(el('b', '', x.day.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1月$2日')), el('small', '', r ? about(r) : '読めません')); b.disabled = !r; d.append(b); }
+}
 function savePane(d) {
     d.append(el('p', 'sub', 'データはこのブラウザの中だけに保存されています。機種変更の前や、ときどき、下の文字をメモ帳などに保存しておくと安心です。'));
-    const out = el('textarea'); out.id = 'save-out'; out.readOnly = true; out.rows = 2; out.value = exportSave(); out.onfocus = () => out.select(); const msg = el('p', 'msg', '');
-    const cp = button('書き出した文字をコピー', async () => { try { await navigator.clipboard.writeText(out.value); msg.textContent = 'コピーしました。メモ帳などに貼り付けて、保存してください。'; } catch (e) { out.focus(); out.select(); msg.textContent = '自動でコピーできませんでした。選択された文字を、長押しでコピーしてください。'; } }); cp.id = 'save-copy';
+    const out = el('textarea'); out.id = 'save-out'; out.readOnly = true; out.rows = 2; out.value = exportSave(); const wrote = () => { S.expAt = Date.now(); save(); }; out.onfocus = () => out.select(); const msg = el('p', 'msg', '');
+    const cp = button('書き出した文字をコピー', async () => { try { await navigator.clipboard.writeText(out.value); wrote(); msg.textContent = 'コピーしました。メモ帳などに貼り付けて、保存してください。'; } catch (e) { out.focus(); out.select(); wrote(); msg.textContent = '自動でコピーできませんでした。選択された文字を、長押しでコピーしてください。'; } }); cp.id = 'save-copy';
     const inp = el('textarea'); inp.id = 'save-in'; inp.rows = 2; inp.placeholder = '読み込むときは、保存しておいた文字をここに貼り付け'; let ready = null; const go = button('読み込む', () => {
       if (ready) { S = ready; fresh = false; save(); SE.up(); layout(); openHome(); return; } const r = importSave(inp.value); if (r.err) { msg.textContent = r.err; return; } ready = r.save; go.textContent = 'いまのデータを消して、これに入れかえる'; go.className = 'danger'; msg.textContent = '読み込むデータ：' + about(r.save); }); go.id = 'save-go'; inp.oninput = () => { ready = null; go.textContent = '読み込む'; go.className = ''; };
-    d.append(el('p', '', 'いまのデータ：' + about(S)), out, cp, inp, go, msg);
+    d.append(el('p', '', 'いまのデータ：' + about(S)), out, cp, inp, go, msg); bakRows(d);
 }
 const artText = d => d.text.replace('{v}', +(d.pc ? d.v * 100 : d.v).toFixed(2)).replace('{n}回当たる', '1回の攻撃で何度も当たる');
 function helpPane(d) {
@@ -3782,7 +3896,7 @@ function appPane(d) {
 }
 
 for (const s of SLOTS) { const r = el('div', 'hp'), i = el('i'), u = el('u'); u.id = 'hp-' + s; i.append(u); r.append(el('b', '', SLOT_NAME[s]), i, el('span')); $('mine').append(r); }
-bindUI(); bindScroll(); watchSize(); holdView(); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame); setTimeout(warmFxTex, 900);
+backup(); bindUI(); bindScroll(); watchSize(); holdView(); layout(); ready = true; openTitle(); loadArt(redraw); requestAnimationFrame(frame); setTimeout(warmFxTex, 900);
 for (const ms of [300, 1200]) setTimeout(() => { if ((screen === 'title' || screen === 'start') && recover()) openTitle(); }, ms);
 
 }

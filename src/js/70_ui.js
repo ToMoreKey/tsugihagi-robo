@@ -37,7 +37,7 @@ function bindScroll() {
   addEventListener('click', e => { if (dragEnd && e.timeStamp - dragEnd < 60) { e.stopPropagation(); e.preventDefault(); } }, true);   // スクロールの終わりを、押したことにしない
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') drawGarage(); if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') openMenu('book'); }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') { const y = $('plist').scrollTop; drawGarage(); $('plist').scrollTop = y; } if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') { const y = $('mpane').firstChild.scrollTop; openMenu('book'); $('mpane').firstChild.scrollTop = y; } }
 function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
@@ -76,16 +76,20 @@ function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y -
 const MEPOS = [156, FLOOR + 4, 1.12];
 function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
 
+// ほしい部位：2=まだ持っていない、1=★が足りない（★5まで）、0=足りている。落とすパーツが決まっているボスだけ
+function wishOf(p) { if (!B || !B.isBoss || lastRun.tower) return null; const id = p + '_0' + foeSer(), a = S.items.filter(x => x.p === id && (!lastRun.hard || x.k)); if (!a.length) return { v: 2, t: 0 }; const t = Math.max(...a.map(x => x.t)); return { v: t < 5 ? 1 : 0, t }; }
+// AUTOが狙う部位。1か所だけ壊すと、いちばん落ちやすい
+function wishPlan() { const a = SLOTS.map(p => [p, wishOf(p)]).filter(x => x[1] && x[1].v).sort((x, y) => y[1].v - x[1].v || x[1].t - y[1].t); return a.length && a[0][0] !== 'body' ? [a[0][0]] : []; }
 // 敵の部位チップ（狙いの選択）
 function buildTargets() {
   const box = $('targets'); box.innerHTML = '';
   B.foes.forEach((f, i) => (f.boss ? SLOTS : ['body']).forEach(p => {
     const b = el('button', 'tg'); b.dataset.i = i; b.dataset.p = p;
-    b.append(el('b', '', f.boss ? SLOT_NAME[p] : f.d.name), el('small'), el('i')); b.lastChild.append(el('u'));
+    b.append(el('b', '', f.boss ? SLOT_NAME[p] : f.d.name), el('small'), el('i')); b.lastChild.append(el('u')); { const w = f.boss && wishOf(p); if (w && w.v) { b.append(el('em', w.v > 1 ? 'no' : '', w.v > 1 ? '未' : '★' + w.t)); b.title = w.v > 1 ? 'まだ持っていない' : '★が足りない'; } }
     b.onclick = () => { if (B.setTarget(i, p)) { guideTarget(i, p); V.plan = p; audioOn(); SE.tap(); refresh(); } }; box.append(b);
     { const h = el('button', 'hot'); h.dataset.i = i; h.dataset.p = p; h.tabIndex = -1; h.setAttribute('aria-label', (f.boss ? SLOT_NAME[p] : f.d.name) + 'を狙う'); h.onclick = b.onclick; box.append(h); }
   }));
-  if (B.isBoss && !lastRun.tower) box.append(el('p', 'cap', '％は落ちる確率'));
+  if (B.isBoss && !lastRun.tower) box.append(el('p', 'cap', '％は落ちる確率' + (SLOTS.some(s => wishOf(s).v > 1) ? '　未＝未入手' : '')));
   placeTargets();
 }
 function placeTargets() {
@@ -258,7 +262,7 @@ function tick(dt) {
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
   if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
-  if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : [])); } return; }
+  if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
   V.acc = (V.acc || 0) + dt; if (V.hold <= 0 && (B.state !== c0 || V.acc > .1)) { V.acc = 0; refresh(); }
 }

@@ -1,4 +1,11 @@
 // 数値・定義データ（数値の正本）
+// 作りかけの機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
+// テスト版だけは、設定から一時的にオンにできる（端末に OPEN_KEY で残し、開きなおしたときに読む）
+const OPEN = { gacha: false, week: false, moon: false }, OPEN_KEY = 'tsugihagi-dev-open';
+if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (o[k] === true) OPEN[k] = true; } catch (e) { /* 読めなければオフのまま */ }
+// 系列の番号が、いまの版で出てよいものか。30〜34=5章、35〜46=ガチャの限定、47〜53=曜日
+const openSer = n => n < 30 || (n < 35 ? OPEN.moon : n < 47 ? OPEN.gacha : OPEN.week);
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 端末の時刻での日付
 const SLOTS = ['head', 'armR', 'armL', 'body', 'legs'];
 const SLOT_NAME = { head: 'あたま', armR: 'みぎうで', armL: 'ひだりうで', body: 'どうたい', legs: 'きゃくぶ' };
 const TOTSU_UP = 0.06;                  // ★1ごとの性能の伸び

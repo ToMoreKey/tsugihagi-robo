@@ -44,12 +44,13 @@ function openTune(it) {
   draw();
 }
 // 図鑑：見つけたクセ
-const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * SERIES.length, bookNow = s => Object.keys(s.book).reduce((a, id) => a + (PARTS[id] ? s.book[id].length : 0), 0);
+const serOn = SERIES.map((_, i) => i).filter(openSer);   // いまの版に出てよい系列
+const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * serOn.length, partOn = id => !!PARTS[id] && openSer(PARTS[id].series), bookNow = s => Object.keys(s.book).reduce((a, id) => a + (partOn(id) ? s.book[id].length : 0), 0);
 // 部位ごと、またはボスごとに並べる。押すと、見つけたクセが見られる
 let bkSlot = 'armR';
 function bookPane(d) {
-  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(id => PARTS[id]).length;
-  n('パーツ', own, SLOTS.length * SERIES.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(partOn).length;
+  n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
   for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
   const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
   const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S), ...GUEST];
