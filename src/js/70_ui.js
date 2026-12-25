@@ -129,7 +129,7 @@ function refresh() {
     else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
     const t = b.querySelector('b'), sp = b.querySelectorAll('span'); t.textContent = n; t.classList.toggle('long', n.length > (a === 'head' || a === 'body' ? 4 : 5)); sp[0].textContent = d || e; sp[1].textContent = d ? e : ''; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
   }
-  const rate = boss && !lastRun.tower && !lastRun.ride ? dropRates(B.broken()) : null;
+  const rate = boss && !lastRun.tower && !lastRun.ride ? dropChance(B.broken()) : null;
   document.querySelectorAll('.tg').forEach(b => {
     const f = B.foes[b.dataset.i], p = b.dataset.p, v = f.hp[p] / f.max[p]; b.classList.toggle('sel', B.target.e == b.dataset.i && B.target.p === p); b.classList.toggle('dead', v <= 0); b.hidden = !boss && v <= 0;
     b.children[1].textContent = rate ? pct(rate[p]) : ''; b.querySelector('u').style.width = Math.max(0, v * 100) + '%';
@@ -438,10 +438,9 @@ function finish(win) {
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : bossSer(st)), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
-    const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
-    if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168);
-    g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
+    const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
+    g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
     if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); setTimeout(SE.drop, 60);
     const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、${isR ? '「スペシャル」の' : ''}「お話」で聞けるようになった！`));
     if (wg) g.append(el('p', 'news', `きょうの相手に、はじめて勝った！　金のネジ ＋${wg}`)); if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
@@ -455,6 +454,18 @@ function finish(win) {
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
   if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && S.kills[key] === 1) talkOnce(spTalk(rv, 'z'), spScene(rv), () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
+}
+// うばったパーツ。2個以上のときは、下の小さい絵を押すと、大きく見られる。はじめてのもの、クセを選べるもの、新しいクセの順に、先に見せる
+function prizeBox(got) {
+  let cv = el('canvas'); const pz = el('div', 'prize'), own = el('b'), lab = el('div', 'labbox'), many = got.length > 1, h2 = el('h2'), qp = el('p'), sub = el('p', 'sub'), row = el('div', 'loot'), v = o => o.first * 4 + !!o.alt * 2 + o.newQ, list = [...got].sort((a, b) => v(b) - v(a));
+  const big = many ? tall ? H < 640 ? 70 : H < 720 ? 84 : 116 : H < 385 ? 100 : 116 : tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168;
+  const see = o => {
+    const { it } = o, c = el('canvas'); cv.replaceWith(c); cv = c; pz.classList.toggle('kai', !!it.k); partIcon(cv, it.p, big); h2.textContent = partName(it); qp.textContent = `${SLOT_NAME[PARTS[it.p].slot]}・クセ「${quirkName(it)}」`; if (o.newQ) qp.append(el('em', 'fresh', o.first ? 'はじめて！' : '新しいクセ！')); sub.textContent = modText(it);
+    own.textContent = S.items.filter(x => x.p === it.p).length + '個'; lab.innerHTML = ''; if (o.alt) lab.append(o.pick = o.pick || quirkPick(it, o.alt)); lab.hidden = !o.alt; for (const b of row.children) b.setAttribute('aria-pressed', b === o.b);
+  };
+  pz.append(el('p', '', many ? `${got.length}個 うばった！` : 'うばった！'), cv, h2, qp, sub);
+  if (many) { for (const o of list) { const b = o.b = el('button'), c = el('canvas'); b.append(c); partIcon(c, o.it.p, 40); if (o.first || o.alt) b.append(el('em', '', o.alt ? '選' : '新')); b.setAttribute('aria-label', partName(o.it)); b.onclick = () => { audioOn(); SE.tap(); see(o); }; row.append(b); } pz.append(row); }
+  see(list[0]); return { pz, own, lab };
 }
 // クセ研究所：2つの候補から選ぶ。選ばずに進むと、最初のほうになる
 function quirkPick(it, alt) {

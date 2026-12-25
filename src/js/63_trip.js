@@ -20,7 +20,7 @@ function drawTrip(gain) {
   const ways = t.a < AREAS ? t.opts || [t.route] : ['boss'], two = ways.length > 1, h = tall ? 92 : 66, g = el('div', 'ways' + (two ? '' : ' one'));
   r.append(el('p', 'ask', two ? 'どちらの道へ進む？　1つ選ぼう' : ways[0] === 'boss' ? 'この先はボス！' : 'この道を進もう')); r.append(g); box.append(row);
   for (const k of ways) {
-    const d = stageDef(t.st, t.hard), bs = k === 'boss', mv = d.boss.move, q = bs ? { name: d.boss.name, foe: mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`, get: 'パーツ1個' } : ROUTES[k], b = el('button', 'way ' + k), cv = el('canvas'); b.dataset.k = k;
+    const d = stageDef(t.st, t.hard), bs = k === 'boss', mv = d.boss.move, q = bs ? { name: d.boss.name, foe: mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`, get: 'パーツ1個から' } : ROUTES[k], b = el('button', 'way ' + k), cv = el('canvas'); b.dataset.k = k;
     const gt = el('p', 'get'); gt.append(el('span', '', 'もらえる'), el('b', '', q.get || 'ネジ')); b.append(cv, el('b', 'nm', q.name));
     if (!bs) { const p = el('p', 'lv'); p.append(el('span', '', '敵の強さ'), el('i', '', '●'.repeat(q.risk || 2)), el('i', 'off', '●'.repeat(3 - (q.risk || 2)))); b.append(p); }
     b.append(el('small', '', q.foe || q.text || ''), gt, el('span', 'gow', bs ? 'ボスにいどむ' : two ? 'この道へ進む' : '進む')); b.onclick = () => { audioOn(); SE.tap(); if (!bs) { t.route = k; t.opts = null; } startArea(); }; g.append(b);

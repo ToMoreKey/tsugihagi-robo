@@ -311,6 +311,21 @@ def fx_art(b):
         g = Game(b, {**robo(9, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).forEach(k=>delete ART[k])"); g.ev("enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(4500); g.ev("B.sure=9;doCommand('armR')"); g.wait(2500); g.close()
 
 
+@test
+def loot(b):
+    """複数ドロップ：1〜5個の結果画面が、どの大きさでも収まる。切り替え、クセ選び、保存"""
+    fit = "(()=>{const q=document.querySelector('#game').getBoundingClientRect(),r=document.querySelector('#resbox');return r.scrollHeight<=r.clientHeight+1&&[...r.querySelectorAll('.prize *,.gain *')].every(e=>{const b=e.getBoundingClientRect();return b.left>=q.left-1&&b.right<=q.right+1&&b.top>=q.top-1&&b.bottom<=q.bottom+1&&e.scrollWidth<=e.clientWidth+1||e.tagName==='CANVAS'||e.closest('.loot')&&b.right<=q.right+1&&b.bottom<=q.bottom+1||!b.width||getComputedStyle(e).display==='inline'})})()"
+    for w, h in ((844, 390), (667, 375), (740, 360), (390, 844), (360, 640), (390, 600)):
+        for n, hard in ((1, 0), (3, 1), (5, 0)):
+            g = Game(b, {**robo(4, cleared=8), **CLR, 'rl': 60, 'kills': {'8': 9, 'h3': 4}, 'book': {}, 'kai': {}, 'mats': {}}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.p.wait_for_timeout(200); st = 3 if hard else 8
+            g.ev(f"rollDrops=(b,s)=>SLOTS.slice(0,{n}).map(x=>x+'_0'+s);labAlt=(s,it)=>PARTS[it.p].slot==='head'?{{q:'plain',...(it.k?{{r:'plain'}}:{{}})}}:null;lastRun={{stage:{st},direct:true,hard:!!{hard}}};enter({{stage:{st},direct:true,def:areaDef({{st:{st},hard:!!{hard},a:areasOf({st})}})}})"); g.wait(1500)
+            c0 = len(g.saved()['items']); g.ev("finish(true)"); g.wait(400); g.ev("document.querySelector('#talk')&&!document.querySelector('#talk').hidden&&document.querySelector('#talk-skip')?.click()"); g.wait(300); g.shot(f'loot_{w}x{h}_{n}'); q = g.saved(); assert len(q['items']) == c0 + n and g.p.locator('.loot button').count() == (n if n > 1 else 0) and g.p.evaluate(fit), (w, h, n, g.p.evaluate("[resbox.scrollHeight,resbox.clientHeight]"))
+            for i in range(n if n > 1 else 0):
+                x = g.p.locator('.loot button').nth(i); x.tap(); g.wait(60); assert x.get_attribute('aria-pressed') == 'true' and x.get_attribute('aria-label') == g.p.inner_text('.prize h2') and g.p.evaluate(fit), (w, h, n, i)
+            if n > 1: g.p.locator('.loot button', has_text='').nth(0).tap(); g.p.locator('.qpick button').nth(1).tap(); u = [x for x in g.saved()['items'][c0:] if x['p'].startswith('head')][0]; assert u['q'] == 'plain'
+            g.close()
+
+
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0

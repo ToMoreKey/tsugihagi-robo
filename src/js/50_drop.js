@@ -8,10 +8,15 @@ function dropRates(broken) {
   const w = dropWeights(broken), sum = SLOTS.reduce((a, s) => a + w[s], 0), r = {};
   for (const s of SLOTS) r[s] = w[s] / sum; return r;
 }
-function rollDrop(broken, series, rng = Math.random) {
-  const r = dropRates(broken); let x = rng();
-  for (const s of SLOTS) { x -= r[s]; if (x < 0) return s + '_0' + series; }
-  return 'legs_0' + series;
+// 追加で落ちるかもしれない部位。どうたいは、ほかを1つも壊さなかったときだけ
+const extraSlots = broken => { const a = SLOTS.filter(s => s !== 'body' && broken.includes(s)); return a.length ? a : ['body']; };
+// 画面に出す確率：必ずの1個と、追加を合わせたもの
+function dropChance(broken) { const r = dropRates(broken); for (const s of extraSlots(broken)) r[s] += (1 - r[s]) * EXTRA_DROP; return r; }
+// 落ちるパーツ。はじめが必ずの1個で、うしろが追加。同じ部位は重ならない
+function rollDrops(broken, series, rng = Math.random) {
+  const r = dropRates(broken); let x = rng(), first = 'legs';
+  for (const s of SLOTS) { x -= r[s]; if (x < 0) { first = s; break; } }
+  return [first, ...extraSlots(broken).filter(s => s !== first && rng() < EXTRA_DROP)].map(s => s + '_0' + series);
 }
 // ---- 手持ちのパーツ（1個ずつ別もの）
 const itemOf = (save, u) => save.items.find(x => x.u === u);
