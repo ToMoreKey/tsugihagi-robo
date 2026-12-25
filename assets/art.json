@@ -3257,5 +3257,180 @@
   "assets/front/15_1.webp",
   144.4,
   63.3
+ ],
+ "front_16_0": [
+  "assets/front/16_0.webp",
+  156.6,
+  64.0
+ ],
+ "front_16_1": [
+  "assets/front/16_1.webp",
+  155.3,
+  66.0
+ ],
+ "front_17_0": [
+  "assets/front/17_0.webp",
+  159.9,
+  84.5
+ ],
+ "front_17_1": [
+  "assets/front/17_1.webp",
+  67.0,
+  93.5
+ ],
+ "front_18_0": [
+  "assets/front/18_0.webp",
+  150.0,
+  76.2
+ ],
+ "front_18_1": [
+  "assets/front/18_1.webp",
+  121.4,
+  76.4
+ ],
+ "front_19_0": [
+  "assets/front/19_0.webp",
+  136.9,
+  75.3
+ ],
+ "front_19_1": [
+  "assets/front/19_1.webp",
+  135.8,
+  89.1
+ ],
+ "front_20_0": [
+  "assets/front/20_0.webp",
+  133.0,
+  75.6
+ ],
+ "front_20_1": [
+  "assets/front/20_1.webp",
+  107.4,
+  79.3
+ ],
+ "front_21_0": [
+  "assets/front/21_0.webp",
+  150.2,
+  62.5
+ ],
+ "front_21_1": [
+  "assets/front/21_1.webp",
+  147.8,
+  84.1
+ ],
+ "front_22_0": [
+  "assets/front/22_0.webp",
+  121.4,
+  85.6
+ ],
+ "front_22_1": [
+  "assets/front/22_1.webp",
+  120.5,
+  74.9
+ ],
+ "front_23_0": [
+  "assets/front/23_0.webp",
+  130.2,
+  87.4
+ ],
+ "front_23_1": [
+  "assets/front/23_1.webp",
+  144.8,
+  71.6
+ ],
+ "front_24_0": [
+  "assets/front/24_0.webp",
+  155.3,
+  66.0
+ ],
+ "front_24_1": [
+  "assets/front/24_1.webp",
+  106.4,
+  84.3
+ ],
+ "front_25_0": [
+  "assets/front/25_0.webp",
+  133.0,
+  64.6
+ ],
+ "front_25_1": [
+  "assets/front/25_1.webp",
+  122.3,
+  82.8
+ ],
+ "fx_boom": [
+  "assets/fx/boom.webp",
+  4,
+  2
+ ],
+ "fx_smoke": [
+  "assets/fx/smoke.webp",
+  4,
+  2
+ ],
+ "fx_fire": [
+  "assets/fx/fire.webp",
+  4,
+  2
+ ],
+ "fx_slash": [
+  "assets/fx/slash.webp",
+  4,
+  2
+ ],
+ "fx_hit": [
+  "assets/fx/hit.webp",
+  4,
+  2
+ ],
+ "fx_wave": [
+  "assets/fx/wave.webp",
+  4,
+  2
+ ],
+ "fx_elec": [
+  "assets/fx/elec.webp",
+  4,
+  2
+ ],
+ "fx_ice": [
+  "assets/fx/ice.webp",
+  4,
+  2
+ ],
+ "fx_wind": [
+  "assets/fx/wind.webp",
+  4,
+  2
+ ],
+ "fx_liquid": [
+  "assets/fx/liquid.webp",
+  4,
+  2
+ ],
+ "fx_magic": [
+  "assets/fx/magic.webp",
+  4,
+  2
+ ],
+ "fx_beam": [
+  "assets/fx/beam.webp",
+  1,
+  4
+ ],
+ "fx_cutin": [
+  "assets/fx/cutin.webp",
+  1,
+  4
+ ],
+ "fx_shots": [
+  "assets/fx/shots.webp",
+  4,
+  4
+ ],
+ "fx_bits": [
+  "assets/fx/bits.webp",
+  4,
+  4
  ]
 }

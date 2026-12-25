@@ -298,6 +298,19 @@ def extra_reqs(b):
         t = g.ev('exportSave()'); g.ev(f"S=importSave('{t}').save;save()"); assert g.saved()['title'] == 'c20' and '0' in g.saved()['reqs']['done']; g.close()
 
 
+@test
+def fx_art(b):
+    """エフェクトの絵：起動では読まず、使う所で全種類が描ける。絵がなくても動く。戦闘の数値と長さは変わらない"""
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; g = Game(b, {**robo(5, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); assert g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).length") == 15 and g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).every(k=>artTier(k)===1)")
+        g.ev("enter({stage:21,direct:true,def:areaDef({st:21,hard:false,a:areasOf(21)})})"); g.p.wait_for_timeout(1500); g.wait(3500); assert g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).every(k=>IMG[k])"), '読めていない'
+        # 54系列すべての当たり・弾・光線・斬撃と、全部の動きの知らせを描く
+        for s in range(54): g.ev(f"FX.slash(300,200,60,{s});impact(420,200,{s});shotBody(ctx,{s},1);beamFx(ctx,100,200,400,200,8,beamRgb({s}),1);bits(400,200,6,{s});for(const p of V.parts.slice(-6))drawBit(ctx,p);for(const q of V.fx){{q.t=q.dur*.5;ctx.save();q.draw(ctx,.5);ctx.restore()}}V.fx=[];V.parts=[]")
+        for i in range(8): g.ev(f"FX.boom(400,200,60);artAura({i},300,300,90,.5);shell(ctx,300,200,60,90,'120,200,255',{i})"); g.wait(60)
+        g.wait(1500); g.ev("B.sure=9;B.sp=B.spNeed;doCommand('body')"); g.wait(250); g.shot('fx_cut_' + n); g.wait(1500); g.shot('fx_' + n); g.close()
+        g = Game(b, {**robo(9, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).forEach(k=>delete ART[k])"); g.ev("enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(4500); g.ev("B.sure=9;doCommand('armR')"); g.wait(2500); g.close()
+
+
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0
