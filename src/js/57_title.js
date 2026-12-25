@@ -57,6 +57,6 @@ function soundRows(d) {
     for (let i = 0; i <= 5; i++) { const b = button(i ? String(i) : '切', () => { S.opt[k] = i; save(); put(); if (k === 'se' && i) SE.hit('iron', true); }); b.dataset.v = i; b.id = `vol-${k}-${i}`; b.setAttribute('aria-label', `${name} ${i || '切'}`); r.append(b); } put(); vols.append(r);
   }
   const b = el('button', '', ''), put = () => { b.textContent = `振動　${S.opt.vib ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt.vib); }; put(); b.id = 'opt-vib'; b.onclick = () => { S.opt.vib = !S.opt.vib; save(); audioOn(); put(); SE.tap(); buzz(40); }; g.append(b);
-  d.append(el('h3', '', '音と振動'), vols, g, el('p', 'sub', '振動は、対応しているスマホだけで働く。'));
+  const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, vr);
 }
 function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }

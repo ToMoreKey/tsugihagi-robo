@@ -28,8 +28,10 @@ with sync_playwright() as pw:
     shot = lambda n: out and p.screenshot(path=str(out / f'{n}.png'))
     get = lambda: json.loads(p.evaluate(f"localStorage.getItem('{KEY}')"))
 
+    CLR = {'goldGot': {'hut': 1, 'st': 99, 'book': 99, 'tower': 999}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [], 're': '', 'week': '2099-01-01'}}   # 贈り物の画面を出さない
+
     def put(s):
-        for k, v in {'goldGot': {'hut': 1, 'st': 99, 'book': 99, 'tower': 999}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [], 're': '', 'week': '2099-01-01'}}.items(): s.setdefault(k, v)   # 贈り物の画面を出さない
+        for k, v in CLR.items(): s.setdefault(k, v)
         for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
             p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300); p.tap('#t-go'); p.wait_for_timeout(60)
             if p.evaluate(f"localStorage.getItem('{KEY}')"): return
@@ -350,7 +352,7 @@ with sync_playwright() as pw:
         for S2 in (LAND, SIZES): KEEP, SIZES = SIZES, S2; fits('result', '#resbox,#resbox button,#resbox p,#resbox small'); SIZES = KEEP
         shot(f'way_{a}'); view(390, 664); shot(f'way_tall_{a}')
     # 画面を回して見せているときも、指でスクロールできる。なぞっただけでは選ばれない
-    t = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True); q = t.new_page(); q.goto((R / 'index.html').as_uri()); m = strong2(); m['items'] += [item(100 + i, f'armR_0{i}') for i in range(30)]; m['opt'] = {'view': 'tall'}
+    t = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True); q = t.new_page(); q.goto((R / 'index.html').as_uri()); m = {**strong2(), **CLR}; m['items'] += [item(100 + i, f'armR_0{i}') for i in range(30)]; m['opt'] = {'view': 'tall'}
     q.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(m)); q.reload(); q.wait_for_timeout(500); q.tap('#t-go'); q.tap('#togarage'); q.tap('#slots button:nth-child(2)'); q.wait_for_timeout(100); r = q.evaluate("(()=>{const l=document.querySelector('#plist');l.scrollTop=0;const r=l.getBoundingClientRect();return [r.x+r.width*.6,r.y+r.height/2]})()"); cdp = t.new_cdp_session(q); sel = q.get_attribute('.pc.sel', 'data-u')
     cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r[0], 'y': r[1]}]}); [(cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': r[0] - i * 8, 'y': r[1]}]}), q.wait_for_timeout(16)) for i in range(1, 12)]; cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); q.wait_for_timeout(400)
     assert q.evaluate("document.querySelector('#plist').scrollTop") > 60 and q.get_attribute('.pc.sel', 'data-u') == sel, '回した画面でスクロールできない'; t.close()
