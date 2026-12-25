@@ -9,9 +9,9 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') { e.respondWith(page(e.request)); return; }
   e.respondWith(caches.open(CACHE).then(c => c.match(e.request)).then(r => r || fetch(e.request)));
 });
-// ページは新しいものを優先し、つながらないか遅いときは、とっておいたものを出す
+// ページは新しいものを優先し（ブラウザが残した古いページは使わない）、つながらないか遅いときは、とっておいたものを出す
 async function page(req) {
   const c = await caches.open(CACHE), saved = await c.match('./'); if (!saved) return fetch(req);
-  const net = fetch(req).then(r => r.ok ? r : saved.clone()).catch(() => saved.clone());
+  const net = fetch(new Request(req, { cache: 'no-cache' })).then(r => r.ok ? r : saved.clone()).catch(() => saved.clone());
   return Promise.race([net, new Promise(ok => setTimeout(() => ok(saved.clone()), 3000))]);
 }
