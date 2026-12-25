@@ -24,7 +24,7 @@ function artFrame(a, t, w) {
 const TINTED = new Map();
 function tinted(id, col) {
   const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const im = IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
-  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
 }
 function drawArt(c, id, t = 0, w = 0, col = null) {

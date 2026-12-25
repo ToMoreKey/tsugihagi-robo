@@ -1811,5 +1811,96 @@
  "npc_shop_s": [
   "assets/npc/shop_s.webp",
   1.014
+ ],
+ "look_00": [
+  "assets/parts/look_00.webp",
+  -17.28,
+  -44.55,
+  35.91,
+  44.96
+ ],
+ "look_03": [
+  "assets/parts/look_03.webp",
+  -17.02,
+  -40.88,
+  35.15,
+  42.37
+ ],
+ "look_04": [
+  "assets/parts/look_04.webp",
+  -21.89,
+  -49.73,
+  44.66,
+  50.6
+ ],
+ "look_05": [
+  "assets/parts/look_05.webp",
+  -15.4,
+  -38.67,
+  32.73,
+  39.72
+ ],
+ "look_09": [
+  "assets/parts/look_09.webp",
+  -15.54,
+  -40.7,
+  29.23,
+  41.62
+ ],
+ "look_012": [
+  "assets/parts/look_012.webp",
+  -33.3,
+  -39.96,
+  60.3,
+  67.68
+ ],
+ "look_014": [
+  "assets/parts/look_014.webp",
+  -14.24,
+  -44.95,
+  31.27,
+  45.88
+ ],
+ "look_016": [
+  "assets/parts/look_016.webp",
+  -19.24,
+  -43.84,
+  37.0,
+  44.59
+ ],
+ "look_018": [
+  "assets/parts/look_018.webp",
+  -16.09,
+  -46.44,
+  33.85,
+  47.36
+ ],
+ "look_020": [
+  "assets/parts/look_020.webp",
+  -15.13,
+  -38.93,
+  32.13,
+  39.44
+ ],
+ "look_021": [
+  "assets/parts/look_021.webp",
+  -48.1,
+  -37.55,
+  79.55,
+  74.92
+ ],
+ "look_022": [
+  "assets/parts/look_022.webp",
+  -18.68,
+  -31.27,
+  32.01,
+  41.99
+ ],
+ "look_023": [
+  "assets/parts/look_023.webp",
+  -20.54,
+  -44.03,
+  35.52,
+  45.7
  ]
 }

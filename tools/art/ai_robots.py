@@ -56,6 +56,7 @@ def spear():   # みぎうでだけ、別の絵（かさの槍）。ほかの部
     k = cutm(key(SRC / 'robo_21_armR.jpg'), 1 - mask([(284, 215), (310, 215), (310, 275), (276, 275)])); h = cv2.cvtColor(k[..., :3], cv2.COLOR_RGB2HSV); b = (h[..., 0] > 100) & (h[..., 0] < 118) & (h[..., 1] > 70); h[..., 0] = np.where(b, 90, h[..., 0]); k[..., :3] = cv2.cvtColor(h, cv2.COLOR_HSV2RGB)
     o = Image.new('RGBA', SZ); o.paste(Image.fromarray(k).resize((576, 432), Image.LANCZOS)); return np.array(o)
 L['armR'] = spear(); A['armR'] = (114, 113)
+r_, g_, b_ = [L['back'][..., i].astype(int) for i in (0, 1, 2)]; L['back'][..., :3] = np.where(((r_ > g_ + 8) & (b_ > g_ + 4))[..., None], np.array([30, 92, 96], np.uint8), L['back'][..., :3])   # 桃色の残りを、スカートの裏の色にする
 R3[21]=dict(L=L,A=A,S=S,U=dict(armR=.18),tilt=-10,foot=838,walk=903)
 # 22 ツバメ
 c=split(key(SRC / 'robo_22.jpg'),dict(head=179,armL=814,body=459,legs=766,armR=39));Q=lambda ps:[(460+x/3,90+y/3) for x,y in ps]

@@ -19,15 +19,16 @@ function makeAct(kind, slot, dist, up = 0) { const hit = HIT_AT[kind]; return { 
 const inQ = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * k, outB = k => { k = Math.max(0, Math.min(1, k)) - 1; return 1 + 2.4 * k * k * k + 1.4 * k * k; }, ringOf = (t, f = 26, d = 9) => t <= 0 ? 0 : Math.sin(t * f) * Math.exp(-t * d);
 // 攻撃の途中の姿勢
 function poseOf(a) {
-  if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s };
+  if (!a) return null; const { t, hit: h, dur: d, slot: s, kind } = a, p = { rot: {}, push: {}, spin: s, look: t < d - .06 };
   if (MELEE.includes(kind)) {
     const r = h - STRIKE, e = h + stayOf(kind), far = Math.min(1, Math.max(0, (t - WIND) / (r - WIND))), out = seg(t, e, d - .05), bk = Math.min(1, Math.max(0, (t - e) / (d - .05 - e))), crouch = outB(t / WIND) * (1 - seg(t, WIND, WIND + .06)), land = seg(t, d - .09, d - .04) * (1 - seg(t, d - .03, d));
     // ため（wind）は走りながら大きく引き、打ちこみ（hitK）は最後に一気に速くなる。当たったあとは、はね返りで重さを出す
     const run = far > 0 && far < 1, wind = outB((t - WIND * .6) / (r - WIND * .6)) * (1 - inQ((t - r) / (h - r))), hitK = inQ((t - r) / (h - r)), back = 1 - out, go = hitK * back, jolt = ringOf(t - h) * back;
     const way = far * far * (1.6 - .6 * far) * (1 - out);
     if (a.up) { p.gy = -way * a.up; p.gs = Math.max(0, Math.abs(way * 2 - 1) * 3 - 2); }   // 段を移る間は、足元の影を消す
-    p.x = way * a.dist - crouch * 20 + go * 16 - wind * 6 - jolt * 7; p.y = -way * a.up + crouch * 7 + land * 6 - Math.sin(bk * 3.14) * 46 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
-    p.lean = (run ? .26 : 0) - crouch * .2 - wind * .1 + go * .2 - Math.sin(bk * 3.14) * .24 + land * .1 + jolt * .1; if (run) p.run = t * 2.4; else if (t >= r && t < e) p.run = .14;   // 打つ瞬間は、足を開いてふんばる
+    p.x = way * a.dist - crouch * 20 + go * 16 - wind * 6 - jolt * 7; p.y = -way * a.up - Math.sin(bk * 3.14) * 46 - (kind === 'hop' ? (run ? Math.abs(Math.sin(far * 6.28)) * 20 : 0) + Math.sin(seg(t, r, h) * 3.14) * 30 : 0);
+    p.lean = (run ? .26 : 0) - crouch * .2 - wind * .1 + go * .2 - Math.sin(bk * 3.14) * .24 + land * .1 + jolt * .1; if (run) p.run = t * 2.4; else if (t >= r && t < e) { p.run = .14; p.brace = 1; }   // 打つ瞬間は、足を開いてふんばる
+    const gripA = go * 12 + crouch * 5 + wind * 2, gripB = go * 15 + crouch * 4 - wind * 3; p.sq = crouch * 13 + wind * 5 + go * 10 + land * 13 + jolt * 3; if (!run && !bk) p.step = { a: [-gripA, go * 1.5, go * .5], b: [gripB, wind * 5, -wind * .25] };   // ためでひざを沈め、打つ瞬間は前の足を踏みこんで、後ろの足でけり出す
     p.rot.body = -wind * .1 + go * .1; p.rot.head = wind * .16 - go * .1 + jolt * .12; const other = s === 'armR' ? 'armL' : 'armR'; if (s === 'armR' || s === 'armL') p.rot[other] = .22 + (run ? .5 : 0) - wind * .3 + go * .75;
     p.reach = go;   // さげた腕を、前へのばす度合い
     if (t > r - .01 && t < h + .07) { p.trail = (h + .07 - t) / (STRIKE + .07); if (!a.sub) p.old = [.028, .056].map(q => poseOf({ ...a, t: Math.max(0, t - q), sub: 1 })); }   // 振った腕の残像
@@ -41,9 +42,9 @@ function poseOf(a) {
   } else {
     // 射撃：ひと呼吸ねらってから撃つ。撃った瞬間に大きくはね、ゆれながら戻る
     const heavy = kind === 'rocket' || kind === 'homing' || kind === 'laser', f = h * (kind === 'laser' ? .7 : FIRE), aim = outB(t / (f * .8)) * (1 - seg(t, d - .14, d)), q = t - f, k = q < 0 ? 0 : Math.exp(-q * 11) * Math.min(1, q * 60), re = q < 0 ? 0 : ringOf(q, 30, 10), pre = q < 0 && q > -.08 ? (q + .08) / .08 : 0;
-    p.reach = aim; const lv = heavy ? 1.6 : 1;
-    if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * .3 * lv + pre * .05 + re * .06; p.push[s] = -k * 17 * lv + pre * 4; p.x = -k * 15 * lv - aim * 4 + pre * 3; p.lean = -aim * .03 - k * .11 * lv + re * .04 + pre * .03; p.rot.head = k * .14 * lv - aim * .04; p.rot.body = -k * .05 * lv; const o = s === 'armR' ? 'armL' : 'armR'; p.rot[o] = .22 + aim * .18 + k * .4; if (heavy && q > 0 && q < .16) p.run = .14; }
-    else { const u = Math.min(1, t / d), up = Math.sin(u * 3.14); p.y = -up * 20; p.rot.armR = .22 - aim * .95 - k * .3; p.rot.armL = .22 - aim * 1.9 + k * .3; p.rot.head = -aim * .2 + k * .12; p.x = -k * 16; p.lean = -aim * .05 + k * .05; }
+    p.reach = aim; const lv = heavy ? 1.6 : 1; p.sq = aim * (heavy ? 9 : 6) + k * 6 * lv + re * 2; p.step = { a: [-aim * 7 - k * 4 * lv, 0, 0], b: [aim * 6, k * 2 * lv, -k * .16 * lv] };
+    if (s === 'armR' || s === 'armL') { p.rot[s] = .22 - aim * .3 - k * .3 * lv + pre * .05 + re * .06; p.push[s] = -k * 17 * lv + pre * 4; p.x = -k * 15 * lv - aim * 4 + pre * 3; p.lean = -aim * .03 - k * .11 * lv + re * .04 + pre * .03; p.rot.head = k * .14 * lv - aim * .04; p.rot.body = -k * .05 * lv; const o = s === 'armR' ? 'armL' : 'armR'; p.rot[o] = .22 + aim * .18 + k * .4; if (heavy && q > 0 && q < .16) { p.run = .14; p.brace = 1; } }
+    else { const u = Math.min(1, t / d), jp = Math.min(1, Math.max(0, (u - .14) / .72)), up = Math.sin(jp * 3.14); p.y = -up * 22; p.sq = u < .16 ? Math.sin(u / .16 * 3.14) * 13 : u > .84 ? Math.sin((u - .84) / .16 * 3.14) * 12 : k * 3; p.step = null; p.rot.armR = .22 - aim * .95 - k * .3; p.rot.armL = .22 - aim * 1.9 + k * .3; p.rot.head = -aim * .2 + k * .12; p.x = -k * 16; p.lean = -aim * .05 + k * .05; }
   }
   return p;
 }
