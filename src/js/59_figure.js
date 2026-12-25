@@ -1,6 +1,6 @@
 // はじめの姿を選ぶ画面と、ライバル（とくべつなボス）の画面。データは 13_data3.js
 let figs = [], stPick = null;
-const srcName = i => i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : spOpen(S, i) ? spName(i) : spWhen(S, i);   // だれが落とすか
+const srcName = i => i >= 35 && i < 47 ? `「${BOXES[boxKey(i)].name}」` : i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : spOpen(S, i) ? spName(i) : spWhen(S, i);   // だれが落とすか
 const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (tall ? (W - 24 - 10) / 2 : (W - 24 - 30) / 4) - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }

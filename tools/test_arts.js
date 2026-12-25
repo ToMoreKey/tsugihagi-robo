@@ -1,0 +1,40 @@
+// 30番台からの新しい遊び方24種が、説明のとおりに働くかを1つずつ確かめる:  node tools/test_arts.js
+const assert = require('assert'), { G, robo } = require('./sim'), S = G.SLOTS, near = (a, b, e = .02) => assert(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} ≠ ${b}`);
+G.ROBO.lv = 20;
+// 乱数は .5 に固定（ダメージは±0、会心なし、狙いどおり）。敵はとても丈夫で、すぐには動かない
+function mk(ser, o = {}) { const it = robo(Array.isArray(ser) ? ser : [0, ser, 0, 0, 0]); const d = G.STAGES[1], b = new G.Battle(it, { stage: 1, direct: true, rng: o.rng || (() => .5), def: { ...d, waves: [], boss: { ...d.boss, core: o.core || 1e7, part: o.part || 1e7, atk: o.atk || 1, interval: o.interval || 1e6 } } }); b.sure = 1e6; b.extra = 0; b.critOf = () => b.extra >= 1 ? 1 : 0; b.setTarget(0, o.p || 'armR'); return b; }
+const go = (b, a, wait = 0) => { b.state = 'command'; b.left = 0; if (wait) b.time += wait; b.ev = []; assert(b.command(a)); b.target = { e: 0, p: b.target.p }; return b.ev.find(e => e.t === 'act'); };
+const dmg = e => e.hits.filter(h => h.d).map(h => h.d), T = {}, seen = new Set();
+const base = (b, a = 'armR') => b.power(a) * b.aff(a) * b.st[a].brk / 100;   // わざの効果がないときの1発
+T.lowg = b0 => { const e = go(b0, 'armR'), [x, y] = dmg(e); near(y / x, .3); assert.notStrictEqual(e.hits[0].p, e.hits[1].p); };
+T.vacuum = b0 => { const n = dmg(go(b0, 'armR'))[0], f = b0.foes[0]; f.shield = 50; f.grow = .3; near(dmg(go(b0, 'armR'))[0] / n, 1.5); assert(!f.shield && f.grow === .3); go(b0, 'armR'); assert.strictEqual(f.grow, 0); };
+T.bud = b0 => { const n = dmg(go(b0, 'armR'))[0]; go(b0, 'armR'); go(b0, 'armR'); near(b0.N.bloom, .9); near(dmg(go(b0, 'armR'))[0] / n, 1.9); near(dmg(go(b0, 'armR'))[0] / n, 1); };
+T.lift = b0 => { const a = dmg(go(b0, 'armR'))[0], w1 = b0.wait, c = dmg(go(b0, 'armR'))[0], w2 = b0.wait; near(a / c, 1.3); near(w2 / w1, .7); };
+T.again = b0 => { const l = dmg(go(b0, 'armL')).reduce((a, c) => a + c, 0), e = go(b0, 'armR'); assert.strictEqual(e.hits.length, 2); near(e.hits[1].d / l, .35, .05); };
+T.chord = b0 => { const n = base(b0); go(b0, 'armR'); go(b0, 'armL'); assert.strictEqual(b0.N.chord, 1); near(dmg(go(b0, 'armR'))[0] / n, 1.1); for (const a of ['armL', 'armR', 'armL', 'armR', 'armL']) go(b0, a); assert.strictEqual(b0.N.chord, 5); go(b0, 'armL'); assert.strictEqual(b0.N.chord, 0); };
+T.fest = b0 => { const s = b0.speed(); for (let i = 0; i < 7; i++) go(b0, 'armR'); assert.strictEqual(b0.N.fest, 5); near(b0.speed() / s, 1.4); b0.state = 'run'; b0.left = 99; const l = b0.foes[0].left; b0.step(.1); near((l - b0.foes[0].left) / .1, 1.2); };
+T.reverb = b0 => { const n = dmg(go(b0, 'armR'))[0]; b0.left = 1e5; b0.ev = []; for (let i = 0; i < 29; i++) b0.step(.1); assert(!b0.ev.some(e => e.t === 'land')); for (let i = 0; i < 3; i++) b0.step(.1); near(b0.ev.find(e => e.k === 'echo').hits[0].d / n, .4); };
+T.bake = b0 => { const n = dmg(go(b0, 'armR'))[0]; near(dmg(go(b0, 'armR', 3))[0] / n, 1); near(dmg(go(b0, 'armR', 5))[0] / n, 1.6); near(dmg(go(b0, 'armR', 7))[0] / n, 1); };
+T.mix = b0 => { const n = dmg(go(b0, 'armR'))[0], f = b0.foes[0]; f.burnT = 5; f.cold = 1; f.acidV = 0; f.acid = 1; near(dmg(go(b0, 'armR'))[0] / n, 1.36); };
+T.boil = () => { const b0 = mk(40, { interval: 1, atk: 1, rng: () => .5 }), n = base(b0); b0.left = 1e5; b0.evade = () => 0; b0.state = 'run'; for (let i = 0; i < 400 && !b0.N.boil; i++) { b0.foes[0].big = false; b0.step(.05); } near(b0.N.boil, .5); const e = go(b0, 'armR'); assert(e.hits[0].crit); near(e.hits[0].d / n, 1.5 * 1.75); assert.strictEqual(b0.N.boil, 0); };
+T.capsule = () => { const tags = new Set(); for (const r of [.1, .5, .9]) { const b = mk(41, { rng: () => r }); b.setTarget(0, 'armR'); const f = b.foes[0], l = f.left; go(b, 'armR'); if (f.burnT > 0) tags.add('burn'); if (f.cold) tags.add('cold'); if (f.left > l) tags.add('stun'); } assert.strictEqual(tags.size, 3); };
+T.change = () => { const b = mk(42), n = dmg(go(b, 'armR'))[0]; b.foes[0].hp.armR = n * .6; const e = go(b, 'armR'); assert(e.hits[0].broke); near(b.N.change / n, .4, .05); b.setTarget(0, 'body'); near(dmg(go(b, 'armR'))[0] / n, 1.4, .05); assert.strictEqual(b.N.change, 0); };
+T.score = b0 => { const n = dmg(go(b0, 'armR'))[0]; for (let i = 0; i < 9; i++) go(b0, 'armR'); near(dmg(go(b0, 'armR'))[0] / n, 1.48); b0.sure = 0; b0.hitOf = () => 0; b0.rng = () => .9; go(b0, 'armR'); assert.strictEqual(b0.N.streak, 0); };
+T.cargo = b0 => { const n = dmg(go(b0, 'armR'))[0]; b0.left = 1e5; b0.ev = []; for (let i = 0; i < 52; i++) b0.step(.1); const e = b0.ev.find(q => q.k === 'cargo'); assert.strictEqual(e.hits.length, 5); near(e.hits[0].d / n, .3, .05); };
+T.north = b0 => { const n = base(b0); b0.N.north = 'armR'; near(dmg(go(b0, 'armR'))[0] / n, 1.35); b0.N.north = 'legs'; b0.setTarget(0, 'armR'); near(dmg(go(b0, 'armR'))[0] / n, 1); assert(S.includes(b0.N.north)); };
+T.salvo = b0 => { const n = base(b0); near(dmg(go(b0, 'armR'))[0] / n, 1.4); b0.hp.legs = b0.hp.armL = 0; near(dmg(go(b0, 'armR'))[0] / n, 1.24); };
+T.press = () => { const hurt = p => { const b = mk(47, { interval: 1, atk: 40 }); b.evade = () => 0; if (p) go(b, 'armR'); b.state = 'run'; b.left = 1e5; b.ev = []; b.foes[0].left = .1; b.foes[0].big = false; b.step(.2); return b.ev.find(e => e.t === 'foe').d; }; near(hurt(true) / hurt(false), .88, .04); };
+T.hose = b0 => { const f = b0.foes[0]; b0.lavaT = 5; let l = f.left; go(b0, 'armR'); assert.strictEqual(b0.lavaT, 0); assert.strictEqual(f.left, l); f.big = true; go(b0, 'armR'); near(f.left - l, .5); };
+T.foam = b0 => { for (let i = 0; i < 6; i++) go(b0, 'armR'); const f = b0.foes[0]; near(f.foam * f.foamV, .2); let miss = 0; b0.evade = () => 0; b0.rng = Math.random; b0.state = 'run'; b0.left = 1e7; for (let i = 0; i < 2000; i++) { b0.hp.body = 1e6; f.big = false; f.n = 1; b0.ev = []; b0.foeAct(f); if (b0.ev.some(e => e.miss)) miss++; } near(miss / 2000, .2, .04); };
+T.nail = b0 => { const n = dmg(go(b0, 'armR'))[0]; near(dmg(go(b0, 'armR'))[0] / n, 1); near(dmg(go(b0, 'armR'))[0] / n, 2); near(dmg(go(b0, 'armR'))[0] / n, 1); b0.setTarget(0, 'legs'); near(dmg(go(b0, 'armR'))[0] / n, 1); assert.strictEqual(b0.N.nail.n, 1); };
+T.bank = () => { const b = mk(51, { interval: 1, atk: 40 }), n = base(b); b.evade = () => 0; b.state = 'run'; b.left = 1e5; b.foes[0].left = .1; b.ev = []; b.step(.2); const d = b.ev.find(e => e.t === 'foe').d; near(b.N.bank, d * .3, .05); const k = b.N.bank; near(dmg(go(b, 'armR'))[0], n + k * b.st.armR.brk / 100, .03); assert.strictEqual(b.N.bank, 0); };
+T.weigh = b0 => { const n = base(b0); b0.load.w = 45; near(dmg(go(b0, 'armR'))[0] / n, 1); b0.load.w = 65; near(dmg(go(b0, 'armR'))[0] / n, 1.2); b0.load.w = 120; near(dmg(go(b0, 'armR'))[0] / n, 1.4); };
+T.rest = b0 => { go(b0, 'armR'); const w = b0.wait; go(b0, 'guard'); go(b0, 'armR'); near(b0.wait / w, .6); go(b0, 'armR'); near(b0.wait / w, 1); };
+let bad = 0;
+for (let n = 30; n < 54; n++) { const p = G.PARTS['armR_0' + n], k = p.art; seen.add(k); try { T[k](mk(n)); console.log('ok  ', p.name, G.ARTS[k].name); } catch (e) { bad++; console.log('FAIL', p.name, k, e.message.split('\n')[0], (e.stack.match(/test_arts.js:\d+:\d+/g) || []).join(' ')); } }
+assert.strictEqual(seen.size, 24, '同じ遊び方が2体にある');
+// 組み合わせが重ならない（みぎうで以外の、あたま・ひだりうで・どうたい・きゃくぶ）
+const combo = [...Array(24)].map((_, i) => ['armL', 'body', 'legs'].map(s => { const p = G.PARTS[`${s}_0${30 + i}`]; return p.art || p.pas; }).join()); assert.strictEqual(new Set(combo).size, 24);
+// 5つそろえても、わざをどの系列と混ぜても、最後まで戦える
+for (let i = 0; i < 1500; i++) { const five = i < 240, s = five ? Array(5).fill(30 + i % 24) : S.map(() => Math.floor(Math.random() * 54)); G.ROBO.lv = 30; const b = new G.Battle(robo(s, i % 6, 3, i % 3 === 0 && !five), { stage: 1 + i % 20, def: { ...G.STAGES[1 + i % 20], waves: [2] }, up: { atk: 2 } }); require('./sim').fight(b); assert(['win', 'lose'].includes(b.state) && S.every(k => Number.isFinite(b.hp[k])) && b.foes.every(f => Number.isFinite(f.hp.body)), JSON.stringify(s)); }
+console.log(bad ? `RESULT: NG ${bad}` : 'RESULT: OK'); process.exit(bad ? 1 : 0);

@@ -19,20 +19,29 @@ function drawLogo(c, x, y, s, t) {
   })); } c.restore();
 }
 function stitch(c, x, y) { c.save(); c.translate(x, y); c.lineCap = 'round'; for (const [col, w] of [[INK, 7], ['#ffcf4a', 3.4]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const v of [-22, 0, 22]) { c.moveTo(-9, v - 3); c.lineTo(9, v + 3); } c.stroke(); } c.restore(); }
+// 景色・ロボ・手前の飾りを別の層にして、少しずつずらして動かす。「動きをへらす」では止める
 function drawTitle(dt) {
   if (!TT.c || TT.w !== W || TT.h !== H) { TT.c = fitCanvas($('ttcv'), W, H); TT.w = W; TT.h = H; }
-  const c = TT.c, t = TT.t += dt, st = Math.max(1, Math.min(LAST_STAGE, S.cleared)), go = !CALM, fl = tall ? H - 218 : FLOOR, z = tall ? fl / FLOOR : 1; if (go) V.scroll += dt * 46;
-  c.save(); c.translate(-(z - 1) * W / 2, 0); c.scale(z, z); scene(c, st, t); ambient(c, st, t, false); c.restore();
-  if (tall) { const g = c.createLinearGradient(0, fl + 8, 0, fl + 96); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.88)'); c.fillStyle = g; c.fillRect(0, fl + 8, W, H); }
-  const walk = go ? t : 0;
-  if (S.start == null) FIG.forEach((n, i) => drawRobot(c, tall ? 62 + i * 90 : 72 + i * (W - 424) / 3, fl + 4, tall ? .82 : W < 780 ? .8 : .96, serAll(n), { t: t + i, walk: go ? t + i * .3 : 0 }));   // はじめての人には、選べる4体を見せる
+  const c = TT.c, v = tall ? 'tall' : 'wide', bg = IMG['title_bg_' + v], fr = IMG['title_front_' + v], lg = IMG['title_logo_' + v]; TT.t += dt; idleT += dt;
+  const t = TT.t, sway = CALM ? 0 : Math.sin(t * .28), nod = CALM ? 0 : Math.sin(t * .19 + 1), fl = tall ? H - 196 : H - 42;
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7f97b3'); g.addColorStop(.5, '#f3c79a'); g.addColorStop(1, '#4a3a30'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (bg) { const k = Math.max(W * 1.05 / bg.width, H * 1.03 / bg.height), w = bg.width * k, h = bg.height * k; c.drawImage(bg, (W - w) * (tall ? .42 : .3) - sway * 7, H - h - nod * 1.5 + 1.5, w, h); }
+  dust(c, t, fl); 
+  const front = () => { if (!fr) return; const w = W * (tall ? 1.16 : 1.3), h = w * fr.height / fr.width, y = tall ? fl - h * .3 : H + 8 - h; c.drawImage(fr, (W - w) * (tall ? .5 : .95) + sway * 13, y + nod * 2.5, w, h); };
+  const bot = (x, s, ser, o) => drawIdle(c, x + sway * 3, fl + nod, s, ser, { t: idleT, ...o }, 0, 0, {});
+  if (S.start == null) FIG.forEach((n, i) => bot(tall ? 62 + i * 90 : 156 + i * Math.min(118, (W - 482) / 3), tall ? .82 : W < 780 ? .8 : .96, serAll(n)));   // はじめての人には、選べる4体を見せる
   else {
-    const its = wornAll(), pals = residents(S).map(r => r.st).filter((v, i, a) => a.indexOf(v) === i).slice(-3), x = tall ? W * .6 : W * .4;
-    pals.forEach((p, i) => { c.save(); c.translate(x - (tall ? 104 : 122) - i * (tall ? 52 : 74), fl + 4); c.scale(-1, 1); drawMob(c, 0, 0, tall ? .72 : .86, { t: t + i * .4, walk }, p); c.restore(); });
-    drawRobot(c, x, fl + 4, (tall ? Math.min(1.55, (fl - 250) / 165) : 1.12) * fitS(seriesOf(), 182), seriesOf(), { t, walk, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) });
+    const its = wornAll(), pals = residents(S).map(r => r.st).filter((v, i, a) => a.indexOf(v) === i).slice(-3), x = tall ? W * .6 : W * .42;
+    pals.forEach((p, i) => { c.save(); c.translate(x - (tall ? 104 : 122) - i * (tall ? 52 : 74) + sway * 3, fl + nod); c.scale(-1, 1); drawMob(c, 0, 0, tall ? .72 : .86, { t: t + i * .4 }, p); c.restore(); });
+    bot(x, (tall ? Math.min(1.55, (fl - 250) / 165) : 1.2) * fitS(seriesOf(), 182), seriesOf(), { gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) });
   }
-  ambient(c, st, t, true); if (tall) drawLogo(c, W / 2, H < 720 ? 72 : 92, 1.06, t); else drawLogo(c, W / 2, 70, Math.min(1.12, (W - 60) / 540), t);
+  front();
+  if (tall) { const d = c.createLinearGradient(0, H - 210, 0, H); d.addColorStop(0, 'rgba(20,14,12,0)'); d.addColorStop(1, 'rgba(20,14,12,.6)'); c.fillStyle = d; c.fillRect(0, H - 210, W, 210); }
+  if (lg) { TT.lg = TT.lg || t; const k = CALM ? 1 : Math.min(1, (t - TT.lg) * 2.6), pop = k < 1 ? k * (1 + Math.sin(k * 3.14) * .35) : 1, w = tall ? Math.min(W - 24, 366) : Math.min(560, W - 60), h = w * lg.height / lg.width; if (k > 0) { c.save(); c.translate(W / 2, (tall ? (H < 720 ? 14 : 26) : 12) + h / 2 + (CALM ? 0 : Math.sin(t * .9) * 1.6)); c.rotate(CALM ? 0 : Math.sin(t * .6) * .006); c.scale(pop, pop); c.drawImage(lg, -w / 2, -h / 2, w, h); c.restore(); } }
+  else if (t > 4) { if (tall) drawLogo(c, W / 2, H < 720 ? 72 : 92, 1.06, t - 4); else drawLogo(c, W / 2, 70, Math.min(1.12, (W - 60) / 540), t - 4); }   // 絵が読めないとき
 }
+// 朝日にうかぶ、金色のほこり
+function dust(c, t, fl) { if (CALM) return; c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const u = (t * (.03 + i % 5 * .008) + i * .37) % 1, x = (i * 97.3 + Math.sin(t * .5 + i) * 26 + W) % W, y = fl - u * (fl - 60); c.fillStyle = `rgba(255,206,120,${(Math.sin(u * 3.14) * .5).toFixed(3)})`; c.beginPath(); c.arc(x, y, 1.1 + i % 3 * .6, 0, 7); c.fill(); } c.restore(); }
 // ---- オプション。タイトルとメニューの「設定」で、同じものを使う
 const VIEWS = [['auto', '自動'], ['tall', '縦'], ['wide', '横']], VIEW_NOTE = { auto: 'スマホの持ち方に合わせて、縦と横が切り替わる。', tall: 'いつでも縦画面で表示する。', wide: 'いつでも横画面で表示する。' };
 function viewRows(d) {

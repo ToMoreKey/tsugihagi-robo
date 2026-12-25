@@ -2,26 +2,27 @@
 //   パーツとザコ: { 'armR_01': [ファイル, x, y, 幅, 高さ] }（関節を原点とした位置）、背景: { 'bg_1': [ファイル] }
 //   コマ絵は続けて [コマ数, 周期, 進め方, おまけのコマ]。進め方は t=いつも w=歩くとき pp=行って戻る r=ちらつき
 const ART = {};
-const ART_BUSY = new Set(), ART_WAIT = new Map(); let artQ = [], artLive = false, artRedraw = null, artT = 0;
+const ART_BUSY = new Set(), ART_WAIT = new Map(); const ALIAS = {}; let artQ = [], artLive = false, artRedraw = null, artT = 0;
 // まだ読めていない絵を使おうとしたら、順番を待たずに読む（want）
-const IMG = new Proxy({}, { get: (o, k) => { const v = o[k]; if (!v && artLive && ART[k]) want(k); return v; } });
+const IMG = new Proxy({}, { get: (o, k) => { let v = o[k]; if (!v && ALIAS[k]) { const [id, col] = ALIAS[k]; if (IMG[id]) v = o[k] = tinted(id, col); return v; } if (!v && artLive && ART[k]) want(k); return v; } });
 // 読む順番：0=いまの装備・次の相手・ホームの絵、1=クリアしたステージまでと街、2=残り
 function artTier(id) {
+  if (id.startsWith('title_')) return id.endsWith(tall ? 'tall' : 'wide') ? 0 : 2;
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
   const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => PARTS[worn(s).p].series === n) && !/^(bg|mob)/.test(id)) return 0; if (n === on || (first && isFig(n))) return 0;
+  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (n === on || (first && isFig(n))) return 0;
   return n >= 1 && n <= S.cleared + 1 && n <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {
-  const a = [[], [], []]; for (const id in ART) a[artTier(id)].push(id); artRedraw = done;
+  const a = [[], [], []]; for (const id in ART) if (!ALIAS[id]) a[artTier(id)].push(id); artRedraw = done;
   loadSome(a[0], () => { artLive = true; done(); artQ = [...a[1], ...a[2]]; for (let i = 0; i < 4; i++) artNext(); });
 }
 // 残りの絵は、4枚ずつ静かに読む。急ぎの絵（want）はこの列を待たない
 function artNext() { while (artQ.length) { const id = artQ.shift(); if (Reflect.has(IMG, id) || ART_BUSY.has(id)) continue; fetchArt(id, artNext); return; } }
 function want(id) { if (!ART_BUSY.has(id)) fetchArt(id, () => { clearTimeout(artT); artT = setTimeout(artRedraw, 60); }); }
 // 読めたら fn を呼ぶ。小さな絵（パーツの札など）だけを描き直すときに使う
-function onArt(id, fn) { if (!ART[id]) return; const a = ART_WAIT.get(id); if (a) a.push(fn); else ART_WAIT.set(id, [fn]); }
+function onArt(id, fn) { if (ALIAS[id]) id = ALIAS[id][0]; if (!ART[id]) return; const a = ART_WAIT.get(id); if (a) a.push(fn); else ART_WAIT.set(id, [fn]); }
 function fetchArt(id, end) {
   const im = new Image(); ART_BUSY.add(id); im.onload = () => { IMG[id] = im; ART_BUSY.delete(id); const a = ART_WAIT.get(id); ART_WAIT.delete(id); if (a) for (const f of a) f(); end(); };
   im.onerror = () => { setTimeout(() => ART_BUSY.delete(id), 8000); end(); }; im.src = ART[id][0];   // 読めなかった絵は、少しあとに必要になったとき、もう1度読む

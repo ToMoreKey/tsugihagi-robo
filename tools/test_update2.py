@@ -28,6 +28,7 @@ class Game:
         s.c = b.new_context(viewport={'width': 390, 'height': 844} if tall else {'width': 844, 'height': 390}, device_scale_factor=1.5, has_touch=True, is_mobile=True)
         s.p = p = s.c.new_page(); s.errs = []; p.on('pageerror', lambda e: s.errs.append(str(e) + (e.stack or '')[:500]))
         if date: p.clock.install(time=date)
+        elif save and open: save = {**CLR, **save, **({'goldGot': {**CLR['goldGot'], 'st': 20}} if 'goldGot' not in save else {})}   # 贈り物の画面を出さない
         s.fast = bool(date); p.goto(PAGE.as_uri()); p.evaluate('()=>localStorage.clear()')
         for k, v in {**({KEY: json.dumps(save)} if save else {}), **({'tsugihagi-dev-open': json.dumps({k: True for k in open})} if open else {}), **(extra or {})}.items(): p.evaluate('([k,v])=>localStorage.setItem(k,v)', [k, v])
         for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
@@ -109,6 +110,100 @@ def base_art(b):
     """まだ読めていない絵は、必要になったときに先に読む。全部の絵がそろう"""
     g = Game(b, robo(3, cleared=2)); g.home(); assert g.ev("artTier('head_03')") == 0 and g.ev("artTier('bg_3')") == 0 and g.ev("artTier('bg_1')") == 1 and g.ev("artTier('bg_18')") == 2
     g.wait(4000); assert g.ev("Object.keys(ART).every(k=>IMG[k])"); g.close()
+
+
+ALL = ('gacha', 'week', 'moon')
+
+
+@test
+def robot_borrow(b):
+    """24体は、絵がないあいだ、いまのロボの絵に色を付けて出す。名前は重ならない"""
+    g = Game(b, robo(35, cleared=20), open=ALL); g.home(); g.wait(2500); assert g.ev('bookAll') == 1890 and g.ev('serOn.length') == 54 and g.ev('SERIES.length') == 54 and g.ev('ROBO5.length') == 24
+    assert g.ev("new Set(Object.values(PARTS).map(p=>p.name)).size") == 270; assert g.ev("Object.keys(BORROW).every(n=>SLOTS.every(s=>IMG[s+'_0'+n]))"); g.shot('w2_home')
+    g.ev("(()=>{const cv=document.createElement('canvas');cv.width=1500;cv.height=1000;const c=cv.getContext('2d');c.fillStyle='#c9b48a';c.fillRect(0,0,1500,1000);for(let i=0;i<24;i++)drawRobot(c,70+i%8*185,310+Math.floor(i/8)*325,1.5*fitS(serAll(30+i)),serAll(30+i),{t:0});cv.id='sheet';cv.style.cssText='position:fixed;left:0;top:0;width:844px;height:390px;object-fit:contain;z-index:99';document.body.append(cv)})()"); g.shot('w2_sheet'); g.close()
+
+
+@test
+def robot_battle(b):
+    """新しい遊び方の、たまり具合が戦闘中に出る。どの組み合わせでも絵と計算が止まらない"""
+    for n in range(30, 54):
+        g = Game(b, robo(n, cleared=20), open=ALL, tall=n % 2 == 1); g.home(); g.ev("startBattle(3,true);S.opt.speed=1"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=15000)
+        for a in ('armR', 'armL', 'armR'):
+            g.ev(f"doCommand('{a}')"); g.p.wait_for_function("()=>window.__ev('!B||B.state===\"win\"||B.state===\"lose\"||(B.state===\"command\"&&V.hold<=0)')", timeout=20000)
+        g.wait(150)
+        if n in (35, 36, 38, 43, 45, 50): g.shot(f'w2_bt_{n}')
+        g.close()
+
+
+@test
+def robot_garage(b):
+    for tall in (False, True):
+        g = Game(b, robo([34, 38, 49, 52, 44], t=3, cleared=20), open=ALL, tall=tall); g.home(); g.tap('#togarage', 500); g.shot('w2_gar_' + ('tall' if tall else 'wide')); g.tap('#slots [data-s=body]', 200); g.tap('#more'); g.shot('w2_part_' + ('tall' if tall else 'wide')); g.close()
+    g = Game(b, robo(3, cleared=20)); g.home(); g.ev("openMenu('help')"); t = g.p.inner_text('#mpane'); assert '低重力弾' not in t and '星くず' in t; g.close()
+
+
+CLR = {'goldGot': {'hut': 1, 'st': 20, 'book': 0, 'tower': 0}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [{'k': 'boss', 'v': 1}, {'k': 'tune', 'v': 0}, {'k': 'tower', 'v': 5}], 're': '', 'week': ''}}   # 贈り物も目標も、もう済んでいるセーブ
+
+
+@test
+def gacha_gift(b):
+    """先まで遊んでいる人に、1回だけ金のネジをまとめて渡す。ログインボーナスは、進んだ日だけ"""
+    for tall in (False, True):
+        g = Game(b, robo(3, cleared=12), tall=tall, open=ALL, date=datetime.datetime(2026, 3, 1, 9)); g.home(); assert g.p.is_visible('#gift-ok'); assert g.saved()['gold'] == 30 + 36 + 2; g.shot('w3_gift_' + ('tall' if tall else 'wide')); g.tap('#gift-ok'); assert not g.p.is_visible('#modal') and g.p.is_visible('#daily'); g.shot('w3_home_' + ('tall' if tall else 'wide'))
+        g.ev('openHome()'); assert not g.p.is_visible('#modal'); g.p.clock.set_system_time(datetime.datetime(2026, 2, 27, 9)); g.ev('openHome()'); assert not g.p.is_visible('#modal') and g.saved()['gold'] == 68
+        g.p.clock.set_system_time(datetime.datetime(2026, 3, 12, 9)); g.ev('openHome()'); assert 'おかえり' in g.p.inner_text('#mbox') and g.saved()['gold'] == 70; g.tap('#gift-ok'); g.tap('#daily'); g.shot('w3_daily_' + ('tall' if tall else 'wide')); assert g.p.locator('.goals>div').count() == 3; g.p.locator('.goals .re').first.tap(); g.wait(60); assert g.p.locator('.goals .re').count() == 0; g.close()
+
+
+@test
+def gacha_play(b):
+    """まわす：結果は演出の前に保存。とばせる。付けられる。途中で閉じても残る"""
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; s = {**robo(3), 'cleared': 20, **CLR, 'gold': 100, 'gacha': {'box': 'cook', 'plan': {'cook': 28}, 'miss': 9, 'big': 0}}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.wait(1200); g.tap('#totown', 700); g.shot(f'w3_town_{n}'); g.tap('.lot[data-k=gacha]', 900); g.shot(f'w3_hut_{n}')
+        assert g.p.evaluate("(()=>{const p=document.querySelector('#gpanel');return p.scrollHeight<=p.clientHeight+1&&[...p.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)})()"), 'はみ出し'
+        g.tap('#g-odds'); assert '30.2%' in g.p.inner_text('#mbox') and '8.3%' in g.p.inner_text('#mbox'); g.shot(f'w3_odds_{n}'); g.ev('closeModal()'); g.p.tap('#g-one'); q = g.saved(); assert q['gold'] == 97 and len(q['items']) == 6 and q['gacha']['plan']['cook'] == 29 and q['gacha']['miss'] == 0
+        g.wait(500); g.shot(f'w3_p0_{n}'); g.wait(900); g.shot(f'w3_p1_{n}'); g.p.wait_for_selector('#g-equip', timeout=9000); g.wait(400); g.shot(f'w3_p3_{n}'); g.tap('#g-equip', 700); g.shot(f'w3_p4_{n}'); u = q['items'][-1]['u']; assert u in g.saved()['equip'].values(); g.p.locator('#gshow button', has_text='もどる').tap(); g.wait(200)
+        g.p.tap('#g-ten'); assert g.saved()['gold'] == 67 and len(g.saved()['items']) == 16; g.wait(1600); g.shot(f'w3_ten_{n}'); g.p.wait_for_function("()=>window.__ev('GS.play&&GS.play.ph>=2')")
+        for _ in range(40):
+            if g.p.is_visible('#g-done'): break
+            g.p.tap('#g-next') if g.p.is_visible('#g-next') else g.p.tap('#gacv', position={'x': 20, 'y': 200}); g.wait(80)
+        g.shot(f'w3_sum_{n}'); assert g.p.locator('.gsum>div').count() == 10; g.tap('#g-done', 200); g.tap('#g-plan'); g.shot(f'w3_trade_{n}'); g.p.locator('.trade button').nth(2).tap(); g.p.locator('.trade button').nth(2).tap(); g.p.wait_for_selector('#g-equip'); assert g.saved()['gacha']['plan']['cook'] == 9; g.p.tap('#g-next'); g.wait(200)
+        g.tap('.gtabs [data-k=junk]', 300); g.shot(f'w3_junk_{n}'); g.p.tap('#g-ten'); g.p.reload(); g.p.wait_for_timeout(500); assert len(g.saved()['items']) == 27 and g.saved()['gacha']['junk'] == 10; g.close()
+
+
+@test
+def gacha_ride(b):
+    """ためし乗り。終わっても、装備もネジも記録も変わらない"""
+    s = {**robo(3), 'cleared': 20, **CLR, 'gold': 5}; g = Game(b, s, open=ALL); g.home(); g.ev("openHut('gold')"); g.wait(500); g.p.locator('.gthree button').nth(1).tap(); g.wait(500); g.shot('w3_robo'); g.tap('#g-ride', 2600); g.shot('w3_ride'); assert g.ev('seriesOf().body') == 36 and g.ev("PARTS[B.robo.armR.it.p].series") == 36; before = g.saved()
+    g.ev("B.foes[0].hp.body=1;S.opt.auto=true"); g.p.wait_for_selector('#resbox h2', timeout=30000); g.shot('w3_ride_end'); q = g.saved(); assert all(q[k] == before[k] for k in ('items', 'equip', 'screws', 'kills', 'gold', 'xp')); g.p.locator('#resbox button', has_text='ガチャ小屋へ').tap(); g.wait(200); assert g.ev('seriesOf().body') == 3; g.close()
+
+
+@test
+def gacha_raid(b):
+    """塔の乱入：勝つと設計図3枚。負けても、ごほうびと記録は減らない"""
+    run = {'b': 4, 'from': 0, 'top': 20, 'st': 8, 'hp': {s: 1 for s in SLOTS}, 'sp': 0, 'up': {'atk': 1, 'cut': 1, 'spd': 1}, 'screws': 1000, 'mats': {'2': 5}, 'raid': 46}
+    for win in (True, False):
+        s = {**robo(3, t=5), 'cleared': 20, **CLR, 'rl': 90, 'tower': 20, 'run': run}; g = Game(b, s, open=ALL); g.home(); g.ev('startTower()'); g.wait(300); g.ev("B.wave=B.def.waves.length;B.spawn();newFoes()"); g.wait(2200); assert g.ev('B.def.boss.name') == 'キャノーラ' and g.ev('foeSer()') == 46; g.shot('w3_raid') if win else None
+        if win: g.ev("B.foes[0].hp.body=1;S.opt.auto=true"); g.p.wait_for_selector('#tower-go', timeout=30000); assert g.saved()['gacha']['plan']['sail'] == 3 and '設計図' in g.p.inner_text('#resbox'); g.shot('w3_raid_win')
+        else: g.ev("B.hp.body=.01;B.sure=0;S.opt.auto=true;B.evade=()=>0;B.foes[0].left=.1;B.left=9"); g.p.wait_for_selector('#resbox h2', timeout=30000); assert g.saved()['screws'] == 9000 + 1000 and '減らない' in g.p.inner_text('#resbox') and g.saved()['tower'] == 24, (g.saved()['screws'], g.saved()['tower'])
+        g.close()
+
+
+@test
+def gacha_save(b):
+    """書き出しと読みこみで、金のネジ・設計図・目標が残る。オフの版で読んでも、限定パーツは消えない"""
+    s = {**robo([3, 35, 3, 36, 3]), 'cleared': 20, **CLR, 'gold': 41, 'gacha': {'box': 'sail', 'plan': {'sail': 7}, 'miss': 4, 'big': 22, 'junk': 3, 'junkDay': '2099-01-01'}}; g = Game(b, s, open=ALL); t = g.ev('exportSave()'); g.close(); g = Game(b, robo(1, cleared=2)); g.ev(f"S=importSave('{t}').save;save()"); q = g.saved(); assert q['gold'] == 41 and q['gacha']['big'] == 22 and q['gacha']['plan'] == {'sail': 7} and q['daily']['n'] == 3 and q['goldGot']['st'] == 20 and len(q['away']) == 2
+    assert g.ev('hutOpen(S)') is False; g.home(); assert not g.p.is_visible('#daily'); g.ev('openTown()'); assert g.p.locator('.lot[data-k=gacha]').count() == 0; t2 = g.ev('exportSave()'); g.close(); g = Game(b, robo(1), open=ALL); g.ev(f"S=importSave('{t2}').save;save()"); assert sorted(x['p'] for x in g.saved()['items'] if '35' in x['p'] or '36' in x['p']) == ['armR_035', 'body_036']; g.close()
+
+
+@test
+def title_look(b):
+    """タイトル。景色・ロボ・手前の飾り・ロゴが読めて、横でも縦でも出る。小さい画面でも、ロゴとボタンが重ならない"""
+    for tall in (False, True):
+        for name, s in (('new', None), ('go', {**robo(3, cleared=12), 'town': {'mill': 2, 'scrap': 2}})):
+            g = Game(b, s, tall=tall); v = 'tall' if tall else 'wide'; g.p.wait_for_function(f"()=>['bg','front','logo'].every(k=>window.__ev('!!IMG.title_'+k+'_{v}'))"); g.wait(1500); g.shot(f't_{name}_{v}')
+            for w, h in ((360, 640), (412, 915)) if tall else ((667, 375), (915, 412)):
+                g.p.set_viewport_size({'width': w, 'height': h}); g.wait(700); g.shot(f't_{name}_{w}'); assert g.p.is_visible('#t-go')
+            g.close()
 
 
 if __name__ == '__main__':

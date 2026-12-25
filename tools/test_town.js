@@ -1,6 +1,6 @@
 // 街の計算のテスト:  node tools/test_town.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
-const src = ['10_data', '11_data2', '13_data3', '14_data4', '12_item', '40_battle', '42_modes', '50_drop', '52_town'].map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
+const src = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '12_item', '40_battle', '42_modes', '50_drop', '52_town', '54_gacha', '55_daily'].map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
 const G = vm.runInNewContext(src + ';({TOWN,BUILD,SHOP,MATS,SLOTS,PARTS,STAGES,HELPS,KEYS,ensureTown,buildCost,buildOk,build,townLv,townSum,rankName,costFor,scrapWorth,millNow,takeMill,millFull,rollShop,buy,priceOf,labAlt,residents,RESIDENT_MAX,newRun,passRun,rollHelps,addItem})', { Math, Date });
 const save = o => G.ensureTown({ screws: 0, nid: 0, items: [], equip: {}, book: {}, kai: {}, kills: {}, picked: {}, cleared: 5, ...o }), same = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b), HOUR = 36e5;
 // これまで倒したぶんの資材。はじめての人には、お知らせを出さない

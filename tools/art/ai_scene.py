@@ -1,8 +1,8 @@
 """画像生成AI（Gemini）で作った背景、街の建物、アイコンを、ゲーム用にする。
-使い方：python3 tools/art/ai_scene.py
-tools/art/ai_src/ の bg_番号.jpg → assets/bg/、bg_town.jpg と town_建物.jpg → assets/town/、npc_施設 → assets/npc/、icon.jpg → assets/icons/。art.json の2つ目の値 1 は「地面までふくむ1枚の絵」のしるし。
+使い方：python3 tools/art/ai_scene.py（全部）／ python3 tools/art/ai_scene.py 21 22 week gacha（名前を書いたものだけ）
+tools/art/ai_src/ の bg_番号.jpg → assets/bg/、bg_town.jpg と town_建物.jpg → assets/town/、npc_施設 → assets/npc/、title_ → assets/title/、icon.jpg → assets/icons/。art.json の2つ目の値 1 は「地面までふくむ1枚の絵」のしるし。
 """
-import json
+import json, sys
 from pathlib import Path
 import cv2
 import numpy as np
@@ -17,10 +17,11 @@ SOFT, DARK = .24, {7: .9, 8: .92, 9: .8, 14: .92}
 def tone(im, n): im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(26)), SOFT); return ImageEnhance.Brightness(im).enhance(DARK[n]) if n in DARK else im
 
 # 街の建物：1枚に3段階。W＝いちばん大きい段階の横幅（街の1区画は136）。CUT＝消す所（絵の煙はゲームの中で出すので消す。空き地は、十字に見えないように立て札の上を消す）
-TOWN = dict(craft=128, scrap=130, mill=128, shop=122, lab=130, gate=104)
+TOWN = dict(craft=128, scrap=130, mill=128, shop=122, lab=130, gate=104, gacha=126)
 CUT = dict(craft=[(640, 190, 820, 299), (1130, 50, 1290, 134)], mill=[(660, 110, 800, 204), (1184, 80, 1300, 156), (1100, 80, 1184, 197)], lot=[(630, 135, 715, 221)])
 def town(art, K=4):
     for name, W in [*TOWN.items(), ('lot', 112)]:
+        if ONLY and name not in ONLY: continue
         f = SRC / f'town_{name}.jpg'; a, bg = raw_of(f); c = solid(a, bg, key(f), []) if name in ('lab', 'lot') else key(f); size = (a.shape[1], a.shape[0])
         if name in CUT: m = Mk(size, *[[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in CUT[name]]); c[..., 3] = (c[..., 3] * (1 - m)).astype(np.uint8)
         n = 1 if name == 'lot' else 3; k, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 40).astype(np.uint8), np.ones((9, 9), np.uint8))); big = sorted(sorted(range(1, k), key=lambda i: -st[i, 4])[:n], key=lambda i: st[i, 0]); own = {i: [i] for i in big}
@@ -37,6 +38,7 @@ def town(art, K=4):
 def npc(art, H=400):
     (ROOT / 'assets/npc').mkdir(exist_ok=True)
     for f in sorted(SRC.glob('npc_*.*')):
+        if ONLY and f.stem[4:] not in ONLY: continue
         c = key(f); k, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 40).astype(np.uint8), np.ones((7, 7), np.uint8))); big = sorted(sorted(range(1, k), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0]); own = {i: [i] for i in big}
         for i in range(1, k):
             if i not in own and st[i, 4] > 90: cx = st[i, 0] + st[i, 2] / 2; own[min(big, key=lambda b: abs(st[b, 0] + st[b, 2] / 2 - cx))].append(i)
@@ -48,14 +50,41 @@ def npc(art, H=400):
             o = f'assets/npc/{name}_{face}.webp'; im.crop((round(x - half), round(y1 - top), round(x + half), round(y1))).resize((round(half * 2 * u), H), Image.LANCZOS).save(ROOT / o, quality=88, method=6); art[f'npc_{name}_{face}'] = [o, round(top / (got[0][5] - got[0][4]), 3)]
         print(name, [round(g[5] - g[4]) for g in got], art[f'npc_{name}_n'][1], sum((ROOT / art[f'npc_{name}_{q}'][0]).stat().st_size for q in 'njs') // 1024, 'KB')
 
+# ガチャの機械・カプセル・持ち物。1枚に何個も並んでいるものを、左上から順に切り出す。art.json は [ファイル, 幅, 高さ]（高さ100を基準にした大きさ）
+GACHA = dict(machine=(['junk', 'gold'], 560), capsule=(['wheel_j', 'wheel_g', 'cap_s', 'cap_b', 'cap_g', 'top_s', 'low_s', 'top_b', 'low_b', 'top_g', 'low_g', 'pop'], 200), items=(['screw', 'gold', 'bag', 'chest', 'plan_band', 'plan_cook', 'plan_shop', 'plan_sail'], 150))
+def gacha(art):
+    (ROOT / 'assets/gacha').mkdir(exist_ok=True)
+    for sheet, (names, H) in GACHA.items():
+        f = SRC / f'gacha_{sheet}.jpg'; a, bg = raw_of(f); c = solid(a, bg, key(f), []); h, w = a.shape[:2]; k, l, st, ce = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 40).astype(np.uint8), np.ones((5, 5), np.uint8)))
+        cols, rows = dict(machine=(2, 1), capsule=(4, 3), items=(4, 2))[sheet]; unit = None
+        for i, name in enumerate(names):
+            x0, y0 = w // cols * (i % cols), h // rows * (i // cols); own = [j for j in range(1, k) if st[j, 4] > 30 and x0 <= ce[j][0] < x0 + w // cols and y0 <= ce[j][1] < y0 + h // rows]; o = c.copy(); o[~np.isin(l, own)] = 0; im = Image.fromarray(o); b = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+            u = H / (h if sheet == 'machine' else 300); im = im.crop(b); g = f'assets/gacha/{sheet[:3]}_{name}.webp'; im.resize((round(im.width * u), round(im.height * u)), Image.LANCZOS).save(ROOT / g, quality=88, method=6); art[f'gc_{name if sheet != "machine" else "box_" + name}'] = [g, round(im.width / 3, 1), round(im.height / 3, 1)]; print(name, b, (ROOT / g).stat().st_size // 1024, 'KB')
+
+# タイトル画面。景色（1枚絵）、手前の飾り（下のふちにそろえて切る）、ロゴ（文字の外側で切る）。横用と縦用がある
+def title(art):
+    (ROOT / 'assets/title').mkdir(exist_ok=True)
+    for v, size in (('wide', (1760, 755)), ('tall', (1000, 1778))):
+        o = f'assets/title/bg_{v}.webp'; Image.open(SRC / f'title_bg_{v}.jpg').convert('RGB').resize(size, Image.LANCZOS).save(ROOT / o, quality=82, method=6); art[f'title_bg_{v}'] = [o]
+        for part, w in (('front', size[0]), ('logo', 1200 if v == 'wide' else 900)):
+            f = SRC / f'title_{part}_{v}.jpg'; a, bg = raw_of(f); im = Image.fromarray(solid(a, bg, key(f), [])); b = Image.fromarray((np.array(im)[..., 3] > 60).astype(np.uint8) * 255).getbbox()
+            if part == 'front': b = (0, b[1], im.width, im.height)   # 左右と下は、絵のふちまで使う
+            im = im.crop(b); o = f'assets/title/{part}_{v}.webp'; im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(ROOT / o, quality=84, method=6); art[f'title_{part}_{v}'] = [o]
+        print('title', v, [(ROOT / f'assets/title/{q}_{v}.webp').stat().st_size // 1024 for q in ('bg', 'front', 'logo')], 'KB')
+
 def icon():   # アプリのアイコン。mask は、丸く切り抜かれても顔が欠けないように、まわりを広く残す
     im = Image.open(SRC / 'icon.jpg').convert('RGB')
     for box, jobs in (((112, 95, 912, 895), ((512, ''), (192, ''), (180, ''))), ((0, 0, 1024, 1024), ((512, '-mask'),))):
         for s, tail in jobs: im.crop(box).resize((s, s), Image.LANCZOS).quantize(255).save(ROOT / f'assets/icons/icon-{s}{tail}.png')
 
 if __name__ == '__main__':
-    p = ROOT / 'assets/art.json'; art = json.loads(p.read_text(encoding='utf-8')); total = 0
+    ONLY = set(sys.argv[1:]); p = ROOT / 'assets/art.json'; art = json.loads(p.read_text(encoding='utf-8')); total = 0
     for f in sorted(SRC.glob('bg_*.jpg')):
-        n = f.stem[3:]; n = int(n) if n.isdigit() else n; o = 'assets/town/bg.webp' if n == 'town' else f'assets/bg/bg_{n}.webp'; tone(Image.open(f).convert('RGB'), n).save(ROOT / o, quality=86, method=6); art[f'bg_{n}'] = [o, 1]; total += (ROOT / o).stat().st_size // 1024
-    print('背景の合計', total, 'KB'); town(art); npc(art); icon()
+        n = f.stem[3:]
+        if ONLY and n not in ONLY: continue
+        n = int(n) if n.isdigit() else n; o = 'assets/town/bg.webp' if n == 'town' else f'assets/bg/bg_{n}.webp'; tone(Image.open(f).convert('RGB'), n).save(ROOT / o, quality=86, method=6); art[f'bg_{n}'] = [o, 1]; total += (ROOT / o).stat().st_size // 1024
+    print('背景の合計', total, 'KB'); town(art); npc(art)
+    if not ONLY or 'gacha' in ONLY: gacha(art)
+    if not ONLY or 'title' in ONLY: title(art)
+    if not ONLY: icon()
     p.write_text(json.dumps(art, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

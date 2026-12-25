@@ -19,7 +19,7 @@ function openFuse(it) {
   openPicker(`${nameOf(it)}に重ねる`, c, {
     keep: [it], full: m => fusePreview(it, m).t >= 5, act: m => { const c = m.reduce((a, x) => a + copiesOf(x), 0); return `${m.length}個${c > m.length ? `（${c}個分）` : ''}を使って重ねる`; },
     info: m => { const n = fusePreview(it, m); return `クセ「${quirkName(it)}」の1個に重ねる。使ったパーツはなくなる。　★${it.t}${n.t > it.t ? ` → ★${n.t}` : ''}${n.t >= 5 ? `（最大${n.over ? `・${n.over}個分あまる` : ''}）` : `（★${n.t + 1}まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
-    go: m => { const a = it.t; fuse(S, it, m); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); },
+    go: m => { const a = it.t; fuse(S, it, m); goalNews(goalUp(S, 'fuse')); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); },
   });
 }
 function openTidy() {
@@ -37,7 +37,7 @@ function openTune(it) {
       const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
       const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
       b.append(el('b', '', statName(it, k)), el('em', '', ok ? `${statText(it, k, st[k])} → ${statText(it, k, t[k])}` : `${statText(it, k, st[k])}${lv < mx ? ' 最大' : ''}`), el('small', '', arm === k ? 'もう一度押すと決定' : n < TITLE_AT ? `「${STAT[k].title}」まで あと${TITLE_AT - n}` : titleOf(it) === k ? `「${STAT[k].title}」になった！` : `${n}回`), pip);
-      b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
+      b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
     }
     d.append(g); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
   });
@@ -50,17 +50,17 @@ const bookAll = SLOTS.reduce((a, s) => a + quirksOf(s).length, 0) * serOn.length
 let bkSlot = 'armR';
 function bookPane(d) {
   const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(partOn).length;
-  n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).length, SLOTS.length * LAST_STAGE);
+  n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).filter(partOn).length, SLOTS.length * (LAST_STAGE + (OPEN.gacha ? 12 : 0)));
   for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
   const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
-  const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S), ...GUEST];
-  if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', isSpSer(i) ? `${isGuest(i) ? 'コラボ' : 'ライバル'}　${spOpen(S, i) ? spName(i) : '？？？'}` : `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
+  const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S), ...GUEST, ...(hutOpen(S) ? Object.values(BOXES).flatMap(b => b.ser) : [])];
+  if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', i >= 35 && i < 47 ? `ガチャ　${ROBO5[i - 30]}` : isSpSer(i) ? `${isGuest(i) ? 'コラボ' : 'ライバル'}　${spOpen(S, i) ? spName(i) : '？？？'}` : `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
   else { const g = el('div', 'zk'); for (const i of all) g.append(one(bkSlot, i)); d.append(g); }
 }
 function openBookPart(s, i) {
   const id = s + '_0' + i, b = S.book[id] || [], p = PARTS[id];
   modal(b.length ? p.name : '？？？', d => {
-    d.append(el('p', '', isGuest(i) ? `コラボステージ「${GUESTS[i].place}」の${GUESTS[i].name}が落とす「${SLOT_NAME[s]}」。` : isFig(i) ? `${i === S.start ? 'はじめに選んだ姿。' : ''}${rivalOpen(S, i) ? `ライバルの${FIGURES[i].boss}` : `${rivalCh(S, i)}章をクリアすると現れるライバル`}が落とす「${SLOT_NAME[s]}」。` : `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
+    d.append(el('p', '', i >= 35 && i < 47 ? `ガチャ小屋の「${BOXES[boxKey(i)].name}」の箱から出る、${ROBO5[i - 30]}の「${SLOT_NAME[s]}」。` : isGuest(i) ? `コラボステージ「${GUESTS[i].place}」の${GUESTS[i].name}が落とす「${SLOT_NAME[s]}」。` : isFig(i) ? `${i === S.start ? 'はじめに選んだ姿。' : ''}${rivalOpen(S, i) ? `ライバルの${FIGURES[i].boss}` : `${rivalCh(S, i)}章をクリアすると現れるライバル`}が落とす「${SLOT_NAME[s]}」。` : `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
     d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S) && !isSpSer(i)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
   });
 }

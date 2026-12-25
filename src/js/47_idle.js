@@ -2,7 +2,7 @@
 //   時刻だけで決まるので、何も覚えておかなくてよい。idleOf(時刻, ロボ, 番号) が、姿勢（drawRobot の pose）と飾り（idleFx 用）を返す
 const eio = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), hump = (k, a = .22, b = .78) => k < a ? eio(k / a) : k > b ? eio((1 - k) / (1 - b)) : 1;   // 入って、とどまって、戻る
 // あしの種類：f=浮く w=車輪や台 s=ばね、ほかは2本足
-const LEGS_OF = { 1: 'w', 2: 'w', 4: 'f', 7: 'w', 8: 'w', 10: 'f', 11: 'w', 13: 'w', 16: 'f', 17: 's' };
+const LEGS_OF = { 1: 'w', 2: 'w', 4: 'f', 7: 'w', 8: 'w', 10: 'f', 11: 'w', 13: 'w', 16: 'f', 17: 's', 30: 'w', 31: 'w', 39: 'w', 40: 'w', 44: 'f', 45: 's', 52: 'w' };
 // しぐさ。k=0〜1、t=時刻、d=長さ(秒)。o に足していく： y=高さ sq=しゃがみ lean=傾き tw=ふり向き h=頭の角度 hx,hy=頭の位置 r,l=みぎうで・ひだりうでの角度（−で上がる） b=胴の角度
 const GEST = {
   nod: [1.5, (o, k) => { const q = Math.sin(k * 12.57) * hump(k); o.hy += Math.max(0, q) * 5; o.h += Math.max(0, q) * .1; }],
@@ -37,6 +37,10 @@ const WAYS = {
   12: ['dance hop tilt wave', 'spore'], 13: ['laugh stomp aim shiver', 'fire'], 14: ['proud bow aim turn', 'gem'], 15: ['nod doze stomp look', 'dust'], 16: ['turn wave dance hop', 'leaf'], 17: ['dance bow laugh turn', 'juggle'],
   18: ['nod bow look swing', 'tick'], 19: ['stretch laugh proud guts', 'sun'], 20: ['hands tilt wave guts', 'thread'], 21: ['turn dance bow look', 'drop'], 22: ['salute stretch wave aim', 'feather'], 23: ['proud salute look swing', 'lamp'],
   24: ['turn proud wave tilt', 'star'], 25: ['swing guts look proud', 'star'], 26: ['bow nod proud tilt', 'lamp'], 27: ['look swing turn tilt', 'star'], 28: ['stomp guts laugh swing', 'dust'], 29: ['aim look stretch wave', 'leaf'],
+  30: ['look hop wave tilt', 'star'], 31: ['bite dance laugh look', 'dust'], 32: ['tilt bow shiver wave', 'spore'], 33: ['bow nod salute aim', 'tick'], 34: ['doze bow turn proud', 'star'],
+  35: ['proud bow turn aim', 'note'], 36: ['drum guts laugh stomp', 'note'], 37: ['bow aim nod turn', 'note'], 38: ['nod wave stretch swing', 'steam'], 39: ['guts wave dance combo', 'steam'], 40: ['bow look proud nod', 'steam'], 41: ['hop laugh dance wave', 'juggle'],
+  42: ['wave hands tilt aim', 'gem'], 43: ['combo guts dance shiver', 'zap'], 44: ['doze nod stretch laugh', 'bubble'], 45: ['peck laugh swing look', 'feather'], 46: ['laugh aim proud guts', 'steam'],
+  47: ['doze stretch nod swing', 'steam'], 48: ['salute guts aim look', 'lamp'], 49: ['hands wave hop tilt', 'bubble'], 50: ['swing nod hands look', 'dust'], 51: ['hands laugh look proud', 'gem'], 52: ['stomp nod guts swing', 'dust'], 53: ['nod tilt doze look', 'steam'],
 };
 const FIGHT = ['guts', 'weapon', 'combo', 'stomp', 'laugh', 'aim', 'swing'];
 // いま何をしているか。戦闘中（fight）は、構えたまま、短いしぐさだけにする

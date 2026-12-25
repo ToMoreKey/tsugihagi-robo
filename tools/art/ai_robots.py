@@ -184,9 +184,58 @@ add(19, dict(spark=[box(572, 690, 620, 800), box(835, 735, 955, 838), box(935, 1
 add(20, dict(solid=[box(915, 110, 1130, 275)], head=[box(228, 281, 295, 325), [(226, 258), (244, 262), (252, 282), (228, 288)]]),
     dict(body=(630, 364), legs=(903, 388), head=(260, 281), armR=(172, 530), armL=(842, 126)), dict(head=(612, 136), armR=(550, 188), armL=(679, 186)),
     dict(head=.17, armR=.165, armL=.165, legs=.155, body=.165), G=dict(body=(641, 203, 16, '255,110,80', 3), head=(313, 201, 8, '255,210,120', 2)), tilt=-4, foot=836, walk=903)
+# ---- 30番台からの24体（第3便）。人型は、つなぎ目の位置がほぼ同じ
+def pelvis(x, y, *ps): return [(x + u / .165, y + v / .165) for u, v in ps]   # 歩くときも動かさない、腰まわり
+def human(n, no={}, A={}, S={}, U={}, **kw):
+    add(n, {'head': [box(246, 284, 288, 330)], **no}, {**dict(body=(622, 364), legs=(903, 386), head=(266, 277), armR=(177, 528), armL=(837, 123)), **A},
+        {**dict(head=(606, 134), armR=(562, 182), armL=(677, 184)), **S}, U, **{**dict(foot=838, walk=903), **kw})
+def heavy(n, no, A, S, U={}, **kw): add(n, no, A, S, {**dict(head=.155, armR=.16, armL=.16, legs=.165, body=.17), **U}, **{**dict(foot=830, walk=0), **kw})
+CR = [(612, 348), (619, 372), (630, 396), (645, 400), (657, 395), (667, 370), (676, 345)]   # 股の線。ここより下のもも（胴体の絵）は消し、脚の絵のももを見せる
+human(30, dict(body=[box(520, 455, 730, 490)]), tilt=12, foot=832, walk=0)
+heavy(31, dict(head=[box(170, 322, 290, 380)], armR=[box(208, 500, 250, 545)], armL=[box(770, 115, 794, 155)]), dict(body=(612, 500), legs=(898, 622), head=(227, 318), armR=(188, 513), armL=(813, 134)), dict(head=(612, 150), armR=(476, 226), armL=(745, 218)), tilt=-6)
+human(32, dict(solid=[], body=[[(609, 352), (600, 395), (591, 440), (583, 480), (684, 480), (690, 440), (695, 400), (690, 375), (682, 350)] + CR[::-1]]), tilt=14)
+human(33, dict(head=[box(246, 298, 288, 330)]), dict(head=(266, 290)), dict(head=(606, 138)), tilt=14,
+      back=([[(500, 352), (575, 345), (590, 338)] + CR + [(700, 345), (720, 352), (720, 600), (500, 600)]], [[(575, 345), (590, 338)] + CR + [(700, 345), (697, 480), (560, 480), (560, 380)]], 0))
+human(34, tilt=0, hair=([(165, 95), (335, 95), (336, 215), (318, 250), (304, 240), (292, 246), (280, 252), (264, 246), (250, 238), (236, 252), (226, 240), (222, 215), (180, 205)],
+      [(247, 240), (262, 246), (280, 252), (296, 250), (296, 284), (240, 284), (238, 262)], [(232, 238), (300, 238), (302, 285), (283, 308), (252, 308), (236, 280)]))
+human(35, tilt=14)
+heavy(36, dict(head=[[(100, 225), (160, 240), (178, 268), (200, 300), (200, 330), (100, 330)], box(190, 298, 320, 330)], armL=[box(764, 118, 792, 182)]), dict(body=(652, 405), legs=(925, 452), head=(225, 288), armR=(238, 447), armL=(822, 145)), dict(head=(622, 140), armR=(528, 185), armL=(712, 185)), foot=834, tilt=12)
+human(37, tilt=16, back=([[(420, 372), (533, 368), (560, 357), (585, 345), (600, 338)] + CR + [(690, 352), (708, 362), (760, 365), (760, 600), (420, 600)]], [[(560, 357), (585, 345), (600, 338)] + CR + [(700, 360), (697, 480), (555, 480), (553, 380)]], 0))
+heavy(38, dict(head=[box(170, 338, 262, 390)], armR=[box(260, 485, 300, 550)], armL=[box(750, 172, 787, 225)]), dict(body=(590, 482), legs=(893, 495), head=(217, 332), armR=(245, 505), armL=(822, 183)), dict(head=(585, 150), armR=(487, 232), armL=(700, 225)), tilt=12, walk=893, hips=(980, 795), keep=pelvis(893, 495, (-16, -6), (11, -6), (12, 4), (3, 17), (-4, 17), (-7, 12), (-5, 6), (-16, 2)))
+human(39, A=dict(body=(627, 392), legs=(914, 602), armR=(188, 418)), foot=830, walk=0, tilt=12)
+human(40, A=dict(body=(612, 364)), foot=836, walk=0, tilt=12)
+heavy(41, dict(head=[box(180, 372, 290, 412)]), dict(body=(612, 500), legs=(905, 455), head=(232, 368), armR=(192, 514), armL=(815, 132)), dict(head=(602, 142), armR=(487, 228), armL=(735, 222)), dict(head=.145), walk=905, hips=(984, 832), keep=pelvis(905, 455, (-14, -12), (13, -12), (13, 2), (6, 6), (6, 13), (0, 15), (-5, 12), (-6, 4), (-14, 2)), foot=836, tilt=10)
+human(42, tilt=14)
+human(43, dict(body=[[(560, 352), (538, 362), (536, 480), (706, 480), (704, 362), (690, 352), (680, 350), (668, 372), (655, 402), (640, 411), (625, 400), (612, 375), (600, 357)]]), A=dict(body=(618, 364)), tilt=12)
+heavy(44, dict(head=[box(165, 343, 262, 390)], armR=[box(262, 490, 302, 552)], armL=[box(750, 176, 788, 224)]), dict(body=(585, 490), legs=(848, 575), head=(220, 340), armR=(245, 510), armL=(820, 180)), dict(head=(585, 148), armR=(490, 228), armL=(708, 222)), foot=812, tilt=12)
+heavy(45, dict(head=[box(178, 343, 250, 390)], armR=[box(262, 488, 302, 552)], armL=[box(750, 172, 786, 226)]), dict(body=(598, 478), legs=(912, 442), head=(212, 338), armR=(245, 508), armL=(818, 180)), dict(head=(600, 148), armR=(513, 233), armL=(690, 215)), foot=812, tilt=-14)
+human(46, A=dict(body=(625, 366), armR=(176, 527), armL=(836, 120)), S=dict(head=(608, 134)), tilt=14)
+human(47, dict(body=[[(533, 397), (560, 403), (600, 412), (604, 450), (533, 455)], [(630, 414), (643, 400), (660, 406), (690, 392), (705, 390), (705, 450), (630, 450)]]), A=dict(body=(622, 398), legs=(895, 398), armR=(191, 417), armL=(838, 120)), S=dict(head=(610, 128), armR=(556, 190), armL=(690, 190)), tilt=10)
+human(48, dict(body=[[(606, 352), (598, 385), (594, 400), (587, 446), (560, 449), (560, 480), (705, 480), (692, 440), (697, 405), (692, 390), (684, 370)] + CR[::-1]]), tilt=14)
+heavy(49, dict(head=[box(170, 342, 255, 380)], armR=[box(258, 488, 302, 552)], armL=[box(750, 174, 787, 226)]), dict(body=(590, 490), legs=(858, 538), head=(222, 338), armR=(240, 505), armL=(820, 182)), dict(head=(600, 150), armR=(487, 230), armL=(712, 222)), foot=826, walk=858, hips=(961, 773), keep=pelvis(858, 538, (-21, -7), (19, -7), (20, 5), (10, 14), (6, 22), (0, 21), (-3, 12), (-6, 7), (-20, 8)), tilt=12)
+heavy(50, dict(head=[box(170, 294, 260, 320)]), dict(body=(612, 440), legs=(915, 452), head=(232, 287), armR=(212, 425), armL=(833, 136)), dict(head=(628, 150), armR=(525, 195), armL=(712, 185)), dict(head=.165), foot=832, tilt=-10)
+heavy(51, dict(head=[box(140, 343, 280, 390), box(140, 300, 172, 390), box(258, 318, 285, 390)], armR=[box(256, 490, 302, 560)], armL=[box(750, 176, 785, 230)]), dict(body=(585, 490), legs=(908, 535), head=(215, 338), armR=(236, 510), armL=(816, 182)), dict(head=(602, 152), armR=(487, 232), armL=(720, 228)), foot=828, walk=905, hips=(990, 835), keep=pelvis(908, 535, (-15, -6), (14, -6), (14, 4), (6, 8), (5, 16), (-1, 17), (-5, 12), (-6, 5), (-15, 4)), tilt=10)
+heavy(52, dict(head=[[(60, 310), (150, 318), (168, 345), (175, 410), (60, 410)], box(295, 340, 362, 410), box(160, 372, 300, 410)], armR=[box(217, 493, 262, 548)], armL=[box(764, 110, 795, 164)]), dict(body=(612, 505), legs=(885, 545), head=(232, 368), armR=(200, 515), armL=(815, 134)), dict(head=(622, 172), armR=(482, 235), armL=(745, 230)), dict(head=.145), tilt=12)
+human(53, tilt=16)
+for _n, _p, _c in ((33, [(622, 398), (670, 398), (670, 486), (630, 486)], (60, 58, 68)), (37, [(622, 398), (672, 398), (672, 486), (611, 486)], (38, 49, 80))):   # ももを消したあとの、上着のすその続き
+    if _n in R3: b = R3[_n]['L']['back']; g = (mask(_p) * 255).astype(np.uint8); b[..., :3] = np.where(b[..., 3:] < 200, np.array(_c, np.uint8), b[..., :3]); b[..., 3] = np.maximum(b[..., 3], g)
+# 回る部品（robo_番号_parts.jpg）。SP は (絵, 回る中心, 部位の絵の中の軸の位置, 速さ, 縦のつぶし, 動き方, 角度)。動き方は x=長い軸のまわりに回る泡だて器 n=ゆれる針
+def pieces(n, **at):
+    c = key(SRC / f'robo_{n}_parts.jpg'); k, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 30).astype(np.uint8), np.ones((5, 5), np.uint8)))
+    return {name: cutm(c, (l == min((i for i in range(1, k) if st[i, 4] > 5000), key=lambda i: (st[i, 0] + st[i, 2] / 2 - x) ** 2 + (st[i, 1] + st[i, 3] / 2 - y) ** 2)).astype(np.float32)) for name, (x, y) in at.items()}
+def small(o, f): i = Image.fromarray(o); r = Image.new('RGBA', i.size); r.paste(i.resize((round(i.width * f), round(i.height * f)), Image.LANCZOS)); return np.array(r)
+if 39 in R3:
+    o = pieces(39, whisk=(530, 433), disc=(970, 432)); w = small(cutm(o['whisk'], mask(box(470, 300, 860, 560))), 1.07); d = small(o['disc'], .9); R3[39]['L']['armR'] = cutm(R3[39]['L']['armR'], 1 - mask([(244, 640), (600, 620), (600, 840), (300, 770), (231, 692), (237, 670)]))
+    R3[39]['SP'] = dict(armR=(w, (478 * 1.07, 433 * 1.07), (234, 669), 5, 1, 'x', -.165), legs=(d, (971 * .9, 432 * .9), (914, 592), 2.2, .28))
+if 44 in R3:
+    o = pieces(44, legs=(230, 460), p=(583, 415)); q = R3[44]; q['L']['legs'] = o['legs']; q['A']['legs'] = (202, 364); q['U']['legs'] = .205; q['foot'] = 567
+    q['SP'] = dict(legs=(small(o['p'], .35), (574 * .35, 431 * .35), (117, 479), 9, .92), legs2=(small(o['p'], .26), (574 * .26, 431 * .26), (330, 414), 9, .92))
+if 45 in R3:
+    o = pieces(45, body=(224, 433), needle=(576, 431)); q = R3[45]; q['L']['body'] = o['body']; q['A']['body'] = (250, 600); q['S'] = dict(body=(250, 600), legs=(250, 600), head=(258, 286), armR=(166, 352), armL=(338, 338)); q['U']['body'] = .177
+    q['SP'] = dict(body=(small(o['needle'], .105), (576 * .105, 431 * .105), (301, 398), 1, 1, 'n'))
 # ザコ：1枚に5体。上の段に3体、下の段に2体
-MOB = {1: dict(solid=[]), 2: dict(solid=[]), 3: dict(solid=[box(860, 40, 1030, 175)]), 4: dict(solid=[box(40, 60, 410, 318), box(215, 460, 560, 815)], mist=[box(40, 60, 410, 318)])}
-MOBH = {1: 60, 2: 70, 3: 70, 4: 70, 5: 64, 6: 60, 7: 64, 8: 74, 9: 62, 10: 78, 11: 66, 12: 66, 13: 76, 14: 76, 15: 74, 16: 78, 17: 68, 18: 70, 19: 72, 20: 68}   # 背の高さ
+MOB = {1: dict(solid=[]), 2: dict(solid=[]), 3: dict(solid=[box(860, 40, 1030, 175)]), 4: dict(solid=[box(40, 60, 410, 318), box(215, 460, 560, 815)], mist=[box(40, 60, 410, 318)]), 5: dict(solid=[])}
+MOBH = {1: 60, 2: 70, 3: 70, 4: 70, 5: 64, 6: 60, 7: 64, 8: 74, 9: 62, 10: 78, 11: 66, 12: 66, 13: 76, 14: 76, 15: 74, 16: 78, 17: 68, 18: 70, 19: 72, 20: 68, 21: 72, 22: 66, 23: 76, 24: 70, 25: 72}   # 背の高さ
 def mobs(R, K=4.4):
     R = Path(R); J = R / 'assets/art.json'; art = json.loads(J.read_text(encoding='utf-8'))
     for ch, o in MOB.items():
@@ -205,23 +254,25 @@ def big(q,k,rot=0):
 def turn(q,k): return 12.6+q['tilt'] if k=='armR' else 12.6 if k=='armL' else 0
 def walk(q,t):
     if t==8: return big(q,'legs')
+    if 'keep' in q: K=mask(q['keep']);g=q['L']['legs'];b={**q,'L':{'legs':cutm(g,1-K)}};del b['keep'];o=walk(b,t);p=big({**q,'L':{'legs':cutm(g,K)}},'legs');return Image.alpha_composite(o,p)
     o=Image.new('RGBA',(1700,1700));g0=q['L']['legs'];X=np.where(np.mgrid[:864,:1152][0]>560,18,0)+np.arange(1152)[None,:];s=math.sin(t/4*math.pi);c=math.cos(t/4*math.pi)
     for m,cond,hx in((-1,X>=q['walk'],q.get('hips',(932,871))[0]),(1,X<q['walk'],q.get('hips',(932,871))[1])):
         p=Image.new('RGBA',o.size);p.paste(Image.fromarray(cutm(g0,cond.astype(np.float32))),(850-q['A']['legs'][0],850-q['A']['legs'][1]-round(max(0,c*m)*14)));o=Image.alpha_composite(o,p.rotate(s*m*11,Image.BICUBIC,center=(850+hx-q['A']['legs'][0],850)))
     return o
+_L = (ROOT / 'src/js/35_limb.js').read_text(encoding='utf-8'); LIMB = {int(m) for m in re.findall(r'(?<![\w.])(\d+): \{ a:', _L)} | {int(v) for v in re.search(r'for \(const n of \[([\d, ]+)\]\) LIMB', _L)[1].split(',')}   # ひざが曲がるロボは、歩きのコマ絵がいらない
 def put(R,ns=None,K=.8):
     ns=ns or sorted(R3);gl={};pf={};sp={};R=Path(R);J=R/'assets/art.json';art=json.loads(J.read_text(encoding='utf-8'));cj={}
     for n in ns:
         q=R3[n];U=lambda k:q['U'].get(k,.185);tot=0
         for k in q['L']:
-            ims=[walk(q,t) for t in range(9)] if k=='legs' and q['walk'] else [big(q,k,(ro:=turn(q,k)))];bb=[i.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox() for i in ims];x0,y0,x1,y1=min(b[0] for b in bb)-2,min(b[1] for b in bb)-2,max(b[2] for b in bb)+2,max(b[3] for b in bb)+2;w,h=round((x1-x0)*K),round((y1-y0)*K);o=Image.new('RGBA',(w*len(ims),h))
+            ims=[walk(q,t) for t in range(9)] if k=='legs' and q['walk'] and n not in LIMB else [big(q,k,(ro:=turn(q,k)))];bb=[i.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox() for i in ims];x0,y0,x1,y1=min(b[0] for b in bb)-2,min(b[1] for b in bb)-2,max(b[2] for b in bb)+2,max(b[3] for b in bb)+2;w,h=round((x1-x0)*K),round((y1-y0)*K);o=Image.new('RGBA',(w*len(ims),h))
             for i,m in enumerate(ims): o.paste(m.crop((x0,y0,x1,y1)).resize((w,h),Image.LANCZOS),(w*i,0))
             f=f'assets/parts/{k}_0{n}.webp';o.save(R/f,quality=88,method=6);tot+=(R/f).stat().st_size;art[f'{k}_0{n}']=[f]+[round(v*U(k),2) for v in(x0-850,y0-850,x1-x0,y1-y0)]+([8,.898,'w',1] if len(ims)>1 else [])
         def at(k,x,y): a=math.radians(turn(q,k));u,v=(x-q['A'][k][0])*U(k),(y-q['A'][k][1])*U(k);return [round(u*math.cos(a)+v*math.sin(a),1),round(v*math.cos(a)-u*math.sin(a),1)]
         for k,v in q.get('G',{}).items(): gl[f'{k}_0{n}']=at(k,*v[:2])+list(v[2:])
-        for k,(im,ce,ax,v,sq) in q.get('SP',{}).items():
-            p=Image.fromarray(im);b=p.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();u=U(k);f=f'assets/parts/spin_{k}_0{n}.webp';p.crop(b).resize((round((b[2]-b[0])*K),round((b[3]-b[1])*K)),Image.LANCZOS).save(R/f,quality=88,method=6)
-            art[f'spin_{k}_0{n}']=[f]+[round(x*u,2) for x in(b[0]-ce[0],b[1]-ce[1],b[2]-b[0],b[3]-b[1])];sp[f'{k}_0{n}']=at(k,*ax)+[v,sq]
+        for k,(im,ce,ax,v,sq,*mode) in q.get('SP',{}).items():
+            p=Image.fromarray(im);b=p.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();kb=k.rstrip('2');u=U(kb);f=f'assets/parts/spin_{k}_0{n}.webp';p.crop(b).resize((round((b[2]-b[0])*K),round((b[3]-b[1])*K)),Image.LANCZOS).save(R/f,quality=88,method=6)
+            art[f'spin_{k}_0{n}']=[f]+[round(x*u,2) for x in(b[0]-ce[0],b[1]-ce[1],b[2]-b[0],b[3]-b[1])];sp[f'{k}_0{n}']=at(kb,*ax)+[v,sq]+mode
         for k,v in q.get('P',{}).items(): pf[f'{k}_0{n}']=at(k,*v)
         r=lambda k:[round((q['S'][k][i]-q['S']['body'][i])*U('body'),1) for i in(0,1)];cj[n]=dict(h=round((q['foot']-q['A']['legs'][1])*U('legs'),1),**{k:r(k) for k in('head','armR','armL')});print(n,cj[n],tot//1024,'KB')
     J.write_text(json.dumps(art,ensure_ascii=False,indent=1)+'\n',encoding='utf-8');return cj,gl,pf,sp

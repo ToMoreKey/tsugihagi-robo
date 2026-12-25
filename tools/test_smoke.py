@@ -323,7 +323,7 @@ with sync_playwright() as pw:
                 while p.is_visible('#talk') and k < 60:
                     k += 1; assert p.evaluate(big), ('文がはみ出す', w, talk(), p.inner_text('#tk-text')); small()
                     if not p.is_visible('#tk-next'): p.tap('#tkbox')
-                    p.tap('#tkbox')
+                    if p.is_visible('#tkbox'): p.tap('#tkbox')
                 p.wait_for_timeout(30)
                 if not p.is_visible('#modal'): p.tap(again)
             print('お話', w, again, n); p.tap('.close')

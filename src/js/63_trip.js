@@ -9,7 +9,7 @@ function areaClear() {
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
   const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard && Math.random() < .3) : null;
-  passArea(t, B); rollShop(S); save(); SE.up(); drawTrip({ screws, xp, got, item });
+  passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
 function drawTrip(gain) {

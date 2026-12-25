@@ -113,7 +113,10 @@ const GLOWS = {};
 const PUFF = {};   // けむりの出るところ
 const SPIN = {};   // 回る羽根：[軸のx, y, 速さ, 縦のつぶし]
 function drawSpin(c, id, t, col) {
-  const q = SPIN[id], n = 'spin_' + id; if (!q || !IMG[n]) return; const fast = q[2] > 6 && !CALM;
+  const two = id.replace('_', '2_'); if (SPIN[two]) drawSpin(c, two, t + .37, col);   // 羽根が2つある部位（legs2_044 など）
+  const q = SPIN[id], n = 'spin_' + id; if (!q || !IMG[n]) return; const fast = q[2] > 6 && !CALM, how = q[4];
+  if (how === 'x') { c.save(); c.translate(q[0], q[1]); c.rotate(q[5]); const k = CALM ? 1 : Math.cos(t * q[2]); c.scale(1, Math.abs(k) < .22 ? k < 0 ? -.22 : .22 : k); drawArt(c, n, 0, 0, col); c.restore(); return; }   // 泡だて器：長い軸のまわりに回る
+  if (how === 'n') { c.save(); c.translate(q[0], q[1]); c.rotate(CALM ? .5 : .5 + Math.sin(t * .8) * .55 + Math.sin(t * 2.1) * .16); drawArt(c, n, 0, 0, col); c.restore(); return; }   // 羅針盤の針：ゆらゆら
   for (let i = fast ? 2 : 0; i >= 0; i--) { c.save(); c.translate(q[0], q[1]); c.scale(1, q[3]); c.rotate(CALM ? .5 : t * q[2] - i * .2 + .5); c.globalAlpha *= [1, .4, .2][i]; drawArt(c, n, 0, 0, col); c.restore(); }   // 速い羽根は、残像を重ねる
 }
 function glow(c, x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); const o = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = o; }
@@ -203,7 +206,7 @@ function drawMobBox(c, x, y, k, st, kind) {
 // 絵の範囲。回る羽根もふくめる
 function boxOf(id) { const a = ART[id], q = SPIN[id], b = ART['spin_' + id]; if (!a || !q || !b) return a; const r = Math.max(b[3], b[4]) * .46, x0 = Math.min(a[1], q[0] - r), y0 = Math.min(a[2], q[1] - r * q[3]); return [a[0], x0, y0, Math.max(a[1] + a[3], q[0] + r) - x0, Math.max(a[2] + a[4], q[1] + r * q[3]) - y0]; }
 function partIcon(cv, id, size = 64, col = null) {
-  if (!IMG[id]) onArt(id, () => { if (cv.isConnected) partIcon(cv, id, size, col); });   // 絵が届いたら、この札だけ描き直す
+  if (!IMG[id]) onArt(id, () => { if (cv.isConnected || cv.keep) partIcon(cv, id, size, col); });   // 絵が届いたら、この札だけ描き直す
   const p = PARTS[id], c = fitCanvas(cv, size, size), o = { head: [32, 50, .82], body: [31, 33, .78], armR: [20, 17, .82], armL: [18, 21, .86], legs: [32, 17, .62] }[p.slot], k = size / 64;
   if (p.id === 'armR_02') { o[0] = 14; o[1] = 27; o[2] = .72; } if (p.id === 'armR_05') { o[0] = 25; o[1] = 20; o[2] = .56; } else if (p.slot === 'armR' && p.series > 2) { o[0] = 15; o[2] = .68; } if (p.slot === 'armL' && p.series > 2) { o[0] = 15; o[2] = .72; } if (p.slot === 'body' && p.series) o[2] = p.series === 5 ? .62 : .7; if (p.slot === 'head' && p.series > 2) { o[1] = 54; o[2] = .72; } if (p.slot === 'legs' && (p.series === 2 || p.series === 16 || p.series === 19)) o[2] = .52; if (p.slot === 'legs' && p.series === 7) o[2] = .52; if (p.slot === 'armR' && p.series > 6) { o[0] = 16; o[2] = .62; } if (p.slot === 'head' && [7, 10, 12, 14, 17, 18, 19, 20].includes(p.series)) { o[1] = 55; o[2] = .68; } if (p.id === 'head_019') { o[1] = 51; o[2] = .64; }
   const a = (p.series > 20 || id === 'body_00' || CJ[p.series] && !CJ[p.series].f) && boxOf(id); if (a) { const q = Math.min(58 / a[3], 58 / a[4], .95); o[0] = 32 - (a[1] + a[3] / 2) * q; o[1] = 32 - (a[2] + a[4] / 2) * q; o[2] = q; }  // 人型は形がさまざまなので、枠の中央に合わせる
