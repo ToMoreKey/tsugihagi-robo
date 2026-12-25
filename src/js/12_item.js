@@ -47,7 +47,7 @@ function statText(it, k, v) {
 }
 // わざ（腕）と特徴（どうたい・きゃくぶ）の、強さと説明
 const featDef = p => p.art ? ARTS[p.art] : p.pas ? TRAITS[p.pas] : null, featV = (d, it) => it.k ? d.kv != null ? d.kv : d.v * KAI : d.v;
-const hitsOf = it => (PARTS[it.p].n || 1) + (it.k && PARTS[it.p].art === 'multi' ? 1 : 0);
+const hitsOf = it => it.hit || (PARTS[it.p].n || 1) + (it.k && PARTS[it.p].art === 'multi' ? 1 : 0);
 function featOf(it) { const p = PARTS[it.p], d = featDef(p); if (!d) return null; const v = featV(d, it); return { name: d.name, text: d.text.replace('{v}', +(d.pc ? v * 100 : v).toFixed(d.v < 3 && !d.pc ? 2 : 1)).replace('{n}', hitsOf(it)) }; }
 const statName = (it, k) => (k === 'eff' || k === 'sp') && PARTS[it.p].power ? (k === 'sp' ? '必殺威力' : '威力') : STAT[k].name;
 // クセの中身。例：「次まで−8%　威力−5%」

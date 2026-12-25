@@ -5,7 +5,7 @@ function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guid
 function putTitle() {
   for (const k of ['go', 'opt', 'note']) { const a = ART['title_ui_' + k]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
   const fresh1 = S.start == null; $('t-go').textContent = fresh1 ? 'はじめる' : 'つづきから';
-  $('t-note').textContent = fresh1 ? '' : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
+  $('t-note').textContent = fresh1 ? '' : drillDue(S) ? `ルルの練習場　${S.drill.at}/${DRILL_N}` : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
 }
 // ロゴ。1文字ずつ色のちがう鉄板を、糸でぬい合わせる
 function drawLogo(c, x, y, s, t) {

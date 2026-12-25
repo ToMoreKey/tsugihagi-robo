@@ -76,7 +76,7 @@ function bgmTick() {
   if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); BGM.hot = !!(screen === 'battle' && B && B.isBoss && B.foes[0] && B.foes[0].hp.body <= B.foes[0].max.body / 2);
   if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
   // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !S.opt.auto; BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
+  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
   if (!BGM.now || BGM.fade) return; const s = SONGS[BGM.now]; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
 }
 setInterval(bgmTick, 90);

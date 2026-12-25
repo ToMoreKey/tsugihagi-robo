@@ -12,7 +12,7 @@ function artTier(id) {
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
   const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n))) return 0;
+  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n)) || (n === 0 && drillDue(S))) return 0;
   return at >= 1 && at <= S.cleared + 1 && at <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {

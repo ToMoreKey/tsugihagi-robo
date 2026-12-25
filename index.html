@@ -144,6 +144,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 #ending{background:#141a44}#ecv{position:absolute;inset:0}#endback{position:absolute;right:14px;bottom:12px;height:44px;padding:0 18px;background:rgba(22,33,43,.88);font-weight:900}#endstat{position:absolute;left:14px;bottom:16px;font-size:13.5px;color:#fff;background:rgba(22,33,43,.88);border-radius:10px;padding:7px 14px}
 #guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background-color:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:58px;display:grid;align-content:center;padding-left:72px!important;background-repeat:no-repeat;background-size:84px auto;background-position:-7px 1px}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=home]{left:var(--lx,122px);width:var(--lw,276px);bottom:16px;word-break:keep-all;overflow-wrap:anywhere;min-height:0;padding-left:12px!important;background-image:none!important;text-align:left}#guide[data-at=garage]{left:12px;width:330px;top:190px;font-size:13px}.slim #guide[data-at=home]{font-size:12.5px}.slim #guide[data-at=garage]{left:10px;width:290px;font-size:12.5px;padding:7px 8px}
 .hl{animation:hl 1s infinite}@keyframes hl{0%,100%{outline:4px solid #ffcf4a;outline-offset:1px}50%{outline:4px solid #fff;outline-offset:5px}}
+@media(prefers-reduced-motion:reduce){.hl{animation:none;outline:5px solid #ffcf4a;outline-offset:2px}}
+/* 指の印。先が、押す所のまん中に来る */
+#hand{position:absolute;z-index:9;width:46px;height:54px;margin:-4px 0 0 -15px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));animation:hand 1s infinite}@keyframes hand{0%,100%{transform:translate(5px,9px)}45%,55%{transform:none}}#guide.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){#hand,#guide.nudge{animation:none}}
+/* 練習場 */
+#skip{display:none}.drill :is(#auto,#spd,#quit,#land){display:none!important}.drill #skip{display:block;padding:0 13px}.carded :is(#top,#targets,#bar,#mine,#wave){visibility:hidden}
+#dcard{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(8,12,16,.6)}.dc{width:min(600px,calc(100% - 24px));max-height:calc(100% - 14px);background:var(--ink);border:3px solid #54beb8;border-radius:20px;padding:12px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}.dc>*{flex:none}.dc .say,.dgot small,.fchips span{word-break:keep-all;overflow-wrap:anywhere}.fchips canvas{margin:0 auto 2px}.dc h2{font-size:22px;font-weight:900;color:var(--or);line-height:1.3}.dc .ok{font-size:14px;font-weight:900;color:var(--good)}.dc .say{font-size:14.5px;font-weight:900;line-height:1.5}.dc .btns{margin-top:3px;align-self:stretch}.dc .btns button{height:52px;padding:0 22px;font-size:15.5px}.dc .btns .main{min-width:210px}.dc .blue{background:var(--blue);color:#fff;font-size:18px!important;min-width:190px}
+.fbars{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:7px 12px;align-items:center;width:100%;max-width:470px;font-size:14px;text-align:left}.fbars b{font-weight:900;white-space:nowrap}.fbars i{height:20px;border-radius:7px;background:var(--deep);overflow:hidden}.fbars u{display:block;height:100%;border-radius:7px;background:#8fb4c8}.fbars .good u{background:#6fd08c}.fbars .bad u{background:#ff8a6a}.fbars span{font-weight:900;font-size:15px;white-space:nowrap}.fbars span.good{color:var(--good)}.fbars span.bad{color:var(--bad)}.fbars small{grid-column:1/-1;text-align:center;color:var(--dim);font-size:12px}
+.fchips{display:flex;gap:8px;justify-content:center;width:100%}.fchips div{flex:1;background:var(--plate);border-radius:12px;padding:7px 8px;line-height:1.4;font-size:13px}.fchips b{display:block;color:#ffd98a;font-weight:900;font-size:14px}.fpair{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}.fcol{display:flex;flex-direction:column;gap:9px;align-items:center;width:100%}.fswap{display:flex;align-items:center;justify-content:center;gap:16px}.fswap div{display:flex;flex-direction:column;align-items:center;line-height:1.35}.fswap b{font-weight:900;font-size:14px}.fswap span{font-size:12.5px;color:var(--dim)}.fswap i{font-style:normal;font-size:26px;font-weight:900;color:var(--or)}
+.dgot{display:flex;gap:12px;width:100%;justify-content:center}.dgot div{flex:1;max-width:240px;background:var(--plate);border:3px solid transparent;border-radius:16px;padding:6px 8px 8px;line-height:1.35}.dgot .hot1{border-color:var(--or)}.dgot canvas{margin:0 auto}.dgot b{display:block;font-size:15.5px;font-weight:900}.dgot span{font-size:12.5px;color:var(--dim)}.dgot small{display:block;white-space:pre-line;margin-top:4px;font-size:12.5px;color:#ffe9b0;font-weight:900}
+.dc.two2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}.two2 canvas{background:radial-gradient(80px 16px at 50% calc(100% - 16px),#57473a 98%,transparent),rgba(48,68,79,.5);border-radius:16px}.dsw{display:flex;flex-direction:column;gap:10px}.dsw .row{display:grid;grid-template-columns:78px minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;background:var(--plate);border-radius:11px;padding:7px 10px;font-size:13.5px}.dsw .row span{color:var(--dim);text-align:left;white-space:nowrap}.dsw .row i{font-style:normal;color:var(--or);font-weight:900}.dsw .row b{font-weight:900}.dsw .was{opacity:.6}.dsw .now{color:var(--good)}
+.dall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;width:100%;text-align:left}.dall li{display:flex;gap:9px;align-items:center;background:var(--plate);border-radius:11px;padding:6px 11px;font-size:14px;font-weight:900;line-height:1.35}.dall i{font-style:normal;color:var(--good);font-size:16px}.dall .no{opacity:.6}
 #modal{position:absolute;inset:0;z-index:7;background:rgba(8,12,16,.76);display:flex;align-items:center;justify-content:center}#mbox{position:relative;width:min(680px,95%);max-height:372px;background:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;display:flex;flex-direction:column;gap:8px}#mbox h2{font-size:19px;font-weight:900;color:var(--or);padding-right:50px;min-height:34px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.close{position:absolute;right:10px;top:8px;width:46px;height:42px;font-size:0}.close::before,.close::after{content:'';position:absolute;left:13px;top:19px;width:20px;height:4px;border-radius:2px;background:var(--cream);transform:rotate(45deg)}.close::after{transform:rotate(-45deg)}
 .mbody{min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:3px;font-size:13.5px;line-height:1.55;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mbody>*{flex:none}.mbody h3{font-size:15px;color:#ffc774;margin-top:4px}.mbody button,.go2{min-height:46px;padding:4px 16px;font-size:14px;flex:none}.mbody .go2,.go2{font-size:17px;font-weight:900;margin-bottom:4px}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.danger{background:#8f2f1c!important}.msg{color:#ffd98a;min-height:21px}
 .mbody textarea{width:100%;font:16px/1.3 monospace;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--cream);padding:6px 10px;resize:none;user-select:text;-webkit-user-select:text}.mbody table{border-collapse:collapse;width:100%;text-align:center}.mbody td,.mbody th{border:1px solid var(--line);padding:4px}
@@ -172,9 +183,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall #modal{align-items:center}.tall #mbox{width:calc(100% - 16px);max-height:calc(100% - 20px);padding:12px 12px 14px}.tall #mbox h2{font-size:17px}.tall .tunes{grid-template-columns:repeat(3,1fr)}.tall .tunes em{font-size:12px;letter-spacing:-.3px}.tall .goods{grid-template-columns:1fr 1fr}.tall .goods.setview{grid-template-columns:repeat(3,1fr)}.tall .stats.many{grid-template-columns:1fr 1fr}.tall .grid{grid-template-columns:1fr 1fr}
 .tall #mtabs{right:12px;top:60px;width:auto;flex-direction:row;gap:6px}.tall #mtabs button{flex:1;height:46px;padding:0;text-align:center;font-size:14px}.tall #mpane{left:12px;top:114px;padding:10px}.tall .chips{flex-wrap:wrap;gap:5px}.tall .mbody .chips button{padding:0 9px;font-size:12px}.tall .zk{grid-template-columns:repeat(3,1fr);gap:6px}
 .tall #mine{left:auto;right:8px;top:calc(var(--by) + 30px);width:154px;padding:5px 8px}.tall #mine{transition:opacity .12s}.tall #mine.pass{opacity:.45}.tall .hp{grid-template-columns:57px 1fr 28px;gap:5px;font-size:11px}.tall #land{left:auto;right:8px;top:calc(var(--by) + 126px);font-size:12px}.tall #wave{left:8px;top:8px;line-height:34px;font-size:12px;word-spacing:4px;border-radius:11px;padding:0 9px;max-width:206px;white-space:nowrap;overflow:hidden}.tall #top{right:8px;gap:5px}.tall #top button{height:38px;min-width:42px;padding:0 7px}
-.tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
+.tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall .drill.low1 .cap{top:157px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
 .low .hp{line-height:15px}.low #land{top:calc(var(--by) + 119px)}.tall #endstat{left:12px;right:12px;bottom:66px;text-align:center}
-.tall #guide{left:10px!important;right:10px;width:auto!important;font-size:13px}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px)}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
+.tall #guide{left:10px!important;right:10px;font-size:13px}.tall #guide:not(.free){width:auto!important}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px)}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
+.tall .dc{padding:14px 14px 16px;gap:12px}.tall .dc h2{font-size:20px}.tall .fpair{grid-template-columns:1fr;gap:12px}.tall .fbars{gap:7px 9px;font-size:13px}.tall .fbars span{font-size:14px}.tall .fchips:has(:nth-child(3)){gap:6px}.tall .fchips div{font-size:12px;padding:7px 5px}.tall .fchips b{font-size:13px}.tall .dc.two2{grid-template-columns:minmax(0,1fr);justify-items:center}.tall .dsw{width:100%}.tall .dall{grid-template-columns:1fr}.tall .dc .btns{flex-wrap:nowrap}.tall .dc .btns button{padding:0 12px;font-size:14px}.tall .dc .btns .main{min-width:0;flex:1}.tall .drill #skip{font-size:12.5px;padding:0 10px}
+#guide.free{left:var(--fx)!important;top:var(--fy)!important;right:auto!important;bottom:auto!important;text-align:center!important;padding:7px 42px 7px 86px!important;font-size:13px!important}#guide.free:not(:has(.gx)){padding-right:16px!important}#guide.pop{z-index:8}
 .tall #toast{top:56px;width:max-content;max-width:94%;white-space:normal;text-align:center}
 </style></head><body>
 <div id="safe"><main id="game">
@@ -196,14 +209,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 </section>
 <section id="stage" class="scr wall" hidden><header class="bar"><button id="back" class="back">ホームへ</button><h2 id="chname">ステージ</h2><div id="chaps" hidden></div><button id="again" hidden>1章の終わり</button><button id="hard" hidden></button></header><div id="stlist"></div><div id="card" class="card"></div></section>
 <section id="battle" class="scr" hidden><canvas id="cv"></canvas><div id="mine"></div><div id="wave"></div><div id="land"></div><div id="targets"></div>
- <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">一時停止</button></div>
- <div id="stop" hidden><span><i>時間停止中　</i>行動を選んでね</span></div><div id="bar"></div></section>
+ <div id="top"><button id="auto">AUTO</button><button id="spd">×2</button><button id="quit">一時停止</button><button id="skip"></button></div>
+ <div id="stop" hidden><span><i>時間停止中　</i>行動を選んでね</span></div><div id="bar"></div><div id="dcard" hidden></div></section>
 <section id="result" class="scr" hidden><div id="resbox"></div></section>
 <section id="ending" class="scr" hidden><canvas id="ecv"></canvas><p id="endstat" hidden></p><button id="endback">ホームへ</button></section>
 <section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><button id="toreq">依頼</button><p id="tmats"></p></header><div id="lots"></div></section>
 <section id="gacha" class="scr" hidden><canvas id="gacv"></canvas><header class="bar"><button id="fromhut" class="back">街へ</button><h2>ガチャ小屋</h2><p id="gmoney"></p></header><p id="gsay" hidden></p><div id="gpanel"></div><div id="gshow"></div></section>
 <section id="menu" class="scr wall" hidden><header class="bar"><button id="mback" class="back">ホームへ</button><h2>メニュー</h2></header><nav id="mtabs"></nav><div id="mpane"></div></section>
-<div id="guide" hidden></div><div id="toast" role="status" hidden></div>
+<div id="guide" hidden></div><div id="hand" hidden aria-hidden="true"><svg width="46" height="54" viewBox="0 0 46 54"><path d="M10 7a5 5 0 0 1 10 0v15l13 3a7 7 0 0 1 6 8l-2 11a8 8 0 0 1-8 7H19a9 9 0 0 1-8-5L4 34a4.500 4.500 0 0 1 7-5z" fill="#fff" stroke="#16212b" stroke-width="3.500" stroke-linejoin="round"/></svg></div><div id="toast" role="status" hidden></div>
 <div id="modal" hidden><div id="mbox"></div></div>
 <!--BADGE--></main></div>
 <script>
@@ -980,6 +993,83 @@ const ACHS = {
 function achCheck(save) { const a = save.ach || (save.ach = {}), out = []; for (const k in ACHS) if (!a[k] && ACHS[k].now(save) >= ACHS[k].need) { a[k] = 1; out.push(k); } return out; }
 function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } }
 
+// ルルの練習場の、課の表。文・数・順番を直すときは、ここだけを直せばよい（計算は 41_drill.js、画面は 69_drill_ui.js）
+//   貸し出しのロボで、結果が毎回同じになる特別な戦い。本編のパーツ・ネジ・撃破数・図鑑は動かない
+// ---- 書き方
+//   name 課の名前　key 覚えること（1行）　seen この課を終えたら、本編では出さない案内（65_guide.js の GUIDE の番号）
+//   line 時間が動いているあいだ、行動順の線を光らせる　armor 敵の守りを出す　rate 落ちる確率を出す　art ボタンに「わざ」の名前を出す（無い課は、部位の名前）　free 案内なしの戦い
+//   foe 敵 { mob:ザコの絵の番号 か ser:ロボの系列, hp:どうたい, part:ほかの部位, armor:守り, hurt:ふつうの攻撃のダメージ }　me 貸し出しのロボの数の上書き
+//   start 始まり { me:はじめの番までの秒, foe:敵の予定, run:時間が動いているあいだの文 }
+//   steps 手順。時間が止まるたびに1つ進む { say:文, act:押してよい行動, aim:狙ってよい部位, foe:敵の予定, run:動いたあとの文, flag:行動順の線に残す名前, end:'hurt' なら敵の攻撃で課を終える }
+//   敵の予定は [[何秒後, 大技なら1], …]。前から順に使い、なくなったら動かない
+//   文は2行まで、1行は20字まで。{line} は行動順の線の場所（横画面は「上の線」、縦画面は「まん中の線」）、{sp} は必殺ゲージ、{d} はいまの攻撃のダメージ。数字は、下の式でデータから出す
+const DRILL_ME = { hp: 150, power: { armR: 60, armL: 30, head: 90, body: 240 }, wait: { armR: 4, armL: 1.5, head: 1.2, body: 1.5 }, sp: 0 };
+// 貸し出しのロボ（ブリキ一式）と、7課で付け替えるパーツ
+const DRILL_BOT = Object.fromEntries(SLOTS.map(s => [s, s + '_00'])), DRILL_LOOT = 'armR_01';
+const DR_CUT = Math.round((1 - RULE.guardCut) * 100), DR_ARM = Math.round(BOSS_BASE.armCut.armR * 100);
+const DRILLS = [
+  { name: '時間が止まる', key: 'ゲージがたまると、時間が止まる', seen: ['arm'], line: true, foe: { mob: 1, hp: 66 },
+    start: { me: 4.6, run: '{line}の「自」が、あなたのロボです。\n「いま」に着くと、動けますよ' },
+    steps: [
+      { say: '時間が止まりました！ 急がなくて大丈夫。\n光っている「みぎうで」を押しましょう', act: ['armR'], run: '行動すると、時間が動きだします。\n「いま」に着くまで、待ってみましょう' },
+      { say: 'また、あなたの番です！\n好きなうでで、攻撃しましょう', act: ['armR', 'armL'] },
+    ], fig: 'flow', end: '止まっているあいだは、ゆっくり考えて大丈夫です。' },
+  { name: '重い攻撃と軽い攻撃', key: '強い攻撃ほど、次の番がおそい', seen: ['light'], line: true, tallLine: true, foe: { mob: 1, hp: 100, hurt: 12 },
+    start: { me: 2.4, run: 'うでは2本。次に動けるまでの長さが、\nちがうんです' },
+    steps: [
+      { say: 'まずは、力の強い「みぎうで」！\n「自」がどこへ行くか、見てください', act: ['armR'], flag: 'みぎうで', foe: [[2.3, 0]], run: '「自」が、遠くへ行きました。\n敵のほうが、先に動きます' },
+      { say: 'こんどは、軽い「ひだりうで」です。\n「自」は、どこへ行くでしょう？', act: ['armL'], flag: 'ひだりうで', foe: [[2.6, 0]], run: '近くで止まりました！\n敵より先に、動けそうです' },
+      { say: '先に動けました！\nもう1回、攻撃しましょう', act: ['armR', 'armL'] },
+    ], fig: 'weight', end: 'ボタンの下の「◯秒」が、次の番までの長さです。' },
+  { name: '狙って壊す', key: '部位を壊すと、敵が弱くなる', seen: ['target'], foe: { ser: 0, hp: 25, part: 60, hurt: 50 },
+    start: { me: 3.6, foe: [[1.8, 0]], run: '大きい敵は、' + SLOTS.length + 'つの部位でできています。\nまず、敵の攻撃を見てみましょう' },
+    steps: [
+      { say: '敵の「うで」を、壊してみましょう。\n光っている所を押すと、狙えます', aim: ['armR', 'armL'] },
+      { say: '狙いが付きました！\n「みぎうで」で攻撃です', act: ['armR'], foe: [[2, 0]], run: 'うでを1本、壊しました！\n敵の攻撃は、どうなるでしょう？' },
+      { say: '弱くなりました！ 最後は「どうたい」。\n0になると、勝ちです', act: ['armR', 'armL'] },
+    ], fig: 'broken', end: '自分も同じです。どうたいが0になると負け。' },
+  { name: '大技とガード', key: '「大」が来る直前に、ガード', seen: ['big', 'guard'], line: true, foe: { ser: 0, hp: 900, part: 300, hurt: 40, big: 100 },
+    start: { me: 1.4, foe: [[3.6, 1], [4.4, 1]], run: '赤い「大」が出ました。\n大技の合図です！' },
+    steps: [
+      { say: '1回目は、わざと受けてみましょう。\n「みぎうで」で攻撃！', act: ['armR'], run: '大技が来ますよ……！' },
+      { say: 'いたた……。こんどは、ガードします。\nまず「ひだりうで」で、時間を合わせます', act: ['armL'], run: '「大」が、近づいてきました……' },
+      { say: 'いまです！\n「ガード」を押しましょう', act: ['guard'], run: '受け止めて……！', end: 'hurt' },
+    ], fig: 'guard', end: `ガードすると、受けるダメージが${DR_CUT}%へります。` },
+  { name: 'スキルと必殺技', key: 'あたまはスキル、どうたいは必殺技', seen: ['skill', 'sp'], foe: { ser: 0, hp: 330, part: 400 }, me: { sp: 90 },
+    start: { me: 1.6, run: '「あたま」と「どうたい」も、\nとくべつな力を持っています' },
+    steps: [
+      { say: '「あたま」は、スキルです。\n強いけれど、使うと少し休みます', act: ['head'], run: '「あたま」のボタンに、\n休む時間が出ました' },
+      { say: '必殺ゲージは、いま{sp}%です。\n攻撃を当てて、100%にしましょう', act: ['armR', 'armL'], run: '必殺ゲージが、いっぱいです！' },
+      { say: '100%になりました！\n「どうたい」で、必殺技です！', act: ['body'] },
+    ], fig: 'skill', end: '必殺ゲージは、攻撃を当てても、受けてもたまります。' },
+  { name: '相性', key: '▲は有利、▼は不利', seen: ['aff'], foe: { ser: 0, hp: 110, part: 300, armor: 'バリア' }, me: { power: { armR: 60, armL: 60 } }, armor: true,
+    start: { me: 2.6, run: '敵の守りには、' + Object.keys(AFF).length + 'つの種類があります。\nこの敵の守りは「バリア」です' },
+    steps: [
+      { say: 'ボタンの▼は、不利のしるしです。\nまず「ひだりうで」で攻撃！', act: ['armL'], run: 'ダメージは、{d}でした。\nもう1本のうでは、どうでしょう？' },
+      { say: '▲は、有利のしるしです。\nこんどは「みぎうで」で攻撃！', act: ['armR'] },
+    ], fig: 'aff', end: '敵の守りの種類は、左上に出ています。' },
+  { name: 'うばって付け替える', key: '勝つと、敵のパーツがもらえる', seen: ['aim'], foe: { ser: 1, hp: 25, part: 60, name: 'ドリルのまとロボ', size: .86 }, armor: true, rate: true,
+    start: { me: 2.4, run: '小さなボスです！\n勝つと、敵のパーツがもらえますよ' },
+    steps: [
+      { say: 'ほしい部位を壊すと、もらいやすいです。\n敵の「みぎうで」を狙いましょう', aim: ['armR'] },
+      { say: '「みぎうで」で攻撃して、\n敵の「みぎうで」を壊しましょう', act: ['armR'] },
+      { say: 'あとは「どうたい」だけです。\n好きな攻撃で、倒しましょう！', act: ['armR', 'armL', 'head'] },
+    ],
+    // 倒したあと：もらう → 付け替える → 新しい腕で1回攻撃する
+    trial: { art: true, foe: { mob: 1, hp: 40 }, start: { me: 1.2 }, steps: [{ say: '新しい「みぎうで」で攻撃！\nどんな動きでしょう？', act: ['armR'] }] },
+    fig: 'swap', end: '練習のパーツは、ここに返します。本物は、旅でうばいましょう！' },
+  { name: '卒業試験', key: '案内なしで、ボスに勝つ', seen: [], foe: { ser: 1, hp: 260, part: 60, hurt: 18, big: 60, name: 'まとロボ先生' }, me: { hp: 180, sp: 40 }, armor: true, rate: true, art: true, free: { interval: 3, bigEvery: 3 },
+    start: { me: 2.8, run: 'ボタンの名前が「わざ」に変わりました。\n案内なしで、勝ってみましょう！' }, steps: [] },
+];
+const DRILL_N = DRILLS.length;
+// 練習場の進み具合。at=いまの課（1から） ok=終えた課 end=''：とちゅう、done：卒業、skip：とばした、old：練習場ができる前からの人 said=お知らせを見た
+const newDrill = () => ({ at: 1, ok: {}, end: '', said: 1 }), oldDrill = () => ({ at: 0, ok: {}, end: 'old', said: 0 });
+function cleanDrill(raw) {
+  if (!raw || typeof raw !== 'object') return oldDrill(); const d = { at: Math.max(0, Math.min(DRILL_N, Math.floor(+raw.at) || 0)), ok: {}, end: ['', 'done', 'skip', 'old'].includes(raw.end) ? raw.end : 'old', said: raw.said ? 1 : 0 };
+  for (let n = 1; n <= DRILL_N; n++) if ((raw.ok || {})[n]) d.ok[n] = 1; if (!d.end && !d.at) d.at = 1; return d;
+}
+const drillDue = save => save.start != null && !!save.drill && !save.drill.end;   // 練習場のとちゅう
+
 // 案内人ルルと、物語の会話。画面は 56_talk.js、絵は tools/art/make_lulu.py（assets/guide/）
 //   1行は [表情か話し手, 文, 演出]。n=ふつう j=よろこび s=おどろき（ルル）、b=そのステージのボス
 //   演出：g=ルルと自分のロボを金の糸がつなぐ、r=工場の思い出（ハジマリが映る）、p=スクラップ置き場の思い出（たおれた自分のロボが映る）、w=その続き（目を覚ましたロボと、金の糸）、n=みんなの部品で生まれた、新しいロボ
@@ -1193,7 +1283,7 @@ function statText(it, k, v) {
 }
 // わざ（腕）と特徴（どうたい・きゃくぶ）の、強さと説明
 const featDef = p => p.art ? ARTS[p.art] : p.pas ? TRAITS[p.pas] : null, featV = (d, it) => it.k ? d.kv != null ? d.kv : d.v * KAI : d.v;
-const hitsOf = it => (PARTS[it.p].n || 1) + (it.k && PARTS[it.p].art === 'multi' ? 1 : 0);
+const hitsOf = it => it.hit || (PARTS[it.p].n || 1) + (it.k && PARTS[it.p].art === 'multi' ? 1 : 0);
 function featOf(it) { const p = PARTS[it.p], d = featDef(p); if (!d) return null; const v = featV(d, it); return { name: d.name, text: d.text.replace('{v}', +(d.pc ? v * 100 : v).toFixed(d.v < 3 && !d.pc ? 2 : 1)).replace('{n}', hitsOf(it)) }; }
 const statName = (it, k) => (k === 'eff' || k === 'sp') && PARTS[it.p].power ? (k === 'sp' ? '必殺威力' : '威力') : STAT[k].name;
 // クセの中身。例：「次まで−8%　威力−5%」
@@ -1347,7 +1437,7 @@ function bgmTick() {
   if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); BGM.hot = !!(screen === 'battle' && B && B.isBoss && B.foes[0] && B.foes[0].hp.body <= B.foes[0].max.body / 2);
   if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
   // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !S.opt.auto; BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
+  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
   if (!BGM.now || BGM.fade) return; const s = SONGS[BGM.now]; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
 }
 setInterval(bgmTick, 90);
@@ -1367,7 +1457,7 @@ function artTier(id) {
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
   const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n))) return 0;
+  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n)) || (n === 0 && drillDue(S))) return 0;
   return at >= 1 && at <= S.cleared + 1 && at <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {
@@ -2349,6 +2439,42 @@ class Battle {
   }
 }
 
+// 練習場の戦い（描画なし）。本編の Battle を使い回し、数と敵の動きだけを、課の表（19_drill.js）のとおりに固定する
+//   乱数は、いつも同じ値。攻撃は必ず当たり、狙った部位に当たり、会心は出ず、敵は「どうたい」を狙う
+const DR_RND = .39, DR_K = .9 + .2 * DR_RND;   // DR_K は、この乱数のときのダメージの倍率。表に書いた数が、そのまま画面に出るように割っておく
+// 貸し出しのパーツ。u がマイナスのものは、手持ちには入らない
+const drillItems = (swap = {}) => Object.fromEntries(SLOTS.map((s, i) => { const p = swap[s] || DRILL_BOT[s]; return [s, { u: -50 - i, p, q: 'plain', t: 0, f: 0, n: {}, hit: 1 }]; }));
+// 課の表から、敵の組み立て（STAGES と同じ形）を作る
+function drillDef(les) {
+  const f = les.foe, boss = f.ser != null, free = les.free, d = STAGES[1], atk = (f.hurt || 0) / DR_K, armor = f.armor || '軽装';
+  return { ...d, name: '練習場', screws: 0, waves: boss ? [] : [1], end: true, size: f.size || 1, ...(boss ? { rival: f.ser, mix: Object.fromEntries(SLOTS.map(s => [s, f.ser])), mixTint: Object.fromEntries(SLOTS.map(s => [s, DRILL_FOE_TINT])) } : {}),
+    boss: { ...BOSS_BASE, name: f.name || 'まとロボ', armor, type: '格闘', core: f.hp, part: f.part || 1, atk, big: '大パンチ', bigMul: f.big ? f.big / f.hurt : BOSS_BASE.bigMul, ...(free || {}) },
+    mob: { ...d.mob, name: f.name || d.mob.name, armor, hp: f.hp, atk, interval: 99 } };
+}
+const DRILL_FOE_TINT = '#c98f4e|1|0.06';   // まとロボ。木の人形のような色
+class DrillBattle extends Battle {
+  constructor(les, items) {
+    const def = drillDef(les); super(items, { stage: 1, direct: les.foe.ser != null, rng: () => DR_RND, def });
+    const me = { ...DRILL_ME, ...les.me }, pow = { ...DRILL_ME.power, ...(les.me || {}).power }, wt = { ...DRILL_ME.wait, ...(les.me || {}).wait };
+    // わざ・特徴・そろえた効果は止める。数は、表に書いたものだけにする
+    for (const s of SLOTS) { this.fv[s] = 0; if (pow[s]) this.st[s].power = pow[s] / DR_K; this.max[s] = this.hp[s] = s === 'body' ? me.hp : 60; } for (const a of ['armR', 'armL']) this.st[a].wait = wt[a];
+    for (const s of ['head', 'body']) this.robo[s] = { ...this.robo[s], part: { ...this.robo[s].part, wait: wt[s] } };
+    this.sets = {}; this.kinds = 1; for (const k in this.m3) this.m3[k] = 0; this.gritted = true; this.sp = me.sp; this.les = les; this.fixes = 0;
+    if (!les.free) { this.todo = []; for (const f of this.foes) f.left = 99; this.plan(les.start.foe); } this.left = les.start.me;
+  }
+  speed() { return this.hp.legs > 0 ? 1 : RULE.legBroken; }
+  aff(slot) { return this.les.armor ? super.aff(slot) : 1; }   // 相性を習うまでは、有利・不利を出さない
+  // 敵の予定を入れる。[[何秒後, 大技か], …]
+  plan(a) { if (!a) return; this.todo = [...a]; this.nextFoe(); }
+  nextFoe() { const f = this.foes[0], q = this.todo.shift(); f.left = q ? q[0] : 99; f.big = !!(q && q[1]); }
+  foeAct(f) {
+    super.foeAct(f); if (!this.les.free) this.nextFoe();
+    if (this.state === 'lose') {   // 練習場では負けない。ルルが、その場で直す
+      this.state = 'run'; this.ev = this.ev.filter(e => e.t !== 'lose'); for (const s of SLOTS) this.hp[s] = this.max[s]; this.fixes++; this.ev.push({ t: 'fixed' });
+    }
+  }
+}
+
 // ハードと塔の敵を組み立てる（描画なし。BOTも使う）
 const keyOf = (st, hard) => hard ? 'h' + st : st;                  // 撃破数などを数える名前
 // 2章からのハードは、ふつうの値から計算する。残り半分で点火し、攻撃が速くなる
@@ -3118,6 +3244,7 @@ const DEF = {
   gold: 0, gacha: null, daily: null, goldGot: null, // 金のネジ、ガチャ（54_gacha.js）、ログインボーナスと目標（55_daily.js）、1回だけの金のネジをどこまで渡したか
   away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
+  drill: null, // 練習場の進み具合（19_drill.js の newDrill）。null は、姿を選ぶ前
   opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
@@ -3130,6 +3257,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; if (!('start' in s) || (s.start !== null && !isFig(s.start))) s.start = 0; // 姿を選べる前のセーブは、ブリキで始めたことにする
       // 案内ができる前から遊んでいる人には出さない
+      if (s.start != null || s.drill) s.drill = cleanDrill(s.drill);   // 練習場ができる前からの人は old になる
       return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
@@ -3177,7 +3305,7 @@ function backup() {
   for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
 }
 // 控えの中身を、いまの形で読む。こわれていれば null
-function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); s.drill = cleanDrill(s.drill); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
 // ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
 const EXP_DAYS = 7;
 function expDue(now = Date.now()) {
@@ -3308,7 +3436,7 @@ function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guid
 function putTitle() {
   for (const k of ['go', 'opt', 'note']) { const a = ART['title_ui_' + k]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
   const fresh1 = S.start == null; $('t-go').textContent = fresh1 ? 'はじめる' : 'つづきから';
-  $('t-note').textContent = fresh1 ? '' : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
+  $('t-note').textContent = fresh1 ? '' : drillDue(S) ? `ルルの練習場　${S.drill.at}/${DRILL_N}` : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
 }
 // ロゴ。1文字ずつ色のちがう鉄板を、糸でぬい合わせる
 function drawLogo(c, x, y, s, t) {
@@ -3375,8 +3503,8 @@ function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG
 function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
-  if (S.start == null) { openStart(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (expDue()) openExpAsk();
+  if (S.start == null) { openStart(); return; } if (drillDue(S)) { openDrill(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
@@ -3411,7 +3539,7 @@ function drawStart() {
 function putStart() { const b = $('startgo'); b.disabled = stPick == null; b.textContent = stPick == null ? '姿を選んでね' : `「${FIGURES[stPick].kind}」で始める`; }
 function chooseStart() {
   if (stPick == null) return; if (recover()) { openHome(); return; }   // 保存データが見つかったら、そちらを続ける
-  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); S.talk.hello = S.talk.more = S.talk.more2 = 1; talkOnce('meet2', 1, openHome);
+  S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } S.drill = newDrill(); save(); SE.up(); S.talk.hello = S.talk.more = S.talk.more2 = 1; talkOnce('meet2', 1, openHome);   // このあと、練習場へ（openHome が見て決める）
 }
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
 let spTab = 'collab', spSel = { rival: null, collab: null, week: null };
@@ -3607,9 +3735,36 @@ function bindUI() {
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
-  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = () => { audioOn(); SE.tap(); openPause(); };
+  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = $('skip').onclick = () => { audioOn(); SE.tap(); openPause(); }; $('game').addEventListener('pointerdown', coachMiss, true);
   addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle' && $('modal').hidden) { e.preventDefault(); $('a-' + a).click(); } });
 }
+
+// 図と、動く見本。練習場の札（69_drill_ui.js）と、ルルのノート（82_note.js）で使う。数字は、すべてデータから入れる
+// ---- 動く絵。見えているあいだだけ動かす。「動きをへらす」では、still の時刻の1枚を出す
+let figLive = [];
+function figCv(w, h, draw, still = 0) { const cv = el('canvas', 'figcv'), q = { cv, c: fitCanvas(cv, w, h), w, h, t: still, draw }; draw(q.c, still, w, h); if (!CALM) figLive.push(q); return cv; }
+function figTick(dt) { if (!figLive.length) return; figLive = figLive.filter(q => q.cv.isConnected); for (const q of figLive) { if (q.cv.offsetParent === null) continue; q.t += dt; q.c.clearRect(0, 0, q.w, q.h); q.draw(q.c, q.t, q.w, q.h); } }
+// 横棒で、数のちがいを見せる。rows = [[名前, 値, 値の文, 印]]。印は good・bad・''（色だけでなく、名前と数でも分かるようにする）
+function figBars(rows, { cap = '' } = {}) {
+  const g = el('div', 'fbars'), m = Math.max(...rows.map(r => r[1]), 1); for (const [name, v, text, cls = ''] of rows) { const i = el('i'), u = el('u'); u.style.width = Math.max(4, v / m * 100) + '%'; i.append(u); g.append(el('b', '', name), i, el('span', cls, text)); g.lastChild.previousSibling.className = cls; } if (cap) g.append(el('small', '', cap)); return g;
+}
+// 小さな札を横に並べる。a = [[上の字, 下の字, パーツの絵の番号]]
+function figChips(a) { const g = el('div', 'fchips'); for (const [t, s, id] of a) { const d = el('div'); if (id) { const cv = el('canvas'); d.append(cv); partIcon(cv, id, 52); } d.append(el('b', '', t), el('span', '', brk(s))); g.append(d); } return g; }
+// 行動順の線の、小さな見本。marks = [[秒, 'me' か 'foe' か 'big', 文字]]
+function figLine(c, x, y, w, marks, secs = 5) {
+  const X = s => x + Math.max(0, Math.min(1, s / secs)) * w; c.textAlign = 'center'; c.font = `900 11px ${FONT}`; c.fillStyle = '#c9d3da'; c.fillText('いま', x - 2, y - 15); c.strokeStyle = '#5b6670'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.stroke(); for (let i = 0; i <= secs; i++) { c.fillStyle = i ? '#5b6670' : '#ffcf4a'; c.fillRect(X(i) - 1.5, y - 7, 3, 14); }
+  for (const [s, k, t] of marks) { cc(c, X(s), y, k === 'big' ? 14 : 11, { me: '#2f7fb8', foe: '#b5622a', big: '#e0301e' }[k], '#fff', 2); c.fillStyle = '#fff'; c.font = `900 11px ${FONT}`; c.fillText(t || { me: '自', foe: '敵', big: '大' }[k], X(s), y + 4); }
+}
+// 時間が止まるしくみ：線が進む → 止まる → 押す → また進む
+const figFlow = (w = 330, h = 92) => figCv(w, h, (c, t) => {
+  const p = t % 4.4, run = p < 2, s = run ? 3.4 * (1 - p / 2) : p < 3.5 ? 0 : 3.4 * ((p - 3.5) / .9), stop = !run && p < 3.5; figLine(c, 38, 34, w - 118, [[Math.max(0, s), 'me']]);
+  c.font = `900 13px ${FONT}`; c.textAlign = 'center'; const label = stop ? '時間が止まる' : run ? 'ゲージがたまる' : '時間が動きだす'; rr(c, 14, h - 32, w - 108, 24, 12, stop ? '#ffcf4a' : '#30444f', null, 0); c.fillStyle = stop ? '#16212b' : '#fff3d6'; c.fillText(label, 14 + (w - 108) / 2, h - 15);
+  const press = p > 2.7 && p < 3.2; cc(c, w - 40, 46, press ? 26 : 29, stop ? '#22333f' : '#1c2832', stop ? '#ffcf4a' : '#4a606c', 4); c.fillStyle = stop ? '#fff3d6' : '#7d8c96'; c.font = `900 10.5px ${FONT}`; c.fillText('みぎうで', w - 40, 50); if (stop && p > 2.35) figHand(c, w - 34 + (press ? 0 : 5), 54 + (press ? 0 : 8), .8);
+}, 2.9);
+// 指の印
+function figHand(c, x, y, k = 1) { c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#16212b'; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-5, 0, 10, 26, 5); c.roundRect(-9, 17, 28, 20, 8); c.stroke(); c.fill(); c.beginPath(); c.roundRect(-3.5, 1.5, 7, 26, 3.5); c.fill(); c.restore(); }
+// ロボの全身を1体。ser は系列の番号5つ
+function figBot(ser, w, h, { flip = false, tint = null } = {}) { return figCv(w, h, (c, t) => { const k = (h - 14) / 178 * fitS(ser, 168); drawIdle(c, w / 2 - (flip ? -4 : 4) * k, h - 8, k, ser, { t, tint }, flip); }, 0); }
 
 // 工房：重ねる（★）・調整・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
@@ -3782,13 +3937,40 @@ const GUIDE = {
 };
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
-function guideHide() { document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; }
-function guideShow(id) { const g = GUIDE[id]; guideHide(); $('guide').textContent = screen === 'home' ? brk(g.text) : g.text; $('guide').dataset.at = screen; if (screen !== 'battle') $('guide').append(button('とじる', () => { guideDone(id); guideHide(); }, 'gx'));
-  if (screen === 'garage') $('guide').style.setProperty('--gy', `${H - $('side').offsetTop - $('garage').offsetTop + 8}px`);   // 縦画面では、性能の欄のすぐ上に出す
-  $('guide').classList.toggle('boss', !!B && B.isBoss); if (screen === 'home') $('guide').style.setProperty('--gy', `${H - $('hbay').offsetTop - $('hbay').offsetHeight + 14}px`); $('guide').style.backgroundImage = `url("${luluSrc('n')}")`; $('guide').hidden = false; for (const q of g.hl) { const e = document.querySelector(q); if (e) e.classList.add('hl'); } return g; }
+// ---- ルルの吹き出し。案内と練習場で使う共通の部品
+//   hl=光らせる所（セレクタ。あるものだけ） close=「×」を押したとき。無ければ「×」を出さない strict=光っている所だけ押せるとき
+//   迷って8秒押さないか、違う所を2回押したら、指の印で押す所を示す。画面を回しても、毎コマ探し直すので消えない
+let CO = null; const HAND_AT = 8, HAND_MISS = 2;
+function coach(text, hl = [], { close = null, strict = false, face = 'n' } = {}) {
+  guideHide(); const g = $('guide'); CO = { hl, strict, t: 0, miss: 0 }; g.textContent = screen === 'home' ? brk(text) : text; g.dataset.at = screen; if (close) g.append(button('とじる', close, 'gx'));
+  g.style.backgroundImage = `url("${luluSrc(face)}")`; g.hidden = !text; coachPlace(); coachMark();
+}
+// 吹き出しを置く所。戦闘・ホーム・ガレージは、いつもの場所（CSS）。そこが光らせる所と重なるときと、ほかの画面では、じゃまにならない所を探す
+// 画面を回したときも、layout から呼ばれる
+const coBox = e => { const [x, y] = spotOf(e), w = e.offsetWidth / 2, h = e.offsetHeight / 2; return [x - w, y - h, x + w, y + h]; }, coHit = (a, b, m = 0) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > -m && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > -m;
+function coachPlace() {
+  if (!CO || !$('guide').textContent) return; const g = $('guide'), y = { garage: () => H - $('side').offsetTop - $('garage').offsetTop + 8, home: () => H - $('hbay').offsetTop - $('hbay').offsetHeight + 14, battle: () => 0 }[screen], lit = coachMark().map(coBox), pop = !$('modal').hidden;   // 縦画面のガレージでは、性能の欄のすぐ上に出す
+  g.classList.remove('free'); g.classList.toggle('pop', pop); g.style.width = ''; if (y) g.style.setProperty('--gy', y() + 'px'); g.classList.toggle('boss', screen === 'battle' && !!B && B.isBoss && !drillTop());
+  if (y && !pop && !lit.some(b => coHit(b, coBox(g), 2))) return;
+  g.classList.add('free'); g.style.width = 'max-content'; const w = Math.min(g.offsetWidth, tall ? 370 : 360, W - 20); g.style.width = w + 'px'; const h = g.offsetHeight, l = lit[0] || [W / 2, H, W / 2, H], cx = (l[0] + l[2]) / 2, cy = (l[1] + l[3]) / 2, X = v => Math.max(8, Math.min(W - w - 8, v)), Y = v => Math.max(8, Math.min(H - h - 8, v));
+  const root = pop ? $('mbox') : $(screen), other = [...root.querySelectorAll('button,h2,h3')].filter(e => e.offsetParent !== null).map(coBox), all = [[X(cx - w / 2), l[1] - h - 14], [X(cx - w / 2), l[3] + 14], [l[0] - w - 14, Y(cy - h / 2)], [l[2] + 14, Y(cy - h / 2)]]; for (let v = 8; v < H - h; v += 22) for (const u of [8, W / 2 - w / 2, W - w - 8]) all.push([u, v]);
+  let best = null, low = 1e9; all.forEach(([u, v], i) => { const b = [u, v, u + w, v + h]; if (u < 4 || v < 4 || b[2] > W - 4 || b[3] > H - 4 || lit.some(q => coHit(q, b, 5))) return; const s = other.filter(q => coHit(q, b)).length * 10 + (i < 4 ? i : 6 + (Math.abs(u + w / 2 - cx) + Math.abs(v + h / 2 - cy)) / 40); if (s < low) { low = s; best = b; } });
+  best = best || [X(cx - w / 2), 8]; g.style.setProperty('--fx', best[0] + 'px'); g.style.setProperty('--fy', best[1] + 'px');
+}
+function coachMark() { const a = CO.hl.map(q => document.querySelector(q)).filter(e => e && e.offsetParent !== null); for (const e of a) if (!e.classList.contains('hl')) e.classList.add('hl'); return a; }
+function guideHide() { CO = null; document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; $('hand').hidden = true; }
+// 画面の中での、まん中の位置（#game の座標）。画面を拡大・回転していても合う
+function spotOf(e) { const g = $('game'); let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (let q = e; q && q !== g; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; for (let r = q.parentElement; r && r !== g; r = r.parentElement) { x -= r.scrollLeft; y -= r.scrollTop; if (r === q.offsetParent) break; } } return [x, y]; }
+function coachTick(dt) {
+  if (!CO || !CO.hl.length) return; const h = $('hand'), a = $('modal').hidden || CO.hl.some(q => q.startsWith('#mbox')) ? coachMark() : []; CO.t += dt; const e = a.find(q => !q.disabled); h.hidden = !e || (CO.t < HAND_AT && CO.miss < HAND_MISS); if (h.hidden) return;
+  const [x, y] = spotOf(e); h.style.left = x + 'px'; h.style.top = y + 'px';
+}
+// 光っている所だけ押せるときに、違う所を押した回数を数える
+function coachMiss(e) { if (!CO) return; if (e.target.closest && e.target.closest('.hl')) { CO.t = 0; CO.miss = 0; return; } if (CO.strict && !(e.target.closest && e.target.closest('#top'))) { CO.miss++; const g = $('guide'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); } }
+function guideShow(id) { const g = GUIDE[id]; coach(g.text, g.hl, { strict: !!g.allow, close: screen === 'battle' ? null : () => { guideDone(id); guideHide(); } }); return g; }
 // 戦闘で時間が止まったときに、出す案内を決める
 function guidePick() {
-  if (S.opt.auto) return null; const f = B.foes[0], sp = B.speed();
+  if (isAuto()) return null; const f = B.foes[0], sp = B.speed();
   if (!seen('arm')) return 'arm';
   if (!B.isBoss) { if (!seen('target') && B.alive(0) && B.alive(1)) return 'target'; if (seen('target') && !seen('light') && B.can('armL')) return 'light'; if (seen('light') && !seen('skill') && B.can('head')) return 'skill'; }
   else {
@@ -3799,9 +3981,9 @@ function guidePick() {
   return null;
 }
 let gNow = null;
-function guideBattle(cmd) { gNow = cmd ? guidePick() : null; if (!gNow) { if (!$('guide').hidden) guideHide(); return null; } return guideShow(gNow); }
-function guideAct(a) { if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
-function guideTarget(i, p) { if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
+function guideBattle(cmd) { if (DR) return drillGuide(cmd); gNow = cmd ? guidePick() : null; if (!gNow) { if (!$('guide').hidden) guideHide(); return null; } return guideShow(gNow); }
+function guideAct(a) { if (DR) { drillAct(a); return; } if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
+function guideTarget(i, p) { if (DR) { drillAim(p); return; } if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
 // ガレージで出す案内
 function newPart() { return S.items.find(x => PARTS[x.p].series !== S.start && !wearing(S, x.u)); }
 function guideGarage() {
@@ -4089,6 +4271,122 @@ function homeGift() {
   }); return true;
 }
 
+// 練習場の画面。戦闘の画面をそのまま使い、ルルの文・光らせる所・課の終わりの札だけを足す。課の中身は 19_drill.js、計算は 41_drill.js
+let DR = null;   // いまの課 { n, les, set:いまの手順の表, i:何番目の手順, run:時間が動いている, from:'' か 'note', log:攻撃の記録, hurt:受けたダメージ, flags:線に残す印, card:札を描く関数, bot:札の中のロボ }
+const drillLine = () => tall ? 'まん中の線' : '上の線', drillText = t => t.replace('{line}', drillLine()).replace('{sp}', Math.round(B.sp / B.spNeed * 100)).replace('{d}', DR.log.length ? DR.log[DR.log.length - 1].d : 0);
+// 課を始める。from='note' は、ノートからのやり直し（進み具合は変えない）
+function openDrill(n = S.drill.at || 1, from = '') {
+  n = Math.max(1, Math.min(DRILL_N, n)); $('modal').hidden = true; if (!from) { S.drill.at = n; save(); } const les = DRILLS[n - 1];
+  DR = { n, les, from, log: [], hurt: [], flags: [], swap: {} }; drillFight(les);
+}
+function drillFight(set) {
+  Object.assign(DR, { set, i: -1, run: true, card: null, bot: null, key: '', end: '', fin: 0 }); $('dcard').hidden = true; ride = drillItems(DR.swap); lastRun = { stage: 1, direct: true, hard: false, drill: DR.n };
+  enter({ stage: 1, battle: new DrillBattle({ ...DR.les, ...set, free: set === DR.les ? DR.les.free : null }, ride) }); V.intro = 0; V.walk = .9; bgm(DR.les.free ? 'boss' : 's1'); $('skip').textContent = `練習 ${DR.n}/${DRILL_N}　とばす`; $('skip').setAttribute('aria-label', `練習場 ${DR.n}課「${DR.les.name}」をとばす`);
+}
+// 練習場から出る。貸し出しのロボを返して、自分のロボに戻す
+function drillLeave() { DR = null; ride = null; B = null; ROBO.lv = S.rl; guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
+// ---- 進め方。時間が止まるたびに、手順が1つ進む
+const drillStep = () => DR.set.steps[Math.min(DR.i, DR.set.steps.length - 1)];
+// refresh から呼ばれる。戻り値の allow は、押してよい行動（null なら自由）
+function drillGuide(cmd) {
+  if (DR.card) return null; if (cmd && DR.run) { DR.run = false; DR.i++; } if (cmd && DR.les.free && DR.set === DR.les) { if (CO) guideHide(); return null; }
+  if (!cmd) { drillRun(); return { allow: [] }; } const s = drillStep(), key = `${DR.i}s`; if (DR.key !== key || !CO) { DR.key = key; coach(drillText(s.say), s.aim ? s.aim.map(p => `.tg[data-p=${p}]`) : s.act.map(a => '#a-' + a), { strict: true }); } return { allow: s.aim ? [] : s.act };
+}
+// 時間が動いているあいだの文
+function drillRun() { const s = DR.i < 0 ? DR.set.start : drillStep(), key = `${DR.i}r`; if (DR.key === key || DR.card || (DR.i < 0 && !DR.trial && V.t < DR_TITLE)) return; DR.key = key; if (s && s.run) coach(drillText(s.run), [], { face: DR.i < 0 ? 'n' : 'j' }); else guideHide(); }
+function drillAct(a) { const s = DR.les.free && DR.set === DR.les ? null : drillStep(); DR.run = true; if (!s) return; if (s.foe) B.plan(s.foe); if (s.flag) DR.flags.push([B.left, s.flag]); if (s.end) DR.end = s.end; }
+const drillCanAim = p => { if (!DR) return true; if (DR.card || DR.run) return false; if (DR.les.free && DR.set === DR.les) return true; const s = drillStep(); return !!s && !!s.aim && s.aim.includes(p); };
+function drillAim() { const s = drillStep(); if (s && s.aim) DR.i++; }
+function drillLog(e) {
+  if (e.t === 'act') DR.log.push({ a: e.a, d: e.hits.reduce((a, h) => a + (h.d || 0), 0), wait: B.wait }); if (e.t === 'foe') { DR.hurt.push(e.d); if (DR.end === 'hurt') DR.fin = 1.1; }
+  if (e.t === 'fixed') { later(((V.foes[0].act || {}).hit || 0) + .4, () => { V.me.gone = {}; SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#9fe0b4', 130); meLabel(145, 122, 'ルルが直しました！', '#9fe0b4', 22); refresh(); }); V.hold = Math.max(V.hold, 1.2); }
+}
+// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験は、本編と同じ並び）
+const DR_CHIP = 118, drillTop = () => !!DR && tall && B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
+// ---- 絵。課の名前と、行動順の線の上に残す印
+const DR_TITLE = 1.5;
+function drillDraw(c) {
+  if (!DR.trial && V.t < DR_TITLE) { const k = V.t; c.save(); c.globalAlpha = Math.max(0, Math.min(1, k * 5, (DR_TITLE - k) * 4)); c.fillStyle = 'rgba(26,29,36,.88)'; c.fillRect(0, 118, W, 82); c.textAlign = 'center'; c.fillStyle = '#ffcf4a'; c.font = `900 ${tall ? 26 : 32}px ${FONT}`; c.fillText(DR.les.name, W / 2, 174, W - 20); c.fillStyle = '#fff'; c.font = `900 14px ${FONT}`; c.fillText(`ルルの練習場　${DR.n}/${DRILL_N}`, W / 2, 140); c.restore(); }
+  c.save(); if (tall) { c.translate(W / 2, BAND.y); c.rotate(-BAND.tilt); c.translate(-W / 2, 0); }
+  if (DR.les.line && DR.run && !DR.card && V.walk <= 0 && V.t > DR_TITLE) { const [x, y, w, h] = tall ? [4, -BAND.h - 4, W - 8, BAND.h * 2 + 8] : axisBox(); c.strokeStyle = '#fff3b0'; c.lineWidth = CALM ? 4 : 4 + 2 * Math.sin(V.rt * 6); c.beginPath(); c.roundRect(x, y, w, h, 13); c.stroke(); }
+  if (tall && V.walk <= 0 && !DR.card) drillFlags(c, s => 58 + Math.min(1, s / 5) * (W - 86), 0); c.restore();
+}
+// 「みぎうで」「ひだりうで」で動いたとき、どこまで行ったか。縦画面では、帯の上に出す
+function drillFlags(c, X, y) {
+  for (const [s, t] of DR.flags) {
+    const x = X(s), b = tall ? y - BAND.h - 9 : y - 21, w = t.length * 11 + 12; c.fillStyle = '#ffcf4a'; c.beginPath(); c.moveTo(x - 5, b + 6); c.lineTo(x + 5, b + 6); c.lineTo(x, tall ? y - 13 : b + 13); c.fill(); if (tall) { c.beginPath(); c.roundRect(x - w / 2, b - 9, w, 17, 8); c.fill(); }
+    c.fillStyle = tall ? '#16212b' : '#ffcf4a'; c.font = `900 11px ${FONT}`; c.textAlign = 'center'; c.fillText(t, x, b + (tall ? 4 : 3));
+  }
+}
+// ---- 課の終わり
+function drillEnd() {
+  guideHide(); if (DR.les.trial && !DR.trial) { drillLoot(); return; } drillPass(DR.n); if (DR.les.free) { drillAll(); return; } drillCard();
+}
+// 終えた課を覚える。本編で同じ案内を二重に出さないように、見たことにする
+function drillPass(n) { const d = S.drill; d.ok[n] = 1; for (const id of DRILLS[n - 1].seen) if (!S.seen.all) S.seen[id] = 1; if (!DR.from) { if (n >= DRILL_N) { d.at = 0; d.end = 'done'; } else d.at = n + 1; } save(); }
+// 札。画面を回したら、同じ中身で描き直す（DR.card）
+function drillBox(fn) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
+const drillBtns = (...a) => { const r = el('div', 'btns'); r.append(...a.filter(Boolean)); return r; };
+const drillBack = () => { drillLeave(); openMenu('help'); };   // ノートへもどる
+function drillCard() {
+  SE.up(); const { n, les } = DR, d = [...DR.log], hurt = [...DR.hurt]; drillBox(b => {
+    b.append(el('p', 'ok', `✓ ${n}課 できました！`), el('h2', '', les.key), DRILL_FIG[les.fig](d, hurt), el('p', 'say', brk(les.end))); const nx = button(`つぎへ（${DRILLS[n].name}）`, () => openDrill(n + 1, DR.from), 'main'), re = DR.from ? button('ノートへ', drillBack) : button('もう一度', () => openDrill(n, DR.from)); nx.id = 'dr-next'; re.id = 'dr-again'; b.append(drillBtns(re, nx));
+  });
+}
+// 課の終わりの図。戦いの記録の数を、そのまま並べる
+const DRILL_FIG = {
+  flow: () => figFlow(tall ? 320 : 380, 92),
+  weight: d => { const r = d.find(x => x.a === 'armR'), l = d.find(x => x.a === 'armL'), g = el('div', 'fpair'); g.append(figBars([['みぎうで', r.d, String(r.d)], ['ひだりうで', l.d, String(l.d)]], { cap: '攻撃の強さ' }), figBars([['みぎうで', r.wait, `${r.wait.toFixed(1)}秒`], ['ひだりうで', l.wait, `${l.wait.toFixed(1)}秒`]], { cap: '次の番までの長さ' })); return g; },
+  broken: (d, h) => { const g = el('div', 'fcol'); g.append(figBars([['壊す前', h[0], `ダメージ ${h[0]}`], ['壊したあと', h[1], `ダメージ ${h[1]}`, 'good']]), figChips([['うで', `攻撃が${DR_ARM}%弱くなる`], ['きゃくぶ', '動きがおそくなる'], ['あたま', '大技が弱くなる']])); return g; },
+  guard: (d, h) => figBars([['ガードなし', h[0], `ダメージ ${h[0]}`, 'bad'], ['ガードあり', h[1], `ダメージ ${h[1]}`, 'good']]),
+  skill: () => figChips([['あたま＝スキル', '何度でも使える。使うと、しばらく休む', DRILL_BOT.head], ['どうたい＝必殺技', 'ゲージが100%で使える。とても強い', DRILL_BOT.body]]),
+  aff: d => { const l = d.find(x => x.a === 'armL'), r = d.find(x => x.a === 'armR'), g = el('div', 'fcol'), up = Object.keys(AFF).map(k => [k, `${Object.keys(AFF[k]).find(a => AFF[k][a] > 1)}に強い`]); g.append(figBars([['▼ ひだりうで（射撃）', l.d, `${l.d} 不利`, 'bad'], ['▲ みぎうで（格闘）', r.d, `${r.d} 有利`, 'good']], { cap: `もとの強さは、どちらも${DR.les.me.power.armR}` }), figChips(up)); return g; },
+  swap: () => { const g = el('div', 'fswap'), it = drillItems({ armR: DRILL_LOOT }), ser = q => Object.fromEntries(SLOTS.map(s => [s, PARTS[q[s].p].series])), a = drillItems(), h = tall ? 120 : 112; const one = (q, t) => { const d = el('div'); d.append(figBot(ser(q), 120, h, { tint: tintsOf(q) }), el('b', '', PARTS[q.armR.p].name), el('span', '', `わざ「${ARTS[PARTS[q.armR.p].art].name}」`)); return d; }; g.append(one(a), el('i', '', '→'), one(it)); return g; },
+};
+// ---- 7課：もらう → 付け替える → ためす
+function drillLoot() {
+  SE.drop(); const broke = PARTS[DRILL_LOOT].slot, sure = 'legs_0' + PARTS[DRILL_LOOT].series; drillBox(b => {
+    const g = el('div', 'dgot'), one = (id, t, cls) => { const d = el('div', cls), cv = el('canvas'); d.append(cv, el('b', '', PARTS[id].name), el('span', '', SLOT_NAME[PARTS[id].slot]), el('small', '', t)); partIcon(cv, id, 76); g.append(d); };
+    one(sure, 'ボスに勝つと\n必ず1個'); one(DRILL_LOOT, `壊した部位は\n${pct(EXTRA_DROP)}で、もう1個`, 'hot1'); b.append(el('h2', '', 'パーツを2個、うばった！'), g, el('p', 'say', `壊した「${SLOT_NAME[broke]}」は、${BREAK_WEIGHT}倍もらいやすくなります。`)); const nx = button('付け替えてみる', drillSwap, 'main'); nx.id = 'dr-swap'; b.append(drillBtns(nx));
+  });
+}
+function drillSwap(on) {
+  if (on === true) { DR.swap = { armR: DRILL_LOOT }; ride = drillItems(DR.swap); V.tint = tintsOf(ride); SE.equip(); buzz(30); } const old = PARTS[DRILL_BOT.armR], now = PARTS[DRILL_LOOT]; on = on === true;
+  drillBox(b => {
+    b.classList.add('two2'); const cv = el('canvas'), w = tall ? 200 : 210, h = tall ? 210 : 236, t = el('div', 'dsw'), its = ride, row = (n, x, y) => { const r = el('p', 'row'); r.append(el('span', '', n), el('b', on ? 'was' : '', x), el('i', '', '→'), el('b', on ? 'now' : '', y)); return r; }; b.append(cv, t);
+    DR.bot = { c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 16, s: (h - 30) / 172, ser: seriesOf(), tint: tintsOf(its), kai: {}, gold: {}, pop: on && !CALM ? { slot: 'armR', k: 0 } : null, cheer: on ? .8 : 0 };
+    t.append(el('h2', '', on ? '姿も、わざも変わりました！' : '「みぎうで」を付け替えよう'), row(SLOT_NAME.armR, old.name, now.name), row('わざ', ARTS[old.art].name, ARTS[now.art].name), el('p', 'say', brk(on ? '「わざ」は、パーツごとにちがいます。' : 'うばったパーツは、いつでも付け替えられます。')));
+    const go = on ? button('ためしてみる', drillTrial, 'main') : button('付け替える', () => drillSwap(true), 'blue'); go.id = on ? 'dr-try' : 'dr-equip'; if (!on) go.classList.add('hl'); t.append(drillBtns(go));
+  });
+}
+function drillTrial() { DR.trial = true; DR.flags = []; $('battle').classList.remove('carded'); drillFight(DR.les.trial); }
+// ---- 8課：卒業。覚えたことを1画面で見せる
+function drillAll() {
+  SE.win(); drillBox(b => {
+    b.classList.add('all'); const g = el('ol', 'dall'); DRILLS.slice(0, -1).forEach((l, i) => { const li = el('li', S.drill.ok[i + 1] ? '' : 'no'); li.append(el('i', '', S.drill.ok[i + 1] ? '✓' : '・'), el('span', '', l.key)); g.append(li); });
+    b.append(el('p', 'ok', '卒業試験 合格！'), el('h2', '', DR.from ? '練習は、いつでもできます' : 'これで、旅に出られます！'), g, el('p', 'say', 'わすれたら、メニューの「遊び方」で見直せます。')); const go = button(DR.from ? 'ノートへもどる' : 'ステージ1へ', DR.from ? drillBack : drillGo, 'main'); go.id = 'dr-go'; b.append(drillBtns(go));
+  });
+}
+// 練習場を出て、ステージ1を選ぶ画面へ
+function drillGo() { drillLeave(); if (!S.seen.all) S.seen.start = 1; save(); bgm('garage'); openStages(1); coach('いよいよ、本番です！\n「出撃」を押しましょう', ['#card .btns .main']); }
+// ---- とばす
+function openSkip() {
+  if (!DR) return; const { n, les, from } = DR; modal(`練習場　${n}/${DRILL_N}　${les.name}`, d => {
+    if (from) { const q = button('ノートへもどる', () => { $('modal').hidden = true; drillBack(); }); q.id = 'skip-note'; const g = button('練習を続ける', closeModal, 'go2'); d.append(q, g); return; }
+    d.append(el('p', '', 'とばしても、困ったところは、旅のとちゅうで教えます。練習場には、メニューの「遊び方」から、いつでも来られます。')); const r = el('div', 'opts'), one = button('この課をとばす', () => { $('modal').hidden = true; drillSkip(n); }), all = button('全部とばして、旅に出る', () => { $('modal').hidden = true; drillSkip(0); }), go = button('練習を続ける', closeModal, 'go2'); one.id = 'skip-one'; all.id = 'skip-all'; go.id = 'skip-no'; r.append(one, all); d.append(r, go);
+  });
+}
+function drillSkip(n) { if (n && n < DRILL_N) { openDrill(n + 1); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }
+// ---- 練習場ができる前から遊んでいる人へのお知らせ。1回だけ出す
+const drillNews = () => S.drill && S.drill.end === 'old' && !S.drill.said;
+function openDrillNews() {
+  S.drill.said = 1; save(); modal('ルルの練習場ができました', d => {
+    d.append(el('p', '', `戦いの基本を、1つずつためせる場所です。全部で${DRILL_N}課。貸し出しのロボで遊ぶので、いまのパーツやネジは変わりません。`), el('p', 'sub', 'メニューの「遊び方」から、いつでも入れます。')); const r = el('div', 'opts'), go = button('練習場へ行く', () => { $('modal').hidden = true; openDrill(1, 'note'); }, 'go2'); go.id = 'dr-visit'; r.append(button('あとで', closeModal), go); d.append(r);
+  });
+}
+// 毎コマ。札の中のロボを動かす
+function drillFrame(dt) { if (DR && DR.bot) idleDraw(dt, DR.bot); }
+
 // 画面サイズ・画面切り替え・戦闘画面
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -4114,7 +4412,7 @@ function layout() {
   g.style.width = W + 'px'; g.style.height = H + 'px'; g.style.setProperty('--ex', cardEx() + 'px'); g.classList.toggle('tall', tall); g.classList.toggle('turned', !!rot); spin = rot; g.classList.toggle('low', tall && H < 720); g.classList.toggle('slim', !tall && W < 840); g.classList.toggle('tiny', !tall && W < 750); g.style.transform = `translate(-50%,-50%) ${rot ? `rotate(${rot}deg) ` : ''}scale(${k})`;
   if (tall) placeTall(); else { MEPOS[0] = W < 780 ? 134 : 156; MEPOS[1] = FLOOR + 4; MEPOS[2] = W < 780 ? 1.02 : 1.12; } // 敵との間をあけるため、左へ寄せる
   ctx = fitCanvas($('cv'), W, H);
-  if (oldW !== W || oldH !== H || was !== tall) stale = true; if (stale && ready && $('modal').hidden) { stale = false; redraw(); } if (B) { placeTargets(); placeBar(); } if (E) E.c = null; if (T) placeTown();
+  if (oldW !== W || oldH !== H || was !== tall) stale = true; if (stale && ready && $('modal').hidden) { stale = false; redraw(); } if (B) { placeTargets(); placeBar(); } if (E) E.c = null; if (T) placeTown(); if (DR && !DR.card && screen === 'battle' && was !== tall) { DR.key = ''; refresh(); } coachPlace();
 }
 const cardEx = () => tall ? Math.round(Math.max(-18, Math.min(80, (H - 690) * .53))) : 0;   // 背の高い画面で、相手のカードを上下に広げる分
 // 画面を回して見せているときは、ブラウザのスクロールが指の向きと合わないので、自分で動かす
@@ -4128,7 +4426,7 @@ function bindScroll() {
   addEventListener('click', e => { if (dragEnd && e.timeStamp - dragEnd < 60) { e.stopPropagation(); e.preventDefault(); } }, true);   // スクロールの終わりを、押したことにしない
 }
 // 画面の幅や絵がそろったあとの描き直し
-function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'gacha') { GS.c = null; if (!GS.play) drawHut(); } if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'garage') { const y = $('plist').scrollTop; drawGarage(); $('plist').scrollTop = y; } if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') { const y = $('mpane').firstChild.scrollTop; openMenu('book'); $('mpane').firstChild.scrollTop = y; } }
+function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'gacha') { GS.c = null; if (!GS.play) drawHut(); } if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'battle' && DR && DR.card) DR.card(); if (screen === 'garage') { const y = $('plist').scrollTop; drawGarage(); $('plist').scrollTop = y; } if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') { const y = $('mpane').firstChild.scrollTop; openMenu('book'); $('mpane').firstChild.scrollTop = y; } }
 function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'gacha', 'menu']) $(s).hidden = s !== name; screen = name; }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
@@ -4145,12 +4443,13 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
 const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
-  ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0 } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
 const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
+const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.tower && !lastRun.ride && (!DR || !!DR.les.rate);   // 練習場では、AUTOと×2を使わない
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = 1.6; bgm(stageSong('boss')); later(.5, () => SE.cry(foeSer())); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 const BAND = { y: 320, h: 23, tilt: .038 }, TFLOOR = { foe: 288, k: 1.28 };
@@ -4162,14 +4461,14 @@ function foeTall(i) {
   const n = B.foes.length, y = TFLOOR.foe; if (B.isBoss) return [252, y, TFLOOR.k * (isGuest(foeSer()) ? 1.08 : 1)]; if (B.foes[0].mid) return [246, y, TFLOOR.k * 1.62];
   return [n < 2 ? 236 : n < 3 ? 150 + i * 148 : W - 58 - (n - 1 - i) * (n < 4 ? 108 : 84), y - (i % 2) * 8, TFLOOR.k];
 }
-const foePos = i => tall ? foeTall(i) : B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
+const foePos = i => { const q = foeAt(i); if (B.def.size) q[2] *= B.def.size; return drillTop() ? drillFoe(q) : q; }, foeAt = i => tall ? foeTall(i) : B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
 const serAll = n => Object.fromEntries(SLOTS.map(s => [s, n]));
 function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y - 34 * k]; const z = zoneOf(foeBody(), p); return [x - z[0] * k, y - GROUND * k + z[1] * k]; }
 const MEPOS = [156, FLOOR + 4, 1.12];
 function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
 
 // ほしい部位：2=まだ持っていない、1=★が足りない（★5まで）、0=足りている。落とすパーツが決まっているボスだけ
-function wishOf(p) { if (!B || !B.isBoss || lastRun.tower || lastRun.ride) return null; const id = p + '_0' + foeSer(), a = S.items.filter(x => x.p === id && (!lastRun.hard || x.k)); if (!a.length) return { v: 2, t: 0 }; const t = Math.max(...a.map(x => x.t)); return { v: t < 5 ? 1 : 0, t }; }
+function wishOf(p) { if (!B || !B.isBoss || lastRun.tower || lastRun.ride || DR) return null; const id = p + '_0' + foeSer(), a = S.items.filter(x => x.p === id && (!lastRun.hard || x.k)); if (!a.length) return { v: 2, t: 0 }; const t = Math.max(...a.map(x => x.t)); return { v: t < 5 ? 1 : 0, t }; }
 // AUTOが狙う部位。1か所だけ壊すと、いちばん落ちやすい
 function wishPlan() { const a = SLOTS.map(p => [p, wishOf(p)]).filter(x => x[1] && x[1].v).sort((x, y) => y[1].v - x[1].v || x[1].t - y[1].t); return a.length && a[0][0] !== 'body' ? [a[0][0]] : []; }
 // 敵の部位チップ（狙いの選択）
@@ -4178,15 +4477,16 @@ function buildTargets() {
   B.foes.forEach((f, i) => (f.boss ? SLOTS : ['body']).forEach(p => {
     const b = el('button', 'tg'); b.dataset.i = i; b.dataset.p = p;
     b.append(el('b', '', f.boss ? SLOT_NAME[p] : f.d.name), el('small'), el('i')); b.lastChild.append(el('u')); { const w = f.boss && wishOf(p); if (w && w.v) { b.append(el('em', w.v > 1 ? 'no' : '', w.v > 1 ? '未' : '★' + w.t)); b.title = w.v > 1 ? 'まだ持っていない' : '★が足りない'; } }
-    b.onclick = () => { if (B.setTarget(i, p)) { guideTarget(i, p); V.plan = p; audioOn(); SE.tap(); refresh(); } }; box.append(b);
+    b.onclick = () => { if (drillCanAim(p) && B.setTarget(i, p)) { guideTarget(i, p); V.plan = p; audioOn(); SE.tap(); refresh(); } }; box.append(b);
     { const h = el('button', 'hot'); h.dataset.i = i; h.dataset.p = p; h.tabIndex = -1; h.setAttribute('aria-label', (f.boss ? SLOT_NAME[p] : f.d.name) + 'を狙う'); h.onclick = b.onclick; box.append(h); }
   }));
-  if (B.isBoss && !lastRun.tower && !lastRun.ride) box.append(el('p', 'cap', '％は落ちる確率' + (SLOTS.some(s => (wishOf(s) || {}).v > 1) ? '　未＝未入手' : '')));
+  if (rateShown()) box.append(el('p', 'cap', '％は落ちる確率' + (SLOTS.some(s => (wishOf(s) || {}).v > 1) ? '　未＝未入手' : '')));
   placeTargets();
 }
 function placeTargets() {
+  $('battle').classList.toggle('low1', drillTop());
   document.querySelectorAll('.hot').forEach(h => { const [x, y] = zone(+h.dataset.i, h.dataset.p); h.style.left = x - 24 + 'px'; h.style.top = y - 24 + 'px'; });
-  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? 7 + n * 76 : W - 480 + n * 94) + 'px'; b.style.top = tall ? '54px' : '60px'; } else { const [x, y, k] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57; b.style.left = Math.min(W - w * 2 - 4, x - w) + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? B.foes[0].mid ? 54 : y - 116 * k : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
+  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? 7 + n * 76 : W - 480 + n * 94) + 'px'; b.style.top = tall ? (drillTop() ? DR_CHIP : 54) + 'px' : '60px'; } else { const [x, y, k] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57; b.style.left = Math.min(W - w * 2 - 4, x - w) + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? B.foes[0].mid ? 54 : y - 116 * k : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
 }
 const ACTS = ['armR', 'armL', 'head', 'body', 'guard'];
 // 行動ボタンの中心と半径。攻撃は右下に扇形、ガードは左下。xがマイナスなら右端から
@@ -4209,32 +4509,32 @@ function notes5() {
 }
 function refresh() {
   if (!B) return; const cmd = B.state === 'command' && V.hold <= 0, boss = B.isBoss;
-  $('stop').hidden = !(cmd && !S.opt.auto);
-  const guide = guideBattle(cmd && !S.opt.auto), only = guide && guide.allow; if (guide) $('stop').hidden = true;
+  $('stop').hidden = !(cmd && !isAuto());
+  const guide = guideBattle(cmd && !isAuto()), only = guide && guide.allow; if (guide) $('stop').hidden = true;
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
-    b.disabled = !cmd || S.opt.auto || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
+    b.disabled = !cmd || isAuto() || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
     if (a === 'guard') { n = 'ガード'; d = '70%カット'; } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
     else if (a === 'head') { n = part.act; if (B.cool > 0) e = `あと${Math.ceil(B.cool)}秒`; }
     else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); e = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
     else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
-    const t = b.querySelector('b'), sp = b.querySelectorAll('span'); t.textContent = n; t.classList.toggle('long', n.length > (a === 'head' || a === 'body' ? 4 : 5)); sp[0].textContent = d || e; sp[1].textContent = d ? e : ''; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
+    if (DR && !(DR.set.art || DR.les.art) && a !== 'guard' && B.hp[a] > 0) n = SLOT_NAME[a] + (/[▲▼]$/.test(n) && DR.les.armor ? n.slice(-1) : ''); const t = b.querySelector('b'), sp = b.querySelectorAll('span'); t.textContent = n; t.classList.toggle('long', n.length > (a === 'head' || a === 'body' ? 4 : 5)); sp[0].textContent = d || e; sp[1].textContent = d ? e : ''; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
   }
-  const rate = boss && !lastRun.tower && !lastRun.ride ? dropChance(B.broken()) : null;
+  const rate = rateShown() ? dropChance(B.broken()) : null;
   document.querySelectorAll('.tg').forEach(b => {
     const f = B.foes[b.dataset.i], p = b.dataset.p, v = f.hp[p] / f.max[p]; b.classList.toggle('sel', B.target.e == b.dataset.i && B.target.p === p); b.classList.toggle('dead', v <= 0); b.hidden = !boss && v <= 0;
     b.children[1].textContent = rate ? pct(rate[p]) : ''; b.querySelector('u').style.width = Math.max(0, v * 100) + '%';
     if (boss && v <= 0) b.children[0].textContent = SLOT_NAME[p] + ' ✕';
   });
   SLOTS.forEach(s => { const v = B.hp[s] / B.max[s], u = $('hp-' + s); u.style.width = v * 100 + '%'; u.style.background = v > .5 ? '#6fd08c' : v > .25 ? '#ffc247' : '#ff5a3c'; u.parentNode.nextSibling.textContent = v <= 0 ? '故障' : Math.ceil(B.hp[s]); });
-  const f0 = B.foes[0]; $('wave').textContent = (lastRun.tower ? `${floorsOf(S.run) + B.wave + 1}階　${f0.d.name}` : boss ? (lastRun.hard ? '★' : '') + B.def.boss.name : `${lastRun.trip ? `エリア${S.trip.a + 1}` : 'ザコ戦'} ${B.wave + 1}/${B.def.waves.length}`) + `｜${f0.d.armor}`;
+  const f0 = B.foes[0]; $('wave').textContent = (lastRun.tower ? `${floorsOf(S.run) + B.wave + 1}階　${f0.d.name}` : boss ? (lastRun.hard ? '★' : '') + B.def.boss.name : `${lastRun.trip ? `エリア${S.trip.a + 1}` : 'ザコ戦'} ${B.wave + 1}/${B.def.waves.length}`) + (DR && !DR.les.armor ? '' : `｜${f0.d.armor}`); if (DR) $('wave').textContent = f0.d.name + (DR.les.armor ? `｜${f0.d.armor}` : '');
   const T1 = v => Math.ceil(v), on = [...notes5(), B.boost > 0 && `速さ2倍 ${T1(B.boost)}秒`, B.smoke > 0 && `煙幕 ${T1(B.smoke)}秒`, B.sonar > 0 && `ソナー ${T1(B.sonar)}秒`, B.marked && '照準よし', B.sureCrit && '次は会心', B.combo.n > 1 && B.robo.armR.part.art === 'combo' && `コンボ${B.combo.n}`, B.slow > 0 && `敵がおそい ${T1(B.slow)}秒`, B.heavy > 0 && `速さ−${Math.round((1 - B.heavyK) * 100)}% ${T1(B.heavy)}秒`, ...BUFS.map(([k, n, m]) => B.on(k) > 0 && `${n}${m}${Math.round(B.K[k] * 100)}% ${T1(B.T[k])}秒`), B.wall > 0 && `石の壁 ${T1(B.wall)}`, B.ward > 0 && '受け身', B.crits > 0 && `必ず会心×${B.crits}`, B.dodge > 0 && `必ずよける×${B.dodge}`, B.drones.length > 0 && `子機×${B.drones.length}`].filter(Boolean);
   $('land').textContent = on.length ? on.slice(0, 2).join('・') + (on.length > 2 ? ` ほか${on.length - 2}` : '') : `${B.def.land}　脚 ${B.land}${B.load.k < 1 ? `　積みすぎ −${Math.round((1 - B.load.k) * 100)}%` : ''}`;
 }
 // 時間つきの効果の表示：[項目, 呼び名, 符号]
 const BUFS = [['power', '威力', '＋'], ['haste', '速さ', '＋'], ['cut', '被ダメージ', '−'], ['weak', '敵の攻撃', '−'], ['vuln', '敵の守り', '−'], ['mirror', 'はね返し', ''], ['blind', '命中', '−'], ['tired', '威力', '−']];
 function toggles() { $('auto').setAttribute('aria-pressed', S.opt.auto); $('spd').setAttribute('aria-pressed', S.opt.speed > 1); }
-function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { guideAct(a); guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (V.hold <= 0) refresh(); } }
+function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { guideAct(a); guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (DR) drillRun(); if (V.hold <= 0) refresh(); } }
 const later = (sec, fn) => V.later.push({ t: sec, fn });
 function spark(x, y, n, col, sp = 160) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random()); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .3 + Math.random() * .35, l0: .6, col, r: 1.8 + Math.random() * 2.6, g: 560, dr: 1.4 }); } }
 const label = (x, y, s, col = '#fff', z = 20) => { if (typeof s === 'number') { const n = V.txt.filter(p => p.num && p.l > .45 && Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 60).length; if (n) { x += [0, 62, -62, 34, -34][n % 5]; y += [0, -14, 10, 34, -36][n % 5]; } } V.txt.push({ x, y, s, col, z, l: .95, num: typeof s === 'number' }); };
@@ -4245,7 +4545,7 @@ function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], 
 function consume() {
   let end = 0; // このまとまりで、最後に当たる時刻
   for (const e of B.ev.splice(0)) {
-    if (e.t === 'ready' && !S.opt.auto) SE.ready();
+    if (DR) drillLog(e); if (e.t === 'ready' && !isAuto()) SE.ready();
     if (e.t === 'act') {
       { const k = { guard: 'guard', head: 'skill', body: 'sp', armR: 'R', armL: 'L' }[e.a]; if (k) V.cnt[k]++; }
       if (e.a === 'guard') { SE.guard(); meLabel(135, 146, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
@@ -4329,12 +4629,12 @@ function hurtFx(e, kind) {
 }
 let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now; coachTick(raw); figTick(raw);
   if (screen === 'title') { drawTitle(raw); return; } if (screen === 'talk') { drawTalk(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
   if (screen === 'ending') { drawEnding(raw); return; } if (screen === 'town') { drawTown(raw); return; } if (screen === 'gacha') { drawHutScreen(raw); return; }
-  if (screen !== 'battle' || !B || !$('modal').hidden) return; const dt = raw * S.opt.speed; tick(dt); if (B && screen !== 'talk') render();
+  if (screen !== 'battle' || !B || !$('modal').hidden) return; const dt = raw * (DR ? 1 : S.opt.speed); tick(dt); if (B && screen !== 'talk') render(); drillFrame(raw);
 }
 // 画面の寄り。当たった場所へ、いっしゅん近づいて戻る
 const punchIn = (x, y, z) => { if (!CALM && z > (V.z || 0)) { V.z = z; V.zx = x; V.zy = y; } };
@@ -4348,7 +4648,7 @@ function drawCut(c) {
   artCut(c, col, hh, q.t, d); add(c, () => { for (let i = 0; i < (CALM ? 0 : 26); i++) { const y = (nHash(i, 1) * 2 - 1) * 80, l = 90 + nHash(i, 2) * 220, x = ((nHash(i, 3) * 1400 + q.t * (1500 + nHash(i, 4) * 1700)) % 1400 - 700) * -d; c.fillStyle = `rgba(255,255,255,${.06 + nHash(i, 5) * .16})`; c.fillRect(x, y, l, 1 + nHash(i, 6) * 4); } stampFx(c, tinted2('dot', hexRgb(col)), -d * W * .22, 0, 190); });
   const z = tall ? 2.7 : 3, x = -d * (W * (tall ? .24 : .26)) - d * (1 - slide) * 260 + d * k * 16, jh = jointsOf(ser).head[1]; drawRobot(c, x, (GROUND - jh + 18) * z, z, ser, { t: V.t + q.t, tint: q.mine ? V.tint : B.def.rage ? HARD_TINT : B.def.mixTint || null, pose: { rot: { armR: .1, armL: -.1 }, gs: 0 } }, !q.mine); c.restore();
   c.fillStyle = '#ffcf4a'; c.fillRect(-W, -hh - 3, W * 2, 4); c.fillRect(-W, hh - 1, W * 2, 4);
-  if (k > .12) { const u = Math.min(1, (k - .12) / .16), fz = Math.min(tall ? 32 : 44, (tall ? W * .56 : W * .5) / Math.max(4, q.name.length) * 1.05) * (1 + 1.4 * Math.pow(1 - u, 3)); c.globalAlpha = Math.min(1, u * 2) * open; c.font = `900 ${fz}px ${FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(d * W * .19 + d * k * -10, fz * .36 + (tall && q.mine ? 34 : 0)); c.transform(1, 0, -.14, 1, 0, 0); c.strokeStyle = '#10161f'; c.lineWidth = 9; c.strokeText(q.name, 0, 0); c.fillStyle = '#fff'; c.fillText(q.name, 0, 0); if (q.mine && S.name) { c.font = `900 ${tall ? 14 : 17}px ${FONT}`; c.lineWidth = 5; c.strokeText(S.name, 0, -fz); c.fillStyle = '#ffdf80'; c.fillText(S.name, 0, -fz); } }
+  if (k > .12) { const u = Math.min(1, (k - .12) / .16), fz = Math.min(tall ? 32 : 44, (tall ? W * .56 : W * .5) / Math.max(4, q.name.length) * 1.05) * (1 + 1.4 * Math.pow(1 - u, 3)); c.globalAlpha = Math.min(1, u * 2) * open; c.font = `900 ${fz}px ${FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(d * W * .19 + d * k * -10, fz * .36 + (tall && q.mine ? 34 : 0)); c.transform(1, 0, -.14, 1, 0, 0); c.strokeStyle = '#10161f'; c.lineWidth = 9; c.strokeText(q.name, 0, 0); c.fillStyle = '#fff'; c.fillText(q.name, 0, 0); if (q.mine && S.name && !DR) { c.font = `900 ${tall ? 14 : 17}px ${FONT}`; c.lineWidth = 5; c.strokeText(S.name, 0, -fz); c.fillStyle = '#ffdf80'; c.fillText(S.name, 0, -fz); } }
   c.restore();
 }
 function tick(dt) {
@@ -4360,11 +4660,12 @@ function tick(dt) {
   for (const q of V.fx) q.t += dt; V.fx = V.fx.filter(q => q.t < q.dur); { const go = V.later.filter(q => (q.t -= dt) <= 0); V.later = V.later.filter(q => q.t > 0); for (const q of go) q.fn(); }
   V.parts = V.parts.filter(p => { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; const q = Math.exp(-(p.dr || 0) * dt); p.vx *= q; p.vy = p.vy * q + (p.g ?? 520) * dt; if (p.va) p.a += p.va * dt; return p.l > 0; }); V.txt = V.txt.filter(p => { p.l -= dt; p.y -= 26 * dt; return p.l > 0; });
   V.flies = V.flies.filter(f => { f.l -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 760 * dt; f.r += f.vr * dt; if ((f.s = (f.s || 0) - dt) <= 0) { f.s = .07; FX.smoke(f.x, f.y, 1, '84,80,84', 6, .7); if (Math.random() < .5) spark(f.x, f.y, 2, '#ffb347', 90); } return f.l > 0; });
-  if (V.hold > 0) { V.hold -= dt; if (V.hold <= 0) refresh(); return; }
+  if (DR && DR.card) return; if (V.hold > 0) { V.hold -= dt; if (V.hold <= 0) refresh(); return; }
+  if (DR && DR.fin > 0) { if ((DR.fin -= dt) <= 0) drillEnd(); return; }
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
   if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
-  if (B.state === 'command') { if (S.opt.auto) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
+  if (B.state === 'command') { if (isAuto()) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
   V.acc = (V.acc || 0) + dt; if (V.hold <= 0 && (B.state !== c0 || V.acc > .1)) { V.acc = 0; refresh(); }
 }
@@ -4481,7 +4782,7 @@ function render() {
   for (const f of V.flies) { c.save(); c.globalAlpha = Math.min(1, f.l * 3); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-f.k, f.k); drawPart(c, f.slot, foeBody()[f.slot], V.t, 0, B.def.rage && HARD_TINT ? HARD_TINT[f.slot] : B.def.mixTint ? B.def.mixTint[f.slot] : null); c.restore(); }
   if (V.parts.length > 170) V.parts.splice(0, V.parts.length - 170); for (const p of V.parts) drawBit(c, p); c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, p.y); if (p.num) { const g = c.createLinearGradient(0, p.y - p.z, 0, p.y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, p.y); } c.globalAlpha = 1; c.restore();
-  if (V.cut) { drawCut(c); return; } if (V.walk <= 0) timeline(c);
+  if (V.cut) { drawCut(c); return; } if (V.walk <= 0) timeline(c); if (DR) drillDraw(c);
   if (V.two && V.rt - V.two.at < 1.6) { const k = V.rt - V.two.at; c.globalAlpha = Math.min(1, k * 6, (1.6 - k) * 4); c.fillStyle = 'rgba(40,24,66,.9)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffd98a'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(V.two.title, W / 2, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(`曲と動きが変わる。「${V.two.name}」に注意`, W / 2, 182); c.globalAlpha = 1; }
   if (V.intro > 0 && B.isBoss) { const ix = W / 2; c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move && !isGuest(foeSer()) ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : isGuest(foeSer()) ? `「${GUESTS[foeSer()].say}」` : '欲しいパーツを狙って壊そう', ix, 181, W - 20); c.globalAlpha = 1; }
 }
@@ -4506,26 +4807,27 @@ function band(c) {
   if (V.walk <= 0) { c.translate(-W / 2, 0); timeAxis(c, 58, W - 86, 0); } c.restore();
 }
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
+const axisW = () => { const L = 212, R = W - 180, w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
-  const L = 212, R = W - 180, w = Math.min(270, R - L - 72), x0 = tall ? 40 : (L + R) / 2 - w / 2 + 10; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, 46, 12); c.fill(); timeAxis(c, x0, w, 34); }
-  const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, 108, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, 125); }
+  const [x0, w] = axisW(), by = drillTop() ? DR_CHIP + 38 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
+  const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }
 }
 function timeAxis(c, x0, w, y) {
   const X = s => x0 + Math.min(1, s / 5) * w;
   c.fillStyle = '#c9d3da'; c.font = `700 12px ${FONT}`; c.textAlign = 'center'; c.fillText('いま', x0 - (tall ? 32 : 25), y + 4); c.strokeStyle = '#5b6670'; c.lineWidth = 4; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + w, y); c.stroke(); for (let i = 1; i <= 5; i++) { c.fillStyle = '#5b6670'; c.fillRect(X(i) - 1, y - 6, 2, 12); }
-  const mark = (s, col, txt, r) => { cc(c, X(Math.max(0, s)), y, r, col, '#fff', 2); c.fillStyle = '#fff'; c.font = `900 11px ${FONT}`; c.fillText(txt, X(Math.max(0, s)), y + 4); };
-  B.foes.forEach(f => { if (f.hp.body > 0) mark(f.left, f.big ? '#e0301e' : '#b5622a', f.big ? '大' : '敵', f.big ? 15 : 11); }); mark(B.left / B.speed(), '#2f7fb8', '自', 12);
+  if (DR && !tall) drillFlags(c, X, y); const mark = (s, col, txt, r) => { cc(c, X(Math.max(0, s)), y, r, col, '#fff', 2); c.fillStyle = '#fff'; c.font = `900 11px ${FONT}`; c.fillText(txt, X(Math.max(0, s)), y + 4); };
+  B.foes.forEach(f => { if (f.hp.body > 0 && f.left < 50) mark(f.left, f.big ? '#e0301e' : '#b5622a', f.big ? '大' : '敵', f.big ? 15 : 11); }); mark(B.left / B.speed(), '#2f7fb8', '自', 12);
 }
 // ---- 結果 ----
 const button = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { audioOn(); SE.tap(); fn(); }; return b; };
 // 結果の箱を用意する。うしろには、戦った場所の絵を敷く
 function resBox(st, cls = '') { const b = $('resbox'), im = IMG['bg_' + st]; b.innerHTML = ''; b.className = cls; $('result').style.backgroundImage = im ? `linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,.62)),url("${im.src}")` : ''; show('result'); return b; }
 function openPause() {
-  if (!B || B.state === 'win' || B.state === 'lose') return; const tw = lastRun.tower;
+  if (!B || B.state === 'win' || B.state === 'lose') return; if (DR) { openSkip(); return; } const tw = lastRun.tower;
   modal('一時停止', d => { d.append(el('p', '', tw ? '途中でやめると、ごほうびは半分になる。' : lastRun.trip ? '越えたエリアまでは保存ずみ。このエリアの最初から、また始められる。' : lastRun.ride ? 'ためし乗りは、いつやめても損はない。' : 'やめると、このボス戦は最初からになる。')); const r = el('div', 'opts'), q = button(tw ? '塔をおりる' : lastRun.ride ? 'ためし乗りをやめる' : 'やめてホームへ', () => { $('modal').hidden = true; if (!B) return; if (lastRun.shade) { openLook('share'); return; } if (lastRun.ride) { openHut('gold'); return; } if (tw) { B.state = 'lose'; endTower(false, true); } else openHome(); }); q.id = 'quit-go'; r.append(q, button('続ける', closeModal, 'go2')); d.append(r); });
 }
 function finish(win) {
-  guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
+  if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
@@ -4644,7 +4946,7 @@ function importSave(text) {
       if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isSpSer(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
       for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.c && paintOf(r) && canPaint(it)) it.c = r.c; if (r.l) it.l = 1; if (r.h) it.h = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
-    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); d.expAt = Date.now(); cleanExtra(d, raw); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
+    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); d.drill = cleanDrill(raw.drill); d.expAt = Date.now(); cleanExtra(d, raw); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });

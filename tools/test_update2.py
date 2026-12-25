@@ -24,9 +24,10 @@ def robo(series, t=0, **k):
 
 class Game:
     """1つの画面。ev でゲームの中の値を読む"""
-    def __init__(s, b, save=None, tall=False, open=None, extra=None, date=None):
-        s.c = b.new_context(viewport={'width': 390, 'height': 844} if tall else {'width': 844, 'height': 390}, device_scale_factor=1.5, has_touch=True, is_mobile=True)
+    def __init__(s, b, save=None, tall=False, open=None, extra=None, date=None, calm=False):
+        s.c = b.new_context(viewport={'width': 390, 'height': 844} if tall else {'width': 844, 'height': 390}, device_scale_factor=1.5, has_touch=True, is_mobile=True, reduced_motion='reduce' if calm else 'no-preference')
         s.p = p = s.c.new_page(); s.errs = []; p.on('pageerror', lambda e: s.errs.append(str(e) + (e.stack or '')[:500]))
+        if save: save = {'drill': {'at': 0, 'ok': {}, 'end': 'old', 'said': 1}, **save}   # 練習場のお知らせは、もう見た
         if date: p.clock.install(time=date)
         elif save and open: save = {**CLR, **save, **({'goldGot': {**CLR['goldGot'], 'st': 20}} if 'goldGot' not in save else {})}   # 贈り物の画面を出さない
         s.fast = bool(date); p.goto(PAGE.as_uri()); p.evaluate('()=>localStorage.clear()')
@@ -326,7 +327,7 @@ def loot(b):
             g.close()
 
 
-if __name__ == '__main__':
+def main():
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0
     if out: out.mkdir(parents=True, exist_ok=True)
@@ -340,3 +341,6 @@ if __name__ == '__main__':
             b.close()
     finally: PAGE.unlink(missing_ok=True)
     print('RESULT', 'NG' if bad else 'OK'); sys.exit(bool(bad))
+
+
+if __name__ == '__main__': main()

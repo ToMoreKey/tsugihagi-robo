@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     shot = lambda n: out and p.screenshot(path=str(out / f'{n}.png'))
     get = lambda: json.loads(p.evaluate(f"localStorage.getItem('{KEY}')"))
 
-    CLR = {'goldGot': {'hut': 1, 'st': 99, 'book': 99, 'tower': 999}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [], 're': '', 'week': '2099-01-01'}}   # 贈り物の画面を出さない
+    CLR = {'goldGot': {'hut': 1, 'st': 99, 'book': 99, 'tower': 999}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [], 're': '', 'week': '2099-01-01'}, 'drill': {'at': 0, 'ok': {}, 'end': 'old', 'said': 1}}   # 贈り物の画面と、練習場のお知らせを出さない
 
     def put(s):
         for k, v in CLR.items(): s.setdefault(k, v)
@@ -48,6 +48,10 @@ with sync_playwright() as pw:
     def small():
         """ルルは、映っているどのロボよりも小さい"""
         a = [int(x) for x in p.get_attribute('#talk', 'data-size').split(',')]; assert all(a[0] < x * .75 for x in a[1:]), a
+
+    def nodrill():
+        """姿を選ぶと、練習場が始まる。全部とばして、ホームへ（練習場の中身は tools/test_drill.py で見る）"""
+        p.wait_for_selector('#skip', timeout=5000); assert get()['drill']['at'] == 1; p.tap('#skip'); p.wait_for_timeout(60); p.tap('#skip-all'); p.wait_for_timeout(150); assert p.is_visible('#home') and get()['drill']['end'] == 'skip'
 
     talk = lambda: p.is_visible('#talk') and p.get_attribute('#talk', 'data-id')
 
@@ -124,6 +128,7 @@ with sync_playwright() as pw:
     assert n >= 3
     # はじめの姿を選ぶ。選ぶまでは進めず、保存もされない
     assert p.is_visible('#start') and p.is_disabled('#startgo') and p.evaluate(f"localStorage.getItem('{KEY}')") is None; fits('start', '#start *'); p.locator('.pickme').nth(1).tap(); p.wait_for_timeout(100); p.tap('#startgo'); p.wait_for_timeout(200); assert p.is_visible('#talk'); skip(); s = get(); assert s['talk'] == {'meet1': 1, 'meet2': 1, 'hello': 1, 'more': 1, 'more2': 1}, s['talk']; assert s['start'] == 21 and [x['p'] for x in s['items']] == [x + '_021' for x in SLOTS] and sorted(s['book']) == sorted(x + '_021' for x in SLOTS), s
+    nodrill()
     # はじめから：ステージ2は閉じている。案内の「出撃」が光る
     assert '出撃' in p.inner_text('#guide'); shot('guide0')
     p.tap('#go'); p.wait_for_timeout(150); shot('stage_first'); assert p.locator('#stlist button:disabled').count() == 4; p.tap('#back')
@@ -139,7 +144,7 @@ with sync_playwright() as pw:
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
     menu('set'); p.tap('#vol-bgm-0'); assert get()['opt']['bgm'] == 0; p.tap('#vol-bgm-4'); menu('save'); code = p.input_value('#save-out'); keep = get()
     p.fill('#save-in', code[:-9]); p.tap('#save-go'); assert '切れている' in p.inner_text('.msg'); p.fill('#save-in', 'こんにちは'); p.tap('#save-go'); assert 'ではない' in p.inner_text('.msg'); assert get() == keep
-    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#talk'); p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); skip(); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); p.wait_for_timeout(100); skip(); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
+    menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#talk'); p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); skip(); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); p.wait_for_timeout(100); skip(); nodrill(); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
     menu('save'); p.fill('#save-in', code[:40] + '\n ' + code[40:]); p.tap('#save-go'); p.wait_for_timeout(100); shot('import'); p.tap('#save-go'); p.wait_for_timeout(200); assert p.is_visible('#home')
     a = get(); assert all(a[k] == keep[k] for k in ('start', 'items', 'equip', 'kills', 'screws', 'book', 'cleared')), (a, keep)
     # 古いセーブ（v1・v2）の引き継ぎ
