@@ -227,7 +227,12 @@ class Battle {
     this.heat = a === 'guard' ? 0 : Math.min(8, this.heat + 1);
     this.wait = this.left = wait; this.ev.push(e); this.after(e); return true;
   }
-  after(e) { for (const f of this.foes) if (f.boss && f.d.fire && !f.fire && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.fire = true; f.left *= f.d.fire; this.ev.push({ t: 'fire', i: this.foes.indexOf(f) }); } this.check(); }
+  after(e) {
+    // 残り半分で2段階目に入るボス
+    for (const f of this.foes) if (f.boss && f.d.two && !f.two && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.two = true; f.d = { ...f.d, ...f.d.two }; f.big = false; f.again = false; f.n = 0; f.left = Math.max(f.left, 1.8); this.ev.push({ t: 'two', i: this.foes.indexOf(f), title: f.d.title, name: f.d.move ? f.d.move.name : '' }); }
+    for (const f of this.foes) if (f.boss && f.d.fire && !f.fire && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.fire = true; f.left *= f.d.fire; this.ev.push({ t: 'fire', i: this.foes.indexOf(f) }); }
+    this.check();
+  }
   check() {
     if (this.state !== 'run' || !this.foes.every(f => f.hp.body <= 0)) return; this.pend = [];
     if (this.isBoss || (this.def.end && this.wave >= this.def.waves.length - 1)) { this.state = 'win'; this.ev.push({ t: 'win' }); } else { this.state = 'clear'; this.ev.push({ t: 'clear' }); }

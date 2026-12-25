@@ -53,6 +53,9 @@ function save() {
 }
 // 閉じている機能のパーツは、消さずに away へよける。開いている版で読むと、手持ちに戻る
 function stow(s) {
+  // 5章まで進んだセーブを、5章が閉じている版で開いたとき。進み具合は moonAt に残し、開いている版で戻す
+  if (s.cleared > LAST_STAGE) { s.moonAt = s.cleared; s.cleared = LAST_STAGE; } else if (OPEN.moon && s.moonAt) { s.cleared = Math.max(s.cleared, s.moonAt); delete s.moonAt; }
+  if (s.run && (s.run.st > LAST_STAGE || s.run.top > LAST_STAGE)) { s.run.top = LAST_STAGE; if (s.run.st > LAST_STAGE) s.run.st = nextTheme(s.run.st, Math.random, LAST_STAGE); }
   const off = x => !!PARTS[x.p] && !openSer(PARTS[x.p].series), back = (s.away || []).filter(x => x && PARTS[x.p] && !off(x)), out = s.items.filter(off); if (!back.length && !out.length) return s;
   s.away = [...(s.away || []).filter(x => x && !back.includes(x)), ...out]; s.items = [...s.items.filter(x => !off(x)), ...back]; const has = u => s.items.some(x => x.u === u);
   for (const k of SLOTS) if (!has(s.equip[k])) { const a = s.items.filter(x => PARTS[x.p].slot === k).sort((x, y) => y.t - x.t || tuneLv(y) - tuneLv(x))[0]; s.equip[k] = (a || addItem(s, k + '_0' + (s.start || 0), 'plain')).u; }

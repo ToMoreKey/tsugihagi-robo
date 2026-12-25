@@ -134,5 +134,5 @@ const FOE5 = {
   51: { land: '平地', move: { k: 'reflect', name: '葉っぱの術', need: 'head', when: [5, 1], sec: 4, rate: .1, text: '4秒間、与えたダメージの一部がはね返る' } }, 52: { land: '悪路', move: { k: 'shield', name: 'ふんばり', need: 'legs', when: [5, 1], rate: .09, text: 'どっしりかまえ、ダメージを防ぐ' } }, 53: { land: '平地', move: { k: 'heal', name: 'ひと休み', need: 'armL', when: [5, 1], rate: .05, text: 'どうたいを5%回復する' } },
 };
 // 系列 n のロボを、d の強さのボスにする
-const foe5 = (d, n, k = 1) => ({ ...d, rival: n, land: FOE5[n].land, boss: { ...d.boss, name: ROBO5[n - 30], armor: PARTS['body_0' + n].armor, type: PARTS['armR_0' + n].type, big: PARTS['body_0' + n].act, core: Math.round(d.boss.core * k), move: FOE5[n].move, stall: 0 } });
+const foe5 = (d, n, k = 1) => ({ ...d, rival: n, land: FOE5[n].land, boss: { ...d.boss, name: ROBO5[n - 30], armor: PARTS['body_0' + n].armor, type: PARTS['armR_0' + n].type, big: PARTS['body_0' + n].act, core: Math.round(d.boss.core * k), move: FOE5[n].move, stall: 0, two: null } });
 const DAILY5 = [53, 47, 48, 49, 50, 51, 52];   // 曜日のロボ。日〜土

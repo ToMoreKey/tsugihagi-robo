@@ -54,7 +54,7 @@ const GUESTS = {
 };
 const GUEST = [24, 25, 26, 27, 28, 29], isGuest = n => GUEST.includes(+n), guestKey = n => 'c' + n, guestOpen = save => save.cleared >= CHAPTER1;   // 1章をクリアすると、全員ひらく
 // スペシャルステージ（ライバルとコラボ）に共通のもの。n はシリーズ番号
-const isSpSer = n => isFig(n) || isGuest(n), spKey = n => isGuest(n) ? guestKey(n) : rivalKey(n), spOpen = (save, n) => isGuest(n) ? guestOpen(save) : rivalOpen(save, n), spName = n => isGuest(n) ? GUESTS[n].name : FIGURES[n].boss, spWhen = (save, n) => isGuest(n) ? '1章のあと' : `${rivalCh(save, n)}章のあと`;
+const isSpSer = n => isFig(n) || isGuest(n) || isWeek(n), spKey = n => isWeek(n) ? 'w' + n : isGuest(n) ? guestKey(n) : rivalKey(n), spOpen = (save, n) => isWeek(n) ? weekOpen(save) && (weekNow() === +n || killsOf(save, 'w' + n) > 0) : isGuest(n) ? guestOpen(save) : rivalOpen(save, n), spName = n => isWeek(n) ? ROBO5[n - 30] : isGuest(n) ? GUESTS[n].name : FIGURES[n].boss, spWhen = (save, n) => isWeek(n) ? `${weekOf(n)}曜日` : isGuest(n) ? '1章のあと' : `${rivalCh(save, n)}章のあと`;
 // 強さは、クリアしたいちばん先のステージをもとにする
 const COLLAB = { core: 1.1, part: 1.1, atk: 1, mob: .9, screws: 1.15 };
 const guestStage = save => Math.max(CHAPTER1, save.cleared);
@@ -63,4 +63,4 @@ function guestDef(save, n) {
   return { ...d, name: f.place, land: f.land, rival: +n, scene: 'c' + n, waves: [2, 2, 1], mids: 1, mob: foe(0, 'a'), mob2: foe(1, 'b'), mid: { ...foe(2, 'c'), ...MID, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' }, screws: R(d.screws * COLLAB.screws),
     boss: { ...BOSS_BASE, interval: 2.8, name: f.name, armor: f.armor, type: f.type, big: f.big, core: R(b.core * COLLAB.core), part: R(b.part * COLLAB.part), atk: R(b.atk * COLLAB.atk), move: f.move } };
 }
-const spDef = (save, n) => isGuest(n) ? guestDef(save, n) : rivalDef(save, n);
+const spDef = (save, n) => isWeek(n) ? weekDef(save, n) : isGuest(n) ? guestDef(save, n) : rivalDef(save, n);

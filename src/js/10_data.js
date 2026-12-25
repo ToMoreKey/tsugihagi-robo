@@ -1,8 +1,8 @@
 // 数値・定義データ（数値の正本）
-// 作りかけの機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
-// テスト版だけは、設定から一時的にオンにできる（端末に OPEN_KEY で残し、開きなおしたときに読む）
-const OPEN = { gacha: false, week: false, moon: false }, OPEN_KEY = 'tsugihagi-dev-open';
-if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (o[k] === true) OPEN[k] = true; } catch (e) { /* 読めなければオフのまま */ }
+// 開いている機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
+// テスト版だけは、設定から一時的に切り替えられる（端末に OPEN_KEY で残し、開きなおしたときに読む）
+const OPEN = { gacha: true, week: true, moon: true }, OPEN_KEY = 'tsugihagi-dev-open';
+if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (typeof o[k] === 'boolean') OPEN[k] = o[k]; } catch (e) { /* 読めなければオフのまま */ }
 // 系列の番号が、いまの版で出てよいものか。30〜34=5章、35〜46=ガチャの限定、47〜53=曜日
 const openSer = n => n < 30 || (n < 35 ? OPEN.moon : n < 47 ? OPEN.gacha : OPEN.week);
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 端末の時刻での日付
@@ -30,7 +30,7 @@ const terrain = (a, b, c, d) => ({ 平地: a, 水辺: b, 悪路: c, 空中: d })
 
 // ロボLv。ボスやエリアを越えると上がり、付けているパーツすべての威力と耐久に同じだけ効く
 //   だから、パーツの基礎の強さには上下がない（拾ったばかりのパーツも、昔のパーツも、すぐ戦える）
-const LEVEL = { up: .06, bend: 16, late: 1.028, max: 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
+const LEVEL = { up: .06, bend: 16, late: 1.028, max: OPEN.moon ? 115 : 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
 const HP_BASE = { head: 60, armR: 60, armL: 60, body: 120, legs: 60 };
 
 // わざ。腕の攻撃に付く。v は強さ、kv は「改」のときの強さ（省くと1.35倍）。text の {v} に入る。pc は%で見せる
@@ -212,7 +212,7 @@ const STAGES = {
     mob: { name: 'カニモグ', armor: '重装', type: 'ビーム', hp: 218, atk: 17, interval: 3.4 },
   },
 };
-const LAST_STAGE = 20, CHAPTER1 = 5;    // 最後のステージ、1章の最後（2〜4章は 11_data2.js）
+const END_STAGE = 20, LAST_STAGE = OPEN.moon ? 25 : 20, CHAPTER1 = 5, END_CH = 4;    // エンディングのステージ、最後のステージ、1章の最後（2〜4章は 11_data2.js、5章は 17_moon.js）、エンディングの章
 // ---- エリア。1ステージは「入口 → 道 → 道 → ボス」。道は2つから選ぶ。mid=中ボス chest=宝箱 ore=資材 screws=ネジの倍率
 const ROUTES = {
   gate: { name: '入口', waves: [2, 2, 2] },
@@ -250,7 +250,7 @@ const HELPS = {
 const MATS = { 1: '鉄板', 2: 'くさり', 3: '木材', 4: '銅線', 5: '軽合金', 6: '氷の結晶', 7: '古い歯車', 8: '星のかけら' };            // ボスごとの資材
 const MAT_GAIN = { win: 2, direct: 1, hard: 2, tower: 3 };                         // 通し／ボス直行の1勝。ハードは×2。塔は1区切り
 // 章ごとの資材（6〜8）は、2〜4章のボスが落とす。建物のLv6・7・8に使う
-const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.ceil(st / 5) + 4, 1 + (st - 1) % 5];
+const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.min(8, Math.ceil(st / 5) + 4), 1 + (st - 1) % 5];
 const BUILD = { max: 8, main: [2, 4, 7, 11, 16, 12, 14, 16], sub: [0, 2, 4, 7, 11, 12, 14, 16], screws: [60, 200, 500, 1200, 2800, 4500, 7000, 10000] }; // Lv1〜8の費用
 const TOWN = {
   craft: { name: '調整工房', mats: [1, 3], what: '調整に使うネジが減る', text: v => `調整のネジ −${v * 4}%` },

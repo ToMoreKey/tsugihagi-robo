@@ -9,10 +9,10 @@ const IMG = new Proxy({}, { get: (o, k) => { let v = o[k]; if (!v && ALIAS[k]) {
 function artTier(id) {
   if (id.startsWith('title_')) return id.endsWith(tall ? 'tall' : 'wide') ? 0 : 2;
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
-  const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], first = S.start == null;
+  const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (n === on || (first && isFig(n))) return 0;
-  return n >= 1 && n <= S.cleared + 1 && n <= LAST_STAGE ? 1 : 2;
+  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n))) return 0;
+  return at >= 1 && at <= S.cleared + 1 && at <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {
   const a = [[], [], []]; for (const id in ART) if (!ALIAS[id]) a[artTier(id)].push(id); artRedraw = done;

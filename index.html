@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 /* はじめの姿・ライバル */
 #start{text-align:center}#start h2{font-size:22px;font-weight:900;margin-top:8px}.figs{position:absolute;left:12px;right:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#figs{top:66px;height:252px}#startgo{position:absolute;left:50%;bottom:10px;width:330px;height:50px;margin-left:-165px;border-radius:14px;font-size:18px}#special .nj{margin-left:auto}
 .fig{position:relative;border:3px solid transparent;border-radius:16px;background:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;overflow:hidden}.fig canvas{flex:none}.fig>canvas{background:radial-gradient(62px 11px at 50% calc(100% - 9px),#57473a 98%,transparent)}.fig b{font-size:15px;font-weight:900;line-height:1.35}.fig p{font-size:12px;line-height:1.4;white-space:pre-line;padding:0 5px}.pickme{cursor:pointer}.pickme.sel{border-color:var(--or);background:var(--sel)}.fig.lock{background:#26343e}.fig.lock>canvas{background:none;filter:brightness(0) opacity(.55)}.fig.lock p{margin-top:8px;color:var(--dim)}.fig p.sub{font-size:11.5px;white-space:nowrap}.fig .own{gap:2px;margin:3px 0}.fig .own span{background:none;padding:0;font-size:11px;line-height:1.2}.fig .main{position:absolute;left:8px;right:8px;bottom:9px;height:44px;font-size:17px}
-#sptabs{display:flex;gap:6px}#sptabs button{position:relative;height:44px;padding:0 20px;font-size:16px;font-weight:900;white-space:nowrap}#sptabs .sel{background:var(--or);color:var(--ink)}#spnote{white-space:nowrap;font-size:13px}.slim #sptabs button{padding:0 14px;font-size:15px}
+#sptabs{display:flex;gap:6px}#splist em.day{position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:rgba(22,33,43,.85);color:var(--cream);font-style:normal;font-size:12px;font-weight:900;line-height:22px;text-align:center}#splist em.now{background:var(--or);color:var(--ink)}#sptabs button{position:relative;height:44px;padding:0 20px;font-size:16px;font-weight:900;white-space:nowrap}#sptabs .sel{background:var(--or);color:var(--ink)}#spnote{white-space:nowrap;font-size:13px}.slim #sptabs button{padding:0 14px;font-size:15px}
 .pc.guest{box-shadow:inset 0 0 0 1px #c79bea,inset 0 0 14px rgba(199,155,234,.35)}
 /* ガレージ */
 #garage{display:grid;grid-template-columns:316px minmax(0,1fr) 224px;gap:12px;padding:10px 12px}#garage>div{position:relative;min-height:0;display:flex;flex-direction:column}
@@ -206,10 +206,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <script>
 {
 // 数値・定義データ（数値の正本）
-// 作りかけの機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
-// テスト版だけは、設定から一時的にオンにできる（端末に OPEN_KEY で残し、開きなおしたときに読む）
-const OPEN = { gacha: false, week: false, moon: false }, OPEN_KEY = 'tsugihagi-dev-open';
-if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (o[k] === true) OPEN[k] = true; } catch (e) { /* 読めなければオフのまま */ }
+// 開いている機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
+// テスト版だけは、設定から一時的に切り替えられる（端末に OPEN_KEY で残し、開きなおしたときに読む）
+const OPEN = { gacha: true, week: true, moon: true }, OPEN_KEY = 'tsugihagi-dev-open';
+if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (typeof o[k] === 'boolean') OPEN[k] = o[k]; } catch (e) { /* 読めなければオフのまま */ }
 // 系列の番号が、いまの版で出てよいものか。30〜34=5章、35〜46=ガチャの限定、47〜53=曜日
 const openSer = n => n < 30 || (n < 35 ? OPEN.moon : n < 47 ? OPEN.gacha : OPEN.week);
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 端末の時刻での日付
@@ -237,7 +237,7 @@ const terrain = (a, b, c, d) => ({ 平地: a, 水辺: b, 悪路: c, 空中: d })
 
 // ロボLv。ボスやエリアを越えると上がり、付けているパーツすべての威力と耐久に同じだけ効く
 //   だから、パーツの基礎の強さには上下がない（拾ったばかりのパーツも、昔のパーツも、すぐ戦える）
-const LEVEL = { up: .06, bend: 16, late: 1.028, max: 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
+const LEVEL = { up: .06, bend: 16, late: 1.028, max: OPEN.moon ? 115 : 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
 const HP_BASE = { head: 60, armR: 60, armL: 60, body: 120, legs: 60 };
 
 // わざ。腕の攻撃に付く。v は強さ、kv は「改」のときの強さ（省くと1.35倍）。text の {v} に入る。pc は%で見せる
@@ -419,7 +419,7 @@ const STAGES = {
     mob: { name: 'カニモグ', armor: '重装', type: 'ビーム', hp: 218, atk: 17, interval: 3.4 },
   },
 };
-const LAST_STAGE = 20, CHAPTER1 = 5;    // 最後のステージ、1章の最後（2〜4章は 11_data2.js）
+const END_STAGE = 20, LAST_STAGE = OPEN.moon ? 25 : 20, CHAPTER1 = 5, END_CH = 4;    // エンディングのステージ、最後のステージ、1章の最後（2〜4章は 11_data2.js、5章は 17_moon.js）、エンディングの章
 // ---- エリア。1ステージは「入口 → 道 → 道 → ボス」。道は2つから選ぶ。mid=中ボス chest=宝箱 ore=資材 screws=ネジの倍率
 const ROUTES = {
   gate: { name: '入口', waves: [2, 2, 2] },
@@ -457,7 +457,7 @@ const HELPS = {
 const MATS = { 1: '鉄板', 2: 'くさり', 3: '木材', 4: '銅線', 5: '軽合金', 6: '氷の結晶', 7: '古い歯車', 8: '星のかけら' };            // ボスごとの資材
 const MAT_GAIN = { win: 2, direct: 1, hard: 2, tower: 3 };                         // 通し／ボス直行の1勝。ハードは×2。塔は1区切り
 // 章ごとの資材（6〜8）は、2〜4章のボスが落とす。建物のLv6・7・8に使う
-const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.ceil(st / 5) + 4, 1 + (st - 1) % 5];
+const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.min(8, Math.ceil(st / 5) + 4), 1 + (st - 1) % 5];
 const BUILD = { max: 8, main: [2, 4, 7, 11, 16, 12, 14, 16], sub: [0, 2, 4, 7, 11, 12, 14, 16], screws: [60, 200, 500, 1200, 2800, 4500, 7000, 10000] }; // Lv1〜8の費用
 const TOWN = {
   craft: { name: '調整工房', mats: [1, 3], what: '調整に使うネジが減る', text: v => `調整のネジ −${v * 4}%` },
@@ -724,7 +724,7 @@ const GUESTS = {
 };
 const GUEST = [24, 25, 26, 27, 28, 29], isGuest = n => GUEST.includes(+n), guestKey = n => 'c' + n, guestOpen = save => save.cleared >= CHAPTER1;   // 1章をクリアすると、全員ひらく
 // スペシャルステージ（ライバルとコラボ）に共通のもの。n はシリーズ番号
-const isSpSer = n => isFig(n) || isGuest(n), spKey = n => isGuest(n) ? guestKey(n) : rivalKey(n), spOpen = (save, n) => isGuest(n) ? guestOpen(save) : rivalOpen(save, n), spName = n => isGuest(n) ? GUESTS[n].name : FIGURES[n].boss, spWhen = (save, n) => isGuest(n) ? '1章のあと' : `${rivalCh(save, n)}章のあと`;
+const isSpSer = n => isFig(n) || isGuest(n) || isWeek(n), spKey = n => isWeek(n) ? 'w' + n : isGuest(n) ? guestKey(n) : rivalKey(n), spOpen = (save, n) => isWeek(n) ? weekOpen(save) && (weekNow() === +n || killsOf(save, 'w' + n) > 0) : isGuest(n) ? guestOpen(save) : rivalOpen(save, n), spName = n => isWeek(n) ? ROBO5[n - 30] : isGuest(n) ? GUESTS[n].name : FIGURES[n].boss, spWhen = (save, n) => isWeek(n) ? `${weekOf(n)}曜日` : isGuest(n) ? '1章のあと' : `${rivalCh(save, n)}章のあと`;
 // 強さは、クリアしたいちばん先のステージをもとにする
 const COLLAB = { core: 1.1, part: 1.1, atk: 1, mob: .9, screws: 1.15 };
 const guestStage = save => Math.max(CHAPTER1, save.cleared);
@@ -733,7 +733,7 @@ function guestDef(save, n) {
   return { ...d, name: f.place, land: f.land, rival: +n, scene: 'c' + n, waves: [2, 2, 1], mids: 1, mob: foe(0, 'a'), mob2: foe(1, 'b'), mid: { ...foe(2, 'c'), ...MID, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' }, screws: R(d.screws * COLLAB.screws),
     boss: { ...BOSS_BASE, interval: 2.8, name: f.name, armor: f.armor, type: f.type, big: f.big, core: R(b.core * COLLAB.core), part: R(b.part * COLLAB.part), atk: R(b.atk * COLLAB.atk), move: f.move } };
 }
-const spDef = (save, n) => isGuest(n) ? guestDef(save, n) : rivalDef(save, n);
+const spDef = (save, n) => isWeek(n) ? weekDef(save, n) : isGuest(n) ? guestDef(save, n) : rivalDef(save, n);
 
 // 大型アップデートの24体（30〜53）のデータ。形は 11_data2.js・13_data3.js と同じ
 //   30〜34＝5章のボス、35〜46＝金のガチャの限定ロボ、47〜53＝曜日のロボ。出てよいかは 10_data.js の OPEN で決まる
@@ -871,8 +871,30 @@ const FOE5 = {
   51: { land: '平地', move: { k: 'reflect', name: '葉っぱの術', need: 'head', when: [5, 1], sec: 4, rate: .1, text: '4秒間、与えたダメージの一部がはね返る' } }, 52: { land: '悪路', move: { k: 'shield', name: 'ふんばり', need: 'legs', when: [5, 1], rate: .09, text: 'どっしりかまえ、ダメージを防ぐ' } }, 53: { land: '平地', move: { k: 'heal', name: 'ひと休み', need: 'armL', when: [5, 1], rate: .05, text: 'どうたいを5%回復する' } },
 };
 // 系列 n のロボを、d の強さのボスにする
-const foe5 = (d, n, k = 1) => ({ ...d, rival: n, land: FOE5[n].land, boss: { ...d.boss, name: ROBO5[n - 30], armor: PARTS['body_0' + n].armor, type: PARTS['armR_0' + n].type, big: PARTS['body_0' + n].act, core: Math.round(d.boss.core * k), move: FOE5[n].move, stall: 0 } });
+const foe5 = (d, n, k = 1) => ({ ...d, rival: n, land: FOE5[n].land, boss: { ...d.boss, name: ROBO5[n - 30], armor: PARTS['body_0' + n].armor, type: PARTS['armR_0' + n].type, big: PARTS['body_0' + n].act, core: Math.round(d.boss.core * k), move: FOE5[n].move, stall: 0, two: null } });
 const DAILY5 = [53, 47, 48, 49, 50, 51, 52];   // 曜日のロボ。日〜土
+
+// 5章「月のうら側」（ステージ21〜25）と、曜日のロボ。開くかどうかは 10_data.js の OPEN で決まる
+// ボスの系列は30〜34。ステージの番号とは bossSer（16_data5.js）で行き来する
+const stOfSer = n => n >= 30 && n < 35 ? n - 9 : n <= 20 ? +n : 99;   // 系列の番号から、落とすボスのステージ。ステージのボスでなければ99
+Object.assign(NEW_POWER, { 21: [21500, 3600, 268, 1520, 114], 22: [24000, 4000, 292, 1680, 124], 23: [26000, 4350, 318, 1820, 134], 24: [28500, 4750, 345, 1980, 146], 25: [40000, 6400, 412, 2200, 162] });
+if (OPEN.moon) {
+  CHAPTERS.push({ name: '月のうら側', from: 21, to: 25, areas: 5, lv: 3 });
+  const who = n => { const s = bossSer(n); return { name: ROBO5[s - 30], armor: PARTS['body_0' + s].armor, type: PARTS['armR_0' + s].type }; };
+  stage(21, 'しずかの平原', '平地', { ...who(21), interval: 2.6, big: '月面ダッシュ', move: { k: 'twin', name: '低重力弾', need: 'armR', rate: .55, text: 'ふつうの攻撃が2か所に当たる' } }, { name: 'ピョンポッド' });
+  stage(22, 'ほしくず置き場', '悪路', { ...who(22), interval: 3.0, big: '大そうじ', move: { k: 'gust', name: '吸いこみ', need: 'armR', when: [5, 1], text: '必殺ゲージを半分にする' } }, { name: 'スクラポン' });
+  stage(23, '月の温室', '水辺', { ...who(23), interval: 2.8, big: 'まんかい', move: { k: 'heal', name: '水やり', need: 'armL', when: [5, 1], rate: .04, text: 'コアを4%直す' } }, { name: 'マメツルン' });
+  stage(24, '天のエレベーター', '空中', { ...who(24), interval: 3.0, big: '最上階', move: { k: 'quick', name: '急行', need: 'legs', when: [4, 1], sec: 6, rate: .62, text: '6秒間、攻撃の間隔が短くなる' } }, { name: 'ゴンドラン' });
+  // 最後のボスは、残り半分で「第2楽章」に入り、動きと曲が変わる
+  stage(25, '月のオルゴール堂', '平地', { ...who(25), interval: 2.8, big: 'こもりうた', move: { k: 'tired', name: 'ねむりの曲', need: 'head', when: [4, 1], sec: 7, rate: .22, text: 'こちらの威力を7秒間22%下げる' },
+    two: { title: '第2楽章', interval: 2.5, big: '終わらない曲', move: { k: 'chain', name: 'くりかえし', need: 'armR', text: '大技のすぐ後に、もう1発来る' } } }, { name: 'リンリンボシ' });
+}
+// ---- 曜日のロボ。端末の曜日で「きょうの相手」が決まる。一度勝った相手とは、いつでも戦える
+const WEEK_DAY = '日月火水木金土', isWeek = n => +n >= 47 && +n <= 53, weekOf = n => WEEK_DAY[DAILY5.indexOf(+n)], weekNow = (d = new Date()) => DAILY5[d.getDay()], weekOpen = save => OPEN.week && save.cleared >= CHAPTER1;
+const WEEK_LIST = [47, 48, 49, 50, 51, 52, 53], WEEK = { core: 1.45, part: 1.15 };
+const WEEK_JOB = { 47: 'アイロンプレスの会社員', 48: '消防車の女隊長', 49: '洗濯機のラッコ', 50: '大工のおじいさん', 51: '金庫をかかえたタヌキ', 52: 'ロードローラーの力士', 53: 'キッチンカーの店員' };
+// 強さは、クリアしたいちばん先のステージをもとにする。1対1で戦う
+function weekDef(save, n) { const d = foe5(STAGES[guestStage(save)], n, WEEK.core); return { ...d, name: 'お仕事広場', scene: 'week', waves: [], screws: Math.round(d.screws * RIVAL.screws), boss: { ...BOSS_BASE, interval: 2.8, name: d.boss.name, armor: d.boss.armor, type: d.boss.type, big: d.boss.big, core: d.boss.core, part: Math.round(d.boss.part * WEEK.part), atk: d.boss.atk, move: d.boss.move } }; }
 
 // 案内人ルルと、物語の会話。画面は 56_talk.js、絵は tools/art/make_lulu.py（assets/guide/）
 //   1行は [表情か話し手, 文, 演出]。n=ふつう j=よろこび s=おどろき（ルル）、b=そのステージのボス
@@ -927,6 +949,23 @@ const TALK = {
   a18: [['n', 'チク、タク……。この音、知ってます。ねむるときに、いつも聞こえていた音……。'], ['b', '時ヨ、モドレ……。アノ子ガ、ワラッテイタ日ニ……。'], ['n', 'ハトドケイザーさんは、早送りで攻めてきます。きゃくぶを狙いましょう。']],
   a19: [['n', 'あったかい光……。この光の下で、わたしは、ぬってもらったんです。', 'r'], ['b', 'モット、テラサナイト……。アノ子ノ部屋ガ、クライカラ……。'], ['n', 'ヒマワリオンさんは、日光浴でなおります。ひだりうでを先に壊しましょう。']],
   a20: [['n', 'はじまりの工場。わたしの、生まれた場所です。'], ['b', '……ダレ？　パーツヲ、クレルノ？　モウ、ドコニモ、イカナイデ……。'], ['s', 'ハジマリさん！　わたしです、ルルです！'], ['b', 'ルル……？　ルルハ、カエッテ、コナカッタ……。ダカラ、ゼンブ、ツナゲルンダ……！'], ['n', '……お願いです。わたしにくれた糸が、あなたにもつながっています。その手で、とどけてください！', 'g'], ['j', 'いっしょに、ハジマリさんの目を覚ましましょう！']],
+  // 5章　くりかえす曲（金の糸の話が終わったあとの、小さな旅）
+  a21: [['n', '月のうら側です。町からは、ぜったいに見えない場所なんですよ。'], ['s', '……聞こえますか？　小さな、オルゴールの音。ずっと、おなじ所を、くり返してます。'], ['b', 'アシアト……。アシアト、ドコ……？　ムニャ……。'], ['n', 'ツキミローバさん、ねぼけてるみたいです。弾がはねて、2か所に当たります。みぎうでを先に壊しましょう！']],
+  a22: [['s', 'うわあ、星くずが山もりです！　……ネジも、空きかんも、まじってますね。'], ['b', 'スウ……。ゼンブ、スウ……。マダ、オナカ、スイテル……。'], ['n', 'スイコミラーさんは、空のごみを集める係です。みぎうでに吸われると、必殺ゲージが半分になりますよ！']],
+  a23: [['n', 'ガラスの温室です。中は、あったかい……。月にも、花がさくんですね。'], ['b', 'サカナイデ……。ミンナ、ネムッテテ……。サイタラ、チッテシマウカラ……。'], ['n', 'ミドリノハウスさん、さくのが、こわいのかな。水やりでなおるので、ひだりうでを先に壊しましょう。']],
+  a24: [['n', '月のてっぺんまでのぼる、エレベーターです。ボタンが、1000階まであります……。'], ['b', '上ヘ、マイリマス……。下ヘ、マイリマス……。オキャクサマハ、ドチラヘ……。'], ['n', 'エレベガントさんは、急行になると攻撃が早くなります。きゃくぶを壊せば、止まりますよ！']],
+  a25: [['n', '月のいちばんおく、オルゴール堂です。……あの曲、いつもおなじ所で、もどっちゃうんです。'], ['b', '……モウイチド。モウイチド、ハジメカラ……。オワリガ、ワカラナイノ……。'], ['n', 'ツキノオルゴさん、曲のおしまいを、なくしちゃったんですね。'], ['s', '力が半分になると、曲も、動きも変わります。気をつけて！'], ['j', 'さいごまで、いっしょに聞きましょう！']],
+  z21: [['b', '……はっ！　寝てた！？　わたし、月の地図を作る探査員なのに！'], ['j', 'おはようございます！　わたしは、ルルです！'], ['b', 'わあ、お客さん！　月に来てから、はじめて！　ね、足あと、ふんでって！　地図にかくから！'], ['n', 'あの音は、なんの音なんですか？'], ['b', '月のいちばんおくから聞こえるの。あれを聞くと、みんな、ねむくなっちゃうんだ。']],
+  z22: [['b', 'げふっ。……あー、よくねた。ねながら、星を3つも食べちゃった。'], ['s', '星を、食べたんですか！？'], ['b', 'だいじょうぶ、あとで、はき出すよ。ほら、ながれ星。あれ、ぼくのくしゃみ。'], ['j', 'こんど、ねがいごと、していいですか！'], ['b', 'いいとも。……そうだ、これ。おくのほうから、ころがってきた歯車。小さいけど、いい音がするんだ。きみが、もっていきなよ。']],
+  z23: [['b', 'あ、あの……。ごめんなさい。わたし、だれかと話すの、はじめてで……。'], ['j', 'きれいな花ですね！　なんていう花ですか？'], ['b', 'まだ、名前がないんです。見てくれる人が、いなかったから……。'], ['n', 'じゃあ、わたしが1番ですね。……ふふ、ほっぺの色と、おなじです。'], ['b', '……！　あの、上へ行くなら、エレベーターの執事さんに、これを。1輪だけ。']],
+  z24: [['b', 'これは、たいへんな失礼を。お客さまを、200年ほど、お待たせしてしまいました。'], ['s', '200年も、ひとりで動かしてたんですか？'], ['b', 'だれも乗らなくても、毎日みがいておりました。最初のお客さまがいらしたとき、はずかしくないように。'], ['j', 'ぴっかぴかです！　あ、これ、温室のお花です。'], ['b', '……よい香りだ。では、最上階へ、ごあんないいたします。歌姫が、まっております。']],
+  z25: [['b', '……音が、止まった。わたし、どれくらい、おなじ曲を……。'], ['n', 'この歯車、スイコミラーさんが、ひろったんです。ひょっとして……。'], ['b', '……わたしの、さいごの音。おしまいの1音だけ、ころがって、なくしていたの。'], ['j', 'はめてみますね。……よいしょ、っと！'], ['b', '……ああ。おわった。やっと、さいごまで、ひけた。'], ['s', 'はくしゅ！　はくしゅです！　とっても、いい曲でした！']],
+  c5: [['j', '月のみなさん、ほんとうに、いい人たちでしたね！'], ['b', '新しい曲を、つくったの。つぎはぎの曲。……さいごまで、ちゃんとあるわ。'], ['n', '町の窓をあけておくと、夜、小さく聞こえるんですよ。'], ['j', '聞こえたら、はくしゅしてくださいね。月まで、とどきますから！']],
+  o21: [['b', '月に来た日、まっ白な地面を見て、うれしくて、走りまわったの。'], ['b', 'つぎの日、地図をかこうとしたら、自分の足あとだらけで、どこがどこだか、わかんなくて！'], ['s', 'それで、どうしたんですか？'], ['b', 'ぜんぶ、かいた。月の地図の1枚目は、わたしの足あとの地図。'], ['b', 'さいごのページには、きみたちの足あとがあるよ。……3つならんでるの、はじめてかいた。']],
+  o22: [['b', 'むかし、ひとつだけ、すいこめないものがあったんだ。'], ['n', '大きすぎたんですか？'], ['b', 'ううん。小さな、ネジ。宇宙船のまどに、ぶつかりそうでさ。走って走って、やっと、つかまえた。'], ['b', 'まどの中で、子どもが手をふってた。ぼくが、ごみ集めをしてるとは、知らないんだろうなあ。'], ['j', 'でも、手をふりたくなったんですよ。とっても、かっこよかったから！'], ['b', 'げふっ。……てれると、出るんだ。ほら、また、ながれ星。']],
+  o23: [['b', 'あの……花の名前、決めたんです。'], ['j', 'わあ、なんですか？'], ['b', '「ひとりめ」って、いいます。はじめて見てくれた人の、色だから……。'], ['s', 'わ、わたしの！？'], ['b', 'さいたら、散ってしまうのが、こわかったんです。でも、散ったあとに、たねが、できました。'], ['b', '……ふたりめ、さんにんめの花が、さきますね。']],
+  o24: [['b', 'わたくし、1度だけ、エレベーターを止めたことがございます。'], ['n', '故障ですか？'], ['b', '500階に、小鳥が巣を作りましてね。ひなが飛び立つまで、49日。お客さまが来たら、なんとおわびしようかと。'], ['b', '……さいわい、だれも、いらっしゃいませんでした。'], ['j', 'じゃあ、最初のお客さまは、小鳥さんですね！'], ['b', '……ほう。これは、うっかり。200年も、数えまちがえておりました。']],
+  o25: [['b', 'わたしね、おわりの音をなくしたとき、ほんとうは、すこし、ほっとしたの。'], ['n', 'どうしてですか？'], ['b', 'おわらなければ、だれも、席を立たないでしょう。……聞いている人なんて、いなかったのに。'], ['n', 'わたしは、聞いてましたよ。町にいたころから、ときどき、遠くで。'], ['b', '……いまは、おわりの音が、いちばんすき。そのあとに、はくしゅが聞こえるから。'], ['j', 'ぱちぱちぱち！　もう1曲、お願いします！']],
   z16: [['b', 'いい風だろう。空まで、送ってやろう。'], ['j', 'ありがとうございます！　それーっ！'], ['b', 'おじょうちゃん、前にもここへ来たね。空からおりてきて、この風にのって、地上へ行った。'], ['s', 'わたしが、空から……。自分で、出ていったんですか？']],
   z17: [['b', 'お客さんが来なくて、さみしかったんだ。'], ['j', 'じゃあ、わたしたちが、1番のお客さんですね！'], ['b', '1番は、もういるよ。むかし、上の工場の子が、きみの手を引いて来た。観覧車から、ずっと下の世界を見ていたね。'], ['n', '……思い出しました。わたし、「あそこへ行ってみたい」って、言ったんです。', 'r']],
   z18: [['b', '針が、やっと動きだした。……おかえり、ルル。'], ['s', 'わたしの名前を……？'], ['b', '「かならず帰ってくるね」と言って、おまえは旅に出た。あの子は、毎日わたしを見て、まっていた。', 'r'], ['n', '約束、してたんだ。……なのに、わたし、わすれてしまって。'], ['b', '金の糸は、思い出をつないでおく糸だ。ほどけば、思い出も、ほどける。……だれかのために、ほどいたのだね。']],
@@ -1012,9 +1051,10 @@ const LETTER = 'ルルから、ルルへ';
 const RMEMO = { 24: 'のっていないページ', 25: '勝てない相手', 26: '内緒の花まる', 27: 'はじめての、ただいま', 28: '砂の城', 29: '当てない矢', 0: '80年のゼンマイ', 21: '駅のわすれもの', 22: '名前のない荷物', 23: 'いちばん明るい夜' };
 // クリアしたあとの話。[題, 開くのに必要な、ちがうハードのボスに勝った数]
 const AFTER = [['はじめての町', 0], ['ぬいもの教室', 3], ['予約席の、お客さん', 6], ['千年目のはじめまして', 10], ['雨の日の屋根', 15], ['はじめまして', 20]];
-const MEMO = { 1: '100回目の井戸', 2: 'あて先は、空の上', 3: '切れなかった木', 4: '1時間の停電', 5: '飛べない流れ星', 6: 'コンコン', 7: '3回は、おやすみ', 8: '雪だるまの行列', 9: 'とけない花', 10: '100年の日記', 11: '軽くて重い荷物', 12: 'こもりうた', 13: 'いちばん小さな火', 14: 'まん中の針', 15: '千年のともだち', 16: '風がつむいだ糸', 17: '予約席', 18: '1分のおくれ', 19: 'まがったぬい目', 20: 'みんなの糸' };
+const MEMO = { 1: '100回目の井戸', 2: 'あて先は、空の上', 3: '切れなかった木', 4: '1時間の停電', 5: '飛べない流れ星', 6: 'コンコン', 7: '3回は、おやすみ', 8: '雪だるまの行列', 9: 'とけない花', 10: '100年の日記', 11: '軽くて重い荷物', 12: 'こもりうた', 13: 'いちばん小さな火', 14: 'まん中の針', 15: '千年のともだち', 16: '風がつむいだ糸', 17: '予約席', 18: '1分のおくれ', 19: 'まがったぬい目', 20: 'みんなの糸', 21: '足あとの地図', 22: 'ながれ星の正体', 23: '花の名前', 24: '最初のお客さま', 25: 'おわりの音' };
 // ホームでの雑談。c は、出はじめる章（クリアしたステージの数で見る）
 const CHAT = [
+  { from: 21, t: '月にも、足あとがふえましたね。わたしのは、ちっちゃいやつです！' }, { from: 25, t: '夜、窓をあけると、月の曲が聞こえるんです。……ぱちぱちぱち！' },
   { from: 0, t: 'ぬいものは、とくいなんです。スカートのつぎ当ても、自分で……あれ、これはだれがぬったんだっけ？', to: 13 }, { from: 0, t: 'つぎはぎは、かっこわるくないですよ。がんばったしるしです！' }, { from: 0, t: 'こわれても、なおせます。わたしがいますから！' },
   { from: 2, t: '海の風で、アンテナがさびちゃいそうです。' }, { from: 3, t: 'どんぐりを植えました。大きな木になるかなあ。' }, { from: 5, t: '町に、だんだん人がふえてきましたね！' }, { from: 7, t: '氷のすべり台、もう1回すべりたいです。' }, { from: 10, t: 'オーロラって、毎日ちがう色なんですよ。' },
   { from: 3, t: 'あなたのぬい目、ときどき金色に光るんです。きれいですねえ。', to: 18 }, { from: 8, t: 'あなたのそばにいると、歯車が、ぽかぽかします。' }, { from: 14, t: 'つぎはぎの手の人……。やさしい手だったことだけ、おぼえてるんです。', to: 17 }, { from: 19, t: '半分こした糸、返さなくていいですからね。あなたに、もっていてほしいんです。' }, { from: 13, t: 'わたし、どこで生まれたんでしょう。……ふしぎですね。', to: 13 }, { from: 17, t: '遊園地の観覧車、いっしょに乗りましょうね。' }, { from: 20, t: 'ハジマリさんから、お手紙が来ました！　ぬいものを教えてほしいって！' }, { from: 20, t: 'スカートのつぎ当ては、ハジマリさんがぬってくれたんです。たからものです。' },
@@ -1115,6 +1155,13 @@ const SONGS = {
   s18: { bpm: 120, root: 60, scale: 'min', chords: '05230463', lead: ['7.9.7.9.', 'c-9-7---', '6.9.6.9.', '7-5-3---', '7.b.7.b.', 'b-8-6---', 'a-8-6-8-', '7-5-7---'], wave: 'square', drum: 2, bass: 'hop' },
   s19: { bpm: 132, root: 62, scale: 'maj', chords: '03540354', lead: ['7---b---', 'a-9-7-5-', '9---c---', 'b-a-8---', 'd---b-9-', 'c-a-7-9-', '8-9-b-c-', 'b-------'], wave: 'sawtooth', drum: 2, bass: 'run' },
   s20: { bpm: 118, root: 60, scale: 'maj', chords: '04530534', lead: ['4-24--5-', '6---8---', '7-5-4-2-', '5---7---', '9-87--5-', 'c---9---', '8-6-5-3-', '8---b---'], wave: 'triangle', drum: 2, bass: 'run' },
+  s21: { bpm: 100, root: 64, scale: 'maj', chords: '03540334', lead: ['4---9---', '8---b---', 'a---7-9-', '8-------', 'b---d---', 'c-b-9---', 'a---8-b-', '9-------'], wave: 'triangle', drum: 1, bass: 'run' },
+  s22: { bpm: 136, root: 58, scale: 'dor', chords: '00330464', lead: ['4.7.4.8.', '7-6-4---', '5.8.5.9.', '8-7-5---', 'b.9.7.9.', 'a-8-6---', '6.8.6.b.', 'a-8-6-7-'], wave: 'square', drum: 2, bass: 'hop' },
+  s23: { bpm: 104, root: 65, scale: 'maj', chords: '05340514', lead: ['7-9-b---', '9-7-9---', '8---a-9-', '7---4---', '7-9-b-c-', 'd---9---', 'a-9-8-6-', '7-------'], wave: 'triangle', drum: 1, bass: 'run', swing: .12 },
+  s24: { bpm: 130, root: 60, scale: 'min', chords: '05620564', lead: ['4-7-b---', 'a-9-7-9-', '9-c-e---', 'd-c-b---', '7-9-b-d-', 'c-9-7---', '6-9-d-c-', 'b---8---'], wave: 'sawtooth', drum: 2, bass: 'run' },
+  s25: { bpm: 92, root: 62, scale: 'min', chords: '05340536', lead: ['b.9.b.9.', 'b-9-7---', 'a.8.a.8.', 'a-8-6---', 'b.9.b.9.', 'd-b-9---', 'a-8-6-8-', '9-------'], wave: 'triangle', drum: 1, bass: 'slow' },
+  moon1: { bpm: 126, root: 62, scale: 'min', chords: '05340536', lead: ['b.9.b.9.', 'b-9-7---', 'a.8.a.8.', 'a-8-6---', 'b.9.b.9.', 'd-b-9---', 'a-8-6-8-', '9-------'], wave: 'triangle', drum: 2, bass: 'run' },
+  moon2: { bpm: 170, root: 62, scale: 'min', chords: '05360546', lead: ['b.9.b.d.', 'b-9-7-9-', 'c.a.c.e.', 'd-a-8-a-', 'b.d.e.d.', 'e-d-b-9-', 'c-a-8-a-', 'b-9-8-9-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   final: { bpm: 172, root: 60, scale: 'min', chords: '05630564', lead: ['b-9-b-d-', 'c---9-7-', 'd-b-9-8-', 'a---7---', 'e-d-b-9-', 'c-e-c-9-', 'd---b-d-', 'b-8-9-b-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   boss: { bpm: 152, root: 57, scale: 'min', chords: '00560034', lead: ['7.7.9.7.', '4-6-7---', '9.9.7.5.', '8-6-8---', '7.7.b.9.', 'a-9-7-4-', '5.7.a.7.', '8-7-6-4-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
@@ -1172,10 +1219,10 @@ const IMG = new Proxy({}, { get: (o, k) => { let v = o[k]; if (!v && ALIAS[k]) {
 function artTier(id) {
   if (id.startsWith('title_')) return id.endsWith(tall ? 'tall' : 'wide') ? 0 : 2;
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
-  const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), n = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], first = S.start == null;
+  const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (n === on || (first && isFig(n))) return 0;
-  return n >= 1 && n <= S.cleared + 1 && n <= LAST_STAGE ? 1 : 2;
+  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n))) return 0;
+  return at >= 1 && at <= S.cleared + 1 && at <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {
   const a = [[], [], []]; for (const id in ART) if (!ALIAS[id]) a[artTier(id)].push(id); artRedraw = done;
@@ -2020,7 +2067,12 @@ class Battle {
     this.heat = a === 'guard' ? 0 : Math.min(8, this.heat + 1);
     this.wait = this.left = wait; this.ev.push(e); this.after(e); return true;
   }
-  after(e) { for (const f of this.foes) if (f.boss && f.d.fire && !f.fire && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.fire = true; f.left *= f.d.fire; this.ev.push({ t: 'fire', i: this.foes.indexOf(f) }); } this.check(); }
+  after(e) {
+    // 残り半分で2段階目に入るボス
+    for (const f of this.foes) if (f.boss && f.d.two && !f.two && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.two = true; f.d = { ...f.d, ...f.d.two }; f.big = false; f.again = false; f.n = 0; f.left = Math.max(f.left, 1.8); this.ev.push({ t: 'two', i: this.foes.indexOf(f), title: f.d.title, name: f.d.move ? f.d.move.name : '' }); }
+    for (const f of this.foes) if (f.boss && f.d.fire && !f.fire && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.fire = true; f.left *= f.d.fire; this.ev.push({ t: 'fire', i: this.foes.indexOf(f) }); }
+    this.check();
+  }
   check() {
     if (this.state !== 'run' || !this.foes.every(f => f.hp.body <= 0)) return; this.pend = [];
     if (this.isBoss || (this.def.end && this.wave >= this.def.waves.length - 1)) { this.state = 'win'; this.ev.push({ t: 'win' }); } else { this.state = 'clear'; this.ev.push({ t: 'clear' }); }
@@ -2138,10 +2190,10 @@ class Battle {
 const keyOf = (st, hard) => hard ? 'h' + st : st;                  // 撃破数などを数える名前
 // 2章からのハードは、ふつうの値から計算する。残り半分で点火し、攻撃が速くなる
 for (let st = CHAPTER1 + 1; st <= LAST_STAGE; st++) { const { boss: b, mob: m, screws } = STAGES[st], r = lvMul(lvAim(st, true)) / lvMul(lvAim(st)), R = Math.round; HARD[st] = { core: R(b.core * r * 1.35), part: R(b.part * r * 1.3), atk: R(b.atk * r * 1.12), mobHp: R(m.hp * r * 1.25), mobAtk: R(m.atk * r * 1.1), screws: R(screws * 2.2), move: b.move, fire: b.fire ? b.fire * .9 : .8 }; }
-const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k), ...FIG.map(rivalKey), ...GUEST.map(guestKey)], stOf = key => +String(key).replace(/^[hsc]/, ''), isRival = key => String(key)[0] === 's', isCollab = key => String(key)[0] === 'c', isSp = key => isRival(key) || isCollab(key), isHard = key => String(key)[0] === 'h';
+const KEYS = [...Object.keys(STAGES).map(Number), ...Object.keys(HARD).map(k => 'h' + k), ...FIG.map(rivalKey), ...GUEST.map(guestKey), ...(OPEN.week ? WEEK_LIST.map(n => 'w' + n) : [])], ALL_KEYS = [...new Set([...KEYS, ...[21, 22, 23, 24, 25].flatMap(n => [n, 'h' + n]), ...WEEK_LIST.map(n => 'w' + n)])], stOf = key => +String(key).replace(/^[hscw]/, ''), isRival = key => String(key)[0] === 's', isCollab = key => String(key)[0] === 'c', isSp = key => isRival(key) || isCollab(key) || String(key)[0] === 'w', isHard = key => String(key)[0] === 'h';
 function hardDef(st, f = 1, move = true) {
   const d = STAGES[st], h = HARD[st], R = v => Math.round(v * f);
-  return { ...d, rage: move, waves: ROUTES.gate.waves, screws: h.screws, boss: { ...d.boss, core: R(h.core), part: R(h.part), atk: R(h.atk), ...(h.fire ? { fire: h.fire } : {}), move: move ? h.move : null }, mob: { ...d.mob, hp: R(h.mobHp), atk: R(h.mobAtk) } };
+  return { ...d, rage: move, waves: ROUTES.gate.waves, screws: h.screws, boss: { ...d.boss, core: R(h.core), part: R(h.part), atk: R(h.atk), ...(h.fire ? { fire: h.fire } : {}), move: move ? h.move : null, two: move ? d.boss.two || null : null }, mob: { ...d.mob, hp: R(h.mobHp), atk: R(h.mobAtk) } };
 }
 const hardOpen = (save, st) => save.cleared >= CHAPTERS[chapterOf(st)].to; // ハードは、その章をクリアすると開く
 const extraOpen = save => save.cleared >= CHAPTER1;                 // ハードと塔が開いているか（1章クリア）
@@ -2500,6 +2552,7 @@ const SCENE2 = { 7: iceSea, 8: snowMountain, 9: icicleCave, 10: auroraBase, 11: 
 const AIR = {
   7: [26, -18, 26, 2.6, 14, ['#ffffff'], 'dot'], 8: [70, -150, 110, 3, 10, ['#ffffff', '#eef5fb'], 'dot', 1], 9: [20, 0, 10, 2.4, 8, ['#dffaff', '#ffffff'], 'star'], 10: [24, -10, 20, 2.4, 12, ['#ffffff', '#c8ffe8'], 'dot'],
   11: [18, 8, 6, 2, 14, ['rgba(255,220,160,.7)'], 'dot'], 12: [26, 6, -12, 3, 18, ['#d8ff7a', '#ffb7e0'], 'glow'], 13: [30, 10, -46, 2.4, 14, ['#ffb347', '#ff7a2c', '#ffe27a'], 'dot', 1], 14: [22, 0, -8, 3.4, 6, ['#ffffff', '#e2c4ff', '#9be8f0'], 'star'], 15: [20, 0, -14, 2.4, 8, ['#8ff0ff', '#ffffff'], 'glow'],
+  21: [18, 0, 4, 2.2, 6, ['#ffffff', '#cfe0ff'], 'star'], 22: [22, -14, 12, 2.6, 10, ['#ffe9b0', '#ffffff', '#d8c8ff'], 'star', 1], 23: [24, 8, 14, 4, 20, ['#ffc4dc', '#fff0f6'], 'paper', 1], 24: [20, 0, -30, 2.4, 6, ['#ffe9a6', '#9fd0ff'], 'glow'], 25: [22, 6, -12, 3, 16, ['#ffd98a', '#d8c0ff'], 'glow'],
   16: [24, 74, 16, 5, 22, ['#ffffff'], 'fluff', 1], 17: [30, -12, 34, 5, 24, ['#ff7fa8', '#ffd34d', '#6fd0e8', '#a988ea'], 'paper', 1], 18: [18, 0, 10, 2.2, 10, ['#ffe9a6'], 'dot'], 19: [24, 0, -20, 3, 12, ['#fff3c4', '#ffce7a'], 'glow'], 20: [22, 0, -9, 3, 14, ['#ffd34d', '#ff9f90', '#9cd0ee', '#bfe695'], 'glow'],
 };
 function ambient2(c, st, t, front) {
@@ -2668,7 +2721,7 @@ const matGain = (hard, direct) => (direct ? MAT_GAIN.direct : MAT_GAIN.win) * (h
 // 2章からは、章の資材と1章の資材を半分ずつ
 const addMats = (save, st, n) => { const a = matsOf(+st); a.forEach((m, i) => { const k = a.length > 1 ? i ? Math.floor(n / 2) : Math.ceil(n / 2) : n; if (k) save.mats[m] = (save.mats[m] || 0) + k; }); };
 const matText = (st, n) => matsOf(+st).map((m, i, a) => { const k = a.length > 1 ? i ? Math.floor(n / 2) : Math.ceil(n / 2) : n; return k ? MATS[m] + k : ''; }).filter(Boolean).join('・');
-const buildMax = save => 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= c.from).length; // 建てられるLvの上限は、章が進むと上がる
+const buildMax = save => Math.min(BUILD.max, 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= c.from).length); // 建てられるLvの上限は、章が進むと上がる
 // 街ができる前から遊んでいる人に、これまで倒した回数ぶんの資材をわたす
 function ensureTown(save) {
   if (save.mats) return save; save.mats = {}; save.town = {}; let n = 0;
@@ -2691,7 +2744,7 @@ const millFull = (save, now = Date.now()) => townLv(save, 'mill') > 0 && millNow
 // 部品屋。クリアしたステージのシリーズから、クセを見て買える
 function rollShop(save, rng = Math.random) {
   const lv = townLv(save, 'shop'), R = n => Math.floor(rng() * n); save.shop = [];
-  for (let i = 0; i < SHOP.slots[lv]; i++) { const slot = SLOTS[R(5)], kai = lv >= 5 && extraOpen(save) && rng() < SHOP.kaiRate, top = Math.max(1, save.cleared), ser = kai ? 1 + R(Math.max(CHAPTER1, top)) : Math.max(1, top - R(2 + (rng() < .4 ? 12 : 0))), [q, r] = kai ? rollKai(slot, rng) : [rollQuirk(slot, rng)]; save.shop.push({ p: `${slot}_0${ser}`, q, ...(kai ? { k: 1, r } : {}) }); }
+  for (let i = 0; i < SHOP.slots[lv]; i++) { const slot = SLOTS[R(5)], kai = lv >= 5 && extraOpen(save) && rng() < SHOP.kaiRate, top = Math.max(1, save.cleared), ser = kai ? 1 + R(Math.max(CHAPTER1, top)) : Math.max(1, top - R(2 + (rng() < .4 ? 12 : 0))), [q, r] = kai ? rollKai(slot, rng) : [rollQuirk(slot, rng)]; save.shop.push({ p: `${slot}_0${bossSer(ser)}`, q, ...(kai ? { k: 1, r } : {}) }); }
 }
 const priceOf = (save, g) => Math.round((g.k ? SHOP.kai : SHOP.price) * SHOP.off[townLv(save, 'shop')]);
 function buy(save, i) { const g = (save.shop || [])[i]; if (!g || g.sold || save.screws < priceOf(save, g)) return null; save.screws -= priceOf(save, g); g.sold = 1; return addItem(save, g.p, g.q, g.k ? { k: 1, r: g.r, w: 1 } : { w: 1 }); }
@@ -2878,6 +2931,9 @@ function save() {
 }
 // 閉じている機能のパーツは、消さずに away へよける。開いている版で読むと、手持ちに戻る
 function stow(s) {
+  // 5章まで進んだセーブを、5章が閉じている版で開いたとき。進み具合は moonAt に残し、開いている版で戻す
+  if (s.cleared > LAST_STAGE) { s.moonAt = s.cleared; s.cleared = LAST_STAGE; } else if (OPEN.moon && s.moonAt) { s.cleared = Math.max(s.cleared, s.moonAt); delete s.moonAt; }
+  if (s.run && (s.run.st > LAST_STAGE || s.run.top > LAST_STAGE)) { s.run.top = LAST_STAGE; if (s.run.st > LAST_STAGE) s.run.st = nextTheme(s.run.st, Math.random, LAST_STAGE); }
   const off = x => !!PARTS[x.p] && !openSer(PARTS[x.p].series), back = (s.away || []).filter(x => x && PARTS[x.p] && !off(x)), out = s.items.filter(off); if (!back.length && !out.length) return s;
   s.away = [...(s.away || []).filter(x => x && !back.includes(x)), ...out]; s.items = [...s.items.filter(x => !off(x)), ...back]; const has = u => s.items.some(x => x.u === u);
   for (const k of SLOTS) if (!has(s.equip[k])) { const a = s.items.filter(x => PARTS[x.p].slot === k).sort((x, y) => y.t - x.t || tuneLv(y) - tuneLv(x))[0]; s.equip[k] = (a || addItem(s, k + '_0' + (s.start || 0), 'plain')).u; }
@@ -2914,10 +2970,10 @@ function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.t
 const brk = t => t.replace(/([、。！？…　」])(?![、。！？…　」])/g, '$1\u200b').replace(/([ぁ-ん])(?=[一-龠々ァ-ヴ0-9「])/g, (m, a, i, s) => 'おご'.includes(a) && /[一-龠々]/.test(s[i + 1]) ? (/[ぁ-ん]/.test(s[i - 1] || '') ? '\u200b' : '') + a : /[出込返続直合切付始終]/.test(s[i + 1]) && /[一-龠]/.test(s[i - 1] || '') && !'をがはにでとのへも'.includes(a) ? a : a + '\u200b');
 // st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
 const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
-const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[n].boss.name;
+const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[stOfSer(n)].boss.name;
 // スペシャルの相手の、会話の名前と場所。x は a（はじめての勝負の前）・z（はじめて勝ったあと）・q（思い出）
-const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isWeek(n) ? 'week' : isGuest(n) ? 'c' + n : FIGURES[n].scene;
+function openTalk(id, st, next, foe = isNaN(st) ? st : bossSer(st)) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
 // いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
 function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
@@ -2925,10 +2981,10 @@ function putLine() {
   const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text.replace(/\u200b/g, '')); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
 // 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
-const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
+const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).filter(st => STAGES[st]).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: bossSer(st), n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
 const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = sp => S.talk.all ? null : MEMOS.find(m => !!m.sp === !!sp && m.n() >= MEMO_AT && !S.talk[m.id]) || null;
 // クリアしたあとの話。ちがうハードのボスに勝った数で開く
-const hardWon = () => { let n = 0; for (let st = 1; st <= LAST_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= LAST_STAGE && !!S.story[CHAPTERS.length - 1] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
+const hardWon = () => { let n = 0; for (let st = 1; st <= END_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= END_STAGE && !!S.story[END_CH] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
 const letterOpen = () => GUEST.every(n => killsOf(S, spKey(n))), spStoryNew = () => !!memoNew(true) || (letterOpen() && talkNew('letter'));
 const storyNew = () => !!memoNew() || afterNew() >= 0;
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
@@ -2940,19 +2996,19 @@ function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) retu
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
   const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], foe = foeNow(), says = foeOf(who) != null, fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
-  const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? LAST_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
+  const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? END_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
   c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); if (st === 'town') townBack(c, t); else { scene(c, st, t); if (!past) ambient(c, st, t, false); } c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
   // 映るロボ。ルルの大きさが行ごとに変わらないように、この会話に出るロボぜんぶから決める
-  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
-  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(LAST_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(END_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
+  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(END_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
   $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join(); $('talk').dataset.fx = fx || '';
   const born = fx === 'n', boss = foe != null && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
   if (me && fx === 'p') { c.save(); c.translate(mx - tallS(ser) * mk * .45, fl - 40); c.rotate(1.42); drawRobot(c, 0, 0, mk, ser, { t: 0, pose: { gs: 0 }, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true); c.restore(); }   // たおれている
   else if (me) drawIdle(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
   if (born) { const x = tall ? W * .71 : W * .8, r = c.createRadialGradient(x, fl - 90, 0, x, fl - 90, 150); r.addColorStop(0, `rgba(255,232,150,${.75 * TK.fx})`); r.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = r; c.fillRect(x - 150, fl - 240, 300, 300); drawRobot(c, x, fl + 4, nk, NEWBORN, { t }, true); }
   else if (boss) drawIdle(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true, 1);
-  if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(LAST_STAGE), { t: t * .6 }, true);
+  if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(END_STAGE), { t: t * .6 }, true);
   drawLulu(c, lx, fl + 8 - (says ? 0 : hop), lh, says ? 'n' : who, t);
   if (past) { c.save(); c.globalAlpha = TK.fx; c.globalCompositeOperation = 'color'; c.fillStyle = '#b98d52'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, fl * .6, fl * .35, W / 2, fl * .6, Math.max(W, fl) * .75); v.addColorStop(0, 'rgba(255,236,190,.16)'); v.addColorStop(1, 'rgba(50,30,14,.72)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
   if ((fx === 'g' || fx === 'w') && me) goldThread(c, lx, fl - lh * .4, mx, fl - tallS(ser) * mk * .46, t, TK.fx);
@@ -3007,9 +3063,9 @@ function openStories(ch) {
     const g = el('div', 'opts tales'), add = (name, fn) => g.append(button(name, () => { $('modal').hidden = true; fn(); }));
     if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
     for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
-    if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
+    if (S.cleared >= to) add(ch === END_CH ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
     const { group, item, memo } = talkList(d, () => { back(); openStories(ch); });
-    if (ch === CHAPTERS.length - 1 && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
+    if (ch === END_CH && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
     const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (!m.sp && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
   });
 }
@@ -3093,7 +3149,7 @@ function openHome() {
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
   hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
-  thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: on && on.hard ? HARD_TINT : null };
+  thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: serAll(bossSer(st)), flip: true, tint: on && on.hard ? HARD_TINT : null };
   putHomeLulu(hbot); lvLine($('hlv')); putScrews(); putDaily(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
   const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(partOn).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
   const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
@@ -3110,8 +3166,8 @@ function guideHome() {
 
 // はじめの姿を選ぶ画面と、ライバル（とくべつなボス）の画面。データは 13_data3.js
 let figs = [], stPick = null;
-const srcName = i => i >= 35 && i < 47 ? `「${BOXES[boxKey(i)].name}」` : i > 0 && i <= LAST_STAGE ? unlocked(S, i) ? STAGES[i].boss.name : `ステージ${i}` : spOpen(S, i) ? spName(i) : spWhen(S, i);   // だれが落とすか
-const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : [])];
+const srcName = i => i >= 35 && i < 47 ? `「${BOXES[boxKey(i)].name}」` : stOfSer(i) > 0 && stOfSer(i) <= LAST_STAGE ? unlocked(S, stOfSer(i)) ? STAGES[stOfSer(i)].boss.name : `ステージ${stOfSer(i)}` : spOpen(S, i) ? spName(i) : spWhen(S, i);   // だれが落とすか
+const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : []), ...(weekOpen(S) ? WEEK_LIST.filter(n => spOpen(S, n)) : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (tall ? (W - 24 - 10) / 2 : (W - 24 - 30) / 4) - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
 function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
@@ -3126,27 +3182,28 @@ function chooseStart() {
   S.start = stPick; S.book = {}; for (const it of S.items) { it.p = PARTS[it.p].slot + '_0' + stPick; note(S, it); } save(); SE.up(); S.talk.hello = S.talk.more = S.talk.more2 = 1; talkOnce('meet2', 1, openHome);
 }
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
-let spTab = 'collab', spSel = { rival: null, collab: null };
-const spList = tab => tab === 'collab' ? GUEST : rivalOrder(S);
+let spTab = 'collab', spSel = { rival: null, collab: null, week: null };
+const spList = tab => tab === 'week' ? WEEK_LIST : tab === 'collab' ? GUEST : rivalOrder(S), spBg = n => isWeek(n) ? 'week' : isGuest(n) ? 'c' + n : FIGURES[n].scene;
 function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
 function drawSpecial() {
-  const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
-  putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ']]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }
-  { const b = $('sptale'); b.textContent = 'お話'; if (spStoryNew()) b.append(el('i', 'dot')); }
-  $('spnote').textContent = spTab === 'collab' ? '「鐘鳴りのダンジョン」から、遊びに来た！' : slim ? '選ばなかった姿と、1対1の勝負' : 'はじめに選ばなかった姿と、1対1の勝負'; list.innerHTML = ''; list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; $('special').classList.toggle('rows2', cols < ids.length);
+  const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? ids.length > 6 ? 4 : 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = spTab === 'week' ? weekNow() : ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
+  putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ'], ...(weekOpen(S) ? [['week', '曜日']] : [])]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }
+  { const b = $('sptale'); b.hidden = spTab === 'week'; b.textContent = 'お話'; if (spStoryNew()) b.append(el('i', 'dot')); }
+  $('spnote').textContent = spTab === 'week' ? weekLeft() ? `きょうは${spName(weekNow())}。はじめて勝つと、金のネジ${WEEK_GOLD}個` : `きょうの相手は、${spName(weekNow())}` : spTab === 'collab' ? '「鐘鳴りのダンジョン」から、遊びに来た！' : slim ? '選ばなかった姿と、1対1の勝負' : 'はじめに選ばなかった姿と、1対1の勝負'; list.innerHTML = ''; list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; $('special').classList.toggle('rows2', cols < ids.length);
   for (const i of ids) {
     const open = spOpen(S, i), key = spKey(i), k = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (i === n ? 'sel' : '') + (open ? '' : ' lock') + (k ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.n = i; b.disabled = !open;
-    b.append(cv, el('b', '', open ? spName(i) : '？？？'), el('small', '', owe ? 'ごほうび' : k ? `撃破 ${k}` : open ? 'NEW' : spWhen(S, i))); const sc = isGuest(i) ? 'c' + i : FIGURES[i].scene; thumbBg(cv, tw - 6, 70, sc); { const c = cv.getContext('2d'), z = isGuest(i) ? .92 : .8; c.globalAlpha = 1; drawRobot(c, (tw - 6) * .5, isGuest(i) ? 119 : 112, z, serAll(i), { t: 0 }, true); } b.onclick = () => { audioOn(); SE.tap(); spSel[spTab] = i; drawSpecial(); }; list.append(b);
+    b.append(cv, el('b', '', open ? spName(i) : '？？？'), el('small', '', owe ? 'ごほうび' : k ? `撃破 ${k}` : open ? 'NEW' : spWhen(S, i))); if (isWeek(i)) { b.append(el('em', 'day' + (weekNow() === i ? ' now' : ''), weekOf(i))); } thumbBg(cv, tw - 6, 70, spBg(i)); { const c = cv.getContext('2d'), z = isGuest(i) ? .92 : .8; c.globalAlpha = 1; drawRobot(c, (tw - 6) * .5, isGuest(i) ? 119 : 112, z, serAll(i), { t: 0 }, true); } b.onclick = () => { audioOn(); SE.tap(); spSel[spTab] = i; drawSpecial(); }; list.append(b);
   }
-  const g = isGuest(n), f = g ? GUESTS[n] : FIGURES[n], key = spKey(n), k = killsOf(S, key), bg = el('canvas'), cv = el('canvas'), ok = spOpen(S, n); card.innerHTML = ''; card.dataset.n = n; card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch, g ? 'c' + n : f.scene, .85);
+  const g = isGuest(n), wk = isWeek(n), f = g ? GUESTS[n] : FIGURES[n], key = spKey(n), k = killsOf(S, key), bg = el('canvas'), cv = el('canvas'), ok = spOpen(S, n); card.innerHTML = ''; card.dataset.n = n; card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch, spBg(n), .85);
   figs = [{ c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (g ? 1.42 : slim ? 1.14 : 1.27), ser: serAll(n), flip: true, max: 150 }]; if (!ok) { cv.style.filter = 'brightness(0) opacity(.55)'; card.append(el('div', 'inf')); card.lastChild.append(el('h3', '', '？？？'), el('p', 'sub hi', `${spWhen(S, n)}に開く`)); return; }
-  const d = spDef(S, n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to, aim = lvAim(st), inf = el('div', 'inf'), rt = el('div', 'rt'), mv = d.boss.move; inf.append(el('h3', '', spName(n)), el('p', 'sub hi', `${g ? `${f.place}・` : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim}〜` : ''}`), fitRows(d), el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
+  const d = spDef(S, n), st = g || wk ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to, aim = lvAim(st), inf = el('div', 'inf'), rt = el('div', 'rt'), mv = d.boss.move; inf.append(el('h3', '', spName(n)), el('p', 'sub hi', `${g ? `${f.place}・` : wk ? `${WEEK_JOB[n]}・` : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim}〜` : ''}`), fitRows(d), el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + n, a = S.items.filter(q => q.p === id), p = a.length || S.book[id], x = el('div', p ? '' : 'no'), q = el('span'), ic = el('canvas'); q.append(ic); x.append(q, p ? `${a.length}個${a.length && Math.max(...a.map(z => z.t)) ? ' ★' + Math.max(...a.map(z => z.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const owe = picksOwed(S, key) > 0, bt = el('div', 'btns'); rt.append(own, el('p', 'sub cnt', `${g ? 'ザコ・中ボスのあとに登場　' : ''}ネジ${Math.round(d.screws * (g ? 1 : .6))}`), el('p', 'sub cnt', owe ? 'ごほうびあり！' : `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回`));
   bt.append(button(owe ? 'ごほうびを選ぶ' : 'たたかう', () => owe ? pickScreen(key) : startSpecial(n), 'main')); rt.append(bt); card.append(inf, rt, setBar(drawSpecial));
 }
-// ライバルは1対1、コラボはザコから続けて戦う
-function startSpecial(n) { if (!killsOf(S, spKey(n)) && talkNew(spTalk(n, 'a'))) { talkOnce(spTalk(n, 'a'), spScene(n), () => startSpecial(n), +n); return; } const g = isGuest(n), st = g ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
+const weekLeft = () => hutOpen(S) && dayKey() > dailyOf(S).week;   // きょうの金のネジを、まだもらっていない
+// ライバルと曜日のロボは1対1、コラボはザコから続けて戦う
+function startSpecial(n) { if (!killsOf(S, spKey(n)) && talkNew(spTalk(n, 'a'))) { talkOnce(spTalk(n, 'a'), spScene(n), () => startSpecial(n), +n); return; } const g = isGuest(n), wk = isWeek(n), st = g || wk ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = wk ? 'week' : g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
 
 // ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
 const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
@@ -3216,7 +3273,7 @@ function lazyIcon(root, cv, fn) { if (!window.IntersectionObserver) { fn(); retu
 function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, all = S.items.filter(x => PARTS[x.p].slot === gSlot), some = filOn() > 0, its = some ? all.filter(filHit) : all, ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.replaceChildren(el('span', '', SLOT_NAME[gSlot] + ' ')); h.append(el('small', '', some ? `${its.length}/${all.length}個` : `${its.length}個`)); if (icoEye) icoEye.disconnect();
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
-  if (some) { if (!its.length) list.append(el('p', 'grp', 'あてはまるパーツがない')); } else for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === i)) list.append(el('p', 'grp', `？ ${srcName(i)}が落とす`)); if (!some) for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
+  if (some) { if (!its.length) list.append(el('p', 'grp', 'あてはまるパーツがない')); } else for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === bossSer(i))) list.append(el('p', 'grp', `？ ${srcName(bossSer(i))}が落とす`)); if (!some) for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - Math.min(60, Math.max(4, (list.clientHeight - 100) / 2)));
 }
 function card(x) {
@@ -3283,11 +3340,11 @@ function openStages(sel) {
     b.append(cv, el('b', '', tall ? `${st}` : `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
   const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch2, st, .8);
-  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: Object.fromEntries(SLOTS.map(s => [s, st])), flip: true, tint: stHard ? HARD_TINT : null };
+  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: serAll(bossSer(st)), flip: true, tint: stHard ? HARD_TINT : null };
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
   inf.append(fitRows(d)); if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
-  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + st, a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
+  const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + bossSer(st), a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
   rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
   if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
@@ -3302,7 +3359,7 @@ function fitRows(d) {
 // 章のタブ。クリアした章と、いまの章だけ出る
 function drawChapters() {
   const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
-  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', i === stCh || (W >= 840 && last < 4) || (tall && last < 3) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isSp(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
+  for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', (i === stCh && !(tall && last > 4)) || (W >= 840 && last < 4) || (tall && last < 3) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isSp(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
 }
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
@@ -3374,14 +3431,14 @@ function bookPane(d) {
   n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).filter(partOn).length, SLOTS.length * (LAST_STAGE + (OPEN.gacha ? 12 : 0)));
   for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
   const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
-  const all = [...Array.from({ length: top }, (_, i) => i + 1), ...rivalOrder(S), ...GUEST, ...(hutOpen(S) ? Object.values(BOXES).flatMap(b => b.ser) : [])];
-  if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', i >= 35 && i < 47 ? `ガチャ　${ROBO5[i - 30]}` : isSpSer(i) ? `${isGuest(i) ? 'コラボ' : 'ライバル'}　${spOpen(S, i) ? spName(i) : '？？？'}` : `${i}　${unlocked(S, i) ? STAGES[i].boss.name : '？？？'}`), g); }
+  const all = [...Array.from({ length: top }, (_, i) => bossSer(i + 1)), ...rivalOrder(S), ...GUEST, ...(weekOpen(S) ? WEEK_LIST : []), ...(hutOpen(S) ? Object.values(BOXES).flatMap(b => b.ser) : [])];
+  if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', i >= 35 && i < 47 ? `ガチャ　${ROBO5[i - 30]}` : isSpSer(i) ? `${isWeek(i) ? weekOf(i) + '曜日' : isGuest(i) ? 'コラボ' : 'ライバル'}　${spOpen(S, i) ? spName(i) : '？？？'}` : `${stOfSer(i)}　${unlocked(S, stOfSer(i)) ? STAGES[stOfSer(i)].boss.name : '？？？'}`), g); }
   else { const g = el('div', 'zk'); for (const i of all) g.append(one(bkSlot, i)); d.append(g); }
 }
 function openBookPart(s, i) {
   const id = s + '_0' + i, b = S.book[id] || [], p = PARTS[id];
   modal(b.length ? p.name : '？？？', d => {
-    d.append(el('p', '', i >= 35 && i < 47 ? `ガチャ小屋の「${BOXES[boxKey(i)].name}」の箱から出る、${ROBO5[i - 30]}の「${SLOT_NAME[s]}」。` : isGuest(i) ? `コラボステージ「${GUESTS[i].place}」の${GUESTS[i].name}が落とす「${SLOT_NAME[s]}」。` : isFig(i) ? `${i === S.start ? 'はじめに選んだ姿。' : ''}${rivalOpen(S, i) ? `ライバルの${FIGURES[i].boss}` : `${rivalCh(S, i)}章をクリアすると現れるライバル`}が落とす「${SLOT_NAME[s]}」。` : `ステージ${i}${unlocked(S, i) ? `「${STAGES[i].name}」の${STAGES[i].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
+    d.append(el('p', '', i >= 35 && i < 47 ? `ガチャ小屋の「${BOXES[boxKey(i)].name}」の箱から出る、${ROBO5[i - 30]}の「${SLOT_NAME[s]}」。` : isWeek(i) ? `スペシャルの「曜日」で、${weekOf(i)}曜日に会える${ROBO5[i - 30]}が落とす「${SLOT_NAME[s]}」。` : isGuest(i) ? `コラボステージ「${GUESTS[i].place}」の${GUESTS[i].name}が落とす「${SLOT_NAME[s]}」。` : isFig(i) ? `${i === S.start ? 'はじめに選んだ姿。' : ''}${rivalOpen(S, i) ? `ライバルの${FIGURES[i].boss}` : `${rivalCh(S, i)}章をクリアすると現れるライバル`}が落とす「${SLOT_NAME[s]}」。` : `ステージ${stOfSer(i)}${unlocked(S, stOfSer(i)) ? `「${STAGES[stOfSer(i)].name}」の${STAGES[stOfSer(i)].boss.name}` : 'のボス'}が落とす「${SLOT_NAME[s]}」。`)); if (b.length) { const ft = featOf({ p: id, q: 'plain', t: 0, n: {} }); if (p.desc) d.append(el('p', 'feat', (p.act ? p.act + '：' : '') + p.desc)); if (ft) d.append(el('p', 'feat', `${ft.name}：${ft.text}`)); }
     d.append(el('h3', '', `見つけたクセ ${b.length}/${quirksOf(s).length}`)); const r = el('div', 'bk'); if (extraOpen(S) && !isSpSer(i)) r.append(el('span', S.kai[id] ? 'got2' : '', S.kai[id] ? '改' : '改 ？')); for (const q of quirksOf(s)) r.append(el('span', b.includes(q) ? 'got1' : '', b.includes(q) ? QUIRKS[q].name : '？')); d.append(r);
   });
 }
@@ -3403,7 +3460,7 @@ function areaClear() {
   const t = S.trip, st = t.st, hard = t.hard, r = ROUTES[t.route], def = stageDef(st, hard), got = [];
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
-  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard && Math.random() < .3) : null;
+  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null;
   passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
@@ -3426,7 +3483,7 @@ function drawTrip(gain) {
 // 道のカードの絵。その道に出る敵の数と大きさを見せる
 function wayArt(cv, w, h, st, k) {
   thumbBg(cv, w, h, st, .85); const c = cv.getContext('2d'), mob = (x, z, i = 0) => drawMob(c, x, h - 6, z, { t: i }, st); c.globalAlpha = 1;
-  if (k === 'boss') { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); drawRobot(c, w / 2, 6 + h * 1.5, h / 112, serAll(st), { t: 0 }, true); c.restore(); return; }
+  if (k === 'boss') { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); drawRobot(c, w / 2, 6 + h * 1.5, h / 112, serAll(bossSer(st)), { t: 0 }, true); c.restore(); return; }
   if (k === 'near') mob(w / 2, .72); else if (k === 'yard') for (let i = 0; i < 4; i++) mob(w / 2 + (i - 1.5) * 36, .56, i); else if (k === 'nest') { mob(w / 2 - 46, .5); mob(w / 2 + 12, h / 86); } else if (k === 'duel') { mob(w / 2 - 38, h / 92); mob(w / 2 + 40, h / 92, 1); } else for (const i of [-1, 0, 1]) mob(w / 2 + i * 44, k === 'vault' ? .72 : .6, i + 1);
   if (k === 'mist') { c.fillStyle = 'rgba(205,215,235,.5)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(w * (.1 + i * .2), h * (.45 + i % 2 * .25), w * .2, h * .16, 0, 0, 7); c.fill(); } }
   if (k === 'storm') { c.strokeStyle = 'rgba(200,245,255,.75)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 12; i++) { const x = (i * 53) % w, y = (i * 31) % h; c.moveTo(x, y); c.lineTo(x + 26, y - 7); } c.stroke(); }
@@ -3463,7 +3520,7 @@ function restTower(back) {
 }
 function endTower(safe, quit) {
   guideHide(); bgm('garage'); const run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
-  if (!safe && B && B.wave) goalNews(goalUp(S, 'tower', B.wave)); for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + (1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
+  if (!safe && B && B.wave) goalNews(goalUp(S, 'tower', B.wave)); for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
   box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
   if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
@@ -3779,14 +3836,14 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
-const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? B.stage;   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
+const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage);   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
-const stageSong = k => k === 'boss' && !lastRun.tower ? B.stage === LAST_STAGE ? 'final' : B.stage % 5 ? 'boss' : 'last' : k;
+const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? 'boss' : 'last' : k;
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = 1.6; bgm(stageSong('boss')); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 const BAND = { y: 320, h: 23, tilt: .038 }, TFLOOR = { foe: 288, k: 1.28 };
@@ -3903,7 +3960,8 @@ function consume() {
     if (e.t === 'counter') { later((V.foes[e.hits[0].i].act || { hit: 0 }).hit + .12, () => { V.me.act = makeAct('tackle', 'body', reach(e.hits[0].i), rise(MEPOS[1], foePos(e.hits[0].i)[1], MEPOS[2])); dashFx(V.me.act, 1, ...MEPOS); meLabel(145, 170, 'はね返り！', '#9fe0b4', 20); later(HIT_AT.tackle, () => hitFx(e.hits[0], false, 'punch')); }); V.hold = Math.max(V.hold, (V.foes[e.hits[0].i].act || { hit: 0 }).hit + 1.1); }
     if (e.t === 'move') moveFx(e);
     if (e.t === 'extra') { later((V.foes[e.i].act ? V.foes[e.i].act.hit : 0) + .14, () => hurtFx(e, 'swing')); V.hold = Math.max(V.hold, .7); }
-    if (e.t === 'fire') later(end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
+    if (e.t === 'two') later(end + .1, () => { V.two = { at: V.rt, title: e.title, name: e.name }; V.hold = Math.max(V.hold, 1.5); SE.big(); FX.boom(...zone(e.i, 'body'), 60); FX.ring(...zone(e.i, 'body'), '#e6c8ff', 200); bgm(stageSong('boss')); });
+    if (e.t === 'fire') later((B.foes[e.i].two ? 1.4 : 0) + end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
     if (e.t === 'foe') {
       const v = V.foes[e.i], f = B.foes[e.i], arms = ['armL', 'armR'].filter(s => f.hp[s] > 0), slot = !f.boss ? 'armL' : e.big ? 'body' : arms[f.n % Math.max(1, arms.length)] || 'body', to = meZone(e.p || 'body');
       const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(foeSer()) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, foeSer()).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
@@ -4073,7 +4131,7 @@ function seaTunnel(c, t) {
   loop(.6, 250, x => { c.strokeStyle = '#294457'; c.lineWidth = 15; c.beginPath(); c.moveTo(x, FLOOR); c.lineTo(x, 96); c.quadraticCurveTo(x + 6, 34, x + 125, 26); c.quadraticCurveTo(x + 244, 34, x + 250, 96); c.stroke(); c.strokeStyle = '#4c7186'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 3, FLOOR); c.lineTo(x - 3, 98); c.stroke(); for (let q = 0; q < 4; q++) cc(c, x, 130 + q * 44, 3.4, '#cda85c', null); rr(c, x - 9, 104, 18, 24, 6, '#ffe9a6', '#294457', 3); });
   c.fillStyle = '#35505f'; c.fillRect(-20, FLOOR - 30, W + 40, 18); ground(c, '#6b7f7c', '#4a5d5f', 4); loop(1, 90, (x, n) => { c.fillStyle = n % 2 ? '#5a6e6d' : '#3e5053'; c.beginPath(); c.ellipse(x, FLOOR + 10 + n % 3 * 18, 26, 7, 0, 3.14, 6.28); c.fill(); if (n % 3 === 0) { c.fillStyle = '#cda85c'; c.fillRect(x + 34, FLOOR - 12, 30, 4); } });
 }
-const SCENE = { ...SCENE2, 6: seaTunnel, 1: scrapyard, 2: harbor, 3: forest, 4: dam, 5: rocketBase };
+const SCENE = { ...SCENE2, 21: firstFactory, 22: firstFactory, 23: firstFactory, 24: firstFactory, 25: firstFactory, 6: seaTunnel, 1: scrapyard, 2: harbor, 3: forest, 4: dam, 5: rocketBase };
 // 背景のイラストがあれば空と遠景を差し替え、地面はコードの絵を重ねる
 function scene(c, st, t) {
   if (isNaN(st)) { const im = IMG['bg_' + st]; if (!im) { ground(c, '#3a3350', '#2a2440'); return; } const h = 503, w = h * im.width / im.height, o = V.scroll * .5, k = Math.floor(o / w); for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, -84); c.scale(-1, 1); } else c.translate(x, -84); c.drawImage(im, 0, 0, w + 1, h); c.restore(); } return; }   // コラボの背景は、地面までふくめて1枚の絵
@@ -4086,7 +4144,7 @@ function shell(c, x, y, a, b, rgb, t) {
   c.save(); c.translate(x, y); c.scale(a, b); const g = c.createRadialGradient(-.25, -.3, .1, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},.04)`); g.addColorStop(.72, `rgba(${rgb},.14)`); g.addColorStop(.95, `rgba(${rgb},.55)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.clip();
   add(c, () => { c.lineWidth = .014; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const px = i * .3 + (j & 1) * .15, py = j * .26, r = Math.hypot(px, py), w = .5 + .5 * Math.sin(t * 5 - r * 7); if (r > 1.05) continue; c.strokeStyle = `rgba(${rgb},${(.1 + .45 * r) * w})`; c.beginPath(); for (let q = 0; q < 6; q++) c.lineTo(px + Math.sin(q * 1.047) * .165, py + Math.cos(q * 1.047) * .165); c.closePath(); c.stroke(); } c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-.45, -.55, .26, .1, -.75, 0, 7); c.fill(); }); c.restore();
 }
-const BACKLIT = new Set([4, 6, 11, 13, 18, 20]);   // 暗い背景では、ロボのうしろをほんのり明るくする
+const BACKLIT = new Set([4, 6, 11, 13, 18, 20, 24, 25]);   // 暗い背景では、ロボのうしろをほんのり明るくする
 function render() {
   makeFxTex(); const c = ctx, t = V.t; c.save(); if (V.shake && !CALM) c.translate(Math.sin(V.rt * 71) * V.shake * .55, Math.sin(V.rt * 97 + 1) * V.shake * .5); if (V.z > .002) { const z = 1 + V.z, zx = Math.max(0, Math.min(W, V.zx)), zy = Math.max(0, Math.min(H, V.zy)); c.translate(zx, zy); c.scale(z, z); c.translate(-zx, -zy); }
   if (tall) { paneBg(c, t, false); band(c); } else { scene(c, scn(), t); ambient(c, scn(), t, false); }
@@ -4115,6 +4173,7 @@ function render() {
   if (V.parts.length > 170) V.parts.splice(0, V.parts.length - 170); for (const p of V.parts) drawBit(c, p); c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, p.y); if (p.num) { const g = c.createLinearGradient(0, p.y - p.z, 0, p.y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, p.y); } c.globalAlpha = 1; c.restore();
   if (V.cut) { drawCut(c); return; } if (V.walk <= 0) timeline(c);
+  if (V.two && V.rt - V.two.at < 1.6) { const k = V.rt - V.two.at; c.globalAlpha = Math.min(1, k * 6, (1.6 - k) * 4); c.fillStyle = 'rgba(40,24,66,.9)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffd98a'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(V.two.title, W / 2, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(`曲と動きが変わる。「${V.two.name}」に注意`, W / 2, 182); c.globalAlpha = 1; }
   if (V.intro > 0 && B.isBoss) { const ix = W / 2; c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move && !isGuest(foeSer()) ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : isGuest(foeSer()) ? `「${GUESTS[foeSer()].say}」` : '欲しいパーツを狙って壊そう', ix, 181, W - 20); c.globalAlpha = 1; }
 }
 const FONT = '"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif';
@@ -4154,18 +4213,18 @@ function openPause() {
 }
 function finish(win) {
   guideHide(); bgm('garage'); if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box;
+  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : st), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : bossSer(st)), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g);
     const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、${isR ? '「スペシャル」の' : ''}「お話」で聞けるようになった！`));
-    if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
+    if (wg) g.append(el('p', 'news', `きょうの相手に、はじめて勝った！　金のネジ ＋${wg}`)); if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
     const af = lastRun.hard && S.kills[key] === 1 ? AFTER.findIndex((a, i) => a[1] === hardWon() && afterOpen(i)) : -1; if (af >= 0) g.append(el('p', 'news', `それからの町の話「${AFTER[af][0]}」が、「お話」で聞けるようになった！`));
-    const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === LAST_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
+    const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
     box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
@@ -4181,24 +4240,25 @@ function quirkPick(it, alt) {
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
 }
 function pickScreen(key) {
-  const st = stOf(key), kai = isHard(key), rv = isSp(key), box = resBox(rv ? isGuest(st) ? 'c' + st : FIGURES[st].scene : st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${rv ? spName(st) : STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
-  for (const s of SLOTS) { const id = s + '_0' + st, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
+  const st = stOf(key), kai = isHard(key), rv = isSp(key), box = resBox(rv ? spBg(st) : st), ser = rv ? st : bossSer(st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${rv ? spName(st) : STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');
+  for (const s of SLOTS) { const id = s + '_0' + ser, n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : (kai ? S.kai : S.book)[id] ? '0個' : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!picksOwed(S, key)) return; S.picked[key] = (S.picked[key] || 0) + 1; const { it } = gainPart(S, id, Math.random, kai); save(); audioOn(); SE.up(); if (picksOwed(S, key)) pickScreen(key); else { openGarage(s); gSel = it.u; drawGarage(); } }; r.append(b); } box.append(r);
 }
 // ---- エンディング ----
 const END_TEXT = [null,
   ['スターブースターの点火が止まり、', '空にひびいていた警報も、しずかになった。', '', '目を覚ました機械たちは、', 'ひとつ、またひとつと、持ち場へ帰っていく。', '', '小さなつぎはぎのロボは、自分の体を見る。', 'この腕も、この足も、みんなからもらったものだ。', '', 'そのとき、空の上から見えた。', '暗い海の底で、だれかが光を点滅させている。', '', '──タスケテ。', '', '', '1章　おわり', '', '海の底へ つづく'],
   ['オーロラの下で、キョッコーンが目を覚ました。', '光を点滅させていたのは、この観測所だった。', '', '「ずっと、見ていたんだ。', '　地の底から、ふしぎな力がのぼってくるのを。', '　その力にふれると、みんな、われをわすれてしまう」', '', 'つぎはぎのロボは、氷の下をのぞきこむ。', '黒いトンネルが、どこまでも続いていた。', '', '海と雪のなかまたちが、手をふっている。', 'もう、ひとりではない。', '', '', '2章　おわり', '', '地の底へ つづく'],
   ['古い炉の光が、ゆっくりと弱くなる。', '石の体のオオイニシエが、口をひらいた。', '', '「わたしは、力をおくっていただけだ。', '　あの子が、空の上でさみしがっていたから。', '　みんなをよべば、来てくれると思ったのだ」', '', '空の上には、はじまりの工場がある。', 'この星のロボは、みんなそこで生まれた。', '', '最後の1体だけを、残して。', '', '', '3章　おわり', '', '天空へ つづく'],
-  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ルルが、針を手にとる。', '金の糸が、ふたりの腕を、ひと針ずつつないでいく。', '', '「あなたがくれた糸です。', '　こんどは、わたしが、ぬいますね」', '', '1つだった糸は、2つに分かれ、', 'いま、3つの心をつないだ。', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう']];
-const END_SCENE = [0, 5, 10, 15, 20];
+  ['ハジマリの体から、金の糸がほどけていく。', '集めたパーツが、きらきらと空にうかんだ。', '', '「ぜんぶ集めれば、さみしくないと思ったんだ。', '　でも、つなげても、つなげても、ひとりだった」', '', 'つぎはぎのロボは、自分の腕をさしだした。', '傷だらけで、色もばらばらの、つぎはぎの腕。', '', 'この腕は、ドリルのともだちにもらった。', 'この足は、海の底のともだちにもらった。', 'どこを取っても、ともだちがいる。', '', '「きみのパーツも、ひとつ、くれないか」', '「かわりに、ぼくのを、ひとつあげる」', '', 'ルルが、針を手にとる。', '金の糸が、ふたりの腕を、ひと針ずつつないでいく。', '', '「あなたがくれた糸です。', '　こんどは、わたしが、ぬいますね」', '', '1つだった糸は、2つに分かれ、', 'いま、3つの心をつないだ。', '', 'ハジマリは、はじめて笑った。', '', '工場に、また明かりがともる。', 'きょうも、どこかで、新しいロボが生まれる。', 'つぎはぎの街は、今日もにぎやかだ。', '', '', 'おしまい', '', 'あそんでくれて、ありがとう'],
+  ['オルゴールの、さいごの音が、', '月のうら側に、しずかにひびいた。', '', 'ながい夢から、みんなが目を覚ます。', '探査員は、地図に、新しい足あとをかいた。', '温室では、名前のない花がひらいた。', '', '「おわるのが、こわかったの。', '　おわったら、だれも、いなくなると思って」', '', 'つぎはぎのロボが、手をたたいた。', 'ぱち、ぱち、ぱち。', '掃除機も、執事も、花の子も、手をたたいた。', '', '「おわったら、また、はじめればいいんです。', '　わたしたち、何度でも、聞きにきますから」', '', 'その夜、町の人たちは、空を見あげた。', '月から、聞いたことのない曲が、ふってきた。', '', '', '5章　おわり', '', 'またね、月のみんな']];
+const END_SCENE = [0, 5, 10, 15, 20, 25];
 function openEnding(ch = 1) { B = null; bgm('end'); E = { ch, t: 0, tint: tintsOf(wornAll()) }; if (!S.story[ch]) { S.story[ch] = 1; save(); } V = { scroll: 0 }; show('ending'); const k = Object.values(S.kills).reduce((a, b) => a + b, 0); $('endstat').textContent = `ロボLv${S.rl}　ボス撃破 ${k}回　集めたパーツ ${Object.keys(S.book).length}/${Object.keys(PARTS).length}種　見つけたクセ ${bookNow(S)}/${bookAll}`; }
 function drawEnding(dt) {
-  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .5 : .74, mk = tall ? .8 : 1.02, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === CHAPTERS.length - 1, text = END_TEXT[E.ch];
+  E.t += dt; V.scroll += dt * 42; const c = E.c || (E.c = fitCanvas($('ecv'), W, H)), t = E.t, fl = tall ? H * .74 : FLOOR, q = tall ? .5 : .74, mk = tall ? .8 : 1.02, gap = tall ? 54 : 92, low = tall ? H * .5 : 186, { from } = CHAPTERS[E.ch], fin = E.ch === END_CH, text = END_TEXT[E.ch];
   const z = tall ? fl / FLOOR : 1; c.save(); c.translate(-(z - 1) * W / 2, 0); c.scale(z, z); scene(c, fin && t > 16 ? [16, 7, 14, 5, 12, 17, 3, 20][Math.floor((t - 16) / 7) % 8] : END_SCENE[E.ch], t); c.restore();
   // さいごは、20体のボスが順番に歩いてくる
   if (fin) for (let i = 0; i < 20; i++) { const x = W + 60 + i * 104 - (t * 46) % (20 * 104 + W * .7); if (x > W * (tall ? .38 : .3) && x < W + 60) { c.globalAlpha = Math.min(1, (x - W * (tall ? .38 : .3)) / 50); drawRobot(c, x, fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, i + 1])), { t: t + i, walk: t + i * .3 }); c.globalAlpha = 1; } }
-  else for (let i = 0; i < 5; i++) drawRobot(c, W * .33 + i * gap + (tall ? 28 : 72), fl + 3, q, Object.fromEntries(SLOTS.map(s => [s, from + i])), { t: t + i, walk: t + i * .3 });
-  drawRobot(c, W * .2, fl + 4, mk, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 - (tall ? 52 : 92), fl + 6, luluH([seriesOf(), mk], ...Array.from({ length: fin ? 20 : 5 }, (_, i) => [serAll(fin ? i + 1 : from + i), q])), 'j', t); const y0 = low + 4 - t * 22;
+  else for (let i = 0; i < 5; i++) drawRobot(c, W * .33 + i * gap + (tall ? 28 : 72), fl + 3, q, serAll(bossSer(from + i)), { t: t + i, walk: t + i * .3 });
+  drawRobot(c, W * .2, fl + 4, mk, seriesOf(), { t, walk: t, tint: E.tint }); drawLulu(c, W * .2 - (tall ? 52 : 92), fl + 6, luluH([seriesOf(), mk], ...Array.from({ length: fin ? 20 : 5 }, (_, i) => [serAll(fin ? i + 1 : bossSer(from + i)), q])), 'j', t); const y0 = low + 4 - t * 22;
   c.textAlign = 'center'; c.lineJoin = 'round'; const end = text.length - 3, stop = (tall ? H * .3 : 104) - end * 27; const y = Math.max(stop, y0);
   text.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (low - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : tall ? 15.5 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
   $('endstat').hidden = y > stop + 1;
@@ -4244,7 +4304,7 @@ function setPane(d) {
     viewRows(d); luluRows(d); soundRows(d); wishRows(d); openRows(d);
     const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); }), button('タイトルへもどる', openTitle)); d.append(el('h3', '', 'そのほか'));
     let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
-    if ($('devBadge') && S.cleared < LAST_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = LAST_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of serOn) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
+    if ($('devBadge') && S.cleared < END_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = END_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of serOn) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);
 }
 // ---- セーブの書き出し：中身を文字にして、写しまちがいを見つける合い印を付ける
@@ -4264,8 +4324,8 @@ function importSave(text) {
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
-    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, LEVEL.max) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = n(raw.cleared, 0, LAST_STAGE); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (const i in CHAPTERS) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
-    for (const i of KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
+    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, 115) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = Math.max(n(raw.cleared, 0, 25), n(raw.moonAt, 0, 25)); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (let i = 1; i <= 5; i++) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
+    for (const i of ALL_KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
     for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
@@ -4281,7 +4341,7 @@ const OPEN_NAME = { gacha: 'ガチャ', week: '曜日のロボ', moon: '5章' };
 function openRows(d) {
   if (!$('devBadge')) return; const g = el('div', 'opts snd');
   for (const k in OPEN) { const b = button(`${OPEN_NAME[k]}　${OPEN[k] ? 'ON' : 'OFF'}`, () => { try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...OPEN, [k]: !OPEN[k] })); } catch (e) { return; } save(); location.reload(); }); b.setAttribute('aria-pressed', OPEN[k]); b.id = 'open-' + k; g.append(b); }
-  d.append(el('h3', '', 'テスト用：作りかけの機能'), g, el('p', 'sub', '押すと、画面を開きなおして切り替わる。絵は仮のもの。オフにしても、手に入れたパーツは消えない。'));
+  d.append(el('h3', '', 'テスト用：新しい機能の切り替え'), g, el('p', 'sub', '押すと、画面を開きなおして切り替わる。オフにしても、手に入れたパーツは消えない。'));
 }
 // 書き出しのおすすめ（1日1回）
 function openExpAsk() {

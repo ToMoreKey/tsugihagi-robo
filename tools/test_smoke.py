@@ -29,6 +29,7 @@ with sync_playwright() as pw:
     get = lambda: json.loads(p.evaluate(f"localStorage.getItem('{KEY}')"))
 
     def put(s):
+        for k, v in {'goldGot': {'hut': 1, 'st': 99, 'book': 99, 'tower': 999}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [], 're': '', 'week': '2099-01-01'}}.items(): s.setdefault(k, v)   # 贈り物の画面を出さない
         for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
             p.evaluate('s=>localStorage.setItem("%s",s)' % KEY, json.dumps(s)); p.reload(); p.wait_for_timeout(300); p.tap('#t-go'); p.wait_for_timeout(60)
             if p.evaluate(f"localStorage.getItem('{KEY}')"): return

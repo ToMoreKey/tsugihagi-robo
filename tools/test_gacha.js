@@ -1,5 +1,5 @@
 // ガチャ・ログインボーナス・きょうの目標の計算テスト:  node tools/test_gacha.js [回数（省くと100万）]
-process.env.OPEN = '1'; const assert = require('assert'), { G } = require('./sim'), N = +process.argv[2] || 1e6, S = G.SLOTS;
+const assert = require('assert'), { G } = require('./sim'), N = +process.argv[2] || 1e6, S = G.SLOTS;
 const mk = (o = {}) => G.ensureTown({ items: S.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })), equip: Object.fromEntries(S.map((s, i) => [s, i + 1])), sets: [null], set: 0, nid: 5, book: {}, kai: {}, kills: {}, picked: {}, cleared: 20, screws: 0, tower: 0, town: {}, gold: 0, ...o });
 // 1. 確率：表示（保証をふくめた割合）との差が0.2ポイント以内。基本の確率は、保証が働かない回だけで数える
 { const g = { miss: 0, big: 0 }, c = { normal: 0, limit: 0, big: 0 }, b = { normal: 0, limit: 0, big: 0, n: 0 }; let run = 0, dry = 0, mr = 0, md = 0; for (let i = 0; i < N; i++) { const free = g.miss < G.GACHA.miss && g.big < G.GACHA.bigMiss, k = G.rollRank(g); c[k]++; if (free) { b[k]++; b.n++; } run = k === 'normal' ? run + 1 : 0; dry = k === 'big' ? 0 : dry + 1; mr = Math.max(mr, run); md = Math.max(md, dry); }

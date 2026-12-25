@@ -5,7 +5,7 @@ const matGain = (hard, direct) => (direct ? MAT_GAIN.direct : MAT_GAIN.win) * (h
 // 2章からは、章の資材と1章の資材を半分ずつ
 const addMats = (save, st, n) => { const a = matsOf(+st); a.forEach((m, i) => { const k = a.length > 1 ? i ? Math.floor(n / 2) : Math.ceil(n / 2) : n; if (k) save.mats[m] = (save.mats[m] || 0) + k; }); };
 const matText = (st, n) => matsOf(+st).map((m, i, a) => { const k = a.length > 1 ? i ? Math.floor(n / 2) : Math.ceil(n / 2) : n; return k ? MATS[m] + k : ''; }).filter(Boolean).join('・');
-const buildMax = save => 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= c.from).length; // 建てられるLvの上限は、章が進むと上がる
+const buildMax = save => Math.min(BUILD.max, 5 + CHAPTERS.filter((c, i) => i > 1 && save.cleared >= c.from).length); // 建てられるLvの上限は、章が進むと上がる
 // 街ができる前から遊んでいる人に、これまで倒した回数ぶんの資材をわたす
 function ensureTown(save) {
   if (save.mats) return save; save.mats = {}; save.town = {}; let n = 0;
@@ -28,7 +28,7 @@ const millFull = (save, now = Date.now()) => townLv(save, 'mill') > 0 && millNow
 // 部品屋。クリアしたステージのシリーズから、クセを見て買える
 function rollShop(save, rng = Math.random) {
   const lv = townLv(save, 'shop'), R = n => Math.floor(rng() * n); save.shop = [];
-  for (let i = 0; i < SHOP.slots[lv]; i++) { const slot = SLOTS[R(5)], kai = lv >= 5 && extraOpen(save) && rng() < SHOP.kaiRate, top = Math.max(1, save.cleared), ser = kai ? 1 + R(Math.max(CHAPTER1, top)) : Math.max(1, top - R(2 + (rng() < .4 ? 12 : 0))), [q, r] = kai ? rollKai(slot, rng) : [rollQuirk(slot, rng)]; save.shop.push({ p: `${slot}_0${ser}`, q, ...(kai ? { k: 1, r } : {}) }); }
+  for (let i = 0; i < SHOP.slots[lv]; i++) { const slot = SLOTS[R(5)], kai = lv >= 5 && extraOpen(save) && rng() < SHOP.kaiRate, top = Math.max(1, save.cleared), ser = kai ? 1 + R(Math.max(CHAPTER1, top)) : Math.max(1, top - R(2 + (rng() < .4 ? 12 : 0))), [q, r] = kai ? rollKai(slot, rng) : [rollQuirk(slot, rng)]; save.shop.push({ p: `${slot}_0${bossSer(ser)}`, q, ...(kai ? { k: 1, r } : {}) }); }
 }
 const priceOf = (save, g) => Math.round((g.k ? SHOP.kai : SHOP.price) * SHOP.off[townLv(save, 'shop')]);
 function buy(save, i) { const g = (save.shop || [])[i]; if (!g || g.sold || save.screws < priceOf(save, g)) return null; save.screws -= priceOf(save, g); g.sold = 1; return addItem(save, g.p, g.q, g.k ? { k: 1, r: g.r, w: 1 } : { w: 1 }); }

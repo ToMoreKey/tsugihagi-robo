@@ -8,10 +8,10 @@ function talkOnce(id, st, next, foe) { if (!talkNew(id)) { next(); return; } S.t
 const brk = t => t.replace(/([、。！？…　」])(?![、。！？…　」])/g, '$1\u200b').replace(/([ぁ-ん])(?=[一-龠々ァ-ヴ0-9「])/g, (m, a, i, s) => 'おご'.includes(a) && /[一-龠々]/.test(s[i + 1]) ? (/[ぁ-ん]/.test(s[i - 1] || '') ? '\u200b' : '') + a : /[出込返続直合切付始終]/.test(s[i + 1]) && /[一-龠]/.test(s[i - 1] || '') && !'をがはにでとのへも'.includes(a) ? a : a + '\u200b');
 // st は背景（ステージの番号か 'town'）、foe は話し手 b のシリーズ（ふつうは、そのステージのボス）
 const linesOf = (id, foe) => { const l = LATE[id] && S.cleared >= LATE[id][0] ? LATE[id][1] : TALK[id]; return id === `r${S.start}a` && foe === S.start ? [SAME, ...l] : l; };
-const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[n].boss.name;
+const foeOf = who => who === 'b' ? TK.foe : typeof who === 'number' ? who : null, foeName = n => isSpSer(n) ? spName(n) : STAGES[stOfSer(n)].boss.name;
 // スペシャルの相手の、会話の名前と場所。x は a（はじめての勝負の前）・z（はじめて勝ったあと）・q（思い出）
-const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openTalk(id, st, next, foe = st) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
+const spTalk = (n, x) => isGuest(n) ? `g${n}${x}` : x === 'q' ? 'q' + n : `r${n}${x}`, spScene = n => isWeek(n) ? 'week' : isGuest(n) ? 'c' + n : FIGURES[n].scene;
+function openTalk(id, st, next, foe = isNaN(st) ? st : bossSer(st)) { const lines = linesOf(id, foe).map(([who, text, fx]) => [who, brk(text), fx]); TK = { id, lines, i: 0, n: 0, st, foe, next, t: 0, hop: 0 }; TK.foes = [...new Set(lines.map(l => foeOf(l[0])).filter(n => n != null))]; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; if (E) E = null; show('talk'); putLine(); }
 // いま映す相手。話している人、いなければ直前に話した人、それもいなければ次に話す人
 function foeNow() { for (let i = TK.i; i >= 0; i--) { const n = foeOf(TK.lines[i][0]); if (n != null) return n; } return TK.foes[0]; }
 function putLine() {
@@ -19,10 +19,10 @@ function putLine() {
   const [who, text] = TK.lines[TK.i], fo = foeOf(who), boss = fo != null; TK.n = CALM ? text.length : 0; TK.hop = 1; $('tk-name').textContent = boss ? foeName(fo) : 'ルル'; $('tkbox').classList.toggle('boss', boss); $('tkbox').setAttribute('aria-label', text.replace(/\u200b/g, '')); if (TK.lines[TK.i][2] !== (TK.lines[TK.i - 1] || [])[2]) TK.fx = 0; typeOut();
 }
 // 思い出。ボスはふつうとハードを合わせて、ライバルは勝った数で、同じ相手に10回勝つと聞ける
-const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: +st, n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
+const MEMO_AT = 10, MEMOS = [...Object.keys(MEMO).filter(st => STAGES[st]).map(st => ({ key: st, id: 'o' + st, title: MEMO[st], st: +st, foe: bossSer(st), n: () => killsOf(S, st) + killsOf(S, 'h' + st), ch: () => chapterOf(+st) })), ...[...FIG, ...GUEST].map(n => ({ key: spKey(n), id: spTalk(n, 'q'), title: RMEMO[n], st: spScene(n), foe: n, sp: true, n: () => killsOf(S, spKey(n)) }))];
 const memoOf = key => MEMOS.find(m => m.key === String(key)), memoNew = sp => S.talk.all ? null : MEMOS.find(m => !!m.sp === !!sp && m.n() >= MEMO_AT && !S.talk[m.id]) || null;
 // クリアしたあとの話。ちがうハードのボスに勝った数で開く
-const hardWon = () => { let n = 0; for (let st = 1; st <= LAST_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= LAST_STAGE && !!S.story[CHAPTERS.length - 1] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
+const hardWon = () => { let n = 0; for (let st = 1; st <= END_STAGE; st++) if (killsOf(S, 'h' + st)) n++; return n; }, afterOpen = i => S.cleared >= END_STAGE && !!S.story[END_CH] && hardWon() >= AFTER[i][1], afterNew = () => S.talk.all ? -1 : AFTER.findIndex((a, i) => afterOpen(i) && !S.talk['e' + (i + 1)]);
 const letterOpen = () => GUEST.every(n => killsOf(S, spKey(n))), spStoryNew = () => !!memoNew(true) || (letterOpen() && talkNew('letter'));
 const storyNew = () => !!memoNew() || afterNew() >= 0;
 const typeOut = () => { const t = TK.lines[TK.i][1], n = Math.floor(TK.n), p = $('tk-text'); if (p.dataset.n === n + t) return; p.dataset.n = n + t; p.textContent = t.slice(0, n); p.append(el('span', '', t.slice(n))); $('tk-next').hidden = n < t.length; };   // まだ出ていない字も場所はとり、改行が動かないようにする
@@ -34,19 +34,19 @@ function drawLulu(c, x, y, h, ex, t) { const im = IMG[luluId(ex)]; if (!im) retu
 function drawTalk(dt) {
   if (!TK) return; if (!TK.c || TK.w !== W || TK.h !== H) { TK.c = fitCanvas($('tkcv'), W, H); TK.w = W; TK.h = H; }
   const c = TK.c, t = TK.t += dt, [who] = TK.lines[TK.i], foe = foeNow(), says = foeOf(who) != null, fl = tall ? H - 236 : 256, z = Math.max(1, fl / FLOOR), hop = CALM ? 0 : Math.sin(Math.min(1, (TK.hop > 0 ? 1 - TK.hop : 1)) * 3.14) * 12; TK.hop -= dt * 4; TK.n += dt * 42; typeOut();
-  const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? LAST_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
+  const fx = TK.lines[TK.i][2], past = 'rpw'.includes(fx || '-'), st = fx === 'r' ? END_STAGE : past ? 1 : TK.st; TK.fx = fx ? Math.min(1, (TK.fx || 0) + dt * 2) : 0;
   c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); if (st === 'town') townBack(c, t); else { scene(c, st, t); if (!past) ambient(c, st, t, false); } c.restore();
   const g = c.createLinearGradient(0, fl + 6, 0, fl + 90); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(1, 'rgba(15,23,30,.8)'); c.fillStyle = g; c.fillRect(0, fl + 6, W, H);
   // 映るロボ。ルルの大きさが行ごとに変わらないように、この会話に出るロボぜんぶから決める
-  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(LAST_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
-  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(LAST_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
+  const can = S.start != null && TK.id !== 'meet1', its = can && wornAll(), ser = seriesOf(), mk = 1.32 * fitS(ser, 182), bkOf = n => 1.36 * fitS(serAll(n), 182), hk = 1.36 * fitS(serAll(END_STAGE), 182), old = TK.lines.some(l => l[2] === 'r'), baby = TK.lines.some(l => l[2] === 'n'), nk = 1.2 * fitS(NEWBORN, 182);
+  const bots = [...(can ? [[ser, mk]] : []), ...TK.foes.map(n => [serAll(n), bkOf(n)]), ...(old ? [[serAll(END_STAGE), hk]] : []), ...(baby ? [[NEWBORN, nk]] : [])], lh = bots.length ? luluH(...bots) : 150;
   $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join(); $('talk').dataset.fx = fx || '';
   const born = fx === 'n', boss = foe != null && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
   if (me && fx === 'p') { c.save(); c.translate(mx - tallS(ser) * mk * .45, fl - 40); c.rotate(1.42); drawRobot(c, 0, 0, mk, ser, { t: 0, pose: { gs: 0 }, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true); c.restore(); }   // たおれている
   else if (me) drawIdle(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
   if (born) { const x = tall ? W * .71 : W * .8, r = c.createRadialGradient(x, fl - 90, 0, x, fl - 90, 150); r.addColorStop(0, `rgba(255,232,150,${.75 * TK.fx})`); r.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = r; c.fillRect(x - 150, fl - 240, 300, 300); drawRobot(c, x, fl + 4, nk, NEWBORN, { t }, true); }
   else if (boss) drawIdle(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true, 1);
-  if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(LAST_STAGE), { t: t * .6 }, true);
+  if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(END_STAGE), { t: t * .6 }, true);
   drawLulu(c, lx, fl + 8 - (says ? 0 : hop), lh, says ? 'n' : who, t);
   if (past) { c.save(); c.globalAlpha = TK.fx; c.globalCompositeOperation = 'color'; c.fillStyle = '#b98d52'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, fl * .6, fl * .35, W / 2, fl * .6, Math.max(W, fl) * .75); v.addColorStop(0, 'rgba(255,236,190,.16)'); v.addColorStop(1, 'rgba(50,30,14,.72)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }
   if ((fx === 'g' || fx === 'w') && me) goldThread(c, lx, fl - lh * .4, mx, fl - tallS(ser) * mk * .46, t, TK.fx);
@@ -101,9 +101,9 @@ function openStories(ch) {
     const g = el('div', 'opts tales'), add = (name, fn) => g.append(button(name, () => { $('modal').hidden = true; fn(); }));
     if (ch === 1) add('ルルとの出会い', () => openTalk('meet1', 1, () => openTalk('meet2', 1, back)));
     for (let st = from; st <= Math.min(to, S.cleared + 1); st++) { const a = TALK['a' + st], z = S.cleared >= st && TALK['z' + st], end = () => z ? openTalk('z' + st, st, back) : back(); if (a || z) add(`${st} ${STAGES[st].name}`, () => a ? openTalk('a' + st, st, end) : end()); }
-    if (S.cleared >= to) add(ch === CHAPTERS.length - 1 ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
+    if (S.cleared >= to) add(ch === END_CH ? 'エンディング' : '章の終わり', () => { delete S.talk['c' + ch]; openEnding(ch); }); d.append(el('h3', '', 'ルルとの旅'), g);
     const { group, item, memo } = talkList(d, () => { back(); openStories(ch); });
-    if (ch === CHAPTERS.length - 1 && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
+    if (ch === END_CH && S.cleared >= to) { const o = group('それからの町', 'after'), won = hardWon(); AFTER.forEach(([title, need], i) => item(o, 'e' + (i + 1), 'after-' + (i + 1), title, afterOpen(i) ? `その${i + 1}` : won < need ? `ハードのボス あと${need - won}体` : 'エンディングのあとで', afterOpen(i), 'town')); }
     const o = group('ボスの思い出', 'boss'); for (const m of MEMOS) if (!m.sp && m.ch() === ch && m.st <= S.cleared) memo(o, m); if (!o.children.length) o.append(el('p', 'sub', '同じボスを10回倒すと、聞けるようになる。'));
   });
 }

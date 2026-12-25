@@ -1,10 +1,11 @@
 // ステージの勝率を測る:  node tools/bot_battle.js [回数]
 const { G, fight, trip, robo, med } = require('./sim'), N = +process.argv[2] || 200;
 const FIT = { 1: ['53351', '65324'], 2: ['31143', '14423'], 3: ['63601', '55361'], 4: ['24142', '31112'], 5: ['41455', '14454'], 6: ['24462', '14542'] };
-const GEAR = { 1: [0, 3], 2: [1, 5], 3: [2, 6], 4: [3, 8] }, S = G.SLOTS, R = n => Math.floor(Math.random() * n), mix = (st, t, l) => Object.fromEntries(S.map(s => { const x = R(st); return [s, robo([x, x, x, x, x], t, l)[s]]; })); // 相性に合わせた組み合わせの例
-const one = (x, t, l, k) => robo([x, x, x, x, x], t, l, k);
+const GEAR = { 1: [0, 3], 2: [1, 5], 3: [2, 6], 4: [3, 8], 5: [4, 9] }, S = G.SLOTS, R = n => Math.floor(Math.random() * n), mix = (st, t, l) => Object.fromEntries(S.map(s => { const x = G.bossSer(R(st)); return [s, robo([x, x, x, x, x], t, l)[s]]; })); // 相性に合わせた組み合わせの例
+const one = (x, t, l, k) => robo(Array(5).fill(G.bossSer(x)), t, l, k);
 const row = (label, items, st, o) => { let w = 0; const t = [], ar = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < N; i++) { const r = trip(items, st, o); if (r.win) { w++; t.push(r.t + r.c * .6 + 12.5 * r.n); } else ar[r.area]++; } console.log(`${String(Math.round(w / N * 100)).padStart(4)}%  ${(med(t) / 60 || 0).toFixed(1)}分  負けた所 ${ar.map(x => Math.round(x / N * 100)).join('/')}  ${label}`); };
-for (let st = 1; st <= G.LAST_STAGE; st++) {
+const FROM = +(process.env.FROM || 1);   // FROM=21 で、5章だけを測る
+for (let st = FROM; st <= G.LAST_STAGE; st++) {
   const p = st - 1, lv = G.lvAim(p), [t, n] = GEAR[G.chapterOf(st)], up = G.lvAim(st); console.log(`\nステージ${st}　${G.STAGES[st].name}（勝率・実時間・どのエリアで負けたか）`);
   G.ROBO.lv = Math.max(1, lv); row(`着いた直後 Lv${lv}　${'ブリキ'}一式 ${n}回調整`, one(0, 0, n), st); if (p) row(`着いた直後 Lv${lv}　前のシリーズ一式 ★${t} ${n}回調整`, one(p, t, n), st);
   for (const f of FIT[st] || []) if ([...f].every(c => +c <= Math.max(1, p))) row(`着いた直後 Lv${lv}　相性に合わせた ${f}`, robo(f, t, n), st);

@@ -8,7 +8,7 @@ function areaClear() {
   const t = S.trip, st = t.st, hard = t.hard, r = ROUTES[t.route], def = stageDef(st, hard), got = [];
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
-  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard && Math.random() < .3) : null;
+  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null;
   passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
@@ -31,7 +31,7 @@ function drawTrip(gain) {
 // 道のカードの絵。その道に出る敵の数と大きさを見せる
 function wayArt(cv, w, h, st, k) {
   thumbBg(cv, w, h, st, .85); const c = cv.getContext('2d'), mob = (x, z, i = 0) => drawMob(c, x, h - 6, z, { t: i }, st); c.globalAlpha = 1;
-  if (k === 'boss') { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); drawRobot(c, w / 2, 6 + h * 1.5, h / 112, serAll(st), { t: 0 }, true); c.restore(); return; }
+  if (k === 'boss') { c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); drawRobot(c, w / 2, 6 + h * 1.5, h / 112, serAll(bossSer(st)), { t: 0 }, true); c.restore(); return; }
   if (k === 'near') mob(w / 2, .72); else if (k === 'yard') for (let i = 0; i < 4; i++) mob(w / 2 + (i - 1.5) * 36, .56, i); else if (k === 'nest') { mob(w / 2 - 46, .5); mob(w / 2 + 12, h / 86); } else if (k === 'duel') { mob(w / 2 - 38, h / 92); mob(w / 2 + 40, h / 92, 1); } else for (const i of [-1, 0, 1]) mob(w / 2 + i * 44, k === 'vault' ? .72 : .6, i + 1);
   if (k === 'mist') { c.fillStyle = 'rgba(205,215,235,.5)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(w * (.1 + i * .2), h * (.45 + i % 2 * .25), w * .2, h * .16, 0, 0, 7); c.fill(); } }
   if (k === 'storm') { c.strokeStyle = 'rgba(200,245,255,.75)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 12; i++) { const x = (i * 53) % w, y = (i * 31) % h; c.moveTo(x, y); c.lineTo(x + 26, y - 7); } c.stroke(); }

@@ -88,6 +88,7 @@ const SCENE2 = { 7: iceSea, 8: snowMountain, 9: icicleCave, 10: auroraBase, 11: 
 const AIR = {
   7: [26, -18, 26, 2.6, 14, ['#ffffff'], 'dot'], 8: [70, -150, 110, 3, 10, ['#ffffff', '#eef5fb'], 'dot', 1], 9: [20, 0, 10, 2.4, 8, ['#dffaff', '#ffffff'], 'star'], 10: [24, -10, 20, 2.4, 12, ['#ffffff', '#c8ffe8'], 'dot'],
   11: [18, 8, 6, 2, 14, ['rgba(255,220,160,.7)'], 'dot'], 12: [26, 6, -12, 3, 18, ['#d8ff7a', '#ffb7e0'], 'glow'], 13: [30, 10, -46, 2.4, 14, ['#ffb347', '#ff7a2c', '#ffe27a'], 'dot', 1], 14: [22, 0, -8, 3.4, 6, ['#ffffff', '#e2c4ff', '#9be8f0'], 'star'], 15: [20, 0, -14, 2.4, 8, ['#8ff0ff', '#ffffff'], 'glow'],
+  21: [18, 0, 4, 2.2, 6, ['#ffffff', '#cfe0ff'], 'star'], 22: [22, -14, 12, 2.6, 10, ['#ffe9b0', '#ffffff', '#d8c8ff'], 'star', 1], 23: [24, 8, 14, 4, 20, ['#ffc4dc', '#fff0f6'], 'paper', 1], 24: [20, 0, -30, 2.4, 6, ['#ffe9a6', '#9fd0ff'], 'glow'], 25: [22, 6, -12, 3, 16, ['#ffd98a', '#d8c0ff'], 'glow'],
   16: [24, 74, 16, 5, 22, ['#ffffff'], 'fluff', 1], 17: [30, -12, 34, 5, 24, ['#ff7fa8', '#ffd34d', '#6fd0e8', '#a988ea'], 'paper', 1], 18: [18, 0, 10, 2.2, 10, ['#ffe9a6'], 'dot'], 19: [24, 0, -20, 3, 12, ['#fff3c4', '#ffce7a'], 'glow'], 20: [22, 0, -9, 3, 14, ['#ffd34d', '#ff9f90', '#9cd0ee', '#bfe695'], 'glow'],
 };
 function ambient2(c, st, t, front) {

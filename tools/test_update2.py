@@ -30,7 +30,7 @@ class Game:
         if date: p.clock.install(time=date)
         elif save and open: save = {**CLR, **save, **({'goldGot': {**CLR['goldGot'], 'st': 20}} if 'goldGot' not in save else {})}   # 贈り物の画面を出さない
         s.fast = bool(date); p.goto(PAGE.as_uri()); p.evaluate('()=>localStorage.clear()')
-        for k, v in {**({KEY: json.dumps(save)} if save else {}), **({'tsugihagi-dev-open': json.dumps({k: True for k in open})} if open else {}), **(extra or {})}.items(): p.evaluate('([k,v])=>localStorage.setItem(k,v)', [k, v])
+        for k, v in {**({KEY: json.dumps(save)} if save else {}), **({'tsugihagi-dev-open': json.dumps({k: k in (open or ()) for k in ('gacha', 'week', 'moon')})}), **(extra or {})}.items(): p.evaluate('([k,v])=>localStorage.setItem(k,v)', [k, v])
         for _ in range(4):  # テスト用ブラウザでは、まれに保存が反映される前に読み込みが終わる
             s.reload()
             if not save or not s.ev('fresh'): break
@@ -204,6 +204,53 @@ def title_look(b):
             for w, h in ((360, 640), (412, 915)) if tall else ((667, 375), (915, 412)):
                 g.p.set_viewport_size({'width': w, 'height': h}); g.wait(700); g.shot(f't_{name}_{w}'); assert g.p.is_visible('#t-go')
             g.close()
+
+
+def win_boss(g, sel='#resbox h2'):
+    g.ev("B.foes[0].hp.body=Math.min(B.foes[0].hp.body,1);S.opt.auto=true"); g.p.wait_for_selector('#talk:not([hidden]),#result:not([hidden]) ' + sel, timeout=40000)
+
+
+@test
+def moon_stage(b):
+    """5章：エンディングのあとに開く。21〜25のどのボスからも、そのボスのパーツが落ちる。会話・思い出・5章の終わりまで通る"""
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; s = {**robo(20, t=5, cleared=20), 'rl': 99, 'talk': {'hello': 1, 'more': 1, 'more2': 1}, 'story': {str(i): 1 for i in range(1, 5)}, **CLR}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.shot(f'w4_home_{n}'); g.tap('#go'); g.shot(f'w4_stage_{n}'); assert g.p.locator('#stlist button').count() == 5 and g.ev('stSel') == 21
+        for st in range(21, 26):
+            g.ev(f"startBattle({st})"); g.p.wait_for_selector('#talk:not([hidden])'); g.wait(900); g.shot(f'w4_talk{st}_{n}'); assert g.p.locator('#talk').get_attribute('data-id') == f'a{st}'; g.p.evaluate("document.querySelector('#tkskip').click()"); g.wait(500); g.shot(f'w4_area{st}_{n}') if st in (21, 24) else None
+            g.ev(f"S.kills[{st}]=S.kills[{st}]||0;enter({{stage:{st},direct:false,def:areaDef({{st:{st},hard:false,a:areasOf({st})}})}});lastRun={{stage:{st},direct:false,hard:false}}"); g.wait(2300); g.shot(f'w4_boss{st}_{n}'); assert g.ev('foeSer()') == st + 9
+            win_boss(g) if st < 25 else None
+            if st == 25:
+                g.ev("V.hold=0;B.foes[0].hp.body=B.foes[0].max.body*.505;S.opt.auto=true;S.opt.speed=1"); g.p.wait_for_function("()=>window.__ev('B.foes[0].two')", timeout=30000); g.wait(1100); g.shot(f'w4_two_{n}'); assert g.ev('B.foes[0].d.big') == '終わらない曲' and g.ev('BGM.want') == 'moon2'; win_boss(g)
+            g.wait(200); q = g.saved(); assert q['items'][-1]['p'].endswith(f'_0{st + 9}') and q['cleared'] == st and q['kills'][str(st)] == 1
+            if g.p.is_visible('#talk'): assert g.p.locator('#talk').get_attribute('data-id') == f'z{st}'; g.wait(700); g.shot(f'w4_z{st}_{n}') if st in (22, 25) else None; g.p.evaluate("document.querySelector('#tkskip').click()"); g.wait(300)
+            if st in (21, 25): g.shot(f'w4_win{st}_{n}')
+        g.p.locator('#resbox button', has_text='5章のお話へ').tap(); g.wait(6000); g.shot(f'w4_end_{n}'); assert g.saved()['story'].get('5') == 1; g.ev("openHome()"); g.ev("S.kills[25]=10;S.talk={all:1};openStories(5)"); g.wait(200); g.shot(f'w4_story_{n}'); g.p.locator('#memo-25').tap(); g.wait(600); assert g.p.inner_text('#tk-name') == 'ツキノオルゴ'
+        g.ev("openMenu('book')"); g.ev("bkSlot='boss';openMenu('book')"); assert 'ツキミローバ' in g.p.inner_text('#mpane'); g.ev("startBattle(25,false,true)"); g.wait(300); assert g.ev('B.def.boss.core') > 0; g.close()
+
+
+@test
+def moon_closed(b):
+    """5章を閉じた版で開いても、進み具合・撃破数・パーツが消えない"""
+    s = {**robo([33, 20, 34, 20, 20]), **CLR, 'cleared': 24, 'rl': 110, 'kills': {'20': 3, '24': 2, 'w47': 1, 'h21': 1}, 'story': {'4': 1, '5': 1}, 'run': {'b': 1, 'from': 0, 'top': 24, 'st': 23, 'hp': {x: 1 for x in SLOTS}, 'sp': 0, 'up': {'atk': 1, 'cut': 1, 'spd': 1}, 'screws': 10}}
+    g = Game(b, s); g.home(); assert g.ev('S.cleared') == 20 and g.ev('S.moonAt') == 24; g.ev('startTower()'); g.ev('save()'); t = g.ev('exportSave()'); g.close()
+    for src in (t,):
+        g = Game(b, robo(1)); g.ev(f"S=importSave('{src}').save;save()"); assert g.ev('S.cleared') == 20 and g.ev('S.kills[24]') == 2; t2 = g.ev('exportSave()'); g.close()
+        g = Game(b, robo(1), open=ALL); g.ev(f"S=importSave('{t2}').save;save()"); q = g.saved(); assert q['cleared'] == 24 and q['kills']['w47'] == 1 and q['rl'] == 110 and any(x['p'] == 'head_033' for x in q['items']), q['cleared']; g.close()
+
+
+@test
+def week_robo(b):
+    """曜日のロボ：端末の曜日で相手が変わる。その日はじめて勝つと金のネジ2個。勝った相手とは、いつでも戦える"""
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; s = {**robo(20, t=5, cleared=12), 'rl': 99, **CLR, 'gold': 0, 'daily': {**CLR['daily'], 'goals': [{'k': 'week', 'v': 0}, {'k': 'tune', 'v': 0}, {'k': 'tower', 'v': 0}]}}
+        g = Game(b, s, tall=tall, open=ALL); g.p.clock.install(time=datetime.datetime(2026, 3, 2, 9)); g.fast = True; g.home(); g.ev("openSpecial('week')"); g.wait(300); g.shot(f'w4_week_{n}'); assert g.p.locator('#splist button:not([disabled])').count() == 1 and 'プレスマン' in g.p.inner_text('#spcard')
+        assert g.p.evaluate("[...document.querySelectorAll('#splist b,#spnote,#spcard p')].every(e=>e.scrollWidth<=e.clientWidth+1)"), 'はみ出し'
+        g.tap('#spcard .btns button', 2600); g.shot(f'w4_weekb_{n}'); assert g.ev('foeSer()') == 47; g.ev("B.foes[0].hp.body=1;S.opt.auto=true")
+        for _ in range(60):
+            g.wait(500)
+            if g.p.is_visible('#resbox h2'): break
+        g.wait(300); g.shot(f'w4_weekwin_{n}'); q = g.saved(); assert q['gold'] == 3 and q['kills']['w47'] == 1 and q['items'][-1]['p'].endswith('_047') and 'k' not in q['items'][-1], (q['gold'], q['kills'])
+        g.p.clock.set_system_time(datetime.datetime(2026, 3, 3, 9)); g.ev("openSpecial('week')"); g.wait(200); assert g.p.locator('#splist button:not([disabled])').count() == 2 and g.p.get_attribute('#spcard', 'data-n') in ('47', '48'); g.close()
 
 
 if __name__ == '__main__':
