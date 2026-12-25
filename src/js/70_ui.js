@@ -54,7 +54,7 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
 const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
-  ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }

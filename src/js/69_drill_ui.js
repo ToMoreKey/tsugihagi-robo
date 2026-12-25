@@ -33,7 +33,8 @@ const DR_CHIP = 118, drillTop = () => !!DR && tall && TFLOOR.foe > 234 && !!B &&
 // ---- 絵。課の名前と、行動順の線の上に残す印
 const DR_TITLE = 1.5;
 function drillDraw(c) {
-  if (!DR.trial && V.t < DR_TITLE) { const k = V.t; c.save(); c.globalAlpha = Math.max(0, Math.min(1, k * 5, (DR_TITLE - k) * 4)); c.fillStyle = 'rgba(26,29,36,.88)'; c.fillRect(0, 118, W, 82); c.textAlign = 'center'; c.fillStyle = '#ffcf4a'; c.font = `900 ${tall ? 26 : 32}px ${FONT}`; c.fillText(DR.les.name, W / 2, 174, W - 20); c.fillStyle = '#fff'; c.font = `900 14px ${FONT}`; c.fillText(`ルルの練習場　${DR.n}/${DRILL_N}`, W / 2, 140); c.restore(); }
+  const top = !DR.trial && V.t < DR_TITLE; $('battle').classList.toggle('titled', top);   // 課の名前が出ているあいだは、敵の札をかくす
+  if (top) { const k = V.t; c.save(); c.globalAlpha = Math.max(0, Math.min(1, k * 5, (DR_TITLE - k) * 4)); c.fillStyle = 'rgba(26,29,36,.88)'; c.fillRect(0, 118, W, 82); c.textAlign = 'center'; c.fillStyle = '#ffcf4a'; c.font = `900 ${tall ? 26 : 32}px ${FONT}`; c.fillText(DR.les.name, W / 2, 174, W - 20); c.fillStyle = '#fff'; c.font = `900 14px ${FONT}`; c.fillText(`ルルの練習場　${DR.n}/${DRILL_N}`, W / 2, 140); c.restore(); }
   c.save(); if (tall) { c.translate(W / 2, BAND.y); c.rotate(-BAND.tilt); c.translate(-W / 2, 0); }
   if (DR.les.line && DR.run && !DR.card && V.walk <= 0 && V.t > DR_TITLE) { const [x, y, w, h] = tall ? [4, -BAND.h - 4, W - 8, BAND.h * 2 + 8] : axisBox(); c.strokeStyle = '#fff3b0'; c.lineWidth = CALM ? 4 : 4 + 2 * Math.sin(V.rt * 6); c.beginPath(); c.roundRect(x, y, w, h, 13); c.stroke(); }
   if (tall && V.walk <= 0 && !DR.card) drillFlags(c, s => 58 + Math.min(1, s / 5) * (W - 86), 0); c.restore();
