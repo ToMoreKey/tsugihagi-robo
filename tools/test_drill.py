@@ -309,6 +309,41 @@ def skip_run(b):
         print('  ', sorted(seen)); assert {'arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard'} <= seen, seen; g.close()
 
 
+# ---- 負けたときのひとこと（72_advice.js）
+LOSE = "(st,boss,fn)=>{S.trip=null;lastRun={stage:st,direct:boss,hard:false,trip:!boss};if(!boss){S.trip=newTrip(st,false);enter({stage:st,def:areaDef(S.trip),keep:S.trip})}else enter({stage:st,direct:true,def:areaDef({st,hard:false,a:areasOf(st)})});B.load.k=1;B.land='○';fn();B.hp.body=0;B.state='lose';finish(false);const a=document.querySelector('.advice');return [a.dataset.id,a.innerText]}"
+CAUSE = [('guard', 'V.cnt.bigNo=2', 5), ('aff', 'V.cnt.R=3;V.cnt.L=2', 5), ('load', 'B.load.k=.82', 5), ('land', "B.land='△'", 5), ('lv', 'S.rl=1', 5), ('aim', "V.cnt.at={'0armR':1,'0head':2,'0legs':1}", 5)]
+
+
+@test
+def advice_each(b):
+    """原因ごとに、文とボタン。画面からはみ出さず、押すと直せる画面へ行く"""
+    for w, h in ((844, 390), (667, 375), (390, 844), (360, 640)):
+        for id, js, st in CAUSE + [('one', '', 3), ('tune', '', 5), ('again', 'S.screws=-9999', 5)]:
+            s = tipsave((), cleared=5, rl=60, screws=9000); s['items'] += [item(30, 'armR_04'), item(31, 'legs_04'), item(32, 'armL_01')]; s['equip'] = {**s['equip'], **({'armR': 20, 'armL': 32} if id == 'aff' else {'legs': 31} if id == 'load' else {})}
+            g = Game(b, s, tall=h > w, open=('gacha', 'week', 'moon')); g.p.set_viewport_size({'width': w, 'height': h}); g.ev(JS); g.home(); q = g.ev(f"({LOSE})({st},{'false' if id == 'one' else 'true'},()=>{{{js}}})"); g.wait(200); g.shot(f'adv_{id}_{w}'); assert q[0] == id, (id, q)
+            bad = g.ev("(()=>{const q=__t.box($('game')),r=$('resbox'),a=document.querySelector('.advice');return [r.scrollHeight>r.clientHeight+1,[...r.querySelectorAll('*')].filter(e=>{const b=__t.box(e);return e.offsetParent&&(b[0]<q[0]-1||b[2]>q[2]+1||b[1]<q[1]-1||b[3]>q[3]+1||(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'))}).map(e=>e.className||e.tagName)]})()"); assert bad == [False, []], (id, w, h, bad)
+            assert not any(x in q[1] for x in ('下手', 'ミス', '悪い', 'せい', 'だめ')), q
+            if g.p.locator('#adv-go').count():
+                g.tap('#adv-go', 250); at = g.ev('screen'); assert at == {'guard': 'battle', 'aim': 'battle', 'lv': 'stage', 'one': 'result'}.get(id, 'garage'), (id, at)
+                if id in ('guard', 'aim'): assert g.ev('DR&&DR.from') == 'note'
+                if id in ('aff', 'land', 'load'): x = g.ev('itemOf(S,gSel).p'); assert x == {'aff': 'armR_04', 'land': 'legs_022', 'load': 'legs_01'}[id], (id, x)
+            g.close()
+
+
+@test
+def advice_order(b):
+    """上の原因から順に1つ。同じひとことは、続けて出さない"""
+    g = Game(b, tipsave((), cleared=5, rl=1, screws=0), open=('gacha', 'week', 'moon')); g.home(); all_ = ';'.join(js for _, js, _ in CAUSE); got = [g.ev(f"({LOSE})(5,true,()=>{{{all_}}})")[0] for _ in range(4)]; assert got == ['guard', 'aff', 'guard', 'aff'] or got == ['guard', 'load', 'guard', 'load'], got
+    got = [g.ev(f"({LOSE})(5,true,()=>{{S.rl=60;S.screws=-9999}})")[0] for _ in range(4)]; assert got == ['again', 'rest', 'again', 'rest'], got; assert g.saved()['adv'] == 'rest'; g.close()
+    # ほんとうに戦って負けたとき、記録が数えられている
+    g = Game(b, tipsave((), cleared=5, rl=1), open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); g.ev("S.talk.all=1;lastRun={stage:5,direct:true,hard:false};enter({stage:5,direct:true,def:areaDef({st:5,hard:false,a:areasOf(5)})})")
+    for _ in range(200):
+        g.ev('__t.fast(500)'); g.wait(20)
+        if g.ev('screen') != 'battle': break
+        if g.ev("B.state==='command'&&V.hold<=0"): g.ev("doCommand(B.can('armR')?'armR':B.can('armL')?'armL':'guard')")
+    assert g.ev('screen') == 'result' and g.p.locator('.advice').count() == 1; print('  ', g.p.inner_text('.advice').replace(chr(10), ' ')); g.close()
+
+
 # ---- ルルのノート（24_note.js・82_note.js）
 # 作り直す前の「遊び方」にあった話。1つも消えていないこと
 KEEP = ('欲しい部位を狙って壊し、パーツをうばって', '3〜5つのエリア＋ボス', '全部で4章、20ステージ', '5章「月のうら側」', 'エリアの数と、道の種類がふえる', '同じ章のほかのザコもまざって', '閉じても続きから', 'ぬいもの係', '次のボスのヒントを話す', '「お話」で見直せる', '見た目は「設定」で', '威力と耐久に、同じだけ効く', '負けても、少し上がる', '基礎の強さは全部同じ',

@@ -27,9 +27,9 @@ function restTower(back) {
   if (run.help && rr > 0) { const b = button(`選び直す（あと${rr}回）`, () => { run.rr = (run.rr || 0) + 1; run.help = rollHelps(run, Math.random, helpCount(S)); save(); restTower(true); }); b.id = 'tower-re'; bt.append(b); } bt.append(go); box.append(bt);
 }
 function endTower(safe, quit) {
-  guideHide(); bgm('garage'); const run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
+  guideHide(); bgm('garage'); const adv = !safe && !quit && B ? adviceRow() : null, run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
   if (!safe && B && B.wave) goalNews(goalUp(S, 'tower', B.wave)); for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
-  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
+  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`)); if (adv) box.append(adv);
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
   if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
 }

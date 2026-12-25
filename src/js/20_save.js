@@ -16,6 +16,7 @@ const DEF = {
   gold: 0, gacha: null, daily: null, goldGot: null, // 金のネジ、ガチャ（54_gacha.js）、ログインボーナスと目標（55_daily.js）、1回だけの金のネジをどこまで渡したか
   away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
+  adv: '', // 負けたときのひとことで、前に出したもの（72_advice.js）
   drill: null, // 練習場の進み具合（19_drill.js の newDrill）。null は、姿を選ぶ前
   opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };

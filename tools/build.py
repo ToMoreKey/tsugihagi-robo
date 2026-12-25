@@ -9,7 +9,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # 20_save は読み込んだときにセーブを開くので、計算のファイルより後に置く
-JS_ORDER = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '17_moon', '18_extra', '19_drill', '22_tips', '15_story', '12_item', '25_audio', '26_bgm', '28_art', '29_face', '30_robot', '31_robot2', '32_town_art', '33_robot3', '34_collab', '35_limb', '40_battle', '41_drill', '42_modes', '44_fxtex', '45_fx', '43_fxart', '46_scene2', '47_idle', '50_drop', '52_town', '54_gacha', '55_daily', '53_npc', '20_save', '24_note', '56_talk', '57_title', '58_home', '59_figure', '60_garage', '61_figs', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '68_look_ui', '67_gacha_ui', '69_drill_ui', '70_ui', '48_borrow', '80_menu', '82_note', '85_app', '99_main']
+JS_ORDER = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '17_moon', '18_extra', '19_drill', '22_tips', '15_story', '12_item', '25_audio', '26_bgm', '28_art', '29_face', '30_robot', '31_robot2', '32_town_art', '33_robot3', '34_collab', '35_limb', '40_battle', '41_drill', '42_modes', '44_fxtex', '45_fx', '43_fxart', '46_scene2', '47_idle', '50_drop', '52_town', '54_gacha', '55_daily', '53_npc', '20_save', '24_note', '56_talk', '57_title', '58_home', '59_figure', '60_garage', '61_figs', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '68_look_ui', '67_gacha_ui', '69_drill_ui', '70_ui', '72_advice', '48_borrow', '80_menu', '82_note', '85_app', '99_main']
 PROD_KEY, DEV_KEY = "'tsugihagi-v1'", "'tsugihagi-dev-v1'"
 # __BUILD_VER__ は公開時に tools/make_site.py が「コミットID・日時」に置き換える
 BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;background:#ff5c8a;color:#fff;'

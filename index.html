@@ -186,6 +186,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall .drill.low1 .cap{top:157px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
 .low .hp{line-height:15px}.low #land{top:calc(var(--by) + 119px)}.tall #endstat{left:12px;right:12px;bottom:66px;text-align:center}
 .tall #guide{left:10px!important;right:10px;font-size:13px}.tall #guide:not(.free){width:auto!important}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px);font-size:12.5px;padding-left:76px!important;background-size:76px auto;background-position:-5px 3px}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
+/* 負けたときのひとこと */
+.advice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;max-width:640px;margin:2px auto;background:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:16px;padding:7px 12px 7px 6px;text-align:left}.advice img{width:60px;height:50px;object-fit:cover;object-position:50% 4%}.advice p{font-size:14px!important;font-weight:900;line-height:1.5;color:var(--ink)!important;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;margin:0!important}.advice button{height:46px;padding:0 14px;font-size:14px;font-weight:900;background:var(--blue);color:#fff}.advice:not(:has(button)){grid-template-columns:auto minmax(0,1fr)}.tall .advice{grid-template-columns:auto minmax(0,1fr)!important}.tall .advice button{grid-column:1/-1}.tall .advice p{font-size:13px!important}
 /* 「？」と、ルルのノート */
 .qb{width:44px!important;height:44px!important;min-width:0!important;margin:0 -5px;padding:0!important;font-size:0!important;flex:none;position:relative;background:none!important;border:0!important;box-shadow:none!important}.qb::before{content:'？';position:absolute;inset:5px;border-radius:50%;background:rgba(15,23,30,.86);border:2px solid #54beb8;color:#d8f3f0;font-size:17px;font-weight:900;line-height:1;display:grid;place-items:center}#top{align-items:center}#q-garage{position:absolute!important;margin:0;left:135px;top:1px}#bay .trip~#q-garage{left:88px}#setfx,#load{cursor:pointer}
 .note input{height:46px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--cream);padding:0 14px;font-size:16px;font-family:inherit;font-weight:700;user-select:text;-webkit-user-select:text}.note input::placeholder{color:#8ea0aa}.note .ncats{display:flex;flex-wrap:nowrap;gap:6px}.note .ncats button{flex:1;min-height:42px;padding:2px 6px;font-size:13.5px;font-weight:900;white-space:nowrap}.note .ncats [aria-pressed=true]{background:var(--or);color:var(--ink)}.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.notes button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;padding:9px 12px;min-height:66px;line-height:1.35}.notes b{font-size:14.5px;font-weight:900}.notes small{font-size:12px;color:var(--dim);word-break:keep-all;overflow-wrap:anywhere}.notes .lock{background:transparent;border:2px dashed var(--line);box-shadow:none}.notes .lock b{color:var(--dim)}.notes .lock small{color:#ffd98a}.notes i{position:absolute;right:11px;top:8px;font-style:normal;font-weight:900;color:var(--good)}.notes .les{border-left:5px solid #54beb8}.notes .les b{padding-right:16px}
@@ -3345,6 +3347,7 @@ const DEF = {
   gold: 0, gacha: null, daily: null, goldGot: null, // 金のネジ、ガチャ（54_gacha.js）、ログインボーナスと目標（55_daily.js）、1回だけの金のネジをどこまで渡したか
   away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
+  adv: '', // 負けたときのひとことで、前に出したもの（72_advice.js）
   drill: null, // 練習場の進み具合（19_drill.js の newDrill）。null は、姿を選ぶ前
   opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1 },
 };
@@ -3444,7 +3447,7 @@ const NOTE = [
   { id: 'auto', cat: 'fight', name: 'AUTOと、×2', words: '自動 オート はやく 設定 ほしい部位', lines: ['「AUTO」で、ロボが自分で戦います。', '「×2」で、戦いが速く進みます。', 'どちらも、いつでも切り替えられます。'], fig: () => figAuto(),
     more: () => ['ボスで狙う場所は、メニューの「設定」で「どうたい」か「ほしい部位」に変えられる。「ほしい部位」は、まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。', '戦闘中に自分で狙いを選んだときは、そちらを優先する。'] },
   { id: 'lose', cat: 'fight', name: '負けたとき', words: 'まけ こわれた 回復 やり直し もう一度', lines: ['どうたいが壊れると、負けです。', 'でも、なくなる物はありません。', '付け替えて、もう一度いどみましょう。'], fig: () => figLulu('負けても、だいじょうぶ！'),
-    more: () => ['ステージの途中では回復しない。', '越えたエリアは残っている。負けたエリアの最初から、また始められる。', 'ボスに負けたときも、ネジの半分と、けずった分の経験値がもらえる。'] },
+    more: () => ['ステージの途中では回復しない。', '越えたエリアは残っている。負けたエリアの最初から、また始められる。', 'ボスに負けたときも、ネジの半分と、けずった分の経験値がもらえる。', '結果の画面の「ひとこと」に、つぎに気をつける所が1つ出る。'] },
   // ---- パーツ
   { id: 'equip', cat: 'parts', name: '付け替え', words: '装備 ガレージ ▲ ▼ 変える 付ける', drill: 7, lines: [`ガレージで、${SLOTS.length}か所を付け替えます。`, '▲は上がる所、▼は下がる所です。', '姿も、できることも変わります。'], fig: () => figSwap(),
     more: () => ['パーツの基礎の強さは全部同じ。昔のパーツも、拾ったばかりのパーツも、すぐ使える。ちがうのは、わざ・特徴・クセ・重さ。', '同じパーツを、何個でも持てる。', 'エリアの間の画面からも、ガレージへ行ける。'] },
@@ -4159,9 +4162,9 @@ function restTower(back) {
   if (run.help && rr > 0) { const b = button(`選び直す（あと${rr}回）`, () => { run.rr = (run.rr || 0) + 1; run.help = rollHelps(run, Math.random, helpCount(S)); save(); restTower(true); }); b.id = 'tower-re'; bt.append(b); } bt.append(go); box.append(bt);
 }
 function endTower(safe, quit) {
-  guideHide(); bgm('garage'); const run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
+  guideHide(); bgm('garage'); const adv = !safe && !quit && B ? adviceRow() : null, run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
   if (!safe && B && B.wave) goalNews(goalUp(S, 'tower', B.wave)); for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
-  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`));
+  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`)); if (adv) box.append(adv);
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
   if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
 }
@@ -4713,7 +4716,7 @@ const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
-  V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0 } };
+  V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
@@ -4803,7 +4806,7 @@ function refresh() {
 // 時間つきの効果の表示：[項目, 呼び名, 符号]
 const BUFS = [['power', '威力', '＋'], ['haste', '速さ', '＋'], ['cut', '被ダメージ', '−'], ['weak', '敵の攻撃', '−'], ['vuln', '敵の守り', '−'], ['mirror', 'はね返し', ''], ['blind', '命中', '−'], ['tired', '威力', '−']];
 function toggles() { $('auto').setAttribute('aria-pressed', S.opt.auto); $('spd').setAttribute('aria-pressed', S.opt.speed > 1); }
-function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { guideAct(a); if (CO && CO.tip) { if (!CO.tip.go) tipEnd(); } else guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (DR) drillRun(); if (V.hold <= 0) refresh(); } }
+function doCommand(a) { if (V.hold > 0) return; const at = B.target.e + B.target.p; if (B.command(a)) { if (a === 'armR' || a === 'armL') V.cnt.at[at] = (V.cnt.at[at] || 0) + 1; guideAct(a); if (CO && CO.tip) { if (!CO.tip.go) tipEnd(); } else guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (DR) drillRun(); if (V.hold <= 0) refresh(); } }
 const later = (sec, fn) => V.later.push({ t: sec, fn });
 function spark(x, y, n, col, sp = 160) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random()); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .3 + Math.random() * .35, l0: .6, col, r: 1.8 + Math.random() * 2.6, g: 560, dr: 1.4 }); } }
 const label = (x, y, s, col = '#fff', z = 20) => { if (typeof s === 'number') { const n = V.txt.filter(p => p.num && p.l > .45 && Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 60).length; if (n) { x += [0, 62, -62, 34, -34][n % 5]; y += [0, -14, 10, 34, -36][n % 5]; } } V.txt.push({ x, y, s, col, z, l: .95, num: typeof s === 'number' }); };
@@ -4814,7 +4817,7 @@ function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], 
 function consume() {
   let end = 0; // このまとまりで、最後に当たる時刻
   for (const e of B.ev.splice(0)) {
-    if (DR) drillLog(e); if (e.t === 'ready' && !isAuto()) SE.ready();
+    if (DR) drillLog(e); else fightLog(e); if (e.t === 'ready' && !isAuto()) SE.ready();
     if (e.t === 'act') {
       { const k = { guard: 'guard', head: 'skill', body: 'sp', armR: 'R', armL: 'L' }[e.a]; if (k) V.cnt[k]++; }
       if (e.a === 'guard') { SE.guard(); meLabel(135, 146, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
@@ -5109,8 +5112,7 @@ function finish(win) {
     const af = lastRun.hard && S.kills[key] === 1 ? AFTER.findIndex((a, i) => a[1] === hardWon() && afterOpen(i)) : -1; if (af >= 0) g.append(el('p', 'news', `それからの町の話「${AFTER[af][0]}」が、「お話」で聞けるようになった！`));
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
-    save(); const grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null; box.append(el('h2', '', 'どうたいが壊れた…')); const f = B.foes[0], v = f.hp.body / f.max.body, bad = ['armR', 'armL'].every(a => AFF[PARTS[worn(a).p].type][def.boss.armor] < 1);
-    box.append(el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(v * 100))}%だった。` + (bad ? 'どちらの腕も相性が不利。付け替えると、ぐっと楽になる。' : B.land === '△' ? `今の脚は${def.land}が苦手。付け替えると、早く動ける。` : '大技の直前にガードを合わせると、ぐっと楽になる。') : 'ザコ戦で力尽きた。先に倒す敵をしぼってみよう。'));
+    const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
@@ -5158,6 +5160,36 @@ function drawEnding(dt) {
   text.forEach((s, i) => { const yy = y + i * 27, a = Math.min(1, Math.max(0, (yy - 16) / 30), Math.max(0, (low - yy) / 26)); if (!s || a <= 0) return; c.globalAlpha = a; c.font = `900 ${i === end ? 34 : tall ? 15.5 : 17}px ${FONT}`; c.strokeStyle = 'rgba(20,26,68,.85)'; c.lineWidth = 5; c.strokeText(s, W / 2, yy); c.fillStyle = i === end ? '#ffd34d' : '#fff'; c.fillText(s, W / 2, yy); }); c.globalAlpha = 1;
   $('endstat').hidden = y > stop + 1;
 }
+
+// 負けたときのひとこと。その戦いの記録から、原因を上から順に調べて、1つだけ出す。直せる画面へ進むボタンも付ける
+//   責める言い方はしない。同じひとことは、続けて出さない（前に出したものは S.adv に残す）
+// ---- 書き方　id 番号の代わりの名前　hit 当てはまるか　say 文（2行まで、1行は22字まで。数は記録とデータから）　to ボタンの文　go 進む先
+//   c = { n:戦いの記録（V.cnt）, st, hard, boss:ボス戦か, armor:敵の守り, land:地形, legs:脚の向き（◎○△）, k:重さによる速さ, sp:ライバルやコラボ, tower:塔, rest:ボスの残り }
+const bestArm = c => { const ty = Object.keys(AFF).find(t => AFF[t][c.armor] > 1); return S.items.filter(x => PARTS[x.p].art && PARTS[x.p].type === ty).sort((a, b) => wearing(S, b.u) - wearing(S, a.u) || grown(b) - grown(a))[0]; };
+const bestLegs = f => S.items.filter(x => PARTS[x.p].slot === 'legs').sort((a, b) => f(b) - f(a) || grown(b) - grown(a))[0], legMark = (x, l) => ['△', '○', '◎'].indexOf(PARTS[x.p].land[l]);
+// ガレージへ。直すのに向いたパーツを選んでおく
+function toPart(slot, x) { openGarage(slot, S.trip && lastRun.trip ? 'trip' : ''); if (x) { gSlot = PARTS[x.p].slot; gSel = x.u; drawGarage(); } }
+const ADVICE = [
+  { id: 'guard', hit: c => c.n.bigNo > c.n.bigOk, say: c => `大技を、${c.n.bigNo}回 そのまま受けました。\n「大」が来る直前の「ガード」が、効きますよ`, to: 'ガードを練習する', go: () => openDrill(4, 'note') },
+  { id: 'aff', hit: c => { const a = ['armR', 'armL'].map(s => AFF[PARTS[worn(s).p].type][c.armor] < 1), n = c.n.R + c.n.L; return n >= 3 && (a[0] ? c.n.R : 0) + (a[1] ? c.n.L : 0) >= n * .6; }, say: c => `敵の守りは「${c.armor}」。うでが、不利でした。\n「${Object.keys(AFF).find(t => AFF[t][c.armor] > 1)}」のうでなら、有利になりますよ`, to: 'うでを替える', go: c => toPart('armR', bestArm(c)) },
+  { id: 'load', hit: c => c.k < 1, say: c => `重さが「積載」をこえて、${Math.round((1 - c.k) * 100)}%おそくなっています。\n力のある脚か、軽いパーツがおすすめです`, to: '重さを見直す', go: () => toPart('legs', bestLegs(x => statsOf(x).load)) },
+  { id: 'land', hit: c => c.legs === '△', say: c => `いまの脚は、「${c.land}」が苦手です。\n得意な脚に替えると、速く動けますよ`, to: '脚を替える', go: c => toPart('legs', bestLegs(x => legMark(x, c.land))) },
+  { id: 'lv', hit: c => !c.sp && !c.tower && c.st > 1 && S.rl < lvAim(c.st, c.hard) - 2, say: c => `ここの目安は、ロボLv${lvAim(c.st, c.hard) - 2}くらい。いまは、Lv${S.rl}です。\n前のステージで、きたえてみましょう`, to: 'ステージを選ぶ', go: c => { if (c.hard) stHard = false; openStages(Math.min(S.cleared, c.hard ? S.cleared : c.st - 1) || 1); } },
+  { id: 'aim', hit: c => c.boss && Object.keys(c.n.at).length >= 3 && c.n.broke < 2, say: c => `${Object.keys(c.n.at).length}か所を、順に狙っていました。\n1か所ずつ壊すと、敵が早く弱くなりますよ`, to: '狙い方を練習する', go: () => openDrill(3, 'note') },
+  { id: 'one', hit: c => !c.boss && c.n.left > 1, say: () => '敵が、何体も残っていました。\n1体ずつ倒すと、受ける攻撃がへりますよ', to: 'エリアへもどる', go: () => S.trip ? drawTrip() : openHome() },
+  // どれでもないとき
+  { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「調整」で、パーツを伸ばせますよ`, to: 'ガレージで調整する', go: () => toPart(gSlot, tipTune()) },
+  { id: 'again', hit: () => true, say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ロボは、直しておきました。\nなくなった物はありません。もう一度、どうぞ`, to: '', go: null },
+  { id: 'rest', hit: () => true, say: () => 'おつかれさまです！ あせらなくて大丈夫。\n付け替えると、ちがう戦い方ができますよ', to: 'ガレージへ', go: () => toPart(gSlot) },
+];
+const fightCtx = () => ({ n: { ...V.cnt, broke: B.isBoss ? B.broken().length : 0, left: B.foes.filter(f => f.hp.body > 0).length }, rest: B.isBoss ? B.foes[0].hp.body / B.foes[0].max.body : 1, st: B.stage, hard: !!lastRun.hard, boss: B.isBoss, armor: B.foes[0].d.armor, land: B.def.land, legs: B.land, k: B.load.k, sp: lastRun.rival != null, tower: !!lastRun.tower });
+const pickAdvice = c => ADVICE.find(a => a.id !== S.adv && a.hit(c)) || ADVICE[ADVICE.length - 1];
+// 結果の画面に出す1行。ルルの顔・文・ボタン。B があるうちに呼ぶ
+function adviceRow() {
+  const c = fightCtx(), a = pickAdvice(c); S.adv = a.id; save(); const r = el('div', 'advice'), im = el('img'), t = el('p', '', brk(a.say(c))); im.src = luluSrc('n'); im.alt = 'ルル'; r.dataset.id = a.id; r.append(im, t); if (a.go) { const b = button(a.to, () => a.go(c)); b.id = 'adv-go'; r.append(b); } return r;
+}
+// 戦いの記録。大技を受けた回数、狙った所
+function fightLog(e) { if (e.t === 'foe' && e.big && !e.miss) V.cnt[e.guard ? 'bigOk' : 'bigNo']++; }
 
 // 絵がまだない系列（30〜53）は、いまのロボの絵に色を付けて代わりに使う。
 //   本物の絵（assets/art.json の head_030 など）が入った系列は、自動でそちらに切り替わる
