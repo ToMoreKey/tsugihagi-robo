@@ -18,22 +18,39 @@ function drawTownInfo() {
   const m = $('tmats'); m.innerHTML = ''; const mat = k => { if (unlocked(S, MAT_STAGE[k]) || S.mats[k]) m.append(el('span', '', `${MATS[k]} ${S.mats[k] || 0}`)); }; m.append(el('b', '', `ネジ ${S.screws}`)); for (const k in MATS) if (k > 5) mat(k); m.append(el('br')); for (const k in MATS) if (k < 6) mat(k); placeTown();
 }
 // 建物の窓。ネジ工場は受け取り、部品屋は買い物もここで
-function openLot(k) {
+function openLot(k, ev = '') {
   const d0 = TOWN[k], v = townLv(S, k), c = buildCost(S, k), ok = buildOk(S, k); let arm = -1;
-  modal(`${d0.name}　${v ? 'Lv' + v : '（空き地）'}`, d => {
-    d.append(el('p', '', d0.what + '。'));
-    if (k === 'mill' && v) { const n = millNow(S), b = button(n ? `ネジ${n}個を受け取る` : 'まだたまっていない', () => { takeMill(S); save(); SE.up(); drawTownInfo(); openLot(k); }, 'go2'); b.id = 'mill-take'; b.disabled = !n; d.append(b); }
+  modal(`${d0.name}　${v ? 'Lv' + v : '（空き地）'}`, box => {
+    const d = el('div', 'lotin'); box.classList.add('lotbox', 'at-' + k); if (v) box.append(npcBox(k, ev)); box.append(d);
+    if (!v || k !== 'shop') d.append(el('p', '', d0.what + '。' + (v ? '' : `建てると、${NPC[k].name}が引っ越してくる。`)));   // 部品屋は品物で場所をとるので、説明は人にまかせる
+    if (k === 'mill' && v) { const n = millNow(S), b = button(n ? `ネジ${n}個を受け取る` : 'まだたまっていない', () => { takeMill(S); save(); SE.up(); drawTownInfo(); openLot(k, 'take'); }, 'go2'); b.id = 'mill-take'; b.disabled = !n; d.append(b); }
     if (k === 'shop' && v) {
-      const g = el('div', 'goods'), put = () => { g.innerHTML = ''; (S.shop || []).forEach((x, i) => { const b = el('button', arm === i ? 'arm' : ''), cv = el('canvas'), pr = priceOf(S, x), have = S.items.filter(y => y.p === x.p && !!y.k === !!x.k).length; b.append(cv, el('b', '', partName(x)), el('small', '', quirkName(x)), el('small', '', `${have}個持っている`), el('em', '', x.sold ? '売り切れ' : arm === i ? '押すと買う' : `ネジ${pr}`)); partIcon(cv, x.p, 44); b.disabled = !!x.sold || S.screws < pr; b.onclick = () => { audioOn(); if (arm !== i) { arm = i; SE.tap(); put(); return; } arm = -1; if (buy(S, i)) { save(); SE.equip(); buzz(25); drawTownInfo(); put(); } }; g.append(b); }); }; put(); d.append(g);
+      const g = el('div', 'goods'), put = () => { g.innerHTML = ''; (S.shop || []).forEach((x, i) => { const b = el('button', arm === i ? 'arm' : ''), cv = el('canvas'), pr = priceOf(S, x), have = S.items.filter(y => y.p === x.p && !!y.k === !!x.k).length; b.append(cv, el('b', '', partName(x)), el('small', '', quirkName(x)), el('small', '', `${have}個持っている`), el('em', '', x.sold ? '売り切れ' : arm === i ? '押すと買う' : `ネジ${pr}`)); partIcon(cv, x.p, 44); b.disabled = !!x.sold; b.classList.toggle('poor', !x.sold && S.screws < pr); b.onclick = () => { audioOn(); if (S.screws < pr) { arm = -1; SE.tap(); put(); npcSay(k, 'poor'); return; } if (arm !== i) { arm = i; SE.tap(); put(); return; } arm = -1; if (buy(S, i)) { save(); SE.equip(); buzz(25); drawTownInfo(); put(); npcSay(k, 'buy'); } }; g.append(b); }); }; put(); d.append(g);
     }
     const e = el('dl', 'eff'); if (v) e.append(el('dt', '', `いま Lv${v}`), el('dd', '', d0.text(v, S))); if (c) e.append(el('dt', '', `次 Lv${v + 1}`), el('dd', 'up', d0.text(v + 1, S))); else e.append(el('dt', '', ''), el('dd', 'up', v < BUILD.max ? '次の章へ進むと、もっと大きくできる' : 'いちばん大きくなった！')); d.append(e);
     if (k === 'gate' && !extraOpen(S)) d.append(el('p', 'sub', '「はてなしの塔」は、1章（ステージ5）をクリアすると開く。'));
     if (!c) return null;
     const n = el('div', 'need'), one = (t, have, need) => n.append(el('span', have < need ? 'lack' : '', `${t} ${have}/${need}`)); one('ネジ', S.screws, c.screws); for (const m in c.mats) one(MATS[m], S.mats[m] || 0, c.mats[m]); d.append(n);
     if (!ok) { const m = Object.keys(c.mats).find(q => (S.mats[q] || 0) < c.mats[q]); if (m) d.append(el('p', 'sub', +m > 5 ? `${MATS[m]}は、${m - 4}章のボスを倒すと手に入る。` : `${MATS[m]}は、ステージ${m}${unlocked(S, +m) ? `「${STAGES[m].name}」` : ''}のボスを倒すと手に入る。`)); }
-    const b = button(v ? `Lv${v + 1}にする` : '建てる', () => { if (!build(S, k)) return; save(); $('modal').hidden = true; layout(); const i = LOTS.indexOf(k); T.pop[k] = .001; for (let j = 0; j < (CALM ? 4 : 16); j++) T.puff.push({ x: lotX(i) + (Math.random() - .5) * lotW() * .9, y: lotY(i) - Math.random() * 40, r: 8 + Math.random() * 12, k: 0 }); SE.brk(); setTimeout(SE.win, 260); buzz(40); drawTownInfo(); }, 'go2'); b.id = 'build'; b.disabled = !ok; return b;
+    const b = button(v ? `Lv${v + 1}にする` : '建てる', () => { if (!build(S, k)) return; save(); $('modal').hidden = true; layout(); const i = LOTS.indexOf(k); T.pop[k] = .001; T.call = { k, s: v ? '大きくなったね！' : `${NPC[k].name}が、やってきた！`, l: 3.4 }; T.next = 6; T.say = null; if (S.npc[k]) T.up = k; for (let j = 0; j < (CALM ? 4 : 16); j++) T.puff.push({ x: lotX(i) + (Math.random() - .5) * lotW() * .9, y: lotY(i) - Math.random() * 40, r: 8 + Math.random() * 12, k: 0 }); SE.brk(); setTimeout(SE.win, 260); buzz(40); drawTownInfo(); }, 'go2'); b.id = 'build'; b.disabled = !ok; return b;
   });
 }
+// 施設の人の立ち絵とふきだし。押すと、別の話をする
+const npcArt = (k, face) => ART[`npc_${k}_${face}`] || ART[`npc_${k}_n`];
+function npcBox(k, ev) {
+  if (!ev && T.up === k) ev = 'up'; T.up = null; const b = el('button', 'npc'), im = el('img'), t = el('div'); im.alt = ''; b.id = 'npc'; b.append(im, t); t.append(el('b', '', NPC[k].name), el('span')); const l = npcLine(S, k, ev); if (!ev && !S.npc[k]) { S.npc[k] = 1; save(); }
+  b.onclick = () => { audioOn(); SE.tap(); let n, i = 0; do n = npcLine(S, k, 'talk'); while (n[1] === b.dataset.s && ++i < 9); npcPut(b, k, n); }; npcPut(b, k, l); return b;
+}
+function npcPut(b, k, [face, s]) { const a = npcArt(k, face), im = b.querySelector('img'); im.hidden = !a; if (a && im.getAttribute('src') !== a[0]) im.src = a[0]; b.dataset.s = s; b.dataset.face = face; b.querySelector('span').textContent = brk(s); im.classList.remove('hop'); void im.offsetWidth; if (face === 'j') im.classList.add('hop'); }
+const npcSay = (k, ev) => { const b = $('npc'); if (b) npcPut(b, k, npcLine(S, k, ev)); };
+// 建物の前に立つ場所。大きい建物でも、入口をふさがないように、少し横へよける
+const npcAt = i => [lotX(i) + (i % 2 ? -1 : 1) * lotW() * .3, lotY(i) + 5];
+function drawNpc(c, k, i, t) {
+  const v = townLv(S, k), pop = T.pop[k] || 0, call = T.call && T.call.k === k; if (!v || (pop && v === 1 && pop < .5)) return; const id = `npc_${k}_${call || pop ? 'j' : 'n'}`, a = IMG[id]; if (!a) return;
+  const h = NPC[k].h * Math.min(1.25, lotW() / 108) * ART[id][1], w = h * a.width / a.height, [x, y] = npcAt(i), b = CALM ? 0 : Math.sin(t * 2.3 + i * 1.7) * .014, hop = CALM ? 0 : call && T.call.l > 2.6 ? Math.abs(Math.sin(T.call.l * 9)) * 7 : 0;
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(40,30,20,.25)'; c.beginPath(); c.ellipse(0, 0, w * .36, 3.5, 0, 0, 7); c.fill(); c.translate(0, -hop); c.scale(1 - b, 1 + b); c.drawImage(a, -w / 2, -h, w, h); c.restore();
+}
+function sayBox(c, x0, y, s) { c.font = `900 12px ${FONT}`; c.textAlign = 'center'; const w = c.measureText(s).width + 20, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x0)); rr(c, x - w / 2, y, w, 24, 10, '#fff3d6', INK, 2); pg(c, [[x0 - 5, y + 23], [x0 + 5, y + 23], [x0, y + 30]], '#fff3d6', null); c.fillStyle = INK; c.fillText(s, x, y + 16.5); }
 // えんとつの先（建物の絵の座標）。[Lv3の姿, Lv5の姿]
 const SMOKE = { craft: [[24, -90], [29, -137]], mill: [[34, -105], [39, -119]] };
 function drawTown(dt) {
@@ -46,13 +63,17 @@ function drawTown(dt) {
     c.save(); c.translate(lotX(i), lotY(i)); c.fillStyle = 'rgba(40,30,20,.22)'; c.beginPath(); c.ellipse(0, 2, 60 * k, 6, 0, 0, 7); c.fill(); c.scale(k * (2 - e), k * e); if (!drawArt(c, `bld_${key}_${look || 1}`)) TOWN_ART[key](c, look || 1); c.restore();
     if (look && !CALM && SMOKE[id] && look > 1) for (let j = 0; j < 3; j++) { const q = (t * .28 + j / 3) % 1; cc(c, lotX(i) + SMOKE[id][look - 2][0] * k + q * 16, lotY(i) + (SMOKE[id][look - 2][1] - q * 34) * k, (4 + q * 9) * k, `rgba(255,255,255,${.6 * (1 - q)})`, null); }
   });
+  LOTS.forEach((id, i) => drawNpc(c, id, i, t));
   T.puff = T.puff.filter(p => (p.k += dt * 1.5) < 1); for (const p of T.puff) cc(c, p.x, p.y - p.k * 26, p.r * (1 + p.k), `rgba(255,246,224,${.85 * (1 - p.k)})`, null);
   // 住民。立ち止まったり、向きを変えたりする
   for (const f of [...T.folk].sort((a, b) => a.z - b.z)) {
     f.wait -= dt; if (f.wait < -5 - f.z) { f.wait = 1 + Math.random() * 2; if (Math.random() < .4) f.v = -f.v; } const go = f.wait < 0; if (go) f.x += f.v * dt; if (f.x < 24) f.v = Math.abs(f.v); if (f.x > W - 24) f.v = -Math.abs(f.v);
     const y = townY(tall ? f.row : 0) + 6 + f.z * 5; c.save(); c.translate(f.x, y); if (f.v > 0) c.scale(-1, 1); const st = { t: t + f.x * .01, walk: go && !CALM }; if (f.hard && IMG['mob_' + f.st]) { c.scale(-.46, .46); drawArt(c, 'mob_' + f.st, t, 0, '#7a2a86'); } else drawMob(c, 0, 0, .46, st, f.st); c.restore();
   }
-  if ((T.next -= dt) < 0 && T.folk.length) { const f = T.folk[Math.floor(Math.random() * T.folk.length)], a = FOLK_TALK[f.st]; T.say = { f, s: a[Math.floor(Math.random() * a.length)], k: 3 }; T.next = 5 + Math.random() * 3; }
-  if (T.say && (T.say.k -= dt) > 0) { const { f, s } = T.say; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; const w = c.measureText(s).width + 20, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, f.x)), y = townY(tall ? f.row : 0) - 56 + f.z * 5; rr(c, x - w / 2, y, w, 24, 10, '#fff3d6', INK, 2); pg(c, [[f.x - 5, y + 23], [f.x + 5, y + 23], [f.x, y + 30]], '#fff3d6', null); c.fillStyle = INK; c.fillText(s, x, y + 16.5); }
+  if (T.call && (T.call.l -= dt) <= 0) T.call = null;
+  if ((T.next -= dt) < 0 && !T.call && (T.turn = !T.turn)) { const q = npcCall(S); if (q) { T.call = { k: q[0], s: q[1], l: 3 }; T.next = 4 + Math.random() * 2; } }
+  if (T.next < 0 && T.folk.length) { const f = T.folk[Math.floor(Math.random() * T.folk.length)], a = FOLK_TALK[f.st]; T.say = { f, s: a[Math.floor(Math.random() * a.length)], k: 3 }; T.next = 5 + Math.random() * 3; }
+  if (T.say && (T.say.k -= dt) > 0) { const { f, s } = T.say; sayBox(c, f.x, townY(tall ? f.row : 0) - 56 + f.z * 5, s); }
+  if (T.call) { const [x, y] = npcAt(LOTS.indexOf(T.call.k)), k = T.call.k; sayBox(c, x, y - (IMG[`npc_${k}_n`] ? NPC[k].h * Math.min(1.25, lotW() / 108) : 40) - 38, T.call.s); }
   if ((T.tick = (T.tick || 0) + dt) > 20) { T.tick = 0; if ($('modal').hidden) drawTownInfo(); }
 }

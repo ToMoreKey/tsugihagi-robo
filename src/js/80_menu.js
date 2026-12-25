@@ -67,6 +67,6 @@ function helpPane(d) {
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');
     d.append(el('h3', '', '相性（攻撃 → 相手の装甲）')); const t = el('table'), row = (...c) => { const r = el('tr'); c.forEach((x, i) => r.append(el(i ? 'td' : 'th', x === '有利' ? 'up' : x === '不利' ? 'down' : '', x))); t.append(r); }; row('', '軽装', '重装', 'バリア'); for (const a in AFF) row(a, ...['軽装', '重装', 'バリア'].map(k => AFF[a][k] > 1 ? '有利' : AFF[a][k] < 1 ? '不利' : '―')); d.append(t);
     h('地形', '脚には得意な地形がある（◎ 速い ／ ○ ふつう ／ △ 遅い）。ステージ選択の画面で、今の装備が合っているか分かる。');
-    h('イラストについて', 'ロボのイラストの一部に、画像生成AI（Gemini）を使っています。');
+    h('イラストについて', 'ロボ、街の人、背景などのイラストに、画像生成AI（Gemini）を使っています。');
 }
 function buzz(ms) { if (S.opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* 非対応 */ } }

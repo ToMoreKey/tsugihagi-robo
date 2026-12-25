@@ -1,6 +1,6 @@
 """画像生成AI（Gemini）で作った背景、街の建物、アイコンを、ゲーム用にする。
 使い方：python3 tools/art/ai_scene.py
-tools/art/ai_src/ の bg_番号.jpg → assets/bg/、bg_town.jpg と town_建物.jpg → assets/town/、icon.jpg → assets/icons/。art.json の2つ目の値 1 は「地面までふくむ1枚の絵」のしるし。
+tools/art/ai_src/ の bg_番号.jpg → assets/bg/、bg_town.jpg と town_建物.jpg → assets/town/、npc_施設 → assets/npc/、icon.jpg → assets/icons/。art.json の2つ目の値 1 は「地面までふくむ1枚の絵」のしるし。
 """
 import json
 from pathlib import Path
@@ -33,6 +33,21 @@ def town(art, K=4):
             w, h = (b[2] - b[0]) * u, (b[3] - b[1]) * u; o = f'assets/town/{name}_{j}.webp'; im.crop(b).resize((round(w * K), round(h * K)), Image.LANCZOS).save(ROOT / o, quality=88, method=6)
             art[f'bld_{name}_{j}'] = [o, round(-w / 2, 2), round(2 - h, 2), round(w, 2), round(h, 2)]; print(name, j, round(w), round(h), (b[0], b[1], b[2], b[3]), round(u, 4), (ROOT / o).stat().st_size // 1024, 'KB')
 
+# 施設の人：1枚に3つの姿（ふつう・うれしい・考えごと）。3枚とも同じ大きさの枠に、足もとをそろえて入れる。art.json の2つ目の値は「枠の高さ ÷ ふつうの姿の背」
+def npc(art, H=400):
+    (ROOT / 'assets/npc').mkdir(exist_ok=True)
+    for f in sorted(SRC.glob('npc_*.*')):
+        c = key(f); k, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 40).astype(np.uint8), np.ones((7, 7), np.uint8))); big = sorted(sorted(range(1, k), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0]); own = {i: [i] for i in big}
+        for i in range(1, k):
+            if i not in own and st[i, 4] > 90: cx = st[i, 0] + st[i, 2] / 2; own[min(big, key=lambda b: abs(st[b, 0] + st[b, 2] / 2 - cx))].append(i)
+        got = []
+        for i in big:
+            o = c.copy(); o[~np.isin(l, own[i])] = 0; m = o[..., 3] > 24; ys, xs = np.where(m); y0, y1 = ys.min(), ys.max() + 1; foot = xs[ys > y1 - (y1 - y0) * .12]; got.append((Image.fromarray(o), float(np.median(foot)), xs.min(), xs.max() + 1, y0, y1))
+        half = max(max(x - a0, b0 - x) for _, x, a0, b0, _, _ in got) + 3; top = max(y1 - y0 for *_, y0, y1 in got) + 3; u = H / top; name = f.stem[4:]
+        for face, (im, x, _, _, _, y1) in zip('njs', got):
+            o = f'assets/npc/{name}_{face}.webp'; im.crop((round(x - half), round(y1 - top), round(x + half), round(y1))).resize((round(half * 2 * u), H), Image.LANCZOS).save(ROOT / o, quality=88, method=6); art[f'npc_{name}_{face}'] = [o, round(top / (got[0][5] - got[0][4]), 3)]
+        print(name, [round(g[5] - g[4]) for g in got], art[f'npc_{name}_n'][1], sum((ROOT / art[f'npc_{name}_{q}'][0]).stat().st_size for q in 'njs') // 1024, 'KB')
+
 def icon():   # アプリのアイコン。mask は、丸く切り抜かれても顔が欠けないように、まわりを広く残す
     im = Image.open(SRC / 'icon.jpg').convert('RGB')
     for box, jobs in (((112, 95, 912, 895), ((512, ''), (192, ''), (180, ''))), ((0, 0, 1024, 1024), ((512, '-mask'),))):
@@ -42,5 +57,5 @@ if __name__ == '__main__':
     p = ROOT / 'assets/art.json'; art = json.loads(p.read_text(encoding='utf-8')); total = 0
     for f in sorted(SRC.glob('bg_*.jpg')):
         n = f.stem[3:]; n = int(n) if n.isdigit() else n; o = 'assets/town/bg.webp' if n == 'town' else f'assets/bg/bg_{n}.webp'; tone(Image.open(f).convert('RGB'), n).save(ROOT / o, quality=86, method=6); art[f'bg_{n}'] = [o, 1]; total += (ROOT / o).stat().st_size // 1024
-    print('背景の合計', total, 'KB'); town(art); icon()
+    print('背景の合計', total, 'KB'); town(art); npc(art); icon()
     p.write_text(json.dumps(art, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

@@ -224,14 +224,16 @@ with sync_playwright() as pw:
     for k in ('craft', 'scrap', 'mill', 'shop', 'lab', 'gate'):
         p.tap(f'.lot[data-k={k}]'); assert p.is_enabled('#build'), k; p.tap('#build'); p.wait_for_timeout(60)
     s = get(); assert s['town'] == {k: 1 for k in ('craft', 'scrap', 'mill', 'shop', 'lab', 'gate')} and s['screws'] == 9000 - 360 and s['mats'] == {'1': 26, '2': 20, '3': 18, '4': 18, '5': 8}, s['mats']; shot('town1')
-    p.tap('.lot[data-k=shop]'); assert p.locator('.goods button').count() == 2; n = len(s['items']); p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n; p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n + 1 and p.is_disabled('.goods button:nth-child(1)'); p.tap('.close')
+    # 施設の人：はじめは自己紹介、押すと別の話、買うとお礼。あいさつは1回だけ
+    npc = lambda: p.inner_text('#npc'); p.tap('.lot[data-k=lab]'); assert 'クセノよ' in npc().replace('\u200b', '') and get()['npc'] == {'lab': 1}, npc(); a = p.get_attribute('#npc', 'data-s'); p.tap('#npc'); assert p.get_attribute('#npc', 'data-s') != a; p.tap('.close'); p.tap('.lot[data-k=lab]'); assert 'クセノよ' not in npc(); p.tap('.close')
+    p.tap('.lot[data-k=shop]'); assert p.locator('.goods button').count() == 2; n = len(s['items']); p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n; p.tap('.goods button:nth-child(1)'); assert len(get()['items']) == n + 1 and p.is_disabled('.goods button:nth-child(1)') and 'まいど' in npc(); p.tap('.close')
     town = {**get(), 'town': {k: 5 for k in s['town']}, 'mats': {str(i): 99 for i in range(1, 6)}, 'millAt': 1000, 'opt': {'auto': True, 'speed': 2}, 'shop': None}; put(town); p.tap('#totown'); p.wait_for_timeout(300); shot('town5'); fits('town', '#town button,#town h2,#town p,#town b,#town small,#town span'); assert '大工業都市' in p.inner_text('#tname')
     big = {**get(), 'cleared': 20, 'town': {k: 8 for k in s['town']}, 'kills': {**{str(i): 15 for i in range(1, 21)}, **{f'h{i}': 1 for i in range(1, 21)}}}; big['mats'] = {str(i): 99 for i in range(1, 9)}; put(big); p.tap('#totown'); p.wait_for_timeout(300); shot('town8'); fits('town', '#town button,#town h2,#town p,#town b,#town small,#town span'); assert 'ロボの都' in p.inner_text('#tname') and '住民 80' in p.inner_text('#tname'), p.inner_text('#tname'); put(town); p.tap('#totown')
     for w, h in SIZES:
         p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(100)
-        for k in ('shop', 'mill', 'craft'):
+        for k in ('shop', 'mill', 'craft', 'scrap', 'lab', 'gate'):
             p.tap(f'.lot[data-k={k}]'); p.wait_for_timeout(60); r = p.evaluate("(()=>{const a=document.querySelector('#mbox').getBoundingClientRect(),g=document.querySelector('#game').getBoundingClientRect();return a.top>=g.top&&a.bottom<=g.bottom&&[...document.querySelectorAll('.goods b,.goods small')].every(e=>e.scrollWidth<=e.parentNode.clientWidth)})()"); assert r, ('街の窓', k, w, h); p.tap('.close')
-    p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(100); k = get()['screws']; p.tap('.lot[data-k=mill]'); p.tap('#mill-take'); p.wait_for_timeout(60); assert get()['screws'] == k + 110 * 8 and p.is_disabled('#mill-take'), get()['screws'] - k; p.tap('.close')
+    p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(100); k = get()['screws']; p.tap('.lot[data-k=mill]'); p.tap('#mill-take'); p.wait_for_timeout(60); assert get()['screws'] == k + 110 * 8 and p.is_disabled('#mill-take') and 'できたて' in npc(), get()['screws'] - k; p.tap('.close')
     p.tap('#fromtown'); menu('save'); code = p.input_value('#save-out'); a = get(); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); assert all(get()[k] == a[k] for k in ('town', 'mats', 'screws'))
     # クセ研究所：候補が出たら選べる。選んだほうが残る
     for i in range(9):

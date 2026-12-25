@@ -92,7 +92,7 @@ python3 tools/art/ai_scene.py   # tools/art/ai_src/ から、背景・街・ア�
 
 ## 街の建物とアイコン（画像生成AI）
 
-`town_建物.jpg` は、1枚に3段階（Lv1・Lv3・Lv5の姿）。`ai_scene.py` の `TOWN` が横幅、`CUT` が消す所。絵の煙は消して、ゲームの中で動く煙を出す（`66_town.js` の `SMOKE`）。アイコンは `icon.jpg` から4種類の大きさに作る。緑を抜く道具は `ai_key.py` にまとめ、ロボと共用する。
+`town_建物.jpg` は、1枚に3段階（Lv1・Lv3・Lv5の姿）。`ai_scene.py` の `TOWN` が横幅、`CUT` が消す所。絵の煙は消して、ゲームの中で動く煙を出す（`66_town.js` の `SMOKE`）。アイコンは `icon.jpg` から4種類の大きさに作る。施設の人は `npc_建物.png`（1枚に、ふつう・うれしい・考えごとの3つの姿）から、`assets/npc/` に3枚ずつ作る。緑を抜く道具は `ai_key.py` にまとめ、ロボと共用する。
 
 ## 回る羽根
 

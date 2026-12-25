@@ -1739,5 +1739,77 @@
   -28.39,
   57.12,
   57.12
+ ],
+ "npc_craft_n": [
+  "assets/npc/craft_n.webp",
+  1.088
+ ],
+ "npc_craft_j": [
+  "assets/npc/craft_j.webp",
+  1.088
+ ],
+ "npc_craft_s": [
+  "assets/npc/craft_s.webp",
+  1.088
+ ],
+ "npc_gate_n": [
+  "assets/npc/gate_n.webp",
+  1.218
+ ],
+ "npc_gate_j": [
+  "assets/npc/gate_j.webp",
+  1.218
+ ],
+ "npc_gate_s": [
+  "assets/npc/gate_s.webp",
+  1.218
+ ],
+ "npc_lab_n": [
+  "assets/npc/lab_n.webp",
+  1.037
+ ],
+ "npc_lab_j": [
+  "assets/npc/lab_j.webp",
+  1.037
+ ],
+ "npc_lab_s": [
+  "assets/npc/lab_s.webp",
+  1.037
+ ],
+ "npc_mill_n": [
+  "assets/npc/mill_n.webp",
+  1.031
+ ],
+ "npc_mill_j": [
+  "assets/npc/mill_j.webp",
+  1.031
+ ],
+ "npc_mill_s": [
+  "assets/npc/mill_s.webp",
+  1.031
+ ],
+ "npc_scrap_n": [
+  "assets/npc/scrap_n.webp",
+  1.046
+ ],
+ "npc_scrap_j": [
+  "assets/npc/scrap_j.webp",
+  1.046
+ ],
+ "npc_scrap_s": [
+  "assets/npc/scrap_s.webp",
+  1.046
+ ],
+ "npc_shop_n": [
+  "assets/npc/shop_n.webp",
+  1.014
+ ],
+ "npc_shop_j": [
+  "assets/npc/shop_j.webp",
+  1.014
+ ],
+ "npc_shop_s": [
+  "assets/npc/shop_s.webp",
+  1.014
  ]
 }
