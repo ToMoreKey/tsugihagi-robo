@@ -283,7 +283,7 @@ def first_run(b):
                 p.locator('.way').first.tap(); g.wait(200); continue
             if g.ev('screen') == 'battle': play(g, t); g.wait(150); continue
             if g.ev('S.cleared'): break
-            p.locator('#resbox .btns button', has_text='もう一度').first.tap() if p.locator('#resbox .btns button', has_text='もう一度').count() else p.locator('#resbox .btns button').first.tap(); g.wait(150)
+            p.locator('#resbox .btns button').first.tap(); g.wait(150)
         assert g.ev('S.cleared') == 1 and tips == ['way'], tips; assert not [k for k in g.saved()['seen'] if k == 'all']; g.shot(t + '_win'); p.locator('#resbox .btns .main').tap(); g.wait(300); assert g.ev('[screen,TP.t.id]') == ['garage', 'equip']; bubble(g, 'equip'); g.shot(t + '_equip'); g.tap('#equip', 300); assert '変わりました' in bubble(g, 'equip2')['text']; g.shot(t + '_equip2')
         g.tap('#gback', 300)
         if p.is_visible('#talk'): g.tap('#tkskip', 300)
@@ -324,7 +324,7 @@ def advice_each(b):
             bad = g.ev("(()=>{const q=__t.box($('game')),r=$('resbox'),a=document.querySelector('.advice');return [r.scrollHeight>r.clientHeight+1,[...r.querySelectorAll('*')].filter(e=>{const b=__t.box(e);return e.offsetParent&&(b[0]<q[0]-1||b[2]>q[2]+1||b[1]<q[1]-1||b[3]>q[3]+1||(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'))}).map(e=>e.className||e.tagName)]})()"); assert bad == [False, []], (id, w, h, bad)
             assert not any(x in q[1] for x in ('下手', 'ミス', '悪い', 'せい', 'だめ')), q
             if g.p.locator('#adv-go').count():
-                g.tap('#adv-go', 250); at = g.ev('screen'); assert at == {'guard': 'battle', 'aim': 'battle', 'lv': 'stage', 'one': 'result'}.get(id, 'garage'), (id, at)
+                g.tap('#adv-go', 250); at = g.ev('screen'); assert at == {'guard': 'battle', 'aim': 'battle', 'lv': 'stage'}.get(id, 'garage'), (id, at)
                 if id in ('guard', 'aim'): assert g.ev('DR&&DR.from') == 'note'
                 if id in ('aff', 'land', 'load'): x = g.ev('itemOf(S,gSel).p'); assert x == {'aff': 'armR_04', 'land': 'legs_022', 'load': 'legs_01'}[id], (id, x)
             g.close()
@@ -393,6 +393,34 @@ def note_mark(b):
             if k == 'battle': a = g.ev('B.time'); g.wait(500); assert g.ev('B.time') == a and not p.locator('#note-drill').count()
             p.locator('#mbox .close').tap(); g.wait(80); assert g.ev('screen') == k and not p.is_visible('#modal')
         g.ev('openGarage()'); g.wait(100); g.tap('#setfx', 80); assert p.inner_text('#mbox h2') == 'シリーズ効果'; p.locator('#mbox .close').tap(); g.wait(80); g.tap('#load', 80); assert '積載' in p.inner_text('#mbox h2'); g.close()
+
+
+@test
+def lose_top(b):
+    """負けたら、エリアでもボスでも、ステージの最初から（耐久は満タン）。もらった物は残る。直行の負けは、道のりを消さない"""
+    for tall in (False, True):
+        for a, hard in ((1, False), (4, False), (4, True)):
+            g = Game(b, tipsave((), cleared=5, rl=60, screws=500), tall=tall); g.ev(JS); g.home(); g.ev(f"S.trip={{...newTrip(5,{str(hard).lower()}),a:{a},route:'gate',opts:null,hp:{{head:.2,armR:0,armL:.3,body:.1,legs:.4}},sp:.5}};startArea()")
+            n = len(g.saved()['items']); g.ev("B.hp.body=0;B.state='lose';finish(false)"); g.wait(150); s = g.saved(); assert s['trip'] is None and s['screws'] >= 500 and len(s['items']) == n; assert g.p.locator('#resbox .btns button').all_inner_texts() == ['ステージの最初から', 'ガレージへ']; g.shot(f'lose_{a}_{tall}')
+            g.reload(); g.home(); assert g.ev('S.trip') is None; g.ev(f"S.trip={{...newTrip(5,{str(hard).lower()}),a:{a},route:'gate'}};startArea();B.state='lose';finish(false)"); g.wait(100); g.p.locator('#resbox .btns button').first.tap(); g.wait(200)
+            t = g.saved()['trip']; assert g.ev('screen') == 'battle' and t['st'] == 5 and t['a'] == 0 and t['hard'] == hard and all(v == 1 for v in t['hp'].values()) and t['sp'] == 0, t; g.close()
+    g = Game(b, tipsave((), cleared=5, rl=60, kills={'3': 9})); g.home(); g.ev("S.trip={...newTrip(5,false),a:2,route:'near'};save();startBattle(3,true);B.state='lose';finish(false)"); g.wait(100); assert g.saved()['trip']['a'] == 2 and g.p.locator('#resbox .btns button').all_inner_texts() == ['もう一度', 'ガレージへ']; g.close()
+
+
+@test
+def body_wait(b):
+    """どうたいのボタンに、使ったあとの秒数が出る。書いた秒数は、ほんとうの待ち時間と同じ。文字は丸の中に収まる"""
+    for w, h in ((844, 390), (667, 375), (390, 844), (360, 640)):
+        g = Game(b, tipsave((), cleared=5, rl=60), tall=h > w); g.p.set_viewport_size({'width': w, 'height': h}); g.ev(JS); g.home(); g.ev("startBattle(1);__t.fast()"); g.wait(100)
+        q = g.ev("""(()=>{const out=[];for(const id of Object.keys(PARTS).filter(k=>PARTS[k].slot==='body'))for(const sp of [.45,1]){B.robo.body={...B.robo.body,part:PARTS[id]};delete B.st.body.wait;B.sp=B.spNeed*sp;refresh();const e=$('a-body'),t=[...e.querySelectorAll('span')].map(x=>x.textContent),r=e.getBoundingClientRect(),R=r.width/2,cx=r.left+R,cy=r.top+R;
+          const bad=[...e.querySelectorAll('b,span')].some(x=>{const g=document.createRange();g.selectNodeContents(x);const k=g.getBoundingClientRect();return [[k.left,k.top],[k.right,k.top],[k.left,k.bottom],[k.right,k.bottom]].some(([a,c])=>Math.hypot(a-cx,c-cy)>R+2)});
+          if(t[0]!==(sp<1?'必殺 45%':'必殺！')||t[1]!==(PARTS[id].wait/B.speed()).toFixed(1)+'秒'||bad)out.push([id,...t,e.querySelector('b').textContent,bad])}return out})()"""); g.wait(60); g.shot(f'body_{w}'); assert not q, (w, h, len(q), q[:6])
+        g.close()
+    # 使ったあとの待ち時間とくらべる（速さは、使う前のもの）。必殺技の待ちをへらす脚でも合う
+    for legs in (None, "Object.keys(PARTS).find(k=>PARTS[k].pas==='sunset')"):
+        g = Game(b, tipsave((), cleared=5, rl=60)); g.ev(JS); g.home()
+        if legs: g.ev(f"addItem(S,{legs},'plain');S.equip.legs=S.items[S.items.length-1].u")
+        g.ev("startBattle(1);__t.fast();B.sp=B.spNeed;refresh()"); assert g.ev("B.pas('legs','sunset')") == bool(legs); t = g.p.locator('#a-body span').nth(1).inner_text(); v = g.ev('B.speed()'); g.ev("doCommand('body')"); r = g.ev('B.wait') / v; assert abs(float(t[:-1]) - r) < .06, (t, r); g.close()
 
 
 if __name__ == '__main__': T.main()

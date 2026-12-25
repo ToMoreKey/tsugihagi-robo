@@ -124,10 +124,10 @@ function refresh() {
   const guide = guideBattle(cmd && !isAuto()), only = guide && guide.allow; if (guide) $('stop').hidden = true;
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
-    b.disabled = !cmd || isAuto() || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
+    b.disabled = !cmd || isAuto() || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1) * (a === 'body' && B.pas('legs', 'sunset') ? 1 - B.fv.legs : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
     if (a === 'guard') { n = 'ガード'; d = '70%カット'; } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
     else if (a === 'head') { n = part.act; if (B.cool > 0) e = `あと${Math.ceil(B.cool)}秒`; }
-    else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); e = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
+    else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); d = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
     else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
     if (DR && !(DR.set.art || DR.les.art) && a !== 'guard' && B.hp[a] > 0) n = SLOT_NAME[a] + (/[▲▼]$/.test(n) && DR.les.armor ? n.slice(-1) : ''); const t = b.querySelector('b'), sp = b.querySelectorAll('span'); t.textContent = n; t.classList.toggle('long', n.length > (a === 'head' || a === 'body' ? 4 : 5)); sp[0].textContent = d || e; sp[1].textContent = d ? e : ''; b.classList.toggle('full', a === 'body' && B.sp >= B.spNeed);
   }
@@ -440,7 +440,7 @@ function openPause() {
 function finish(win) {
   if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
-  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
+  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); const tr = !win && !!lastRun.trip; if ((win && !isR) || tr) S.trip = null; rollShop(S); /* 負けたら、ステージの最初から */ const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
@@ -452,9 +452,9 @@ function finish(win) {
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
-    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアの分は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
+    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
-  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else { if (!win && tr) bt.append(button(S.trip.a >= areasOf(st) ? 'ボスにもう一度' : 'このエリアをもう一度', startArea, 'main')); bt.append(button(!win && tr ? 'はじめから' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), bt.children.length ? '' : 'main')); }
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); to.append(bt);
   if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && S.kills[key] === 1) talkOnce(spTalk(rv, 'z'), spScene(rv), () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
 }

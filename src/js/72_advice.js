@@ -13,7 +13,7 @@ const ADVICE = [
   { id: 'land', hit: c => c.legs === '△', say: c => `いまの脚は、「${c.land}」が苦手です。\n得意な脚に替えると、速く動けますよ`, to: '脚を替える', go: c => toPart('legs', bestLegs(x => legMark(x, c.land))) },
   { id: 'lv', hit: c => !c.sp && !c.tower && c.st > 1 && S.rl < lvAim(c.st, c.hard) - 2, say: c => `ここの目安は、ロボLv${lvAim(c.st, c.hard) - 2}くらい。いまは、Lv${S.rl}です。\n前のステージで、きたえてみましょう`, to: 'ステージを選ぶ', go: c => { if (c.hard) stHard = false; openStages(Math.min(S.cleared, c.hard ? S.cleared : c.st - 1) || 1); } },
   { id: 'aim', hit: c => c.boss && Object.keys(c.n.at).length >= 3 && c.n.broke < 2, say: c => `${Object.keys(c.n.at).length}か所を、順に狙っていました。\n1か所ずつ壊すと、敵が早く弱くなりますよ`, to: '狙い方を練習する', go: () => openDrill(3, 'note') },
-  { id: 'one', hit: c => !c.boss && c.n.left > 1, say: () => '敵が、何体も残っていました。\n1体ずつ倒すと、受ける攻撃がへりますよ', to: 'エリアへもどる', go: () => S.trip ? drawTrip() : openHome() },
+  { id: 'one', hit: c => !c.boss && c.n.left > 1, say: () => '敵が、何体も残っていました。\n1体ずつ倒すと、受ける攻撃がへりますよ', to: '', go: null },
   // どれでもないとき
   { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「調整」で、パーツを伸ばせますよ`, to: 'ガレージで調整する', go: () => toPart(gSlot, tipTune()) },
   { id: 'again', hit: () => true, say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ロボは、直しておきました。\nなくなった物はありません。もう一度、どうぞ`, to: '', go: null },
