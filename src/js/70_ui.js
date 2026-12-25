@@ -58,8 +58,9 @@ function enter(o) {
   V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
-const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? 'boss' : 'last' : k;
-function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = 1.6; bgm(stageSong('boss')); } buildTargets(); }
+const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
+const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
+function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = 1.6; bgm(stageSong('boss')); later(.5, () => SE.cry(foeSer())); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 const BAND = { y: 320, h: 23, tilt: .038 }, TFLOOR = { foe: 288, k: 1.28 };
 function placeTall() {
@@ -216,22 +217,22 @@ const flyOff = (slot, x, y, vx, vy) => V.flies.push({ slot, x, y, vx, vy, r: 0, 
 // 自分の攻撃が当たった瞬間
 function hitFx(h, big, kind) {
   const [x, y] = zone(h.i, h.p), v = V.foes[h.i], boss = B.isBoss; if (h.miss) { SE.miss(); label(boss ? x : x - 84, y - (boss ? 56 : 6), 'かわされた', '#c9d3da', 17); return; } V.stop = big ? .12 : MELEE.includes(kind) ? .07 : .04;
-  big ? SE.big() : SE.hit(); impact(x, y, V.hs, kind, big, h.aff, 1, h.crit);
+  big ? SE.big(foeMat()) : SE.hit(foeMat(), h.crit); impact(x, y, V.hs, kind, big, h.aff, 1, h.crit);
   if (h.shield) { const [q, r] = zone(h.i, 'body'); SE.guard(); FX.ring(q, r, '#9fdcff', 120); label(x, y - 16, h.shield > 1 ? 'バリア破壊！' : `バリア ${h.d}`, '#9fdcff', 20); refresh(); return; }
   label(x, y - 16, h.d, h.aff > 1 ? '#ffe27a' : h.aff < 1 ? '#b9c8d0' : '#fff', big ? 34 : h.aff > 1 ? 28 : 24); if (h.crit) { label(x, y - 46, '会心！', '#ffb347', 22); FX.star(x, y, 60, '#ffb347'); FX.slash(x, y, 1, .03, 23, 84, .5); } if (h.aff !== 1) label(x + 6, y + 6, h.aff > 1 ? '有利！' : '不利…', h.aff > 1 ? '#ffe27a' : '#b9c8d0', 14); V.shake = Math.max(V.shake, big ? 13 : MELEE.includes(kind) ? 6 : 4);
   v.flash = boss ? h.p : true; v.flashT = .13; v.recoil = big ? 2 : 1.15;
-  if (h.broke && h.p !== 'body') { v.gone[h.p] = true; buzz(60); SE.brk(); V.stop = .2; punchIn(x, y, .14); spark(x, y, 26, '#ff9a3c', 380); bits(x, y, 14, 1, 330); FX.boom(x, y, 58); label(x, y - 44, SLOT_NAME[h.p] + ' 破壊！', '#ffd34d', 24); V.shake = 10; V.hold = Math.max(V.hold, .45); flyOff(h.p, x, y, 170, -290); }
-  if (h.broke && h.p === 'body') { SE.brk(); V.stop = boss ? .3 : .12; if (boss) { punchIn(x, y, .2); V.dimT = 1.2; } spark(x, y, boss ? 34 : 18, '#ff9a3c', 380); bits(x, y, boss ? 18 : 10, 1, 340); FX.boom(x, y, boss ? 78 : 46); if (boss) for (let i = 1; i < 8; i++) { const q = zone(h.i, SLOTS[i % 5]), dx = Math.sin(i * 7) * 24; later(i * .13, () => { FX.boom(q[0] + dx, q[1] + dx * .5, 44 + i * 4); FX.smoke(q[0], q[1], 4, '80,82,90', 40); V.shake = 8; SE.hit(); }); } if (boss) later(1, () => { const [bx, by] = zone(h.i, 'body'); v.fade = 0; SE.brk(); V.shake = 20; punchIn(bx, by, .12); FX.add(.3, (c, k) => { if (!CALM) { c.fillStyle = `rgba(255,248,226,${.55 * (1 - k) * (1 - k)})`; c.fillRect(-60, -60, W + 120, H + 120); } }); FX.boom(bx, by, 112); FX.ring(bx, by, '#ffe0a0', 260); bits(bx, by, 26, 1, 460); SLOTS.forEach((p, i) => { if (!v.gone[p]) { const q = zone(h.i, p); flyOff(p, q[0], q[1], (i - 1.6) * 110 + Math.random() * 60, -300 - Math.random() * 190); } }); }); else FX.smoke(x, y, 6, '110,112,120', 44, 1.2); v.dying = true; }
+  if (h.broke && h.p !== 'body') { v.gone[h.p] = true; buzz(60); SE.brk(foeMat()); V.stop = .2; punchIn(x, y, .14); spark(x, y, 26, '#ff9a3c', 380); bits(x, y, 14, 1, 330); FX.boom(x, y, 58); label(x, y - 44, SLOT_NAME[h.p] + ' 破壊！', '#ffd34d', 24); V.shake = 10; V.hold = Math.max(V.hold, .45); flyOff(h.p, x, y, 170, -290); }
+  if (h.broke && h.p === 'body') { SE.brk(foeMat()); V.stop = boss ? .3 : .12; if (boss) { punchIn(x, y, .2); V.dimT = 1.2; } spark(x, y, boss ? 34 : 18, '#ff9a3c', 380); bits(x, y, boss ? 18 : 10, 1, 340); FX.boom(x, y, boss ? 78 : 46); if (boss) for (let i = 1; i < 8; i++) { const q = zone(h.i, SLOTS[i % 5]), dx = Math.sin(i * 7) * 24; later(i * .13, () => { FX.boom(q[0] + dx, q[1] + dx * .5, 44 + i * 4); FX.smoke(q[0], q[1], 4, '80,82,90', 40); V.shake = 8; SE.hit(); }); } if (boss) later(1, () => { const [bx, by] = zone(h.i, 'body'); v.fade = 0; SE.brk(); V.shake = 20; punchIn(bx, by, .12); FX.add(.3, (c, k) => { if (!CALM) { c.fillStyle = `rgba(255,248,226,${.55 * (1 - k) * (1 - k)})`; c.fillRect(-60, -60, W + 120, H + 120); } }); FX.boom(bx, by, 112); FX.ring(bx, by, '#ffe0a0', 260); bits(bx, by, 26, 1, 460); SLOTS.forEach((p, i) => { if (!v.gone[p]) { const q = zone(h.i, p); flyOff(p, q[0], q[1], (i - 1.6) * 110 + Math.random() * 60, -300 - Math.random() * 190); } }); }); else FX.smoke(x, y, 6, '110,112,120', 44, 1.2); v.dying = true; }
   refresh();
 }
 // 自分が攻撃を受けた瞬間
 function hurtFx(e, kind) {
   const [x, y] = meZone(e.p || 'body'); if (e.miss) { SE.miss(); label(MEPOS[0] + 40, MEPOS[1] - (tall ? 140 : 178), 'よけた！', '#9fdcff', 22); return; } 
-  if (e.big) buzz(e.guard ? 25 : 120); e.guard ? SE.guard() : e.big ? SE.big() : SE.hit(); V.shake = e.big && !e.guard ? 18 : 6; if (e.guard) { V.stop = .06; FX.ring(MEPOS[0] + 40, y, '#aee4ff', 96); FX.flash(MEPOS[0] + 52, y, 80, '150,215,255', .24); spark(MEPOS[0] + 52, y, 12, '#9fdcff', 260); } else impact(x, y, V.fs, kind, e.big, 1, -1);
+  if (e.big) buzz(e.guard ? 25 : 120); e.guard ? SE.guard() : e.big ? SE.big(myMat(e.p)) : SE.hit(myMat(e.p)); V.shake = e.big && !e.guard ? 18 : 6; if (e.guard) { V.stop = .06; FX.ring(MEPOS[0] + 40, y, '#aee4ff', 96); FX.flash(MEPOS[0] + 52, y, 80, '150,215,255', .24); spark(MEPOS[0] + 52, y, 12, '#9fdcff', 260); } else impact(x, y, V.fs, kind, e.big, 1, -1);
   label(x, y - 18, e.d, e.guard ? '#9fdcff' : '#ff8d7a', e.big ? 32 : 22); V.me.flash = e.p; V.me.flashT = .13; V.me.recoil = e.guard ? .4 : e.big ? 2.2 : 1.4;
   if (e.walled) label(x + 30, y - 40, `壁 ${e.walled}`, '#cbb57f', 16);
   if (e.save) { SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#ffe27a', 130); meLabel(145, 122, 'ねばった！', '#ffe27a', 26); }
-  if (e.broke && e.p !== 'body') { V.me.gone[e.p] = true; buzz(90); SE.brk(); V.stop = .18; bits(x, y, 12, 1, 300); FX.boom(x, y, 48); label(x, y - 46, SLOT_NAME[e.p] + ' 故障！', '#ff5a3c', 22); }
+  if (e.broke && e.p !== 'body') { V.me.gone[e.p] = true; buzz(90); SE.brk(myMat(e.p)); V.stop = .18; bits(x, y, 12, 1, 300); FX.boom(x, y, 48); label(x, y - 46, SLOT_NAME[e.p] + ' 故障！', '#ff5a3c', 22); }
   refresh();
 }
 let last = 0;
@@ -246,7 +247,7 @@ function frame(now) {
 // 画面の寄り。当たった場所へ、いっしゅん近づいて戻る
 const punchIn = (x, y, z) => { if (!CALM && z > (V.z || 0)) { V.z = z; V.zx = x; V.zy = y; } };
 // 必殺のカットイン。流れる帯の中に、技を出すロボの顔と技の名前を出す
-const CUT = CALM ? .4 : .62, cutIn = (ser, name, mine) => { V.cut = { t: 0, ser, name, mine }; };
+const CUT = CALM ? .4 : .62, cutIn = (ser, name, mine) => { V.cut = { t: 0, ser, name, mine }; SE.cut(); later(.12, () => SE.cry(mine ? seriesOf().head : ser)); };
 const THEME = { 0: '#3f86c9', 1: '#d9822b', 2: '#c8412f', 3: '#4c8a45', 4: '#d9a520', 5: '#3d5fae', 6: '#1f7f86', 7: '#3a76b8', 8: '#8fa52c', 9: '#5ab4dc', 10: '#6a4bb0', 11: '#9a6a3a', 12: '#d0566e', 13: '#c8501e', 14: '#8a58cc', 15: '#a08050', 16: '#46a88c', 17: '#8a44a8', 18: '#2f7a55', 19: '#e0a020', 20: '#c8454f', 21: '#2f9a94', 22: '#2f4f94', 23: '#a03038' };
 function drawCut(c) {
   const q = V.cut, k = q.t / CUT, ser = q.mine ? seriesOf() : serAll(q.ser), col = THEME[q.ser] || '#8a4a9a', open = Math.min(1, k / .16) * (k > .84 ? (1 - k) / .16 : 1), hh = (tall ? 82 : 74) * outB(open), cy = tall ? BAND.y + (q.mine ? 120 : -130) : H * .46, d = q.mine ? 1 : -1, slide = (1 - Math.pow(1 - Math.min(1, k / .3), 3));
@@ -435,7 +436,7 @@ function finish(win) {
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); setTimeout(SE.drop, 60);
     const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、${isR ? '「スペシャル」の' : ''}「お話」で聞けるようになった！`));
     if (wg) g.append(el('p', 'news', `きょうの相手に、はじめて勝った！　金のネジ ＋${wg}`)); if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
     const af = lastRun.hard && S.kills[key] === 1 ? AFTER.findIndex((a, i) => a[1] === hardWon() && afterOpen(i)) : -1; if (af >= 0) g.append(el('p', 'news', `それからの町の話「${AFTER[af][0]}」が、「お話」で聞けるようになった！`));

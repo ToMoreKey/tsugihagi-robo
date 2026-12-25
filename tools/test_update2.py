@@ -253,6 +253,25 @@ def week_robo(b):
         g.p.clock.set_system_time(datetime.datetime(2026, 3, 3, 9)); g.ev("openSpecial('week')"); g.wait(200); assert g.p.locator('#splist button:not([disabled])').count() == 2 and g.p.get_attribute('#spcard', 'data-n') in ('47', '48'); g.close()
 
 
+@test
+def sound(b):
+    """音：全部の効果音と鳴き声が止まらずに鳴り、鳴り終えたら部品が残らない。同時に鳴る数に上限がある。前からの入切を引きつぐ。時間停止中はこもり、画面を隠すと止まる"""
+    s = {**robo([4, 9, 3, 15, 27], cleared=20), **CLR, 'rl': 99, 'opt': {'bgm': True, 'se': True}}; g = Game(b, s, open=ALL); g.home(); assert g.ev("volOf('bgm')") == 4 and g.ev("volOf('se')") == 4; g.wait(300); assert g.ev('AC.state') == 'running'
+    g.p.evaluate("()=>{const E=window.__ev;window.__max=0;for(const k of E('Object.keys(SE)'))for(const m of ['iron','ice','wood','stone','cloth'])E(`SE['${k}'](${JSON.stringify(k==='cry'?5:k==='roll'?10:m)})`);window.__max=E('SB.n')}"); assert 0 < g.p.evaluate('window.__max') <= 60, g.p.evaluate('window.__max')
+    g.wait(2600); assert g.ev('SB.n') == 0, g.ev('SB.n'); assert g.ev("Object.keys(CRY).length") == 54
+    for n in range(54): g.ev(f'SB.last={{}};cry({n})')
+    g.wait(1500); assert g.ev('SB.n') == 0
+    assert g.p.evaluate("()=>{const E=window.__ev,b=E('SONGS');return Object.values(b).every(s=>s.lead.length===8&&s.lead.every(x=>x.length===8&&/^[0-9a-e.-]+$/.test(x))&&s.chords.length===8)}")
+    for st, song in ((3, 'boss'), (8, 'boss2'), (12, 'boss3'), (18, 'boss4'), (20, 'final'), (22, 'boss5')):
+        g.ev(f"enter({{stage:{st},direct:true,def:areaDef({{st:{st},hard:false,a:areasOf({st})}})}})"); g.wait(120); assert g.ev('BGM.want') == song, (st, g.ev('BGM.want'))
+    g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0')"); g.wait(700); assert g.ev('BGM.low.frequency.value') < 1500 and g.ev('BGM.hot') is False; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.4'); g.wait(300); assert g.ev('BGM.hot') is True
+    g.ev("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'suspended'; g.ev('SE.hit()'); g.ev("Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'running'
+    g.close()
+    for tall in (False, True):
+        g = Game(b, {**s, 'opt': {'bgm': False, 'se': True}}, tall=tall, open=ALL); assert g.ev("volOf('bgm')") == 0; n = 'tall' if tall else 'wide'; g.tap('#t-opt'); g.shot('w5_opt_' + n); assert g.p.evaluate("(()=>{const b=document.querySelector('#mbox').getBoundingClientRect(),q=document.querySelector('#game').getBoundingClientRect();return b.bottom<=q.bottom&&[...document.querySelectorAll('.vol button')].every(e=>e.offsetWidth>=36)})()")
+        g.tap('#vol-se-2'); assert g.saved()['opt']['se'] == 2; g.close()
+
+
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0

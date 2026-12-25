@@ -87,5 +87,5 @@ function idleFx(c, x, y, k, ser, ps, t, flip) {
   c.restore();
 }
 // 待っているロボを、しぐさと飾りつきで描く。t0＝押されたときの時刻（しぐさを1つ、すぐにする）
-const pokeOf = q => { const w = (WAYS[q.ser.head] || WAYS[0])[0].split(' '); q.pn = (q.pn ?? -1) + 1; q.poke = [w[q.pn % w.length], 0]; };
+const pokeOf = q => { const w = (WAYS[q.ser.head] || WAYS[0])[0].split(' '); q.pn = (q.pn ?? -1) + 1; q.poke = [w[q.pn % w.length], 0]; SE.cry(q.ser.head); };
 function drawIdle(c, x, y, k, ser, st = {}, flip = false, seed = 0, opt = {}) { const ps = st.pose || idleOf(st.t || 0, ser, seed, opt); drawRobot(c, x, y, k, ser, { ...st, pose: ps }, flip); idleFx(c, x, y, k, ser, ps, st.t || 0, flip); return ps; }

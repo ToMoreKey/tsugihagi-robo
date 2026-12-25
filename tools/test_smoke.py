@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     p.tap('#resbox .btns .main'); p.wait_for_timeout(300); shot('guide_equip'); assert '付け替える' in p.inner_text('#guide'); p.tap('#equip'); p.wait_for_timeout(200); assert 'クセ' in p.inner_text('#guide'); shot('guide_again'); p.tap('#gback'); p.wait_for_timeout(150); assert 'クセ' in p.inner_text('#guide'); shot('guide_home')
     # 設定・遊び方・セーブの書き出しと読み込み
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
-    menu('set'); p.tap('#opt-bgm'); assert get()['opt']['bgm'] is False; p.tap('#opt-bgm'); menu('save'); code = p.input_value('#save-out'); keep = get()
+    menu('set'); p.tap('#vol-bgm-0'); assert get()['opt']['bgm'] == 0; p.tap('#vol-bgm-4'); menu('save'); code = p.input_value('#save-out'); keep = get()
     p.fill('#save-in', code[:-9]); p.tap('#save-go'); assert '切れている' in p.inner_text('.msg'); p.fill('#save-in', 'こんにちは'); p.tap('#save-go'); assert 'ではない' in p.inner_text('.msg'); assert get() == keep
     menu('set'); p.tap('#reset'); p.tap('#reset'); p.wait_for_timeout(200); assert get()['cleared'] == 0 and get()['start'] is None and p.is_visible('#talk'); p.reload(); p.wait_for_timeout(400); p.tap('#t-go'); p.wait_for_timeout(60); skip(); assert p.is_visible('#start'); p.locator('.pickme').last.tap(); p.tap('#startgo'); p.wait_for_timeout(100); skip(); assert get()['start'] == 23 and p.is_visible('#home') and p.is_disabled('#totown') and p.is_disabled('#tower')
     menu('save'); p.fill('#save-in', code[:40] + '\n ' + code[40:]); p.tap('#save-go'); p.wait_for_timeout(100); shot('import'); p.tap('#save-go'); p.wait_for_timeout(200); assert p.is_visible('#home')

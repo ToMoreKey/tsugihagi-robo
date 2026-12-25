@@ -1,13 +1,68 @@
 // 効果音（WebAudioで合成。音声ファイルは使わない）
+//   1つの音を、低い打撃・材質の響き・破片に分けて重ねる。出口に音割れ止め（コンプレッサー）を置き、同時に鳴らす数に上限を付ける
 let AC = null;
-function audioOn() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 無音 */ } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); }
-function tone(f, to, len, type = 'square', vol = .06, at = 0) { if (!AC || !S.opt.se) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len); }
-function noise(len, freq, vol = .16) { if (!AC || !S.opt.se) return; const n = AC.sampleRate * len | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(AC.destination); s.start(); }
+const SB = { bus: null, out: null, buf: null, n: 0, max: 40, vp: 1, vg: 1, last: {} };   // n=いま鳴っている音の数、vp・vg=続けて鳴らすときの高さと強さのゆらぎ
+// 音量は0〜5。前からの入切（true・false）は、4と0として読む。4が前と同じ大きさ
+const VOL = [0, .25, .5, .75, 1, 1.35], volOf = k => { const v = S.opt[k]; return v === true ? 4 : v === false || v == null ? 0 : Math.max(0, Math.min(5, v | 0)); };
+function audioOn() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 無音 */ } if (AC && AC.state === 'suspended' && !document.hidden) AC.resume().catch(() => {}); }
+// 音楽と効果音の共通の出口
+function soundOut() {
+  if (SB.out) return SB.out; const q = AC.createDynamicsCompressor(), pre = SB.out = AC.createGain(); pre.gain.value = .78; pre.connect(q);   // コンプレッサーは全体を少し持ち上げるので、入口で下げておく
+  q.threshold.value = -14; q.knee.value = 10; q.ratio.value = 8; q.attack.value = .003; q.release.value = .16; q.connect(AC.destination);
+  SB.bus = AC.createGain(); SB.bus.connect(pre); const n = AC.sampleRate | 0; SB.buf = AC.createBuffer(1, n, AC.sampleRate); const d = SB.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return pre;
+}
+const seOn = () => AC && AC.state === 'running' && volOf('se') > 0 && SB.n < SB.max;
+function seNode(src, last, len, vol, at, atk = 0) {
+  soundOut(); SB.bus.gain.value = VOL[volOf('se')]; const t = AC.currentTime + at, g = AC.createGain(), v = Math.max(.0002, vol * SB.vg); if (atk) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + atk); } else g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  last.connect(g).connect(SB.bus); SB.n++; src.onended = () => { SB.n--; g.disconnect(); }; return t;
+}
+// 音程のある音
+function tone(f, to, len, type = 'square', vol = .06, at = 0, atk = 0) { if (!seOn()) return; const o = AC.createOscillator(), t = seNode(o, o, len, vol, at, atk); o.type = type; o.frequency.setValueAtTime(f * SB.vp, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, to * SB.vp), t + len); o.start(t); o.stop(t + len); }
+// ざらざらした音。kind は通す高さ（lowpass・bandpass・highpass）
+function noise(len, freq, vol = .16, at = 0, kind = 'lowpass', q = .8) { if (!seOn()) return; soundOut(); const s = AC.createBufferSource(), f = AC.createBiquadFilter(); s.buffer = SB.buf; s.connect(f); f.type = kind; f.frequency.value = freq * SB.vp; f.Q.value = q; const t = seNode(s, f, len, vol, at); s.start(t, Math.random() * Math.max(0, .95 - len), len + .02); }
+// 金属の余韻：きれいに割り切れない高さの音を重ねる
+function chime(f, len, vol, at = 0, set = [1, 2.76, 5.4]) { set.forEach((r, i) => tone(f * r, f * r * .995, len / (1 + i * .7), 'sine', vol / (1 + i * .8), at)); }
+const thump = (f, len, vol, at = 0) => tone(f, f * .36, len, 'sine', vol, at);
+// 飛び散る破片
+function shards(n, freq, vol, spread = .3) { for (let i = 0; i < n; i++) noise(.025 + Math.random() * .03, freq * (.7 + Math.random() * .8), vol * (1 - i / n * .6), .03 + Math.random() * spread, 'bandpass', 5); }
+// ---- 材質。当たったパーツの系列で、響きを変える
+const MAT_SE = {
+  iron: { f: 130, n: [.08, 2600], ring: [410, .26, .05], bits: 3400 }, ice: { f: 150, n: [.07, 7000], ring: [1760, .34, .035], bits: 6800 }, wood: { f: 190, n: [.05, 1300], ring: [330, .07, .09], bits: 1500 },
+  stone: { f: 92, n: [.16, 800], ring: null, bits: 1000 }, cloth: { f: 110, n: [.12, 1000], ring: null, bits: 2200 },
+};
+const MAT_BY = { ice: [7, 8, 9, 14, 32], wood: [3, 12, 16, 20, 29, 37, 50], stone: [11, 13, 15, 38], cloth: [17, 21, 24, 25, 26, 27, 40, 47, 53] }, matOf = n => Object.keys(MAT_BY).find(k => MAT_BY[k].includes(+n)) || 'iron';
+// 続けて鳴らすとき、機械のくり返しに聞こえないよう、高さと強さを少し変える
+function vary(k, fn, w = .1) { if (!AC) return; const t = AC.currentTime, gap = t - (SB.last[k] ?? -9); if (gap < .02) return; SB.last[k] = t; SB.vp = 1 + (Math.random() - .5) * w; SB.vg = gap < .16 ? .6 : .88 + Math.random() * .2; fn(); SB.vp = SB.vg = 1; }
 const SE = {
   ready() { tone(660, 660, .07, 'triangle', .09); tone(990, 990, .12, 'triangle', .09, .07); }, tap() { tone(420, 520, .05, 'triangle', .07); },
-  hit() { noise(.14, 1800); tone(180, 70, .12); }, big() { noise(.4, 900, .3); tone(110, 35, .4, 'sawtooth', .12); }, miss() { tone(500, 260, .1, 'sine', .05); },
-  guard() { tone(900, 700, .12, 'triangle', .1); }, brk() { noise(.35, 3000, .28); tone(320, 50, .35, 'sawtooth', .1); tone(1200, 300, .2, 'square', .04, .05); },
-  dash() { noise(.12, 2600, .07); }, shot() { noise(.08, 5000, .16); tone(300, 90, .1, 'square', .06); }, beam() { tone(1500, 500, .2, 'sawtooth', .05); tone(760, 1500, .16, 'triangle', .06); }, zap() { for (let i = 0; i < 4; i++) tone(900 + Math.random() * 1400, 200, .05, 'sawtooth', .05, i * .035); }, grind() { for (let i = 0; i < 5; i++) tone(150 + i % 2 * 50, 130, .045, 'sawtooth', .06, i * .035); },
-  warn() { tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); }, equip() { noise(.08, 4000); tone(240, 160, .1, 'square', .07, .03); },
-  up() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .14, 'triangle', .09, i * .07)); }, win() { [523, 523, 784, 1047].forEach((f, i) => tone(f, f, .2, 'square', .05, i * .12)); }, lose() { [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
+  hit(mat = 'iron', big) { vary('hit', () => { const m = MAT_SE[mat] || MAT_SE.iron; thump(m.f, .15, .3); noise(m.n[0], m.n[1], .2); if (m.ring) chime(m.ring[0], m.ring[1], m.ring[2]); if (big) shards(3, m.bits, .08, .12); }); },
+  big(mat = 'iron') { vary('big', () => { const m = MAT_SE[mat] || MAT_SE.iron; thump(78, .55, .5); tone(110, 32, .42, 'sawtooth', .08); noise(.42, 800, .32); noise(.05, 6000, .16, 0, 'highpass'); chime(m.ring ? m.ring[0] * .55 : 150, .55, .05, .02); shards(6, m.bits, .09, .32); }); },
+  miss() { vary('miss', () => { noise(.16, 1500, .12, 0, 'bandpass', 1.4); tone(620, 300, .13, 'sine', .035); }); },
+  guard() { vary('guard', () => { thump(150, .16, .28); chime(640, .5, .075, 0, [1, 1.51, 2.9, 4.2]); noise(.05, 5000, .1, 0, 'highpass'); }); },
+  brk(mat = 'iron') { vary('brk', () => { const m = MAT_SE[mat] || MAT_SE.iron; noise(.05, 7000, .3, 0, 'highpass'); thump(105, .4, .46); noise(.34, m.n[1] * .8, .26, .02); tone(360, 52, .32, 'sawtooth', .06); if (m.ring) { chime(m.ring[0] * 1.5, .5, .05, .04); chime(m.ring[0] * .9, .6, .04, .15); } shards(9, m.bits, .13, .5); }); },
+  dash() { vary('dash', () => noise(.14, 1900, .1, 0, 'bandpass', .9)); }, shot() { vary('shot', () => { noise(.05, 5200, .2); thump(170, .12, .26); noise(.18, 1100, .07, .03); }); }, beam() { vary('beam', () => { tone(1500, 460, .24, 'sawtooth', .04); tone(760, 1560, .18, 'triangle', .06); tone(190, 120, .24, 'sine', .12); }); },
+  zap() { vary('zap', () => { for (let i = 0; i < 4; i++) tone(900 + Math.random() * 1400, 200, .05, 'sawtooth', .045, i * .035); noise(.16, 5200, .08, 0, 'highpass'); }); }, grind() { vary('grind', () => { for (let i = 0; i < 5; i++) { tone(150 + i % 2 * 50, 130, .045, 'sawtooth', .05, i * .035); noise(.03, 3600, .07, i * .035, 'bandpass', 2); } }); },
+  warn() { tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); tone(82, 82, .34, 'sine', .14); },
+  // 装着：ラチェットが回って、がちっとはまる
+  equip() { for (let i = 0; i < 3; i++) noise(.02, 3600, .13, i * .045, 'bandpass', 4); thump(170, .14, .3, .15); chime(520, .3, .05, .15); noise(.05, 3000, .14, .15); },
+  up() { [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win() { [523, 523, 784, 1047].forEach((f, i) => { tone(f, f, .2, 'square', .045, i * .12); tone(f / 2, f / 2, .2, 'triangle', .07, i * .12); }); }, lose() { [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
+  // 必殺：息を吸うように高くなって、はじける
+  cut() { noise(.36, 1800, .1, 0, 'bandpass', 1.2); tone(140, 620, .34, 'sawtooth', .045, 0, .2); thump(96, .4, .4, .34); chime(740, .6, .05, .34); },
+  drop() { thump(120, .2, .34); noise(.08, 2400, .16); chime(460, .3, .05); [880, 1175, 1568].forEach((f, i) => tone(f, f, .16, 'sine', .05, .16 + i * .06)); },
+  // ガチャ：ハンドル（ラチェット）、転がるカプセル、割れる音（s=銀 b=青 g=金）、ログインボーナス
+  crank() { for (let i = 0; i < 9; i++) { noise(.025, 2300 + i % 3 * 500, .15, i * .085, 'bandpass', 4); tone(150 + i * 6, 120, .04, 'square', .03, i * .085); } }, roll(n = 1) { for (let i = 0; i < Math.min(12, 5 + n); i++) { const t = i * .07 * (1 + i * .04); thump(260 - i * 9 + Math.random() * 40, .06, .16 - i * .008, t); noise(.03, 1900, .07, t, 'bandpass', 3); } },
+  pop(c = 's') { noise(.05, 5200, .24, 0, 'highpass'); thump(210, .12, .3); const a = { s: [659, 784], b: [659, 880, 1109, 1319], g: [523, 659, 784, 1047, 1319, 1568] }[c] || [659]; a.forEach((f, i) => { tone(f, f, .22 + (c === 'g' ? .2 : 0), 'triangle', .07, .08 + i * .065); if (c !== 's') chime(f * 2, .4, .018, .08 + i * .065, [1, 2.76]); }); if (c === 'g') { thump(65, .7, .36, .06); shards(10, 7600, .05, .8); } },
+  login() { [784, 988, 1175, 1568].forEach((f, i) => chime(f, .5, .05, i * .09, [1, 2.01, 3.9])); },
+  cry(n) { cry(n); },
 };
+// ---- ロボの短い鳴き声。あたまの系列ごとに [型, 高さ]。h=汽笛 b=鐘 c=電子音 g=うなり w=口笛 r=歯車 p=ぽこん
+const CRY = { 0: 'c5', 1: 'g3', 2: 'h4', 3: 'g4', 4: 'c4', 5: 'h5', 6: 'g2', 7: 'h3', 8: 'g3', 9: 'b8', 10: 'c7', 11: 'h5', 12: 'p5', 13: 'g2', 14: 'b9', 15: 'g1', 16: 'w5', 17: 'h7', 18: 'b4', 19: 'b6', 20: 'c5', 21: 'w6', 22: 'w8', 23: 'h2', 24: 'b7', 25: 'b5', 26: 'b6', 27: 'w7', 28: 'g2', 29: 'w7', 30: 'c8', 31: 'p3', 32: 'w8', 33: 'b3', 34: 'b8', 35: 'b7', 36: 'p2', 37: 'w4', 38: 'g3', 39: 'r6', 40: 'h7', 41: 'p6', 42: 'b8', 43: 'c6', 44: 'h1', 45: 'w8', 46: 'h3', 47: 'h4', 48: 'c6', 49: 'p5', 50: 'r4', 51: 'p3', 52: 'g1', 53: 'w6' };
+function cry(n) {
+  const c = CRY[n]; if (!c) return; const f = 130 * 2 ** (c[1] / 4), k = c[0];
+  vary('cry', () => {
+    if (k === 'h') for (const [r, at] of [[1, 0], [1.26, .02]]) { tone(f * r, f * r * 1.02, .34, 'sawtooth', .028, at, .05); tone(f * r, f * r, .34, 'triangle', .06, at, .05); }
+    else if (k === 'b') { chime(f * 2, .6, .08); chime(f * 3, .5, .045, .12); } else if (k === 'c') [1, 1.5, 1.25].forEach((r, i) => tone(f * 2 * r, f * 2.2 * r, .07, 'square', .035, i * .085));
+    else if (k === 'g') { tone(f * .8, f * .5, .36, 'sawtooth', .07, 0, .06); tone(f * .81, f * .52, .36, 'square', .03, 0, .06); noise(.3, f * 4, .07); } else if (k === 'w') { tone(f * 3, f * 4.4, .14, 'sine', .07, 0, .02); tone(f * 4, f * 3, .16, 'sine', .06, .16, .02); }
+    else if (k === 'r') for (let i = 0; i < 5; i++) { tone(f * 2, f * 1.8, .03, 'square', .035, i * .05); noise(.02, 3000, .08, i * .05, 'bandpass', 4); } else { tone(f * 1.2, f * 3, .09, 'sine', .13); tone(f * 1.6, f * 3.6, .08, 'sine', .09, .13); }
+  }, .04);
+}
