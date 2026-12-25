@@ -272,6 +272,32 @@ def sound(b):
         g.tap('#vol-se-2'); assert g.saved()['opt']['se'] == 2; g.close()
 
 
+@test
+def extra_look(b):
+    """見た目：塗装・名前・撮影・組み合わせの文字。保存に残り、書き出しと読みこみでも残る"""
+    fit = "(()=>{const b=document.querySelector('#mbox').getBoundingClientRect(),q=document.querySelector('#game').getBoundingClientRect(),m=document.querySelector('.mbody');return b.bottom<=q.bottom+1&&b.right<=q.right+1&&m.scrollWidth<=m.clientWidth+1&&[...m.querySelectorAll('button')].filter(e=>e.offsetParent&&!e.closest('.pick1')).every(e=>e.scrollWidth<=e.clientWidth+1)})()"
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; s = {**robo([3, 20, 37, 36, 21], cleared=20), **CLR, 'rl': 70, 'screws': 1000, 'ach': {}}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.tap('#togarage', 500); g.shot('w6_gar_' + n); g.tap('#tolook', 200)
+        for sl, i, f in (('body', 0, 0), ('legs', 5, 1), ('armR', 6, 2), ('head', 8, 0)): g.tap(f'.lkslots [data-s={sl}]'); g.tap(f'.pal [data-i="{i}"]'); g.tap(f'.fin [data-g="{f}"]'); g.tap('#paint-go')
+        g.wait(300); g.shot('w6_paint_' + n); assert g.p.evaluate(fit), ('塗装', g.p.evaluate("[...document.querySelectorAll('.mbody button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)")); q = g.saved(); assert q['screws'] == 400 and sorted(x.get('c', '') for x in q['items'])[-4:] == ['00', '51', '62', '80'], [x.get('c') for x in q['items']]
+        g.tap('.lkslots [data-s=legs]'); g.tap('#paint-off'); assert g.saved()['screws'] == 400 and sum('c' in x for x in g.saved()['items']) == 3
+        g.tap('.lktabs [data-t=name]'); g.p.fill('#robo-name', 'ポンコツ<b>1号くんだよ'); g.tap('#name-go'); assert g.saved()['name'] == 'ポンコツb1号くんだ', g.saved()['name']; g.shot('w6_name_' + n)
+        g.tap('.lktabs [data-t=photo]', 600); g.shot('w6_photo_' + n); assert g.p.evaluate(fit), '撮影'; g.p.locator('.pick1 [data-k=guts]').tap(); g.p.locator('.pick1 [data-k="17"]').tap(); g.wait(500); g.shot('w6_photo2_' + n)
+        g.tap('.lktabs [data-t=share]'); t = g.p.input_value('#share-out'); assert t.startswith('TGHG1.'); g.p.fill('#share-in', t[:-3]); g.tap('#share-go'); assert '読めない' in g.p.inner_text('#modal'); g.p.fill('#share-in', t); g.shot('w6_share_' + n); assert g.p.evaluate(fit), '文字'; before = g.saved(); g.tap('#share-go', 2600); g.shot('w6_shade_' + n); assert g.ev('B.def.boss.name') == 'ポンコツb1号くんだの影'
+        g.ev("B.foes[0].hp.body=1;S.opt.auto=true"); g.p.wait_for_selector('#resbox h2', timeout=30000); g.shot('w6_shadewin_' + n); q = g.saved(); assert all(q[k] == before[k] for k in ('items', 'screws', 'kills', 'xp')) and q['cnt']['shade'] == 1
+        code = g.ev('exportSave()'); g.ev('openHome()'); g.wait(400); g.shot('w6_home_' + n); g.close(); g = Game(b, robo(1), open=ALL); g.ev(f"S=importSave('{code}').save;save()"); z = g.saved(); assert z['name'] == 'ポンコツb1号くんだ' and sorted(x['c'] for x in z['items'] if 'c' in x) == ['00', '62', '80'] and z['cnt']['shade'] == 1 and z['ach'].get('c20') == 1; g.close()
+
+
+@test
+def extra_reqs(b):
+    """依頼：いつでも3件。勝つと進み、ごほうびがその場で入る。実績と称号が選べる"""
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; s = {**robo([3, 1, 4, 1, 1], t=5, cleared=20), **CLR, 'rl': 99, 'kills': {'1': 9}, 'mats': {}}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.wait(1200); g.shot('w6_ach0_' + n); g.ev('openTown()'); g.wait(300); g.shot('w6_town_' + n); g.tap('#toreq', 500); g.shot('w6_req_' + n); assert g.p.locator('.reqs>div').count() == 3; g.ev('closeModal()')
+        g.ev("startBattle(1,true)"); g.wait(1800); win_boss(g); g.wait(200); q = g.saved(); assert q['reqs']['done'] == {'0': 1} or '0' in q['reqs']['done'], q['reqs']; g.shot('w6_reqwin_' + n)
+        g.ev("openMenu('ach')"); g.wait(200); g.shot('w6_ach_' + n); assert g.p.locator('.achs button').count() == 50; g.tap('.achs [data-k=c20]'); assert g.saved()['title'] == 'c20'; assert g.p.evaluate("[...document.querySelectorAll('.achs button,#mtabs button')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.ev('openHome()'); g.wait(300); g.shot('w6_title_' + n); assert '金の糸の友だち' in g.p.inner_text('#htitle')
+        t = g.ev('exportSave()'); g.ev(f"S=importSave('{t}').save;save()"); assert g.saved()['title'] == 'c20' and '0' in g.saved()['reqs']['done']; g.close()
+
+
 if __name__ == '__main__':
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0

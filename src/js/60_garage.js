@@ -10,7 +10,10 @@ const SORTS = ['系列順', '新しい順', '育てた順'];
 let gFrom = '';
 // 装備セットのボタン。done は切り替えたあとの描き直し。ガレージの外では、作ってあるセットだけを出す
 let toastT = 0;
-function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+// 下のお知らせ。続けて来たら、順番に出す（同じ文は重ねない）
+const toastQ = [];
+function toast(t) { if (toastQ.includes(t)) return; toastQ.push(t); if (toastQ.length > 5) toastQ.splice(1, 1); if (toastQ.length === 1) toastShow(); }
+function toastShow() { const e = $('toast'); if (!toastQ.length) { e.hidden = true; return; } e.textContent = toastQ[0]; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastQ.shift(); toastShow(); }, toastQ.length > 1 ? 1500 : 2200); }
 const setName = i => (S.names || [])[i] || `セット${i + 1}`;
 function setBar(done, all) {
   const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
@@ -160,7 +163,7 @@ function bindUI() {
   on('t-go', openHome); on('t-opt', openOption);
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => { guideDone('town'); talkOnce('town', 1, openTown); }); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
-  on('daily', openDaily); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
+  on('daily', openDaily); on('tolook', () => openLook()); on('toreq', openReqs); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
   on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });

@@ -1,6 +1,6 @@
 // ステージの道のり（エリア）の画面。計算は 42_modes.js の trip
 //   エリアを越えるたびに保存する。閉じても、ガレージで付け替えても、そこから続けられる
-const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `ロボLv${S.rl - x.up} → ${S.rl}！` : `ロボLv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
+const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `${roboName(S)}Lv${S.rl - x.up} → ${S.rl}！` : `${roboName(S)}Lv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
 function startArea() { const t = S.trip; save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
 // 道のりの図。○がエリア、最後がボス
 function tripMap(t) { const AREAS = areasOf(t.st), r = el('div', 'tmap'); for (let i = 0; i <= AREAS; i++) { const d = el('div', i < t.a ? 'done' : i === t.a ? 'now' : ''); d.append(el('b', '', i < AREAS ? i + 1 : 'ボス')); r.append(d); if (i < AREAS) r.append(el('i', i < t.a ? 'done' : '')); } return r; }
@@ -9,7 +9,7 @@ function areaClear() {
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
   const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null;
-  passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); save(); SE.up(); drawTrip({ screws, xp, got, item });
+  passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); reqNews(reqUp(S, reqCtx('area', { st, hard }))); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
 function drawTrip(gain) {

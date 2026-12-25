@@ -77,6 +77,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .sets .named{font-size:11px!important;line-height:1.15;padding:0 1px!important;white-space:normal;word-break:break-all;letter-spacing:-.3px}.sets .named{display:grid;place-items:center}
 .nameset{display:flex;gap:6px}.nameset input{flex:1;font:900 16px/1.3 inherit;font-family:inherit;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:10px;padding:0 12px;height:44px;user-select:text;-webkit-user-select:text}.mbody .nameset button{min-height:44px;padding:0 11px;font-size:13px;font-weight:900;border-radius:10px;white-space:nowrap}
 .tag.inset{background:#4a606c}.goods.setview{grid-template-columns:repeat(5,1fr);text-align:center}.setview div{background:var(--plate);border-radius:12px;padding:5px 2px}.setview canvas{margin:0 auto}.setview b{display:block;font-size:12px;white-space:nowrap}
+#tolook{position:absolute;left:0;bottom:calc(100% - 290px + 112px);height:34px;padding:0 12px;font-size:12.5px;font-weight:900;z-index:1}.tall #tolook{bottom:auto;top:calc(var(--bh) - 62px)}#hlv i{max-width:86px}.tall #hlv i{width:40px}#htitle{font-size:11.5px;color:var(--or);font-weight:900;line-height:1.3}#htitle:empty{display:none}#toreq{position:relative;height:40px;padding:0 13px;font-size:13px;font-weight:900;background:rgba(22,33,43,.9)}
+.lktabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mbody .lktabs button{min-height:38px;padding:0 4px;font-size:13px;font-weight:900;text-align:center;white-space:nowrap}.look{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}.look>div{display:flex;flex-direction:column;gap:7px}.look canvas.pv{background:rgba(48,68,79,.5);border-radius:12px}.tall .pal{grid-template-columns:repeat(4,1fr)}.tall .look{grid-template-columns:1fr}.tall .look canvas.pv{margin:0 auto}.lkslots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.mbody .lkslots button{min-height:38px;padding:0;font-size:11.5px;font-weight:900;text-align:center;letter-spacing:-.4px}.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.mbody .pal button{min-height:31px;padding:0;border:3px solid transparent;border-radius:10px;font-size:10px;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;text-align:center;white-space:nowrap}.mbody .pal [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--or)}.mbody .pal button:disabled{opacity:.35}.mbody .seg.fin button{min-height:36px;font-size:13px}.lkgo{display:grid;grid-template-columns:2fr 1fr;gap:7px}.mbody .lkgo button{min-height:44px;font-size:14px;font-weight:900;text-align:center}.photo{width:100%;border-radius:12px;display:block}.mbody .pick1{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}.mbody .pick1 button{flex:none;min-height:36px;padding:0 11px;font-size:12.5px;font-weight:900;white-space:nowrap}.lkin{width:100%;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--deep);color:var(--cream);font:900 16px inherit;padding:0 12px}textarea.lkin{height:62px;font-size:13px;padding:8px 10px;resize:none;word-break:break-all}
+.reqs{display:flex;flex-direction:column;gap:7px}.reqs>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:9px;align-items:center;background:var(--plate);border-radius:12px;padding:6px 10px;font-size:13.5px;font-weight:900;line-height:1.35}.reqs small{display:block;color:var(--dim);font-size:11px}.reqs em{font-style:normal;color:var(--or);font-size:14px}.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tall .achs{grid-template-columns:1fr 1fr}.mbody .achs button{padding:6px 8px;min-height:52px;text-align:left;line-height:1.3;font-size:12.5px;font-weight:900}.achs small{display:block;font-size:11px;color:var(--dim);font-weight:700}.mbody .achs [aria-pressed=true] small{color:inherit}.mbody .achs button:disabled{opacity:.55}
 #toast{position:absolute;z-index:8;left:50%;top:14px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:900;border-radius:20px;padding:6px 20px;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 /* ステージを選ぶ */
 #chaps{display:flex;gap:6px}#chaps button{position:relative;height:44px;padding:0 13px;font-size:14px;font-weight:900;white-space:nowrap}#chaps .sel{background:var(--or);color:var(--ink)}#again,#hard{height:44px;padding:0 14px;font-size:14px;font-weight:900;white-space:nowrap}#again{margin-left:auto}#hard[aria-pressed=true]{background:#8d3aa0!important;color:#fff}.bar>#hard:first-of-type{margin-left:auto}
@@ -112,7 +115,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:7px}.mbody .grid button{display:flex;align-items:center;gap:3px;padding:3px 4px;text-align:left}.grid span{overflow:hidden}.grid small{letter-spacing:-.3px;font-size:11px;color:var(--dim)}.grid b,.grid small{display:block;line-height:1.3;white-space:nowrap}.grid b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}.grid [aria-pressed=true] small{color:var(--ink)}#pick-go{height:48px;font-size:16px;flex:none}
 .tunes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mbody .tunes button{padding:7px 4px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:3px solid transparent;line-height:1.3}.tunes b{font-size:15px;font-weight:900}.tunes em{font-style:normal;color:#ffd98a;white-space:nowrap}.tunes small{font-size:10.5px;color:var(--dim);white-space:nowrap}.tunes button:disabled{opacity:.6}.pips{display:flex;gap:3px;height:7px;margin-top:3px}.pips i{width:7px;height:7px;border-radius:50%;background:var(--deep)}.pips .on{background:var(--or)}
 /* メニュー */
-#mtabs{position:absolute;left:12px;top:64px;width:148px;display:flex;flex-direction:column;gap:10px}#mtabs button{height:54px;padding:0 16px;text-align:left;font-size:16px;font-weight:900}#mtabs .sel{background:var(--or);color:var(--ink)}#mpane{position:absolute;left:172px;right:12px;top:62px;bottom:10px;border-radius:16px;background:var(--ink);padding:10px 14px}#mpane .mbody{height:100%}.slim #mtabs{width:118px}.slim #mtabs button{padding:0 12px;font-size:15px}.slim #mpane{left:140px}
+#mtabs{position:absolute;left:12px;top:62px;width:148px;display:flex;flex-direction:column;gap:8px}#mtabs button{height:44px;padding:0 16px;text-align:left;font-size:16px;font-weight:900}#mtabs .sel{background:var(--or);color:var(--ink)}#mpane{position:absolute;left:172px;right:12px;top:62px;bottom:10px;border-radius:16px;background:var(--ink);padding:10px 14px}#mpane .mbody{height:100%}.slim #mtabs{width:118px}.slim #mtabs button{padding:0 12px;font-size:15px}.slim #mpane{left:140px}
 .chips{display:flex;gap:7px;align-items:center}.mbody .chips button{min-height:38px;padding:0 13px;font-size:13px;font-weight:900;border-radius:10px;white-space:nowrap}.mbody .chips .sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--or)}.chips button:last-child{margin-left:auto}.slim .chips{gap:5px}.slim .mbody .chips button{padding:0 8px;font-size:12px}.cnts{display:flex;gap:20px;font-size:13px}.cnts b{color:var(--or);font-size:15px}
 .zk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mbody .zk button{position:relative;height:100px;min-height:0;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.35}.zk b{font-size:12px;font-weight:900;white-space:nowrap}.zk small{font-size:11px;color:var(--or)}.mbody .zk .no{background:#1f2d37}.zk .no canvas{filter:brightness(0) opacity(.5)}.zk .no small{color:var(--dim)}.slim .zk{gap:6px}.slim .zk b{font-size:10.5px;letter-spacing:-.4px}.zk .kaitag{bottom:auto;top:5px}
 .bk{display:flex;flex-wrap:wrap;gap:6px}.bk span{padding:4px 11px;border-radius:9px;background:var(--deep);color:#8fa0aa}.bk .got1{background:#1f7a4d;color:#fff}.bk .got2{background:#b98a22;color:#fff}
@@ -164,7 +167,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall #resbox{width:calc(100% - 20px);max-height:calc(100% - 16px);overflow-y:auto;padding:14px 14px;scrollbar-width:none}.tall #resbox h2{font-size:21px}.tall #resbox .btns{flex-wrap:wrap}.tall #resbox .btns button{padding:0 14px}.tall #resbox .btns .sets{width:100%;justify-content:center}.tall #resbox .btns .sets button{padding:0}
 .tall #resbox.win{grid-template-columns:minmax(0,1fr);gap:12px;align-content:center;padding:14px;max-height:100%}.tall .gain .row,.tall .gain .xp{padding:6px 10px;font-size:13px}.tall .gain .pair{gap:6px}.tall .gain .btns button{font-size:14px;padding:0 4px!important}.tall .gain .btns{flex-wrap:nowrap!important}.low .gain{gap:6px}.low .prize canvas{margin:4px auto 5px}.low.tall #resbox.win{gap:6px}
 .tall .rest,.tall .rest:has(.ways){grid-template-columns:minmax(0,1fr);gap:12px}.tall .rest:has(.ways) .helps{order:-1}.tall .way .nm{font-size:18px}.tall .way .gow{line-height:40px;font-size:16px}.tall .way small{min-height:32px;display:grid;place-items:center}.tall .picks{grid-template-columns:repeat(3,1fr)}.tall .tgot{flex-wrap:wrap}.tall .tgot div{width:104px}.tall .tmap i{width:auto;flex:1;max-width:44px}
-.tall #gpanel,.tall.low #gpanel{left:12px;right:12px;width:auto;top:auto;bottom:10px}.tall #gacha .bar h2{font-size:15px;padding:5px 9px}.tall #gacha .bar{gap:7px}.tall #gmoney{gap:9px;padding:5px 10px;font-size:13px}.tall #gshow{bottom:15%}.tall #gshow.sum{bottom:0}.tall .gsum{grid-template-columns:repeat(3,1fr)}.tall #hright{left:12px;justify-content:flex-end;pointer-events:none}.tall #hright>*{pointer-events:auto}.tall #daily{position:absolute;left:0;top:52px;padding:0 10px}.tall .goods.trade{grid-template-columns:repeat(3,1fr)}.tall .grobo canvas{align-self:flex-start}.tall .gthree{gap:5px}
+.tall #gpanel,.tall.low #gpanel{left:12px;right:12px;width:auto;top:auto;bottom:10px}.tall #gacha .bar h2{font-size:15px;padding:5px 9px}.tall #gacha .bar{gap:7px}.tall #gmoney{gap:9px;padding:5px 10px;font-size:13px}.tall #gshow{bottom:15%}.tall #gshow.sum{bottom:0}.tall .gsum{grid-template-columns:repeat(3,1fr)}.tall #hright{left:12px;justify-content:flex-end;pointer-events:none}.tall #hright>*{pointer-events:auto}.tall .ttl #daily{top:70px!important}.tall #daily{position:absolute;left:0;top:52px;padding:0 10px}.tall .goods.trade{grid-template-columns:repeat(3,1fr)}.tall .grobo canvas{align-self:flex-start}.tall .gthree{gap:5px}
 .tall #town .bar{gap:8px}.tall #tmats{position:absolute;left:0;right:0;top:52px;text-align:center}.tall #tmats span{margin-left:8px}.tall .lot b{font-size:13px}
 .tall #modal{align-items:center}.tall #mbox{width:calc(100% - 16px);max-height:calc(100% - 20px);padding:12px 12px 14px}.tall #mbox h2{font-size:17px}.tall .tunes{grid-template-columns:repeat(3,1fr)}.tall .tunes em{font-size:12px;letter-spacing:-.3px}.tall .goods{grid-template-columns:1fr 1fr}.tall .goods.setview{grid-template-columns:repeat(3,1fr)}.tall .stats.many{grid-template-columns:1fr 1fr}.tall .grid{grid-template-columns:1fr 1fr}
 .tall #mtabs{right:12px;top:60px;width:auto;flex-direction:row;gap:6px}.tall #mtabs button{flex:1;height:46px;padding:0;text-align:center;font-size:14px}.tall #mpane{left:12px;top:114px;padding:10px}.tall .chips{flex-wrap:wrap;gap:5px}.tall .mbody .chips button{padding:0 9px;font-size:12px}.tall .zk{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -179,7 +182,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <section id="talk" class="scr" hidden><canvas id="tkcv"></canvas><button id="tkskip">とばす</button><button id="tkbox"><b id="tk-name"></b><p id="tk-text"></p><i id="tk-next" hidden></i></button></section>
 <section id="home" class="scr hangar" hidden>
  <div id="hbay"><div class="beam"></div><div class="stand"></div><canvas id="hcv"></canvas><button id="hlulu" aria-label="ルルと話す"><img alt=""></button><p id="hsay" hidden></p></div>
- <div id="hinfo"><h1>ツギハギロボ！</h1><p id="hlv" class="lv"></p></div>
+ <div id="hinfo"><h1>ツギハギロボ！</h1><p id="hlv" class="lv"></p><p id="htitle" class="sub"></p></div>
  <div id="hright"><button id="daily" hidden></button><b class="nj"></b><button id="cfg">メニュー</button></div>
  <div id="goal"><canvas id="gbg"></canvas><div class="shade"></div><canvas id="gport"></canvas><p id="gtext"></p><button id="go" class="main">出撃</button></div>
  <nav id="hnav"><button id="togarage"></button><button id="totown"></button><button id="tower"></button><button id="torival"></button><button id="book"></button></nav>
@@ -187,7 +190,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 <section id="start" class="scr wall" hidden><h2>どのロボで始める？</h2><p class="sub">強さはどれも同じ。選ばなかったロボは、あとで「ライバル」として現れ、倒すとパーツがもらえる</p><div id="figs" class="figs"></div><button id="startgo" class="main"></button></section>
 <section id="special" class="scr wall" hidden><header class="bar"><button id="rback" class="back">ホームへ</button><div id="sptabs"></div><p id="spnote" class="sub"></p><b class="nj"></b><button id="sptale">お話</button></header><div id="splist"></div><div id="spcard" class="card"></div></section>
 <section id="garage" class="scr hangar" hidden>
- <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><div id="gsets"></div><div id="slots"></div><div id="load"></div></div>
+ <div id="bay"><div class="beam"></div><div class="stand"></div><canvas id="gcv"></canvas><button id="gback" class="back"></button><h2>ガレージ</h2><b class="nj"></b><p id="rl" class="lv"></p><div id="setfx"></div><button id="tolook">見た目</button><div id="gsets"></div><div id="slots"></div><div id="load"></div></div>
  <div id="mid"><div class="set top"><h2 id="slotname"></h2><button id="filter">絞る</button><button id="sort"></button><button id="tidy">分解</button></div><button id="pick" hidden>ごほうびを選ぶ</button><div id="plist"></div></div>
  <div id="side"><div id="detail"></div><button id="lock">鍵</button><button id="equip"></button><div class="two"><button id="tune"></button><button id="stack"></button><button id="more">くわしく</button></div></div>
 </section>
@@ -197,7 +200,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
  <div id="stop" hidden><span><i>時間停止中　</i>行動を選んでね</span></div><div id="bar"></div></section>
 <section id="result" class="scr" hidden><div id="resbox"></div></section>
 <section id="ending" class="scr" hidden><canvas id="ecv"></canvas><p id="endstat" hidden></p><button id="endback">ホームへ</button></section>
-<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><p id="tmats"></p></header><div id="lots"></div></section>
+<section id="town" class="scr" hidden><canvas id="tcv"></canvas><header class="bar"><button id="fromtown" class="back">ホームへ</button><h2 id="tname"></h2><button id="toreq">依頼</button><p id="tmats"></p></header><div id="lots"></div></section>
 <section id="gacha" class="scr" hidden><canvas id="gacv"></canvas><header class="bar"><button id="fromhut" class="back">街へ</button><h2>ガチャ小屋</h2><p id="gmoney"></p></header><p id="gsay" hidden></p><div id="gpanel"></div><div id="gshow"></div></section>
 <section id="menu" class="scr wall" hidden><header class="bar"><button id="mback" class="back">ホームへ</button><h2>メニュー</h2></header><nav id="mtabs"></nav><div id="mpane"></div></section>
 <div id="guide" hidden></div><div id="toast" role="status" hidden></div>
@@ -896,6 +899,86 @@ const WEEK_JOB = { 47: 'アイロンプレスの会社員', 48: '消防車の女
 // 強さは、クリアしたいちばん先のステージをもとにする。1対1で戦う
 function weekDef(save, n) { const d = foe5(STAGES[guestStage(save)], n, WEEK.core); return { ...d, name: 'お仕事広場', scene: 'week', waves: [], screws: Math.round(d.screws * RIVAL.screws), boss: { ...BOSS_BASE, interval: 2.8, name: d.boss.name, armor: d.boss.armor, type: d.boss.type, big: d.boss.big, core: d.boss.core, part: Math.round(d.boss.part * WEEK.part), atk: d.boss.atk, move: d.boss.move } }; }
 
+// 塗装・ロボの名前・組み合わせの文字・住民の依頼・実績のデータと計算（描画なし）。どれも強さは変えない
+// ---- 塗装。パーツ1個ごとに it.c = 色の番号（36進1文字）＋質感（0つや 1つや消し 2さび）。lit は明るさの足し引き
+const PAINTS = [
+  { name: 'あか', col: '#d63a2f' }, { name: 'だいだい', col: '#f0801e' }, { name: 'きいろ', col: '#f2c21c' }, { name: 'きみどり', col: '#7fc22f' }, { name: 'みどり', col: '#2c8f4e' }, { name: 'みずいろ', col: '#4bbfe0' },
+  { name: 'あお', col: '#2b62c9' }, { name: 'むらさき', col: '#7a48c4' }, { name: 'もも', col: '#f078a8' }, { name: 'ちゃ', col: '#8a5630' }, { name: 'しろ', col: '#e8ecf0', lit: .42 }, { name: 'くろ', col: '#2c3038', lit: -.62 },
+  { name: 'こがね', col: '#e0a52a', lit: .16, need: 10 }, { name: 'わかば', col: '#a8dc9a', lit: .2, need: 20 }, { name: 'よぞら', col: '#26337a', lit: -.4, need: 30 }, { name: 'さくら', col: '#f7bcd0', lit: .3, need: 40 },   // need=住民の依頼を終えた数
+];
+const FINISH = ['つや', 'つや消し', 'さび'], PAINT_COST = 150, paintOf = it => /^[0-9a-f][0-2]$/.test(it.c || '') ? { i: parseInt(it.c[0], 16), g: +it.c[1] } : null, canPaint = it => !isGuest(PARTS[it.p].series), paintOpen = (save, i) => reqDone(save) >= (PAINTS[i].need || 0);
+const paintTint = it => { const q = canPaint(it) && paintOf(it); return q ? `${PAINTS[q.i].col}|${q.g}|${PAINTS[q.i].lit || 0}` : null; };
+function paint(save, it, i, g) { const c = i.toString(16) + g; if (!PAINTS[i] || !paintOpen(save, i) || !canPaint(it) || it.c === c || save.screws < PAINT_COST) return false; save.screws -= PAINT_COST; it.c = c; cntUp(save, 'paint'); return true; }
+// ---- ロボの名前
+const ROBO_NAME = 10, robotNameOk = t => [...String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, '').replace(/\s+/g, ' ').trim()].slice(0, ROBO_NAME).join(''), roboName = save => save.name || 'ロボ';
+// ---- いろいろな回数。cnt = { paint, shot, shade }
+const CNT = ['paint', 'shot', 'shade', 'pull'], cntUp = (save, k, n = 1) => { const c = save.cnt || (save.cnt = {}); c[k] = (c[k] || 0) + n; };
+// ---- 組み合わせの文字。5つのパーツ・クセ・★・調整・塗装・名前を短い文字にする。通信はしない。形：つぎはぎ1.中身.合い印
+const SHARE = 'TGHG1', QKEYS = () => Object.keys(QUIRKS), STAT_KEYS = () => Object.keys(STAT);
+function shareText(save, items) {
+  const a = [], q = QKEYS(); for (const s of SLOTS) { const it = items[s]; a.push(PARTS[it.p].series, (it.k ? 1 : 0) | (it.t || 0) << 1, q.indexOf(it.q) + 1, it.r ? q.indexOf(it.r) + 1 : 0, it.c ? parseInt(it.c[0], 16) + 1 : 0, it.c ? +it.c[1] : 0); for (const k of SLOT_STATS[s]) a.push(Math.min(15, it.n[k] || 0)); }
+  a.push(save.rl || 1); const n = [...new TextEncoder().encode(save.name || '')]; a.push(n.length, ...n); const b = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return `${SHARE}.${b}.${sumText(b)}`;
+}
+const sumText = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+// 読めなければ null。範囲を外れた値は、すべて安全な値に直す
+function readShare(text) {
+  const m = String(text || '').replace(/\s/g, '').match(/TGHG1\.([A-Za-z0-9_-]{20,400})\.([0-9a-z]{1,8})/); if (!m || sumText(m[1]) !== m[2]) return null;
+  try {
+    const a = [...atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)), q = QKEYS(), items = {}; let i = 0; const next = () => { if (i >= a.length) throw 0; return a[i++]; };
+    for (const s of SLOTS) {
+      const ser = next(), f = next(), q1 = next(), q2 = next(), c = next(), g = next(), id = `${s}_0${ser}`, ok = quirksOf(s); if (!Object.prototype.hasOwnProperty.call(PARTS, id)) return null; const kai = !!(f & 1) && !isSpSer(ser), it = { u: -20 - SLOTS.indexOf(s), p: id, q: ok.includes(q[q1 - 1]) ? q[q1 - 1] : 'plain', t: Math.min(5, f >> 1), f: 0, n: {} };
+      if (kai) { it.k = 1; if (ok.includes(q[q2 - 1]) && q[q2 - 1] !== it.q) it.r = q[q2 - 1]; } if (c && PAINTS[c - 1] && g < 3) it.c = (c - 1).toString(16) + g; for (const k of SLOT_STATS[s]) { const v = Math.min(next(), tuneMax(it) - tuneLv(it)); if (v > 0) it.n[k] = v; } items[s] = it;
+    }
+    const rl = Math.max(1, Math.min(LEVEL.max, next())), len = next(); return { items, rl, name: robotNameOk(new TextDecoder().decode(Uint8Array.from(a.slice(i, i + len)))) };
+  } catch (e) { return null; }
+}
+// 影との1戦。強さは、いま自分がクリアしたいちばん先のステージに、相手の★と調整のぶんを少しだけ足す
+function moveOfSer(n) { const st = stOfSer(n), b = STAGES[st] && STAGES[st].boss; return b ? b.move || null : isGuest(n) ? GUESTS[n].move : FIGURES[n] ? FIGURES[n].move : FOE5[n] ? FOE5[n].move : null; }
+function shadeDef(save, sh) {
+  const d = STAGES[Math.max(1, save.cleared)], b = d.boss, up = SLOTS.reduce((a, s) => a + sh.items[s].t + tuneLv(sh.items[s]) * .5, 0), k = 1 + up * .008, R = Math.round, bp = PARTS[sh.items.body.p], ap = PARTS[sh.items.armR.p];
+  return { ...d, name: '影との勝負', rival: PARTS[sh.items.head.p].series, mix: Object.fromEntries(SLOTS.map(s => [s, PARTS[sh.items[s].p].series])), mixTint: Object.fromEntries(SLOTS.map(s => [s, paintTint(sh.items[s])])), scene: 'week', waves: [], boss: { ...BOSS_BASE, interval: 2.8, name: `${sh.name || 'ロボ'}の影`, armor: bp.armor, type: ap.type, big: bp.act, core: R(b.core * 1.35 * k), part: R(b.part * 1.1 * k), atk: R(b.atk * (1 + up * .003)), move: moveOfSer(PARTS[sh.items.head.p].series) } };
+}
+// ---- 住民の依頼。いつでも3件。期限はない。c = 戦いの記録 { k:'boss'・'area'・'tower', st, hard, direct, its, ser, B, n:{ guard, skill, sp, R, L }, broke, floors }
+const inSer = (c, a) => c.ser.filter(n => a.includes(n)).length, armTy = (c, t) => ['armR', 'armL'].every(s => PARTS[c.its[s].p].type === t), bs = f => c => c.k === 'boss' && f(c) ? 1 : 0, kinds = c => new Set(c.ser).size;
+const FAM = { ice: [7, 8, 9, 10], wood: [3, 12, 16, 29, 32, 37, 50], fire: [5, 13, 19, 38, 39, 48], sea: [2, 6, 7, 23, 44, 45, 46, 49], sky: [5, 10, 16, 17, 22, 44, 45], old: [11, 14, 15], beast: [6, 10, 11, 19, 38, 44, 45, 49, 51], roll: [1, 8, 11, 13, 30, 31, 52], sound: [2, 18, 26, 34, 35, 36, 37], person: [0, 21, 22, 23, 24, 25, 26, 27, 28, 29] };
+const REQS = [   // [開くステージ, 何回, 文, 判定]
+  [1, 1, '右と左で、ちがうタイプの腕を付けて、ボスに勝ってほしい', bs(c => PARTS[c.its.armR.p].type !== PARTS[c.its.armL.p].type)], [1, 1, '両方の腕を格闘にして、ボスに勝ってほしい', bs(c => armTy(c, '格闘'))], [1, 1, '軽装のどうたいで、ボスに勝ってほしい', bs(c => PARTS[c.its.body.p].armor === '軽装')], [1, 1, 'ガードを3回以上使って、ボスに勝ってほしい', bs(c => c.n.guard >= 3)],
+  [2, 1, '両方の腕を射撃にして、ボスに勝ってほしい', bs(c => armTy(c, '射撃'))], [2, 1, 'バリアのどうたいで、ボスに勝ってほしい', bs(c => PARTS[c.its.body.p].armor === 'バリア')], [2, 1, '同じボスのパーツを3か所以上付けて、ボスに勝ってほしい', bs(c => kinds(c) <= 3 && c.ser.some(n => c.ser.filter(x => x === n).length >= 3))], [2, 1, 'スキルを2回以上使って、ボスに勝ってほしい', bs(c => c.n.skill >= 2)],
+  [3, 1, 'ボスの部位を4つとも壊して、勝ってほしい', bs(c => ['head', 'armR', 'armL', 'legs'].every(s => c.broke.includes(s)))], [3, 1, 'ボスの部位を1つも壊さずに、勝ってほしい', bs(c => !c.broke.some(s => s !== 'body'))], [3, 10, 'エリアを10こ、突破してほしい', c => c.k === 'area' ? 1 : 0], [3, 5, 'ボス直行で、5回勝ってほしい', bs(c => c.direct)],
+  [4, 1, '両方の腕をビームにして、ボスに勝ってほしい', bs(c => armTy(c, 'ビーム'))], [4, 1, '5か所ぜんぶ、ちがうボスのパーツで、ボスに勝ってほしい', bs(c => kinds(c) === 5)], [4, 3, '地形が「◎」のきゃくぶで、ボスに3回勝ってほしい', bs(c => c.B.land === '◎')], [4, 1, '地形が「△」の苦手なきゃくぶで、ボスに勝ってほしい', bs(c => c.B.land === '△')],
+  [5, 1, '重装のどうたいで、ガードを使わずに、ボスに勝ってほしい', bs(c => PARTS[c.its.body.p].armor === '重装' && !c.n.guard)], [5, 1, '「★」のないパーツだけで、ボスに勝ってほしい', bs(c => SLOTS.every(s => !c.its[s].t))], [5, 15, '塔を、合わせて15階のぼってほしい', c => c.k === 'tower' ? c.floors : 0], [5, 1, 'ハードのボスに勝ってほしい', bs(c => c.hard)],
+  [5, 1, 'ライバルかコラボのパーツを2つ以上付けて、ボスに勝ってほしい', bs(c => inSer(c, FAM.person) >= 2)], [6, 1, 'みぎうでを使わずに、ボスに勝ってほしい', bs(c => !c.n.R)], [6, 1, 'ひだりうでを使わずに、ボスに勝ってほしい', bs(c => !c.n.L)], [6, 1, '必殺を使わずに、ボスに勝ってほしい', bs(c => !c.n.sp)],
+  [7, 2, '海で働くロボのパーツを3つ以上付けて、ボスに2回勝ってほしい', bs(c => inSer(c, FAM.sea) >= 3)], [7, 1, '自分の部位を1つも壊されずに、ボスに勝ってほしい', bs(c => SLOTS.every(s => c.B.hp[s] > 0))], [8, 1, 'どうたいの耐久を7割以上残して、ボスに勝ってほしい', bs(c => c.B.hp.body >= c.B.max.body * .7)], [8, 2, '車輪やキャタピラのきゃくぶで、ボスに2回勝ってほしい', bs(c => FAM.roll.includes(PARTS[c.its.legs.p].series))],
+  [10, 10, '氷と雪のパーツを3つ以上付けて、塔を10階のぼってほしい', c => c.k === 'tower' && inSer(c, FAM.ice) >= 3 ? c.floors : 0], [10, 3, '動物の顔のあたまで、ボスに3回勝ってほしい', bs(c => FAM.beast.includes(PARTS[c.its.head.p].series))], [10, 1, '重さが積載をこえたまま、ボスに勝ってほしい', bs(c => c.B.load.k < 1)], [11, 1, '重さを積載の6割までにおさえて、ボスに勝ってほしい', bs(c => c.B.load.w <= c.B.load.load * .6)],
+  [12, 10, '森と木のパーツを2つ以上付けて、塔を10階のぼってほしい', c => c.k === 'tower' && inSer(c, FAM.wood) >= 2 ? c.floors : 0], [13, 2, '火をあつかうロボのパーツを3つ以上付けて、ボスに2回勝ってほしい', bs(c => inSer(c, FAM.fire) >= 3)], [15, 2, '石や地の底のパーツを3つ以上付けて、ボスに2回勝ってほしい', bs(c => inSer(c, FAM.old) >= 3)], [15, 3, '「改」のパーツを3つ以上付けて、ボスに3回勝ってほしい', bs(c => SLOTS.filter(s => c.its[s].k).length >= 3)],
+  [17, 2, '空のロボのパーツを4つ以上付けて、ボスに2回勝ってほしい', bs(c => inSer(c, FAM.sky) >= 4)], [18, 1, '音を鳴らすロボのパーツを2つ以上付けて、ハードのボスに勝ってほしい', bs(c => c.hard && inSer(c, FAM.sound) >= 2)], [20, 5, '5か所ぜんぶ、ちがうボスのパーツで、ハードのボスに5回勝ってほしい', bs(c => c.hard && kinds(c) === 5)], [20, 30, '人型のロボではなく、動物の顔のあたまで、塔を30階のぼってほしい', c => c.k === 'tower' && FAM.beast.includes(PARTS[c.its.head.p].series) ? c.floors : 0],
+];
+const newReqs = () => ({ done: {}, p: {} }), reqsOf = save => save.reqs || (save.reqs = newReqs()), reqDone = save => Object.keys((save.reqs || {}).done || {}).length, reqNow = save => { const r = reqsOf(save), a = []; for (let i = 0; i < REQS.length && a.length < 3; i++) if (!r.done[i] && save.cleared >= REQS[i][0]) a.push(i); return a; };
+const reqPay = save => ({ screws: Math.round(STAGES[Math.max(1, save.cleared)].screws * 2), mats: 4 }), reqFrom = (save, i) => i * 7 % Math.max(1, save.cleared) + 1;   // だれからの依頼か（ザコのステージの番号）
+// 戦いのあとに呼ぶ。終えた依頼の番号を返す。ごほうびは、その場で渡す
+function reqUp(save, c) {
+  const r = reqsOf(save), out = []; if (!c.ser) c.ser = SLOTS.map(s => PARTS[c.its[s].p].series); for (const i of reqNow(save)) { const n = REQS[i][3](c); if (!(n > 0)) continue; r.p[i] = Math.min(REQS[i][1], (r.p[i] || 0) + n); if (r.p[i] >= REQS[i][1]) { r.done[i] = 1; delete r.p[i]; const p = reqPay(save); save.screws += p.screws; addMats(save, Math.max(1, save.cleared), p.mats); out.push(i); } } return out;
+}
+function cleanReqs(raw) { const o = newReqs(), r = raw && typeof raw === 'object' ? raw : {}; for (let i = 0; i < REQS.length; i++) { if ((r.done || {})[i]) o.done[i] = 1; else { const n = Math.max(0, Math.min(REQS[i][1] - 1, Math.floor(+(r.p || {})[i]) || 0)); if (n) o.p[i] = n; } } return o; }
+// ---- 実績と称号。いまのセーブから分かるものは、さかのぼって達成になる
+const winsOf = s => Object.values(s.kills || {}).reduce((a, b) => a + b, 0), hardN = s => Object.keys(s.kills || {}).filter(k => k[0] === 'h' && s.kills[k]).length, wornOf = s => SLOTS.map(k => s.items.find(x => x.u === s.equip[k])).filter(Boolean), quirkN = s => Object.values(s.book || {}).reduce((a, b) => a + b.length, 0), kaiN = s => Object.keys(s.kai || {}).length, bookN = s => Object.keys(s.book || {}).length, memoN = s => Object.keys(s.talk || {}).filter(k => /^[oq]\d|^g\d+q/.test(k)).length, keyN = (s, re) => Object.keys(s.kills || {}).filter(k => re.test(k) && s.kills[k]).length;
+const at = (name, title, need, now) => ({ name, title, need, now });
+const ACHS = {
+  c1: at('ステージ1をクリアする', 'つぎはぎ見習い', 1, s => s.cleared), c5: at('1章をクリアする', '地上のまもり手', 5, s => s.cleared), c10: at('2章をクリアする', '海と雪の旅人', 10, s => s.cleared), c15: at('3章をクリアする', '地の底の探検家', 15, s => s.cleared), c20: at('4章をクリアする', '金の糸の友だち', 20, s => s.cleared), c25: at('5章をクリアする', '月の曲の聞き手', 25, s => s.cleared),
+  w10: at('ボスに10回勝つ', 'かけだしの挑戦者', 10, winsOf), w50: at('ボスに50回勝つ', 'うで自慢', 50, winsOf), w200: at('ボスに200回勝つ', '百戦のつぎはぎ', 200, winsOf), w500: at('ボスに500回勝つ', '伝説のつぎはぎ', 500, winsOf),
+  p25: at('パーツを25種見つける', '部品ひろい', 25, bookN), p75: at('パーツを75種見つける', '部品あつめ', 75, bookN), p150: at('パーツを150種見つける', '部品はかせ', 150, bookN), p250: at('パーツを250種見つける', '部品の王さま', 250, bookN), q100: at('クセを100種見つける', 'クセ見習い', 100, quirkN), q400: at('クセを400種見つける', 'クセ通', 400, quirkN), q1000: at('クセを1000種見つける', 'クセの先生', 1000, quirkN),
+  s1: at('★5のパーツを作る', '重ねた人', 1, s => s.items.filter(x => x.t >= 5).length), s5: at('★5のパーツを5個作る', '五つ星の工房', 5, s => s.items.filter(x => x.t >= 5).length), s55: at('★5のパーツを5か所に付ける', '星をまとう者', 5, s => wornOf(s).filter(x => x.t >= 5).length), t10: at('1つのパーツを10回調整する', '調整士', 10, s => Math.max(0, ...s.items.map(tuneLv))), t100: at('合わせて100回調整する', 'ねじの達人', 100, s => s.items.reduce((a, x) => a + tuneLv(x), 0)),
+  h1: at('ハードのボスに勝つ', 'あついまなざし', 1, hardN), h10: at('ハードのボス10体に勝つ', '紫の炎', 10, hardN), h20: at('ハードのボス20体に勝つ', 'ハードの王', 20, hardN), k1: at('「改」を1種見つける', '改造のはじまり', 1, kaiN), k25: at('「改」を25種見つける', '改ずき', 25, kaiN), k60: at('「改」を60種見つける', '改の殿堂', 60, kaiN),
+  f10: at('塔の10階に着く', '塔のぼり', 10, s => s.tower || 0), f30: at('塔の30階に着く', '雲の上の人', 30, s => s.tower || 0), f50: at('塔の50階に着く', '塔の常連', 50, s => s.tower || 0), f100: at('塔の100階に着く', 'はてなしの人', 100, s => s.tower || 0),
+  b6: at('街の建物6つを、全部建てる', '町づくり', 6, s => Object.keys(TOWN).filter(k => townLv(s, k)).length), b24: at('建物Lvを合わせて24にする', '町の顔', 24, s => townSum(s)), b48: at('建物を全部Lv8にする', 'ロボの都の主', 48, s => townSum(s)), r40: at('住民を40にする', 'にぎやかな町', 40, s => residents(s).length),
+  v4: at('ライバル4体に勝つ', '好敵手', 4, s => keyN(s, /^s/)), g6: at('コラボの6人に勝つ', '鐘の友だち', 6, s => keyN(s, /^c/)), d1: at('曜日のロボに勝つ', 'きょうの相手', 1, s => keyN(s, /^w/)), d7: at('曜日のロボ7体に勝つ', '一週間のともだち', 7, s => keyN(s, /^w/)),
+  m5: at('思い出を5つ聞く', '聞き上手', 5, memoN), m20: at('思い出を20聞く', '思い出の番人', 20, memoN), e5: at('同じボスのパーツを5か所に付ける', 'おそろい', 5, s => Math.max(0, ...wornOf(s).map((x, i, a) => PARTS[x.p].series === s.start ? 0 : a.filter(y => PARTS[y.p].series === PARTS[x.p].series).length))), x5: at('5か所ぜんぶ、ちがうボスのパーツにする', 'ツギハギ魂', 5, s => new Set(wornOf(s).map(x => PARTS[x.p].series)).size),
+  a10: at('住民の依頼を10件かなえる', '町のたすけ', 10, s => reqDone(s)), a40: at('住民の依頼を40件かなえる', '町の英雄', 40, s => reqDone(s)), z5: at('5か所ぜんぶに色をぬる', '色の魔法使い', 5, s => wornOf(s).filter(paintOf).length), l5: at('ガチャの限定ロボのパーツを5種見つける', 'カプセルの友', 5, s => Object.keys(s.book || {}).filter(id => PARTS[id] && PARTS[id].series >= 35 && PARTS[id].series < 47).length), i1: at('写真をとる', '記念の1枚', 1, s => (s.cnt || {}).shot || 0), y3: at('影との勝負に3回勝つ', '影ふみ名人', 3, s => (s.cnt || {}).shade || 0),
+};
+// 新しく達成したものの番号を返す
+function achCheck(save) { const a = save.ach || (save.ach = {}), out = []; for (const k in ACHS) if (!a[k] && ACHS[k].now(save) >= ACHS[k].need) { a[k] = 1; out.push(k); } return out; }
+function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } }
+
 // 案内人ルルと、物語の会話。画面は 56_talk.js、絵は tools/art/make_lulu.py（assets/guide/）
 //   1行は [表情か話し手, 文, 演出]。n=ふつう j=よろこび s=おどろき（ルル）、b=そのステージのボス
 //   演出：g=ルルと自分のロボを金の糸がつなぐ、r=工場の思い出（ハジマリが映る）、p=スクラップ置き場の思い出（たおれた自分のロボが映る）、w=その続き（目を覚ましたロボと、金の糸）、n=みんなの部品で生まれた、新しいロボ
@@ -1098,7 +1181,7 @@ function loadOf(st) { const w = SLOTS.reduce((a, s) => a + (st[s].wt || 0), 0), 
 function titleOf(it) { let b = null; for (const k of SLOT_STATS[PARTS[it.p].slot]) { const v = (it.n || {})[k] || 0; if (v >= TITLE_AT && (!b || v > it.n[b])) b = k; } return b; }
 const partName = it => PARTS[it.p].name + (it.k ? '改' : '');
 const nameOf = it => { const k = titleOf(it); return (k ? STAT[k].title + 'の' : '') + partName(it); };
-const tintOf = it => { const k = !isGuest(PARTS[it.p].series) && titleOf(it); return k ? STAT[k].col : null; };
+const tintOf = it => { const c = paintTint(it); if (c) return c; const k = !isGuest(PARTS[it.p].series) && titleOf(it); return k ? STAT[k].col : null; };
 const canTune = (it, k) => { const d = STAT[k], v = statsOf(it)[k]; return tuneLv(it) < tuneMax(it) && !(d.max && v >= d.max) && !(d.min && v <= d.min); };
 // スキルと必殺の「効果」を、分かる言葉で出す
 function statText(it, k, v) {
@@ -1315,8 +1398,22 @@ function artFrame(a, t, w) {
 const TINTED = new Map();
 function tinted(id, col) {
   const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const im = IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
+}
+// 塗装。陰影を残して色を変え、質感を重ねる。顔（29_face.js のだ円）には塗らない。col は「色|質感|明るさ」
+function painted(g, im, id, col) {
+  const [hex, fin, lit] = col.split('|'), w = im.width, h = im.height, a = ART[id], fr = a[5] ? a[5] + (a[8] || 0) : 1, fw = w / fr, gem = /^(head|hair|look)/.test(id), op = (m, al, f) => { g.globalCompositeOperation = m; g.globalAlpha = al; g.fillStyle = f; g.fillRect(0, 0, w, h); }; g.save(); g.drawImage(im, 0, 0);
+  op('color', gem ? .8 : .86, hex); if (+lit > 0) op('screen', +lit, '#ffffff'); else if (+lit < 0) op('multiply', -lit, '#1a1c22');
+  if (fin === '0') { op('soft-light', .34, hex); for (let i = 0; i < fr; i++) { const q = g.createLinearGradient(i * fw, 0, (i + 1) * fw, h); for (const [t, v] of [[.12, 0], [.3, .34], [.42, 0], [.62, 0], [.7, .2], [.8, 0]]) q.addColorStop(t, `rgba(255,255,255,${v})`); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 1; g.fillStyle = q; g.fillRect(i * fw, 0, fw, h); } }
+  else if (fin === '1') op('source-over', .2, hex);
+  else { const r = i => Math.abs(Math.sin(i * 127.1 + id.length * 31.7) * 43758.5) % 1, k = Math.min(fw, h); g.globalCompositeOperation = 'multiply'; for (let f = 0; f < fr; f++) for (let i = 0; i < 26; i++) { const x = (f + r(i)) * fw, y = r(i + 50) * h, q = k * (.03 + r(i + 90) * .1), t = g.createRadialGradient(x, y, 0, x, y, q); t.addColorStop(0, 'rgba(120,62,24,.85)'); t.addColorStop(.6, 'rgba(150,84,38,.55)'); t.addColorStop(1, 'rgba(160,96,50,0)'); g.globalAlpha = 1; g.fillStyle = t; g.beginPath(); g.ellipse(x, y, q, q * (.5 + r(i + 7) * .6), r(i + 3) * 3, 0, 7); g.fill(); } }
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0);
+  const n = +id.split('_')[1], face = /^(head|look)/.test(id) && FACE[n]; if (face) {   // 塗った絵から顔をくりぬき、下に元の絵を置く
+    const u = fw / a[3], v = h / a[4]; g.globalCompositeOperation = 'destination-out'; for (let f = 0; f < fr; f++) { g.save(); g.translate(f * fw + (face[0] - a[1]) * u, (face[1] - a[2]) * v); g.scale(face[2] * u, face[3] * v); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1.12); q.addColorStop(0, '#000'); q.addColorStop(.86, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1.12, 0, 7); g.fill(); g.restore(); }
+    g.globalCompositeOperation = 'destination-over'; g.drawImage(im, 0, 0);
+  } g.restore();
 }
 function drawArt(c, id, t = 0, w = 0, col = null) {
   let im = IMG[id]; if (!im) return false; if (col) im = tinted(id, col); const a = ART[id], f = artFrame(a, t, w);
@@ -1335,6 +1432,9 @@ function drawBgArt(c, id, scroll) {
   for (let i = 0; i * w < W + w; i++) { const x = i * w - (o - k * w); c.save(); if ((i + k) % 2) { c.translate(x + w + .5, -10); c.scale(-1, 1); } else c.translate(x, -10); c.drawImage(im, 0, 0, w + .5, h); c.restore(); }
   return true;
 }
+
+// 顔の位置（関節を原点にした、だ円の中心と半径）。tools/art/face_box.py が作る。塗装のとき、ここは塗らない
+const FACE = {0: [0.8, -18.5, 12.3, 10.1], 1: [6.5, -15.5, 11.3, 12.0], 2: [9.7, -17.2, 9.7, 10.5], 3: [2.1, -13.6, 6.5, 8.9], 4: [5.1, -20.3, 9.8, 10.6], 5: [4.5, -13.7, 7.0, 8.3], 6: [1.6, -12.3, 14.7, 10.4], 7: [5.4, -19.2, 11.2, 8.8], 8: [3.4, -21.9, 11.3, 12.2], 9: [-1.1, -15.1, 5.7, 8.1], 10: [-0.0, -16.2, 8.9, 8.9], 11: [8.6, -12.0, 11.5, 11.5], 12: [2.7, -12.7, 7.1, 8.2], 13: [3.4, -18.9, 13.4, 12.0], 14: [2.8, -20.2, 6.7, 8.9], 15: [6.1, -23.2, 10.2, 12.4], 16: [3.4, -14.3, 6.8, 8.6], 17: [3.7, -18.1, 10.0, 10.0], 18: [1.9, -18.1, 8.4, 7.7], 19: [3.1, -22.1, 10.3, 12.0], 20: [2.4, -12.8, 8.9, 8.9], 21: [-0.6, -5.5, 6.4, 8.3], 22: [0.0, -6.8, 6.8, 7.5], 23: [4.1, -11.6, 6.3, 6.6], 24: [-1.6, -21.0, 19.9, 19.9], 25: [-2.8, -26.2, 25.2, 25.2], 26: [1.8, -23.7, 25.3, 27.2], 27: [1.8, -25.2, 24.2, 24.2], 28: [-1.5, -22.8, 17.4, 18.5], 29: [-6.9, -17.4, 30.5, 16.8], 30: [2.9, -12.8, 7.3, 8.5], 31: [6.2, -12.8, 10.9, 6.1], 32: [3.2, -14.1, 7.3, 9.6], 33: [2.9, -15.0, 7.6, 8.8], 34: [0.0, -10.2, 6.5, 8.2], 35: [0.7, -14.0, 6.5, 8.4], 36: [3.8, -11.7, 7.8, 9.0], 37: [2.0, -13.8, 6.4, 7.7], 38: [8.0, -14.5, 13.1, 10.2], 39: [5.0, -14.1, 6.3, 8.9], 40: [3.7, -13.8, 6.7, 9.0], 41: [3.7, -19.9, 12.5, 8.6], 42: [3.0, -13.4, 6.8, 8.6], 43: [6.1, -14.8, 9.3, 8.1], 44: [-2.0, -18.7, 9.8, 7.7], 45: [3.5, -16.4, 12.2, 10.8], 46: [4.9, -12.3, 6.3, 8.2], 47: [2.9, -12.0, 6.2, 7.9], 48: [2.3, -13.8, 6.1, 7.5], 49: [3.6, -13.6, 13.7, 9.9], 50: [9.8, -14.6, 7.2, 9.6], 51: [4.5, -14.9, 12.2, 9.6], 52: [3.7, -21.5, 11.4, 11.4], 53: [1.3, -10.6, 6.1, 8.2]};
 
 // 5パーツの組み立てと描画（試作用の仮グラフィック）。右向きが基準。原点は胴体の中心、足元は y=GROUND
 const GROUND = 72, INK = '#1a1d24';
@@ -2951,6 +3051,7 @@ const DEF = {
   tower: 0, story: {}, run: null, // 塔の最高の階、途中の挑戦（42_modes.js）
   kills: {}, picked: {}, cleared: 0, // ステージごとの撃破数・受け取ったごほうび、クリアしたステージ
   mats: null, town: {}, millAt: 0, shop: null, npc: {}, // 街：資材、建物のLv、ネジ工場を最後に受け取った時刻、部品屋の品ぞろえ（52_town.js）、あいさつした施設の人（53_npc.js）
+  name: '', title: '', reqs: null, ach: {}, cnt: {}, // ロボの名前、称号、住民の依頼、実績、回数（18_extra.js）
   gold: 0, gacha: null, daily: null, goldGot: null, // 金のネジ、ガチャ（54_gacha.js）、ログインボーナスと目標（55_daily.js）、1回だけの金のネジをどこまで渡したか
   away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
@@ -3202,7 +3303,7 @@ function openOption() { modal('オプション', d => { d.classList.add('trio');
 // ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
 let hbot = null, hport = null;
 const SAY = 116;   // 縦画面で、ロボの足もとに空ける高さ。ルルのセリフの枠が、真横に入る
-const lvLine = box => { box.innerHTML = ''; const i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); box.append(el('span', '', `ロボLv${S.rl}`), i); };
+const lvLine = box => { box.innerHTML = ''; const i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); box.append(el('span', '', `${roboName(S)} Lv${S.rl}`), i); };
 const putScrews = () => document.querySelectorAll('.nj').forEach(e => { e.textContent = `ネジ ${S.screws.toLocaleString()}`; });
 // 背景の絵を、枠いっぱいに切りぬいて描く。絵がまだ無いときは、うすい色だけ
 function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG['bg_' + st]; if (!im) { c.fillStyle = '#2c4a58'; c.fillRect(0, 0, w, h); return; } const k = Math.max(w / im.width, h / im.height); c.globalAlpha = al; c.drawImage(im, 0, (h - im.height * k) * .6, im.width * k, im.height * k); }
@@ -3211,13 +3312,13 @@ function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_$
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
   if (S.start == null) { openStart(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (expDue()) openExpAsk();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
   hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) };
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: serAll(bossSer(st)), flip: true, tint: on && on.hard ? HARD_TINT : null };
-  putHomeLulu(hbot); lvLine($('hlv')); putScrews(); putDaily(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
+  putHomeLulu(hbot); lvLine($('hlv')); $('htitle').textContent = S.title && ACHS[S.title] ? `「${ACHS[S.title].title}」` : ''; $('home').classList.toggle('ttl', !!S.title); putScrews(); putDaily(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
   const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(partOn).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
   const tile = (id, name, note, isNew, open, art) => { const b = $(id); b.innerHTML = ''; b.disabled = !open; b.classList.toggle('new', !!isNew); if (typeof art === 'string') b.innerHTML = art; else { const cv = el('canvas'); b.append(cv); art(cv); } b.append(el('b', '', name), el('small', '', note)); if (isNew) b.append(el('i', 'dot')); };
   tile('togarage', 'ガレージ', owed ? 'ごほうびあり' : fresh ? `新しい ${fresh}個` : `パーツ ${S.items.length}個`, owed || fresh, true, cv => partIcon(cv, worn('armR').p, 60, tintOf(worn('armR'))));
@@ -3284,7 +3385,10 @@ const SORTS = ['系列順', '新しい順', '育てた順'];
 let gFrom = '';
 // 装備セットのボタン。done は切り替えたあとの描き直し。ガレージの外では、作ってあるセットだけを出す
 let toastT = 0;
-function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2200); }
+// 下のお知らせ。続けて来たら、順番に出す（同じ文は重ねない）
+const toastQ = [];
+function toast(t) { if (toastQ.includes(t)) return; toastQ.push(t); if (toastQ.length > 5) toastQ.splice(1, 1); if (toastQ.length === 1) toastShow(); }
+function toastShow() { const e = $('toast'); if (!toastQ.length) { e.hidden = true; return; } e.textContent = toastQ[0]; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastQ.shift(); toastShow(); }, toastQ.length > 1 ? 1500 : 2200); }
 const setName = i => (S.names || [])[i] || `セット${i + 1}`;
 function setBar(done, all) {
   const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
@@ -3434,7 +3538,7 @@ function bindUI() {
   on('t-go', openHome); on('t-opt', openOption);
   on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => { guideDone('town'); talkOnce('town', 1, openTown); }); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
-  on('daily', openDaily); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
+  on('daily', openDaily); on('tolook', () => openLook()); on('toreq', openReqs); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
   on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
   $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
@@ -3519,7 +3623,7 @@ function openNews() {
 
 // ステージの道のり（エリア）の画面。計算は 42_modes.js の trip
 //   エリアを越えるたびに保存する。閉じても、ガレージで付け替えても、そこから続けられる
-const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `ロボLv${S.rl - x.up} → ${S.rl}！` : `ロボLv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
+const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `${roboName(S)}Lv${S.rl - x.up} → ${S.rl}！` : `${roboName(S)}Lv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
 function startArea() { const t = S.trip; save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
 // 道のりの図。○がエリア、最後がボス
 function tripMap(t) { const AREAS = areasOf(t.st), r = el('div', 'tmap'); for (let i = 0; i <= AREAS; i++) { const d = el('div', i < t.a ? 'done' : i === t.a ? 'now' : ''); d.append(el('b', '', i < AREAS ? i + 1 : 'ボス')); r.append(d); if (i < AREAS) r.append(el('i', i < t.a ? 'done' : '')); } return r; }
@@ -3528,7 +3632,7 @@ function areaClear() {
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
   const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null;
-  passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); save(); SE.up(); drawTrip({ screws, xp, got, item });
+  passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); reqNews(reqUp(S, reqCtx('area', { st, hard }))); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
 function drawTrip(gain) {
@@ -3576,7 +3680,7 @@ function openTower() {
 function startTower() { const run = S.run; if (run.raid == null) run.raid = rollRaid(floorsOf(run)); save(); lastRun = { stage: run.st, direct: false, tower: true, raid: run.raid }; const d = towerDef(run); enter({ stage: run.st, def: run.raid ? foe5(d, run.raid) : d, keep: run, up: run.up }); }
 // ボスを倒したあとの休けい。閉じても、ここから続けられる
 function restTower(back) {
-  const run = S.run; if (!back) { const rd = run.raid; delete run.raid; if (rd && hutOpen(S)) { const g = gachaOf(S), k = boxKey(rd); g.plan[k] = (g.plan[k] || 0) + GACHA.raidPlan; run.won = `${ROBO5[rd - 30]}に勝った！　「${BOXES[k].name}」の設計図 ＋${GACHA.raidPlan}枚`; } else delete run.won; goalNews(goalUp(S, 'tower', TOWER.step)); passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, ...(S.cleared > CHAPTER1 ? [S.cleared, false] : [CHAPTER1, true])); rollShop(S); save(); SE.up(); }
+  const run = S.run; if (!back) { const rd = run.raid; delete run.raid; if (rd && hutOpen(S)) { const g = gachaOf(S), k = boxKey(rd); g.plan[k] = (g.plan[k] || 0) + GACHA.raidPlan; run.won = `${ROBO5[rd - 30]}に勝った！　「${BOXES[k].name}」の設計図 ＋${GACHA.raidPlan}枚`; } else delete run.won; goalNews(goalUp(S, 'tower', TOWER.step)); reqNews(reqUp(S, reqCtx('tower', { st: run.st, floors: TOWER.step }))); passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, ...(S.cleared > CHAPTER1 ? [S.cleared, false] : [CHAPTER1, true])); rollShop(S); save(); SE.up(); }
   const box = resBox(run.st), fl = floorsOf(run), next = (kaiOf(fl) + 1) * TOWER.kaiEvery; B = null;
   box.append(el('h2', '', `${fl}階を突破！`)); if (run.won) box.append(el('p', 'news', run.won)); const row = el('div', 'rest'), l = el('div'), r = el('div', 'helps' + (run.help && run.help.length > 3 ? ' many' : '')); l.append(hpBars(run)); if (run.gain) l.append(xpLine(run.gain)); l.append(el('p', 'sub', upText(run) || 'まだ強化なし')); row.append(l, r); box.append(row);
   const bt = el('div', 'btns'), go = button(run.help ? '助けを1つ選んでね' : `続ける（${fl + 1}階へ）`, startTower, 'main'); go.id = 'tower-go'; go.disabled = !!run.help;
@@ -3655,7 +3759,7 @@ function openTown() {
 }
 function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ホームのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
 function placeTown() { T.c = null; const box = $('lots'), w = lotW(); [...box.children].forEach((b, i) => { b.style.left = 12 + w * (tall ? i % ROW : i) + 'px'; b.style.width = w + 'px'; b.style.top = tall ? lotY(i) - 120 + 'px' : ''; b.style.bottom = tall ? H - lotY(i) - 76 + 'px' : ''; }); }
-function drawTownInfo() {
+function drawTownInfo() { putReqBtn();
   const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { if (k === 'gacha') { const on = hutOpen(S), b = el('button', 'lot' + (on ? S.gold >= GACHA.one ? ' new' : '' : ' none')), d = el('div'); b.dataset.k = k; d.append(el('b', '', 'ガチャ小屋'), el('small', '', on ? `金のネジ ${S.gold}` : '1章クリアで')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openHut(); }; box.append(b); return; } const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });
   const h = $('tname'); h.textContent = 'ツギハギ' + rankName(S); h.append(el('small', '', `建物 ${townSum(S)}/${Object.keys(TOWN).length * buildMax(S)}　住民 ${residents(S).length}`));
   const m = $('tmats'); m.innerHTML = ''; const mat = k => { if (unlocked(S, MAT_STAGE[k]) || S.mats[k]) m.append(el('span', '', `${MATS[k]} ${S.mats[k] || 0}`)); }; m.append(el('b', '', `ネジ ${S.screws}`)); for (const k in MATS) if (k > 5) mat(k); m.append(el('br')); for (const k in MATS) if (k < 6) mat(k); placeTown();
@@ -3719,6 +3823,77 @@ function drawTown(dt) {
   if (T.say && (T.say.k -= dt) > 0) { const { f, s } = T.say; sayBox(c, f.x, townY(tall ? f.row : 0) - 56 + f.z * 5, s); }
   if (T.call) { const [x, y] = npcAt(LOTS.indexOf(T.call.k)), k = T.call.k; sayBox(c, x, y - (IMG[`npc_${k}_n`] ? NPC[k].h * Math.min(1.25, lotW() / 108) : 40) - 38, T.call.s); }
   if ((T.tick = (T.tick || 0) + dt) > 20) { T.tick = 0; if ($('modal').hidden) drawTownInfo(); }
+}
+
+// ガレージの「見た目」（塗装・名前・撮影・組み合わせの文字）、街の「依頼」、メニューの「実績」の画面。計算は 18_extra.js
+let LK = null;   // { tab, slot, i:色, g:質感, pose, bg, plate }
+const LK_TABS = [['paint', '塗装'], ['name', '名前'], ['photo', '撮影'], ['share', '組み合わせ']];
+function openLook(tab) {
+  if (screen !== 'garage' && screen !== 'home') { B = null; openGarage(); } LK = LK || { slot: 'body', i: 0, g: 0, pose: 'wave', bg: 'town', plate: true }; if (tab) LK.tab = tab; LK.tab = LK.tab || 'paint';
+  modal('ロボの見た目', d => { const nav = el('div', 'lktabs'), box = el('div'); for (const [k, name] of LK_TABS) { const b = button(name, () => { LK.tab = k; put(); }); b.dataset.t = k; nav.append(b); } const put = () => { for (const b of nav.children) b.setAttribute('aria-pressed', b.dataset.t === LK.tab); box.innerHTML = ''; ({ paint: paintPane, name: namePane, photo: photoPane, share: sharePane })[LK.tab](box); }; d.append(nav, box); put(); });
+}
+// ---- 塗装。塗る前に、左の絵で試せる
+function paintPane(box) {
+  const g = el('div', 'look'), l = el('div'), r = el('div'), cv = el('canvas', 'pv'), w = tall ? 260 : 200, h = tall ? 190 : 232, slots = el('div', 'lkslots'), pal = el('div', 'pal'), fin = el('div', 'seg fin'), go = el('div', 'lkgo'), note = el('p', 'sub'), now = paintOf(worn(LK.slot)); if (now && LK.for !== LK.slot) { LK.i = now.i; LK.g = now.g; } LK.for = LK.slot;
+  const c = fitCanvas(cv, w, h), pic = () => { const its = wornAll(), it = its[LK.slot], tint = { ...tintsOf(its), ...(canPaint(it) ? { [LK.slot]: `${PAINTS[LK.i].col}|${LK.g}|${PAINTS[LK.i].lit || 0}` } : {}) }, ser = seriesOf(); c.clearRect(0, 0, w, h); for (const s of SLOTS) if (!IMG[`${s}_0${ser[s]}`]) onArt(`${s}_0${ser[s]}`, () => { if (cv.isConnected) pic(); }); drawRobot(c, w / 2 - 8, h - 14, h / 200 * fitS(ser, 176), ser, { t: 1, gold: goldOf(its), tint, kai: kaiSet(its) }); };
+  const put = () => {
+    const it = worn(LK.slot), on = paintOf(it), same = on && on.i === LK.i && on.g === LK.g, ok = canPaint(it); for (const b of slots.children) b.setAttribute('aria-pressed', b.dataset.s === LK.slot); for (const b of pal.children) b.setAttribute('aria-pressed', +b.dataset.i === LK.i); for (const b of fin.children) b.setAttribute('aria-pressed', +b.dataset.g === LK.g);
+    b1.textContent = same ? '塗ってある' : `塗る　ネジ${PAINT_COST}`; b1.disabled = !ok || same || S.screws < PAINT_COST; b2.disabled = !on; note.textContent = !ok ? 'コラボのパーツは、塗れない。' : `${partName(it)}：${PAINTS[LK.i].name}・${FINISH[LK.g]}　ネジ ${S.screws.toLocaleString()}`; pic();
+  };
+  for (const s of SLOTS) { const b = button(SLOT_NAME[s], () => { LK.slot = s; const q = paintOf(worn(s)); if (q) { LK.i = q.i; LK.g = q.g; } LK.for = s; put(); }); b.dataset.s = s; slots.append(b); }
+  PAINTS.forEach((p, i) => { const ok = paintOpen(S, i), b = button(ok ? p.name : `依頼${p.need}`, () => { LK.i = i; put(); }); b.dataset.i = i; b.style.setProperty('background', p.col, 'important'); b.disabled = !ok; b.setAttribute('aria-label', ok ? p.name : `${p.name}（依頼を${p.need}件かなえると使える）`); pal.append(b); });
+  FINISH.forEach((n, i) => { const b = button(n, () => { LK.g = i; put(); }); b.dataset.g = i; fin.append(b); });
+  const after = () => { save(); put(); const its = wornAll(); if (screen === 'garage' && bot) bot.tint = tintsOf(its); }, b1 = button('', () => { if (!paint(S, worn(LK.slot), LK.i, LK.g)) return; SE.up(); buzz(25); after(); }, 'main'), b2 = button('元に戻す', () => { delete worn(LK.slot).c; SE.equip(); after(); }); b1.id = 'paint-go'; b2.id = 'paint-off';
+  go.append(b1, b2); l.append(cv); r.append(slots, pal, fin, note, go, el('p', 'sub', '強さは変わらない。元に戻すのは、ただ。')); g.append(l, r); box.append(g); put();
+}
+// ---- 名前と称号
+function namePane(box) {
+  const g = el('div', 'nmp'), i = el('input', 'lkin'), b = button('決める', () => { S.name = robotNameOk(i.value); i.value = S.name; save(); toast(S.name ? `「${S.name}」に決めた` : '名前を消した'); }, 'go2'); g.style.cssText = 'display:flex;flex-direction:column;gap:9px'; i.id = 'robo-name'; i.maxLength = 20; i.value = S.name || ''; i.placeholder = `ロボの名前（${ROBO_NAME}文字まで）`; i.setAttribute('aria-label', 'ロボの名前'); b.id = 'name-go';
+  g.append(i, b, el('p', 'sub', '名前は、ホーム・必殺のカットイン・結果の画面に出る。称号は、メニューの「実績」で選べる。')); const a = button('称号を選ぶ', () => openMenu('ach')); g.append(a); box.append(g);
+}
+// ---- 撮影
+const SHOT_POSE = { wave: '手をふる', guts: 'ガッツ', salute: 'けいれい', weapon: '武器をかまえる', aim: 'ねらう', swing: 'ふりまわす', dance: 'おどる', hop: 'とぶ', bow: 'おじぎ', proud: 'むねをはる', laugh: 'わらう', turn: 'ふりむく', look: '見まわす', tilt: '首をかしげる', doze: 'いねむり' };
+const shotBgs = () => [['town', '街'], ...(OPEN.week ? [['week', '広場']] : []), ...(hutOpen(S) ? [['gacha', 'ガチャ小屋']] : []), ...Array.from({ length: Math.min(LAST_STAGE, S.cleared + 1) }, (_, i) => [String(i + 1), STAGES[i + 1].name])];
+function drawShot(c, w, h) {
+  const its = wornAll(), ser = seriesOf(), im = IMG['bg_' + LK.bg], k = h / 360; c.save(); c.clearRect(0, 0, w, h); if (im) { const q = Math.max(w / im.width, h / im.height); c.drawImage(im, (w - im.width * q) / 2, h - im.height * q, im.width * q, im.height * q); } else { c.fillStyle = '#2c4a58'; c.fillRect(0, 0, w, h); }
+  const ps = idleOf(1.2, ser, 0, { act: [LK.pose, .42] }); glow(c, w / 2, h * .55, 170 * k, '255,240,210', .28); drawRobot(c, w / 2 - 10 * k, h - 34 * k, 1.75 * k * fitS(ser, 172), ser, { t: 1.2, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its), pose: ps });
+  if (LK.plate) { const x = 16 * k, y = h - 66 * k; c.fillStyle = 'rgba(22,33,43,.86)'; c.beginPath(); c.roundRect(x, y, 214 * k, 50 * k, 12 * k); c.fill(); c.textAlign = 'left'; c.fillStyle = '#ffd98a'; c.font = `900 ${12 * k}px ${FONT}`; c.fillText(S.title && ACHS[S.title] ? ACHS[S.title].title : `Lv${S.rl}`, x + 14 * k, y + 18 * k); c.fillStyle = '#fff'; c.font = `900 ${20 * k}px ${FONT}`; c.fillText(S.name || 'ツギハギのロボ', x + 14 * k, y + 40 * k); c.textAlign = 'right'; c.font = `900 ${13 * k}px ${FONT}`; c.lineWidth = 4 * k; c.lineJoin = 'round'; c.strokeStyle = 'rgba(22,33,43,.8)'; c.strokeText('ツギハギロボ！', w - 14 * k, h - 16 * k); c.fillText('ツギハギロボ！', w - 14 * k, h - 16 * k); }
+  c.restore();
+}
+function photoPane(box) {
+  const w = tall ? W - 56 : 352, h = Math.round(w * 9 / 16), g = el('div'), cv = el('canvas', 'photo'), c = fitCanvas(cv, w, h), pic = () => { if (!cv.isConnected && box.isConnected) return; if (!IMG['bg_' + LK.bg]) onArt('bg_' + LK.bg, pic); const ser = seriesOf(); for (const s of SLOTS) if (!IMG[`${s}_0${ser[s]}`]) onArt(`${s}_0${ser[s]}`, pic); drawShot(c, w, h); };
+  if (!shotBgs().some(b => b[0] === LK.bg)) LK.bg = 'town'; g.style.cssText = tall ? 'display:flex;flex-direction:column;gap:7px' : 'display:grid;grid-template-columns:352px minmax(0,1fr);gap:12px;align-items:start'; cv.id = 'photo'; cv.style.width = w + 'px'; const r = el('div'); r.style.cssText = 'display:flex;flex-direction:column;gap:7px;min-width:0';
+  const row = (name, key, a) => { const q = el('div', 'pick1'); for (const [k, t] of a) { const b = button(t, () => { LK[key] = k; for (const e of q.children) e.setAttribute('aria-pressed', e.dataset.k === String(k)); pic(); }); b.dataset.k = k; b.setAttribute('aria-pressed', String(k) === String(LK[key])); q.append(b); } r.append(el('span', 'sub', name), q); };
+  row('ポーズ', 'pose', Object.entries(SHOT_POSE)); row('背景', 'bg', shotBgs()); row('名札', 'plate', [[true, 'あり'], [false, 'なし']]);
+  const bt = el('div', 'lkgo'), sv = button('画像を保存', () => shotFile(f => { const a = el('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('画像を保存した'); }), 'main'), sh = button('送る', () => shotFile(f => { navigator.share({ files: [f] }).catch(() => {}); })); sv.id = 'photo-save'; sh.id = 'photo-share'; bt.append(sv); if (canShareFile()) bt.append(sh); else bt.style.gridTemplateColumns = '1fr'; if (tall) { r.append(bt); g.append(cv, r); } else { const l = el('div'); l.style.cssText = 'display:flex;flex-direction:column;gap:6px'; l.append(cv, bt); g.append(l, r); } box.append(g); pic();
+}
+function canShareFile() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
+function shotFile(fn) { const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; drawShot(cv.getContext('2d'), 1280, 720); SE.shot(); try { cv.toBlob(b => { if (!b) { toast('画像を作れませんでした'); return; } cntUp(S, 'shot'); save(); achNews(); fn(new File([b], 'tsugihagi-robo.png', { type: 'image/png' })); }, 'image/png'); } catch (e) { toast('この環境では、画像を作れませんでした'); } }
+// ---- 組み合わせの文字
+function sharePane(box) {
+  const g = el('div'), o = el('textarea', 'lkin'), i = el('textarea', 'lkin'), msg = el('p', 'sub'), info = '友だちのロボの「影」と、1戦だけ勝負できる。勝っても負けても、パーツやネジは動かない。', cp = button('コピー', () => { const done = () => toast('コピーした'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.value).then(done, () => { o.select(); document.execCommand('copy'); done(); }); else { o.select(); document.execCommand('copy'); done(); } }), go = button('影と勝負する', () => { const s = readShare(i.value); if (!s) { msg.textContent = '読めない文字でした。最初の「TGHG1」から最後まで、貼り付けてください。'; SE.miss(); return; } startShade(i.value); }, 'go2');
+  g.style.cssText = 'display:flex;flex-direction:column;gap:7px'; o.id = 'share-out'; i.id = 'share-in'; go.id = 'share-go'; o.readOnly = true; o.value = shareText(S, wornAll()); i.oninput = () => { msg.textContent = info; }; i.placeholder = '友だちの文字を、ここに貼り付ける'; msg.textContent = info;
+  g.append(el('h3', '', 'いまの組み合わせ'), o, cp, el('h3', '', '友だちの組み合わせ'), i, go, msg); box.append(g);
+}
+function startShade(text) { const sh = readShare(text); if (!sh) return false; $('modal').hidden = true; const st = Math.max(1, S.cleared); lastRun = { stage: st, direct: true, hard: false, ride: 'shade', shade: text }; enter({ stage: st, direct: true, def: shadeDef(S, sh) }); return true; }
+function endShade(win) {
+  const text = lastRun.shade, name = B.def.boss.name; B = null; if (win) { cntUp(S, 'shade'); save(); achNews(); } const box = resBox('week'), bt = el('div', 'btns'); box.append(el('h2', '', win ? '影に勝った！' : '影は強かった…'), el('p', 'big', name), el('p', '', win ? 'こんどは、自分の組み合わせを送ってみよう。' : '装備を変えて、もう一度ためしてみよう。')); bt.append(button('もう一度', () => startShade(text), 'main'), button('組み合わせへ', () => openLook('share')), button('ガレージへ', () => openGarage())); box.append(bt);
+}
+// ---- 住民の依頼
+const reqCtx = (k, o) => ({ k, its: wornAll(), B, n: V.cnt, broke: [], ...o }), reqNews = a => { for (const i of a) { const p = reqPay(S); toast(`依頼をかなえた！　ネジ ＋${p.screws}・資材 ＋${p.mats}`); } const n = reqDone(S), was = n - a.length, q = PAINTS.find(p => p.need && was < p.need && n >= p.need); if (q) toast(`新しい塗装の色「${q.name}」が使える！`); };
+function putReqBtn() { $('toreq').textContent = reqDone(S) >= REQS.length ? '依頼 完了' : `依頼 ${reqDone(S)}/${REQS.length}`; }
+function openReqs() {
+  modal('住民の依頼', d => {
+    const l = el('div', 'reqs'), now = reqNow(S), pay = reqPay(S); for (const i of now) { const [, n, text] = REQS[i], x = el('div'), cv = el('canvas'), t = el('div'), src = reqFrom(S, i), c = fitCanvas(cv, 52, 46), pic = () => { c.clearRect(0, 0, 52, 46); drawMob(c, 26, 44, .56, { t: 0 }, src); }; pic(); if (!IMG['mob_' + src]) onArt('mob_' + src, pic); t.append(el('small', '', `${STAGES[src].mob.name}より`), el('span', '', text)); x.append(cv, t, el('em', '', `${reqsOf(S).p[i] || 0}/${n}`)); l.append(x); }
+    if (!now.length) l.append(el('p', '', reqDone(S) >= REQS.length ? '全部の依頼をかなえた！　町のみんなが、よろこんでいる。' : '先のステージへ進むと、新しい依頼がとどく。')); const next = PAINTS.find(p => p.need > reqDone(S));
+    d.append(l, el('p', 'sub', `1件かなえるごとに、ネジ${pay.screws}と資材${pay.mats}。期限はない。かなえた依頼 ${reqDone(S)}/${REQS.length}件${next ? `。あと${next.need - reqDone(S)}件で、塗装の色「${next.name}」` : ''}`));
+  });
+}
+// ---- 実績と称号
+function achNews() { const a = achCheck(S); if (!a.length) return; save(); setTimeout(() => toast(a.length > 1 ? `実績を${a.length}こ達成！　称号が選べる` : `実績「${ACHS[a[0]].name}」　称号「${ACHS[a[0]].title}」`), 900); }
+function achPane(d) {
+  achCheck(S); save(); const n = Object.keys(S.ach).filter(k => ACHS[k]).length, g = el('div', 'achs'), keys = Object.keys(ACHS).filter(k => (OPEN.moon || k !== 'c25') && (OPEN.week || !/^d/.test(k)) && (OPEN.gacha || k !== 'l5')); d.append(el('p', '', `達成 ${n}/${keys.length}　　いまの称号：${S.title && ACHS[S.title] ? ACHS[S.title].title : 'なし'}`), el('p', 'sub', '達成した実績を押すと、その称号を名のれる。もう一度押すと外す。'));
+  for (const k of keys) { const a = ACHS[k], ok = !!S.ach[k], b = button(ok ? a.title : '？？？', () => { S.title = S.title === k ? '' : k; save(); openMenu('ach'); }); b.disabled = !ok; b.dataset.k = k; b.setAttribute('aria-pressed', S.title === k); b.append(el('small', '', ok ? a.name : `${a.name}（${Math.min(a.need, a.now(S))}/${a.need}）`)); g.append(b); } d.append(g);
 }
 
 // ガチャ小屋の画面と演出、ログインボーナスときょうの目標の窓。計算は 54_gacha.js と 55_daily.js
@@ -3903,11 +4078,11 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
-const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage);   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
+const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = S.rl;  const { stage } = o, gone = {}; B = new Battle(wornAll(), o); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
-  V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false };
+  V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0 } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
@@ -3925,7 +4100,7 @@ function foeTall(i) {
 }
 const foePos = i => tall ? foeTall(i) : B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
 const serAll = n => Object.fromEntries(SLOTS.map(s => [s, n]));
-function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y - 34 * k]; const z = zoneOf(serAll(foeSer()), p); return [x - z[0] * k, y - GROUND * k + z[1] * k]; }
+function zone(i, p) { const [x, y, k] = foePos(i); if (!B.isBoss) return [x, y - 34 * k]; const z = zoneOf(foeBody(), p); return [x - z[0] * k, y - GROUND * k + z[1] * k]; }
 const MEPOS = [156, FLOOR + 4, 1.12];
 function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * MEPOS[2], MEPOS[1] + (z[1] - GROUND) * MEPOS[2]]; }
 
@@ -4002,12 +4177,13 @@ const label = (x, y, s, col = '#fff', z = 20) => { if (typeof s === 'number') { 
 const meLabel = (dx, y, ...a) => tall ? label(MEPOS[0] + 132, MEPOS[1] - 60 + (y - 146), ...a) : label(MEPOS[0] + dx, y, ...a);   // 自分の横に出す文字
 const rise = (y0, y1, k) => tall ? (y0 - y1) / k : 0;   // 縦画面で、相手の段まで上がる高さ（ロボの座標）
 // 発射口の位置（自分／敵）
-function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], head: [16, -56], body: [30, 0] }[slot] || [30, 0], sr = mine ? seriesOf() : serAll(B.isBoss ? foeSer() : 1); if (JOINT[slot] && (CJ[sr.body] || CJ[sr.legs] || CJ[sr[slot]])) { const j = jointsOf(sr)[slot], q = CJ[sr[slot]] && CJ[sr[slot]].f && REACH[slot]; if (q) { o[0] = j[0] + q[0]; o[1] = j[1] + q[1]; } else { o[0] = j[0] + (CJ[sr[slot]] ? 26 : o[0] - JOINT[slot][0]); o[1] = j[1] + (CJ[sr[slot]] ? slot === 'head' ? -30 : 18 : o[1] - JOINT[slot][1]); } } if (mine) return [MEPOS[0] + o[0] * MEPOS[2], MEPOS[1] + (o[1] - GROUND) * MEPOS[2]]; const [x, y, k] = foePos(i); return B.isBoss ? [x - o[0] * k, y + (o[1] - GROUND) * k] : [x - 26 * k, y - 34 * k]; }
+function muzzle(slot, mine, i = 0) { const o = { armR: [46, 4], armL: [66, -4], head: [16, -56], body: [30, 0] }[slot] || [30, 0], sr = mine ? seriesOf() : (B.isBoss ? foeBody() : serAll(1)); if (JOINT[slot] && (CJ[sr.body] || CJ[sr.legs] || CJ[sr[slot]])) { const j = jointsOf(sr)[slot], q = CJ[sr[slot]] && CJ[sr[slot]].f && REACH[slot]; if (q) { o[0] = j[0] + q[0]; o[1] = j[1] + q[1]; } else { o[0] = j[0] + (CJ[sr[slot]] ? 26 : o[0] - JOINT[slot][0]); o[1] = j[1] + (CJ[sr[slot]] ? slot === 'head' ? -30 : 18 : o[1] - JOINT[slot][1]); } } if (mine) return [MEPOS[0] + o[0] * MEPOS[2], MEPOS[1] + (o[1] - GROUND) * MEPOS[2]]; const [x, y, k] = foePos(i); return B.isBoss ? [x - o[0] * k, y + (o[1] - GROUND) * k] : [x - 26 * k, y - 34 * k]; }
 function consume() {
   let end = 0; // このまとまりで、最後に当たる時刻
   for (const e of B.ev.splice(0)) {
     if (e.t === 'ready' && !S.opt.auto) SE.ready();
     if (e.t === 'act') {
+      { const k = { guard: 'guard', head: 'skill', body: 'sp', armR: 'R', armL: 'L' }[e.a]; if (k) V.cnt[k]++; }
       if (e.a === 'guard') { SE.guard(); meLabel(135, 146, 'ガード！', '#9fdcff'); FX.ring(MEPOS[0] + 8, MEPOS[1] - 82, '#aee4ff', 110); V.hold = .25; continue; }
       const slot = e.a === 'struggle' ? 'body' : e.a, series = B.robo[slot].part.series, kind = e.a === 'struggle' ? 'tackle' : kindOf(slot, series), tos = e.hits.map(h => zone(h.i, h.p)), ti = e.hits[0] ? e.hits[0].i : 0;
       V.hs = series; if (slot === 'body' && e.a !== 'struggle') { cutIn(series, B.robo.body.part.act, true); V.dimT = 1.1; } const act = V.me.act = makeAct(kind, slot, reach(ti), rise(MEPOS[1], foePos(ti)[1], MEPOS[2])), melee = MELEE.includes(kind), missed = e.hits.length > 0 && e.hits.every(h => h.miss); attackFx(act, series, muzzle(slot, true), tos, 1, missed); if (missed) for (const i of new Set(e.hits.map(h => h.i))) later(act.hit - .17, () => { V.foes[i].dodge = V.t; V.foes[i].dk = dodgeOf(melee || !B.isBoss); });
@@ -4032,7 +4208,7 @@ function consume() {
     if (e.t === 'fire') later((B.foes[e.i].two ? 1.4 : 0) + end + .15, () => { SE.big(); V.shake = 10; const [x, y] = zone(e.i, 'body'); FX.boom(x, y, 90); spark(x, y, 40, '#ffb347', 300); label(x, y - 70, '点火！ 攻撃が速くなる', '#ffb347', 22); });
     if (e.t === 'foe') {
       const v = V.foes[e.i], f = B.foes[e.i], arms = ['armL', 'armR'].filter(s => f.hp[s] > 0), slot = !f.boss ? 'armL' : e.big ? 'body' : arms[f.n % Math.max(1, arms.length)] || 'body', to = meZone(e.p || 'body');
-      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(foeSer()) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, foeSer()).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
+      const kind = f.boss ? (e.big && [5, 6, 12, 13].includes(foeSer()) ? 'missile' : slot === 'body' && !e.big ? 'tackle' : kindOf(slot, foeBody()[slot] ?? foeSer()).replace('homing', 'rocket')) : { 格闘: 'hop', 射撃: 'shot', ビーム: 'orb' }[f.d.type], k = foePos(e.i)[2];
       V.fs = f.boss ? foeSer() : ({ 格闘: 1, 射撃: 0, ビーム: 4 })[f.d.type]; if (f.boss && e.big) { cutIn(foeSer(), f.d.big, false); V.dimT = 1.1; } const act = v.act = makeAct(kind, slot, (foePos(e.i)[0] - MEPOS[0] - (f.boss ? 108 : f.mid ? 98 : 62)) / k, rise(foePos(e.i)[1], MEPOS[1], k)), at = act.hit; attackFx(act, f.boss ? foeSer() : 0, muzzle(slot, false, e.i), kind === 'thunder' || kind === 'missile' ? [to, ...['head', 'armR', 'legs', 'armL'].map(meZone)] : [to], -1, !!e.miss); if (e.miss) later(at - .17, () => { V.me.dodge = V.t; V.me.dk = dodgeOf(MELEE.includes(kind)); SE.dash(); FX.smoke(MEPOS[0], MEPOS[1] - 3, 5, '190,175,150', 34); });
       if (MELEE.includes(kind)) { dashFx(act, -1, ...foePos(e.i)); if (tall) { $('mine').classList.add('pass'); later(act.dur, () => $('mine').classList.remove('pass')); } } else later(at * (kind === 'laser' ? .7 : FIRE), () => ({ laser: SE.beam, bolt: SE.zap, thunder: SE.zap, orb: SE.zap }[kind] || SE.shot)()); if (e.big) V.shake = 4;
       end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0, e.miss ? at + .46 : 0); later(at, () => hurtFx(e, kind));
@@ -4102,13 +4278,13 @@ const punchIn = (x, y, z) => { if (!CALM && z > (V.z || 0)) { V.z = z; V.zx = x;
 const CUT = CALM ? .4 : .62, cutIn = (ser, name, mine) => { V.cut = { t: 0, ser, name, mine }; SE.cut(); later(.12, () => SE.cry(mine ? seriesOf().head : ser)); };
 const THEME = { 0: '#3f86c9', 1: '#d9822b', 2: '#c8412f', 3: '#4c8a45', 4: '#d9a520', 5: '#3d5fae', 6: '#1f7f86', 7: '#3a76b8', 8: '#8fa52c', 9: '#5ab4dc', 10: '#6a4bb0', 11: '#9a6a3a', 12: '#d0566e', 13: '#c8501e', 14: '#8a58cc', 15: '#a08050', 16: '#46a88c', 17: '#8a44a8', 18: '#2f7a55', 19: '#e0a020', 20: '#c8454f', 21: '#2f9a94', 22: '#2f4f94', 23: '#a03038' };
 function drawCut(c) {
-  const q = V.cut, k = q.t / CUT, ser = q.mine ? seriesOf() : serAll(q.ser), col = THEME[q.ser] || '#8a4a9a', open = Math.min(1, k / .16) * (k > .84 ? (1 - k) / .16 : 1), hh = (tall ? 82 : 74) * outB(open), cy = tall ? BAND.y + (q.mine ? 120 : -130) : H * .46, d = q.mine ? 1 : -1, slide = (1 - Math.pow(1 - Math.min(1, k / .3), 3));
+  const q = V.cut, k = q.t / CUT, ser = q.mine ? seriesOf() : foeBody(), col = THEME[q.ser] || '#8a4a9a', open = Math.min(1, k / .16) * (k > .84 ? (1 - k) / .16 : 1), hh = (tall ? 82 : 74) * outB(open), cy = tall ? BAND.y + (q.mine ? 120 : -130) : H * .46, d = q.mine ? 1 : -1, slide = (1 - Math.pow(1 - Math.min(1, k / .3), 3));
   c.save(); c.fillStyle = `rgba(8,11,20,${.62 * open})`; c.fillRect(-60, -60, W + 120, H + 120); c.translate(W / 2, cy); c.rotate(-.07 * d); c.beginPath(); c.rect(-W, -hh, W * 2, hh * 2); c.save(); c.clip();
   const g = c.createLinearGradient(-W * .6, 0, W * .6, 0); g.addColorStop(q.mine ? 0 : 1, '#10161f'); g.addColorStop(.5, col); g.addColorStop(q.mine ? 1 : 0, '#10161f'); c.fillStyle = g; c.fillRect(-W, -hh, W * 2, hh * 2);
   add(c, () => { for (let i = 0; i < (CALM ? 0 : 26); i++) { const y = (nHash(i, 1) * 2 - 1) * 80, l = 90 + nHash(i, 2) * 220, x = ((nHash(i, 3) * 1400 + q.t * (1500 + nHash(i, 4) * 1700)) % 1400 - 700) * -d; c.fillStyle = `rgba(255,255,255,${.06 + nHash(i, 5) * .16})`; c.fillRect(x, y, l, 1 + nHash(i, 6) * 4); } stampFx(c, tinted2('dot', hexRgb(col)), -d * W * .22, 0, 190); });
-  const z = tall ? 2.7 : 3, x = -d * (W * (tall ? .24 : .26)) - d * (1 - slide) * 260 + d * k * 16, jh = jointsOf(ser).head[1]; drawRobot(c, x, (GROUND - jh + 18) * z, z, ser, { t: V.t + q.t, tint: q.mine ? V.tint : B.def.rage ? HARD_TINT : null, pose: { rot: { armR: .1, armL: -.1 }, gs: 0 } }, !q.mine); c.restore();
+  const z = tall ? 2.7 : 3, x = -d * (W * (tall ? .24 : .26)) - d * (1 - slide) * 260 + d * k * 16, jh = jointsOf(ser).head[1]; drawRobot(c, x, (GROUND - jh + 18) * z, z, ser, { t: V.t + q.t, tint: q.mine ? V.tint : B.def.rage ? HARD_TINT : B.def.mixTint || null, pose: { rot: { armR: .1, armL: -.1 }, gs: 0 } }, !q.mine); c.restore();
   c.fillStyle = '#ffcf4a'; c.fillRect(-W, -hh - 3, W * 2, 4); c.fillRect(-W, hh - 1, W * 2, 4);
-  if (k > .12) { const u = Math.min(1, (k - .12) / .16), fz = Math.min(tall ? 32 : 44, (tall ? W * .56 : W * .5) / Math.max(4, q.name.length) * 1.05) * (1 + 1.4 * Math.pow(1 - u, 3)); c.globalAlpha = Math.min(1, u * 2) * open; c.font = `900 ${fz}px ${FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(d * W * .19 + d * k * -10, fz * .36); c.transform(1, 0, -.14, 1, 0, 0); c.strokeStyle = '#10161f'; c.lineWidth = 9; c.strokeText(q.name, 0, 0); c.fillStyle = '#fff'; c.fillText(q.name, 0, 0); }
+  if (k > .12) { const u = Math.min(1, (k - .12) / .16), fz = Math.min(tall ? 32 : 44, (tall ? W * .56 : W * .5) / Math.max(4, q.name.length) * 1.05) * (1 + 1.4 * Math.pow(1 - u, 3)); c.globalAlpha = Math.min(1, u * 2) * open; c.font = `900 ${fz}px ${FONT}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(d * W * .19 + d * k * -10, fz * .36); c.transform(1, 0, -.14, 1, 0, 0); c.strokeStyle = '#10161f'; c.lineWidth = 9; c.strokeText(q.name, 0, 0); c.fillStyle = '#fff'; c.fillText(q.name, 0, 0); if (q.mine && S.name) { c.font = `900 ${tall ? 14 : 17}px ${FONT}`; c.lineWidth = 5; c.strokeText(S.name, 0, -fz); c.fillStyle = '#ffdf80'; c.fillText(S.name, 0, -fz); } }
   c.restore();
 }
 function tick(dt) {
@@ -4149,7 +4325,7 @@ function mePose(t) {
   if (m.act && !(m.dodge && t - m.dodge < DODGE)) return poseOf(m.act); if (m.joy) { const q = Math.abs(Math.sin((t - m.joy) * 6)); return { y: -q * 24, rot: { armR: -.75 - q * .3, armL: -1.9 - q * .4 } }; }
   const dg = m.dodge && dodgePose((t - m.dodge) / DODGE, m.dk); if (dg) return dg; return B.guard ? { rot: { armR: -.55, armL: -.75 }, lean: -.05, sq: 6 } : V.walk > 0 ? null : idleOf(t, seriesOf(), 0, { fight: true });
 }
-const foePose = (v, t) => (v.dodge && dodgePose((t - v.dodge) / DODGE, v.dk)) || poseOf(v.act) || (B.isBoss && !v.dying && V.walk <= 0 ? idleOf(t, serAll(foeSer()), 1, { fight: true }) : null);
+const foePose = (v, t) => (v.dodge && dodgePose((t - v.dodge) / DODGE, v.dk)) || poseOf(v.act) || (B.isBoss && !v.dying && V.walk <= 0 ? idleOf(t, foeBody(), 1, { fight: true }) : null);
 // 速く動いているときは残像を重ね、よけたときは、もとの場所に消えていく影を残す。draw(姿勢) で1体を描く
 function actor(c, v, t, k, pose, draw) {
   const a = v.act, al = c.globalAlpha, dq = v.dodge ? (t - v.dodge) / DODGE : 1; if (dq >= 0 && dq < .8) { c.globalAlpha = al * .5 * (1 - dq / .8); draw({ rot: {} }); }
@@ -4218,7 +4394,7 @@ function render() {
   if (tall) { paneBg(c, t, false); band(c); } else { scene(c, scn(), t); ambient(c, scn(), t, false); }
   if (V.dim > .01) { c.fillStyle = `rgba(9,12,24,${.55 * V.dim})`; c.fillRect(-60, -60, W + 120, H + 120); }
   const enter = V.walk > 0 ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : foePose(v, t), pose => drawRobot(c, x + enter, y, k, Object.fromEntries(SLOTS.map(s => [s, foeSer()])), { ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : null }, true)); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose }, f.d.art || B.stage)); } c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : foePose(v, t), pose => drawRobot(c, x + enter, y, k, foeBody(), { ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: B.def.rage ? HARD_TINT : B.def.mixTint || null }, true)); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose }, f.d.art || B.stage)); } c.globalAlpha = 1;
     if (f.hide && !enter && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; flameFx(c, x + (q - 2) * r * .42 + Math.sin(q * 9) * 5, y - 4, 52 + 22 * nHash(q, 1), t, q); }
     if (f.acid > 0 && f.hp.body > 0 && !enter) { const yy = y - (f.boss ? 192 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
@@ -4237,7 +4413,7 @@ function render() {
   if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = MEPOS[1] - 138 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
   for (const q of V.fx) if (q.t >= 0) { c.save(); q.draw(c, Math.min(1, q.t / q.dur)); c.restore(); }
   if (tall) paneBg(c, t, true); else ambient(c, scn(), t, true);
-  for (const f of V.flies) { c.save(); c.globalAlpha = Math.min(1, f.l * 3); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-f.k, f.k); drawPart(c, f.slot, foeSer(), V.t, 0, B.def.rage && HARD_TINT ? HARD_TINT[f.slot] : null); c.restore(); }
+  for (const f of V.flies) { c.save(); c.globalAlpha = Math.min(1, f.l * 3); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-f.k, f.k); drawPart(c, f.slot, foeBody()[f.slot], V.t, 0, B.def.rage && HARD_TINT ? HARD_TINT[f.slot] : B.def.mixTint ? B.def.mixTint[f.slot] : null); c.restore(); }
   if (V.parts.length > 170) V.parts.splice(0, V.parts.length - 170); for (const p of V.parts) drawBit(c, p); c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, p.y); if (p.num) { const g = c.createLinearGradient(0, p.y - p.z, 0, p.y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, p.y); } c.globalAlpha = 1; c.restore();
   if (V.cut) { drawCut(c); return; } if (V.walk <= 0) timeline(c);
@@ -4277,14 +4453,14 @@ const button = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => {
 function resBox(st, cls = '') { const b = $('resbox'), im = IMG['bg_' + st]; b.innerHTML = ''; b.className = cls; $('result').style.backgroundImage = im ? `linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,.62)),url("${im.src}")` : ''; show('result'); return b; }
 function openPause() {
   if (!B || B.state === 'win' || B.state === 'lose') return; const tw = lastRun.tower;
-  modal('一時停止', d => { d.append(el('p', '', tw ? '途中でやめると、ごほうびは半分になる。' : lastRun.trip ? '越えたエリアまでは保存ずみ。このエリアの最初から、また始められる。' : lastRun.ride ? 'ためし乗りは、いつやめても損はない。' : 'やめると、このボス戦は最初からになる。')); const r = el('div', 'opts'), q = button(tw ? '塔をおりる' : lastRun.ride ? 'ためし乗りをやめる' : 'やめてホームへ', () => { $('modal').hidden = true; if (!B) return; if (lastRun.ride) { openHut('gold'); return; } if (tw) { B.state = 'lose'; endTower(false, true); } else openHome(); }); q.id = 'quit-go'; r.append(q, button('続ける', closeModal, 'go2')); d.append(r); });
+  modal('一時停止', d => { d.append(el('p', '', tw ? '途中でやめると、ごほうびは半分になる。' : lastRun.trip ? '越えたエリアまでは保存ずみ。このエリアの最初から、また始められる。' : lastRun.ride ? 'ためし乗りは、いつやめても損はない。' : 'やめると、このボス戦は最初からになる。')); const r = el('div', 'opts'), q = button(tw ? '塔をおりる' : lastRun.ride ? 'ためし乗りをやめる' : 'やめてホームへ', () => { $('modal').hidden = true; if (!B) return; if (lastRun.shade) { openLook('share'); return; } if (lastRun.ride) { openHut('gold'); return; } if (tw) { B.state = 'lose'; endTower(false, true); } else openHome(); }); q.id = 'quit-go'; r.append(q, button('続ける', closeModal, 'go2')); d.append(r); });
 }
 function finish(win) {
-  guideHide(); bgm('garage'); if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
+  guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : bossSer(st)), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const id = rollDrop(broken, isR ? rv : bossSer(st)), { it, first: isNew, newQ } = gainPart(S, id, Math.random, lastRun.hard), alt = labAlt(S, it); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const pz = el('div', 'prize' + (it.k ? ' kai' : '')), cv = el('canvas'), g = to = el('div', 'gain'), n = S.items.filter(x => x.p === id).length, row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, qp = el('p', '', `${SLOT_NAME[PARTS[id].slot]}・クセ「${quirkName(it)}」`);
     if (newQ) qp.append(el('em', 'fresh', isNew ? 'はじめて！' : '新しいクセ！')); pz.append(el('p', '', 'うばった！'), cv, el('h2', '', partName(it)), qp, el('p', 'sub', modText(it))); partIcon(cv, id, tall ? H < 720 ? 108 : 140 : W < 840 ? 148 : 168);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(row('持っている数', `${n}個`), picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`))); if (alt) g.append(quirkPick(it, alt));
@@ -4362,7 +4538,7 @@ for (const k in BORROW) {
 function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
 function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
-const MENU = [['book', '図鑑', d => bookPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
+const MENU = [['book', '図鑑', d => bookPane(d)], ['ach', '実績', d => achPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {
   $('modal').hidden = true; const old = screen === 'menu' && $('mpane').dataset.tab === tab && $('mpane').firstChild ? $('mpane').firstChild.scrollTop : 0, box = $('mtabs'), body = el('div', 'mbody'); box.innerHTML = ''; show('menu');
   for (const [k, name] of MENU) { const b = button(name, () => openMenu(k), k === tab ? 'sel' : ''); b.dataset.tab = k; box.append(b); }
@@ -4386,9 +4562,9 @@ function importSave(text) {
     migrate(raw); const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), its = []; d.book = {}; d.kai = {}; d.nid = 0; const nu = {}; d.start = isFig(raw.start) && raw.start !== null ? +raw.start : 0;
     for (const r of [...(Array.isArray(raw.items) ? raw.items : []), ...(Array.isArray(raw.away) ? raw.away : [])].slice(0, 5000)) {
       if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isSpSer(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
-      for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.l) it.l = 1; if (r.h) it.h = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
+      for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.c && paintOf(r) && canPaint(it)) it.c = r.c; if (r.l) it.l = 1; if (r.h) it.h = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
-    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); d.expAt = Date.now(); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
+    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); d.expAt = Date.now(); cleanExtra(d, raw); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
@@ -4441,7 +4617,7 @@ function helpPane(d) {
     h('目的', 'ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。ステージは「3〜5つのエリア＋ボス」。エリアの間で道を選び、ガレージで付け替えもできる。閉じても続きから遊べる。');
     h('ルル', 'スクラップ置き場の、ぬいもの係。ステージの前や、ボスに勝ったあとに話しかけてくれる。ホームにいるルルを押すと、次のボスのヒントを話す。見たお話は、ステージを選ぶ画面の「お話」で見直せる。見た目は「設定」で変えられる。');
     h('ロボLv', 'エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。');
-    h('章', '全部で4章、20ステージ。章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。');
+    h('章', `全部で4章、20ステージ。${OPEN.moon ? 'エンディングのあとに、5章「月のうら側」が開く。' : ''}章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。`);
     h('わざと特徴', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`), ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`));
     h('戦い方', 'ゲージがたまると時間が止まる。行動を1つ選ぶと、時間が動く。強い攻撃ほど、次に動けるまでが長い。', '上の「いま」の線は、自分と敵がいつ動くかの予定。赤い「大」はボスの大技なので、直前にガードを合わせる。', 'どうたいが壊れると負け。ステージの途中では回復しない。');
     h('ドロップ', 'ボスを倒すと、必ずパーツが1個落ちる。壊した部位は3倍落ちやすい。1か所だけ壊すのがいちばん狙いやすい。何も壊さずに倒すと、どうたいが落ちやすい。', '同じボスを10回倒すごとに、好きなパーツを1個選べる。');
@@ -4451,6 +4627,10 @@ function helpPane(d) {
     h('1章のあと', 'ハード：章をクリアすると、その章で選べる。ステージを選ぶ画面の「ふつう」を押すと切り替わる。ボスに新しい動きが1つ増え、「改」パーツが落ちる。', '改：クセが2つ付き、わざや特徴が強い。ふつうの同じパーツを重ねて、★を増やせる。', 'はてなしの塔：5階ごとにボスが出る、終わりのない塔。ボスのあとに助けを1つ選び、続けるか帰るかを決める。記録がのびると、途中の階からも始められる。');
     h('コラボ', '1章をクリアすると「スペシャル」で開く。「鐘鳴りのダンジョン」の6人のステージで、ザコ、中ボス、本人の順に続けて戦う。勝つと、本人のパーツが1個もらえる。何度でも挑める。強さは、クリアしたステージに合わせて変わる。');
     h('ライバル', '「スペシャル」で戦える。はじめに選ばなかった姿のロボが、章をクリアするたびに1体ずつ現れる。4章のあとは、はじめに選んだ姿も出る。1対1の勝負で、倒すと、そのロボのパーツが1個もらえる。');
+    if (OPEN.week) h('曜日のロボ', '「スペシャル」の「曜日」で戦える。曜日ごとに、相手が変わる。一度勝った相手とは、いつでも戦える。「きょうの相手」に、その日はじめて勝つと、金のネジがもらえる。');
+    if (OPEN.gacha) h('ガチャ小屋', '1章をクリアすると、街に建つ。「金のネジ」で回すと、限定ロボのパーツが出ることがある。お金で回すことはできない。確率は、ガチャの画面の「確率」で見られる。', '金のネジは、毎日はじめて開いたとき、「きょうの目標」、はじめてのステージクリアなどでもらえる。1回まわすと設計図が1枚たまり、30枚で好きなパーツと交換できる。', 'ガラクタガチャは、ふつうのネジで回す。1日10回まで。');
+    h('見た目', 'ガレージの「見た目」で、パーツの塗装、ロボの名前、写真、組み合わせの文字が使える。塗装は、強さに関係しない。組み合わせの文字を友だちに送ると、そのロボの「影」と1戦だけ勝負できる。');
+    h('依頼と実績', '街の「依頼」に、住民のたのみごとが、いつでも3件まで届く。期限はない。かなえると、ネジと資材がもらえる。10件ごとに、塗装の色がふえる。', 'メニューの「実績」を達成すると、ロボの称号が選べる。');
     h('街', 'ステージ1をクリアすると開く。ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。');
     h('装備セット', 'ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。');
     h('シリーズ', '同じシリーズを3つ、5つとそろえると効果が付く。');

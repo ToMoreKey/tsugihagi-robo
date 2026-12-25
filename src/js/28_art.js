@@ -44,8 +44,22 @@ function artFrame(a, t, w) {
 const TINTED = new Map();
 function tinted(id, col) {
   const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const im = IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
+}
+// 塗装。陰影を残して色を変え、質感を重ねる。顔（29_face.js のだ円）には塗らない。col は「色|質感|明るさ」
+function painted(g, im, id, col) {
+  const [hex, fin, lit] = col.split('|'), w = im.width, h = im.height, a = ART[id], fr = a[5] ? a[5] + (a[8] || 0) : 1, fw = w / fr, gem = /^(head|hair|look)/.test(id), op = (m, al, f) => { g.globalCompositeOperation = m; g.globalAlpha = al; g.fillStyle = f; g.fillRect(0, 0, w, h); }; g.save(); g.drawImage(im, 0, 0);
+  op('color', gem ? .8 : .86, hex); if (+lit > 0) op('screen', +lit, '#ffffff'); else if (+lit < 0) op('multiply', -lit, '#1a1c22');
+  if (fin === '0') { op('soft-light', .34, hex); for (let i = 0; i < fr; i++) { const q = g.createLinearGradient(i * fw, 0, (i + 1) * fw, h); for (const [t, v] of [[.12, 0], [.3, .34], [.42, 0], [.62, 0], [.7, .2], [.8, 0]]) q.addColorStop(t, `rgba(255,255,255,${v})`); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 1; g.fillStyle = q; g.fillRect(i * fw, 0, fw, h); } }
+  else if (fin === '1') op('source-over', .2, hex);
+  else { const r = i => Math.abs(Math.sin(i * 127.1 + id.length * 31.7) * 43758.5) % 1, k = Math.min(fw, h); g.globalCompositeOperation = 'multiply'; for (let f = 0; f < fr; f++) for (let i = 0; i < 26; i++) { const x = (f + r(i)) * fw, y = r(i + 50) * h, q = k * (.03 + r(i + 90) * .1), t = g.createRadialGradient(x, y, 0, x, y, q); t.addColorStop(0, 'rgba(120,62,24,.85)'); t.addColorStop(.6, 'rgba(150,84,38,.55)'); t.addColorStop(1, 'rgba(160,96,50,0)'); g.globalAlpha = 1; g.fillStyle = t; g.beginPath(); g.ellipse(x, y, q, q * (.5 + r(i + 7) * .6), r(i + 3) * 3, 0, 7); g.fill(); } }
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0);
+  const n = +id.split('_')[1], face = /^(head|look)/.test(id) && FACE[n]; if (face) {   // 塗った絵から顔をくりぬき、下に元の絵を置く
+    const u = fw / a[3], v = h / a[4]; g.globalCompositeOperation = 'destination-out'; for (let f = 0; f < fr; f++) { g.save(); g.translate(f * fw + (face[0] - a[1]) * u, (face[1] - a[2]) * v); g.scale(face[2] * u, face[3] * v); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1.12); q.addColorStop(0, '#000'); q.addColorStop(.86, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1.12, 0, 7); g.fill(); g.restore(); }
+    g.globalCompositeOperation = 'destination-over'; g.drawImage(im, 0, 0);
+  } g.restore();
 }
 function drawArt(c, id, t = 0, w = 0, col = null) {
   let im = IMG[id]; if (!im) return false; if (col) im = tinted(id, col); const a = ART[id], f = artFrame(a, t, w);
