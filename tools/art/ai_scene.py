@@ -13,8 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(__file__).resolve().parent / 'ai_src'
 
 # ロボが見分けやすいように、細かい所の明暗を弱める（SOFT）。白っぽいロボが溶けこむ所は、少し暗くする（DARK）
-SOFT, DARK = .24, {7: .9, 8: .92, 9: .8, 14: .92}
-def tone(im, n): im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(26)), SOFT); return ImageEnhance.Brightness(im).enhance(DARK[n]) if n in DARK else im
+# 第4便の絵は、ロボの立つ所が落ち着いた色で描いてあるので、弱めの調整だけにする
+SOFT, DARK = .07, {7: .93, 8: .95, 9: .9, 14: .95, 22: 1.12}
+WIDE = 1840   # 背景の横はば
+def tone(im, n):
+    if im.width > WIDE: im = im.resize((WIDE, round(im.height * WIDE / im.width)), Image.LANCZOS)
+    im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(26)), SOFT); return ImageEnhance.Brightness(im).enhance(DARK[n]) if n in DARK else im
 
 # 街の建物：1枚に3段階。W＝いちばん大きい段階の横幅（街の1区画は136）。CUT＝消す所（絵の煙はゲームの中で出すので消す。空き地は、十字に見えないように立て札の上を消す）
 TOWN = dict(craft=128, scrap=130, mill=128, shop=122, lab=130, gate=104, gacha=126)
@@ -72,6 +76,24 @@ def title(art):
             im = im.crop(b); o = f'assets/title/{part}_{v}.webp'; im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(ROOT / o, quality=84, method=6); art[f'title_{part}_{v}'] = [o]
         print('title', v, [(ROOT / f'assets/title/{q}_{v}.webp').stat().st_size // 1024 for q in ('bg', 'front', 'logo')], 'KB')
 
+# 戦闘のいちばん手前を流れる飾り。front_ch章.jpg は横2×縦5。1段が1ステージぶん。art.json は [ファイル, 幅, 高さ]（1ステージの2つで共通の縮尺）
+def front(art):
+    (ROOT / 'assets/front').mkdir(exist_ok=True); total = 0
+    for f in sorted(SRC.glob('front_ch*.jpg')):
+        ch = int(f.stem[8:]); a, bg = raw_of(f); c = solid(a, bg, key(f), []); h, w = a.shape[:2]; k, l, cs, ce = cv2.connectedComponentsWithStats(cv2.dilate((c[..., 3] > 60).astype(np.uint8), np.ones((9, 9), np.uint8)))
+        for i in range(10):   # ますから少しはみ出した絵もあるので、かたまりの中心で、どのますのものかを決める
+            x, y = w // 2 * (i % 2), h // 5 * (i // 2); own = [j for j in range(1, k) if cs[j, 4] > 400 and x <= ce[j][0] < x + w // 2 and y <= ce[j][1] < y + h // 5]; o = c.copy(); o[~np.isin(l, own)] = 0; g = i // 2 + ch * 5 - 4
+            if g in (5, 6, 7, 9, 10): r_, g_, b_ = [o[..., q].astype(int) for q in range(3)]; o[(g_ > r_ * .92) & (g_ > b_ * 1.18) & (g_ > 45)] = 0; o[..., 1] = np.minimum(o[..., 1], np.maximum(o[..., 0], o[..., 2]).astype(int) + 4).astype(np.uint8)   # 草木のない絵は、光のまわりに残った背景の緑を消す
+            im = Image.fromarray(o); im = im.crop(Image.fromarray((np.array(im)[..., 3] > 70).astype(np.uint8) * 255).getbbox()); u = 440 / (w // 2); st = ch * 5 - 4 + i // 2
+            q = ImageEnhance.Brightness(im.convert('RGB')).enhance(.8); q.putalpha(im.getchannel('A')); o = f'assets/front/{st}_{i % 2}.webp'; q.resize((round(im.width * u), round(im.height * u)), Image.LANCZOS).save(ROOT / o, quality=80, method=6); art[f'front_{st}_{i % 2}'] = [o, round(im.width * u / 2.3, 1), round(im.height * u / 2.3, 1)]; total += (ROOT / o).stat().st_size
+    print('手前の飾り', total // 1024, 'KB')
+
+# タイトルのボタンと名札。3段を、上から go・opt・note の順に切り出す（CSSの border-image で、まん中だけのばす）
+def ui(art):
+    f = SRC / 'title_ui.jpg'; a, bg = raw_of(f); c = solid(a, bg, key(f), []); k, l, st, ce = cv2.connectedComponentsWithStats((c[..., 3] > 60).astype(np.uint8)); big = sorted([j for j in range(1, k) if st[j, 4] > 9000], key=lambda j: st[j, 1])[:3]
+    for name, j in zip(('go', 'opt', 'note'), big):
+        x, y, w, h = st[j][:4]; im = Image.fromarray(c[y:y + h, x:x + w]); im = im.resize((round(w * 120 / h), 120), Image.LANCZOS); o = f'assets/title/ui_{name}.webp'; im.save(ROOT / o, quality=84, method=6); art[f'title_ui_{name}'] = [o]; print('title_ui', name, im.size, (ROOT / o).stat().st_size // 1024, 'KB')
+
 def icon():   # アプリのアイコン。mask は、丸く切り抜かれても顔が欠けないように、まわりを広く残す
     im = Image.open(SRC / 'icon.jpg').convert('RGB')
     for box, jobs in (((112, 95, 912, 895), ((512, ''), (192, ''), (180, ''))), ((0, 0, 1024, 1024), ((512, '-mask'),))):
@@ -81,10 +103,11 @@ if __name__ == '__main__':
     ONLY = set(sys.argv[1:]); p = ROOT / 'assets/art.json'; art = json.loads(p.read_text(encoding='utf-8')); total = 0
     for f in sorted(SRC.glob('bg_*.jpg')):
         n = f.stem[3:]
-        if ONLY and n not in ONLY: continue
-        n = int(n) if n.isdigit() else n; o = 'assets/town/bg.webp' if n == 'town' else f'assets/bg/bg_{n}.webp'; tone(Image.open(f).convert('RGB'), n).save(ROOT / o, quality=86, method=6); art[f'bg_{n}'] = [o, 1]; total += (ROOT / o).stat().st_size // 1024
+        if ONLY and n not in ONLY and n.lstrip('0') not in ONLY: continue
+        n = int(n) if n.isdigit() else n; o = 'assets/town/bg.webp' if n == 'town' else f'assets/bg/bg_{n}.webp'; tone(Image.open(f).convert('RGB'), n).save(ROOT / o, quality=80, method=6); art[f'bg_{n}'] = [o, 1]; total += (ROOT / o).stat().st_size // 1024
     print('背景の合計', total, 'KB'); town(art); npc(art)
     if not ONLY or 'gacha' in ONLY: gacha(art)
-    if not ONLY or 'title' in ONLY: title(art)
+    if not ONLY or 'title' in ONLY: title(art); ui(art)
+    if not ONLY or 'front' in ONLY: front(art)
     if not ONLY: icon()
     p.write_text(json.dumps(art, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

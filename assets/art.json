@@ -3098,5 +3098,164 @@
  ],
  "title_logo_tall": [
   "assets/title/logo_tall.webp"
+ ],
+ "title_ui_go": [
+  "assets/title/ui_go.webp"
+ ],
+ "title_ui_opt": [
+  "assets/title/ui_opt.webp"
+ ],
+ "title_ui_note": [
+  "assets/title/ui_note.webp"
+ ],
+ "front_1_0": [
+  "assets/front/1_0.webp",
+  154.6,
+  80.4
+ ],
+ "front_1_1": [
+  "assets/front/1_1.webp",
+  148.1,
+  82.8
+ ],
+ "front_2_0": [
+  "assets/front/2_0.webp",
+  143.7,
+  74.9
+ ],
+ "front_2_1": [
+  "assets/front/2_1.webp",
+  118.6,
+  81.0
+ ],
+ "front_3_0": [
+  "assets/front/3_0.webp",
+  165.1,
+  75.3
+ ],
+ "front_3_1": [
+  "assets/front/3_1.webp",
+  143.9,
+  65.5
+ ],
+ "front_4_0": [
+  "assets/front/4_0.webp",
+  154.2,
+  51.8
+ ],
+ "front_4_1": [
+  "assets/front/4_1.webp",
+  153.1,
+  70.1
+ ],
+ "front_5_0": [
+  "assets/front/5_0.webp",
+  160.9,
+  78.0
+ ],
+ "front_5_1": [
+  "assets/front/5_1.webp",
+  45.4,
+  83.9
+ ],
+ "front_6_0": [
+  "assets/front/6_0.webp",
+  150.7,
+  90.0
+ ],
+ "front_6_1": [
+  "assets/front/6_1.webp",
+  160.3,
+  72.1
+ ],
+ "front_7_0": [
+  "assets/front/7_0.webp",
+  161.4,
+  57.4
+ ],
+ "front_7_1": [
+  "assets/front/7_1.webp",
+  148.3,
+  74.5
+ ],
+ "front_8_0": [
+  "assets/front/8_0.webp",
+  160.9,
+  63.1
+ ],
+ "front_8_1": [
+  "assets/front/8_1.webp",
+  162.7,
+  83.6
+ ],
+ "front_9_0": [
+  "assets/front/9_0.webp",
+  162.5,
+  66.6
+ ],
+ "front_9_1": [
+  "assets/front/9_1.webp",
+  157.7,
+  68.1
+ ],
+ "front_10_0": [
+  "assets/front/10_0.webp",
+  143.9,
+  79.5
+ ],
+ "front_10_1": [
+  "assets/front/10_1.webp",
+  139.3,
+  74.0
+ ],
+ "front_11_0": [
+  "assets/front/11_0.webp",
+  108.8,
+  86.0
+ ],
+ "front_11_1": [
+  "assets/front/11_1.webp",
+  136.5,
+  94.1
+ ],
+ "front_12_0": [
+  "assets/front/12_0.webp",
+  143.0,
+  65.1
+ ],
+ "front_12_1": [
+  "assets/front/12_1.webp",
+  136.7,
+  65.1
+ ],
+ "front_13_0": [
+  "assets/front/13_0.webp",
+  138.9,
+  59.8
+ ],
+ "front_13_1": [
+  "assets/front/13_1.webp",
+  106.1,
+  80.8
+ ],
+ "front_14_0": [
+  "assets/front/14_0.webp",
+  135.4,
+  73.4
+ ],
+ "front_14_1": [
+  "assets/front/14_1.webp",
+  140.2,
+  69.0
+ ],
+ "front_15_0": [
+  "assets/front/15_0.webp",
+  161.2,
+  76.7
+ ],
+ "front_15_1": [
+  "assets/front/15_1.webp",
+  144.4,
+  63.3
  ]
 }

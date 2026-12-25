@@ -385,7 +385,7 @@ function render() {
   if (B.foes[0].fire && B.foes[0].hp.body > 0) { const [x, y] = foePos(0); for (let q = 0; q < 7; q++) { const a = (t * 1.6 + q / 7) % 1; flameFx(c, x + Math.sin(q * 9) * 58, y - 6 - nHash(q, 2) * 60, 60 + 40 * nHash(q, 1), t, q); } }
   if (B.boost > 0) { c.strokeStyle = 'rgba(255,240,180,.8)'; c.lineWidth = 3; for (let q = 0; q < 5; q++) { const x = MEPOS[0] - 70 - (t * 260 + q * 40) % 90, y = MEPOS[1] - 138 + q * 28; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y); c.stroke(); } }
   for (const q of V.fx) if (q.t >= 0) { c.save(); q.draw(c, Math.min(1, q.t / q.dur)); c.restore(); }
-  if (tall) paneBg(c, t, true); else ambient(c, scn(), t, true);
+  if (tall) paneBg(c, t, true); else { ambient(c, scn(), t, true); foreground(c, scn(), H + 12, 78); }
   for (const f of V.flies) { c.save(); c.globalAlpha = Math.min(1, f.l * 3); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-f.k, f.k); drawPart(c, f.slot, foeBody()[f.slot], V.t, 0, B.def.rage && HARD_TINT ? HARD_TINT[f.slot] : B.def.mixTint ? B.def.mixTint[f.slot] : null); c.restore(); }
   if (V.parts.length > 170) V.parts.splice(0, V.parts.length - 170); for (const p of V.parts) drawBit(c, p); c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, p.y); if (p.num) { const g = c.createLinearGradient(0, p.y - p.z, 0, p.y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, p.y); } c.globalAlpha = 1; c.restore();
@@ -395,12 +395,16 @@ function render() {
 }
 const FONT = '"Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif';
 // 縦画面の背景。上の段と下の段に、同じ場所の別のところを映す
+// いちばん手前の飾り。背景より速く流す。ロボの足もとより下にだけ置く（ボタンや体力は、この絵より手前にある）
+function foreground(c, st, base, max) {
+  if (!ART[`front_${st}_0`]) return; const step = 460, o = V.scroll * 1.7 + 190, n = Math.floor(o / step); for (let i = -1; i < W / step + 1; i++) { const j = i + n, id = `front_${st}_${Math.abs(j) % 2}`, im = IMG[id]; if (!im) continue; const [, w, h] = ART[id], k = Math.min(1, max / h), x = i * step - (o - n * step) + nHash(j, 4) * 90; if (x > W || x + w * k < 0) continue; c.drawImage(im, x, base - h * k, w * k, h * k); }
+}
 function paneBg(c, t, front) {
   const e = Math.tan(BAND.tilt) * W / 2, s0 = V.scroll;
   for (const up of [true, false]) {
     const fl = up ? TFLOOR.foe - 4 : MEPOS[1] - 4, top = up ? 0 : BAND.y, z = Math.max(1, (fl - top + 12) / FLOOR); c.save(); c.beginPath();
     if (up) { c.moveTo(-20, -20); c.lineTo(W + 20, -20); c.lineTo(W, BAND.y - e); c.lineTo(0, BAND.y + e); } else { c.moveTo(0, BAND.y + e); c.lineTo(W, BAND.y - e); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); } c.clip();
-    c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); V.scroll = s0 + (up ? 300 : 0); if (!front) scene(c, scn(), t); ambient(c, scn(), t, front); c.restore();
+    c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); V.scroll = s0 + (up ? 300 : 0); if (!front) scene(c, scn(), t); ambient(c, scn(), t, front); c.restore(); if (!up && front) foreground(c, scn(), MEPOS[1] + 84, 68);
     if (!up && !front) { const g = c.createLinearGradient(0, fl + 6, 0, fl + 108); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(.6, 'rgba(15,23,30,.72)'); g.addColorStop(1, 'rgba(15,23,30,1)'); c.fillStyle = g; c.fillRect(-20, fl + 6, W + 40, H); } c.restore();
   } V.scroll = s0;
 }

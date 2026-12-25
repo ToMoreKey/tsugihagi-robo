@@ -201,7 +201,7 @@ const MOB_ART = {
 };
 function drawMobBox(c, x, y, k, st, kind) {
   const t = st.t || 0; c.save(); c.translate(x - (st.lunge || 0) * 30 + (st.recoil || 0) * 10, y); c.scale(-k, k);
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 28, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)'; c.translate(0, -8 + Math.sin(t * 3) * (kind === 3 ? 0 : 4)); c.rotate(Math.sin(t * 2) * (kind === 3 ? .05 : .08)); MOB_ART[kind](c, t); c.restore();
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 28, 6, 0, 0, 7); c.fill(); if (st.flash) c.filter = 'brightness(2.2)'; c.translate(0, -8 + Math.sin(t * 3) * (kind === 3 ? 0 : 4)); c.rotate(Math.sin(t * 2) * (kind === 3 ? .05 : .08)); (MOB_ART[kind] || Object.values(MOB_ART)[0])(c, t); c.restore();
 }
 // 絵の範囲。回る羽根もふくめる
 function boxOf(id) { const a = ART[id], q = SPIN[id], b = ART['spin_' + id]; if (!a || !q || !b) return a; const r = Math.max(b[3], b[4]) * .46, x0 = Math.min(a[1], q[0] - r), y0 = Math.min(a[2], q[1] - r * q[3]); return [a[0], x0, y0, Math.max(a[1] + a[3], q[0] + r) - x0, Math.max(a[2] + a[4], q[1] + r * q[3]) - y0]; }
