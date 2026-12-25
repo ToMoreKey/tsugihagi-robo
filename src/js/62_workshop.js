@@ -13,7 +13,7 @@ function openPicker(title, cands, o) {
 }
 // 手つかずのうち、同じ名前で同じクセのものがほかに残る分
 function spare(cands, keep) { const have = new Set(S.items.filter(x => !cands.includes(x) || !isRaw(x)).concat(keep || []).map(x => x.p + x.q)); return cands.filter(x => { if (!isRaw(x)) return false; const k = x.p + x.q; if (have.has(k)) return true; have.add(k); return false; }); }
-const doneShop = anim => { $('modal').hidden = true; drawGarage(anim); guideGarage(); };
+const doneShop = anim => { $('modal').hidden = true; drawGarage(anim); tipNow(); };
 function openFuse(it) {
   const c = mateOf(S, it).sort((a, b) => grown(a) - grown(b) || (a.q < b.q ? -1 : 1));
   openPicker(`${nameOf(it)}に重ねる`, c, {

@@ -73,4 +73,6 @@ function cleanDrill(raw) {
   if (!raw || typeof raw !== 'object') return oldDrill(); const d = { at: Math.max(0, Math.min(DRILL_N, Math.floor(+raw.at) || 0)), ok: {}, end: ['', 'done', 'skip', 'old'].includes(raw.end) ? raw.end : 'old', said: raw.said ? 1 : 0 };
   for (let n = 1; n <= DRILL_N; n++) if ((raw.ok || {})[n]) d.ok[n] = 1; if (!d.end && !d.at) d.at = 1; return d;
 }
+// 練習場ができる前のセーブ。1回でもボスに勝った人には、始めないし、開いたときの案内も出さない。勝つ前の人は、とばしたのと同じ
+function fixDrill(s) { const had = !!s.drill; s.drill = cleanDrill(s.drill); if (had) return; if (s.cleared > 0 || Object.keys(s.kills || {}).length) s.seen = { ...(s.seen || {}), all: 1 }; else s.drill.end = 'skip'; }
 const drillDue = save => save.start != null && !!save.drill && !save.drill.end;   // 練習場のとちゅう

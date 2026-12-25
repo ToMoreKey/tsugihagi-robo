@@ -142,14 +142,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .cap{position:absolute;right:10px;top:100px;height:22px;display:grid;place-items:center;font-size:11.5px;text-shadow:0 1px 3px var(--ink),0 0 2px var(--ink)}
 /* エンディング・案内・窓 */
 #ending{background:#141a44}#ecv{position:absolute;inset:0}#endback{position:absolute;right:14px;bottom:12px;height:44px;padding:0 18px;background:rgba(22,33,43,.88);font-weight:900}#endstat{position:absolute;left:14px;bottom:16px;font-size:13.5px;color:#fff;background:rgba(22,33,43,.88);border-radius:10px;padding:7px 14px}
-#guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background-color:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:58px;display:grid;align-content:center;padding-left:72px!important;background-repeat:no-repeat;background-size:84px auto;background-position:-7px 1px}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=home]{left:var(--lx,122px);width:var(--lw,276px);bottom:16px;word-break:keep-all;overflow-wrap:anywhere;min-height:0;padding-left:12px!important;background-image:none!important;text-align:left}#guide[data-at=garage]{left:12px;width:330px;top:190px;font-size:13px}.slim #guide[data-at=home]{font-size:12.5px}.slim #guide[data-at=garage]{left:10px;width:290px;font-size:12.5px;padding:7px 8px}
+#guide{position:absolute;z-index:6;white-space:pre-line;text-align:center;pointer-events:none;background-color:#fff3d6;color:var(--ink);border:3px solid #54beb8;border-radius:14px;padding:7px 14px;font-size:13.5px;line-height:1.4;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35);min-height:58px;display:grid;align-content:center;padding-left:72px!important;background-repeat:no-repeat;background-size:84px auto;background-position:-7px 1px}#guide[data-at=battle]{left:114px;right:214px;bottom:12px}#guide[data-at=home]{left:var(--lx,122px);width:var(--lw,276px);bottom:16px;word-break:keep-all;overflow-wrap:anywhere;min-height:0;padding-left:12px!important;background-image:none!important;text-align:left}#guide[data-at=garage]{left:10px;width:342px;top:190px;font-size:13px;padding-left:80px!important}.slim #guide[data-at=home]{font-size:12.5px}.slim #guide[data-at=garage]{left:10px;width:290px;font-size:12.5px;padding:7px 8px}
 .hl{animation:hl 1s infinite}@keyframes hl{0%,100%{outline:4px solid #ffcf4a;outline-offset:1px}50%{outline:4px solid #fff;outline-offset:5px}}
 @media(prefers-reduced-motion:reduce){.hl{animation:none;outline:5px solid #ffcf4a;outline-offset:2px}}
 /* 指の印。先が、押す所のまん中に来る */
 #hand{position:absolute;z-index:9;width:46px;height:54px;margin:-4px 0 0 -15px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));animation:hand 1s infinite}@keyframes hand{0%,100%{transform:translate(5px,9px)}45%,55%{transform:none}}#guide.nudge{animation:nudge .3s}@keyframes nudge{30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}@media(prefers-reduced-motion:reduce){#hand,#guide.nudge{animation:none}}
 /* 練習場 */
 #skip{display:none}.drill :is(#auto,#spd,#quit,#land){display:none!important}.drill #skip{display:block;padding:0 13px}.carded :is(#top,#targets,#bar,#mine,#wave){visibility:hidden}
-#dcard{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(8,12,16,.6)}.dc{width:min(600px,calc(100% - 24px));max-height:calc(100% - 14px);background:var(--ink);border:3px solid #54beb8;border-radius:20px;padding:12px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}.dc>*{flex:none}.dc .say,.dgot small,.fchips span{word-break:keep-all;overflow-wrap:anywhere}.fchips canvas{margin:0 auto 2px}.dc h2{font-size:22px;font-weight:900;color:var(--or);line-height:1.3}.dc .ok{font-size:14px;font-weight:900;color:var(--good)}.dc .say{font-size:14.5px;font-weight:900;line-height:1.5}.dc .btns{margin-top:3px;align-self:stretch}.dc .btns button{height:52px;padding:0 22px;font-size:15.5px}.dc .btns .main{min-width:210px}.dc .blue{background:var(--blue);color:#fff;font-size:18px!important;min-width:190px}
+#dcard{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(8,12,16,.6)}.dc{width:min(600px,calc(100% - 24px));max-height:calc(100% - 14px);background:var(--ink);border:3px solid #54beb8;border-radius:20px;padding:12px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}.dc{position:relative}.dc>*{flex:none}.dc .dskip{position:absolute;right:9px;top:8px;height:36px;padding:0 11px;font-size:12.5px;font-weight:900;opacity:.9}.dc.two2 .dskip{right:auto;left:9px}.tall .dc .dskip{height:34px;padding:0 8px;font-size:12px}.dc .say,.dgot small,.fchips span{word-break:keep-all;overflow-wrap:anywhere}.fchips canvas{margin:0 auto 2px}.dc h2{font-size:22px;font-weight:900;color:var(--or);line-height:1.3}.dc .ok{font-size:14px;font-weight:900;color:var(--good)}.dc .say{font-size:14.5px;font-weight:900;line-height:1.5}.dc .btns{margin-top:3px;align-self:stretch}.dc .btns button{height:52px;padding:0 22px;font-size:15.5px}.dc .btns .main{min-width:210px}.dc .blue{background:var(--blue);color:#fff;font-size:18px!important;min-width:190px}
 .fbars{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:7px 12px;align-items:center;width:100%;max-width:470px;font-size:14px;text-align:left}.fbars b{font-weight:900;white-space:nowrap}.fbars i{height:20px;border-radius:7px;background:var(--deep);overflow:hidden}.fbars u{display:block;height:100%;border-radius:7px;background:#8fb4c8}.fbars .good u{background:#6fd08c}.fbars .bad u{background:#ff8a6a}.fbars span{font-weight:900;font-size:15px;white-space:nowrap}.fbars span.good{color:var(--good)}.fbars span.bad{color:var(--bad)}.fbars small{grid-column:1/-1;text-align:center;color:var(--dim);font-size:12px}
 .fchips{display:flex;gap:8px;justify-content:center;width:100%}.fchips div{flex:1;background:var(--plate);border-radius:12px;padding:7px 8px;line-height:1.4;font-size:13px}.fchips b{display:block;color:#ffd98a;font-weight:900;font-size:14px}.fpair{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}.fcol{display:flex;flex-direction:column;gap:9px;align-items:center;width:100%}.fswap{display:flex;align-items:center;justify-content:center;gap:16px}.fswap div{display:flex;flex-direction:column;align-items:center;line-height:1.35}.fswap b{font-weight:900;font-size:14px}.fswap span{font-size:12.5px;color:var(--dim)}.fswap i{font-style:normal;font-size:26px;font-weight:900;color:var(--or)}
 .dgot{display:flex;gap:12px;width:100%;justify-content:center}.dgot div{flex:1;max-width:240px;background:var(--plate);border:3px solid transparent;border-radius:16px;padding:6px 8px 8px;line-height:1.35}.dgot .hot1{border-color:var(--or)}.dgot canvas{margin:0 auto}.dgot b{display:block;font-size:15.5px;font-weight:900}.dgot span{font-size:12.5px;color:var(--dim)}.dgot small{display:block;white-space:pre-line;margin-top:4px;font-size:12.5px;color:#ffe9b0;font-weight:900}
@@ -185,10 +185,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall #mine{left:auto;right:8px;top:calc(var(--by) + 30px);width:154px;padding:5px 8px}.tall #mine{transition:opacity .12s}.tall #mine.pass{opacity:.45}.tall .hp{grid-template-columns:57px 1fr 28px;gap:5px;font-size:11px}.tall #land{left:auto;right:8px;top:calc(var(--by) + 126px);font-size:12px}.tall #wave{left:8px;top:8px;line-height:34px;font-size:12px;word-spacing:4px;border-radius:11px;padding:0 9px;max-width:206px;white-space:nowrap;overflow:hidden}.tall #top{right:8px;gap:5px}.tall #top button{height:38px;min-width:42px;padding:0 7px}
 .tall .tg.sm{width:72px;padding:1px 4px}.tall .tg.sm b{font-size:11.5px;letter-spacing:-.3px}.tall .tg.sm small{margin-left:3px;font-size:10.5px}.tall .cap{top:94px}.tall .drill.low1 .cap{top:157px}.tall #stop{left:8px;right:auto;bottom:110px}.tall #stop i{display:none}.tall #stop span{font-size:13px;padding:3px 14px}
 .low .hp{line-height:15px}.low #land{top:calc(var(--by) + 119px)}.tall #endstat{left:12px;right:12px;bottom:66px;text-align:center}
-.tall #guide{left:10px!important;right:10px;font-size:13px}.tall #guide:not(.free){width:auto!important}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px)}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
+.tall #guide{left:10px!important;right:10px;font-size:13px}.tall #guide:not(.free){width:auto!important}.tall #guide[data-at=battle]{bottom:auto;top:50px}.tall #guide.boss[data-at=battle]{top:auto;bottom:216px}.tall #guide[data-at=home]{left:var(--lx,122px)!important;right:10px;bottom:var(--gy,480px)}.tall #guide[data-at=garage]{top:auto;bottom:var(--gy,196px);font-size:12.5px;padding-left:76px!important;background-size:76px auto;background-position:-5px 3px}#guide .gx{position:absolute;pointer-events:auto;right:0;top:0;width:44px;height:44px;padding:0;background:none;border:0;box-shadow:none;font-size:0}#guide .gx::before,#guide .gx::after{content:'';position:absolute;left:13px;top:20px;width:18px;height:4px;border-radius:2px;background:var(--ink);transform:rotate(45deg)}#guide .gx::after{transform:rotate(-45deg)}#guide[data-at=garage],#guide[data-at=home]{padding-right:40px!important}.tall #guide[data-at=home]{font-size:12.5px!important;padding-left:10px!important;padding-right:30px!important}
 .tall .dc{padding:14px 14px 16px;gap:12px}.tall .dc h2{font-size:20px}.tall .fpair{grid-template-columns:1fr;gap:12px}.tall .fbars{gap:7px 9px;font-size:13px}.tall .fbars span{font-size:14px}.tall .fchips:has(:nth-child(3)){gap:6px}.tall .fchips div{font-size:12px;padding:7px 5px}.tall .fchips b{font-size:13px}.tall .dc.two2{grid-template-columns:minmax(0,1fr);justify-items:center}.tall .dsw{width:100%}.tall .dall{grid-template-columns:1fr}.tall .dc .btns{flex-wrap:nowrap}.tall .dc .btns button{padding:0 12px;font-size:14px}.tall .dc .btns .main{min-width:0;flex:1}.tall .drill #skip{font-size:12.5px;padding:0 10px}
-#guide.free{left:var(--fx)!important;top:var(--fy)!important;right:auto!important;bottom:auto!important;text-align:center!important;padding:7px 42px 7px 86px!important;font-size:13px!important}#guide.free:not(:has(.gx)){padding-right:16px!important}#guide.pop{z-index:8}
-.tall #toast{top:56px;width:max-content;max-width:94%;white-space:normal;text-align:center}
+#game #guide.free{left:var(--fx)!important;top:var(--fy)!important;right:auto!important;bottom:auto!important;text-align:center!important;padding:7px 42px 7px 86px!important;font-size:13px!important}#game #guide.free:not(:has(.gx)){padding-right:16px!important}#game.tall #guide.free{font-size:12.5px!important;padding-left:74px!important;background-size:74px auto;background-position:-5px 3px}#game.tall #guide.free:has(.gx){padding-right:36px!important}#guide.pop{z-index:8}
+.tall #guide[data-at=battle]:not(.boss):not([hidden])~#toast{top:116px!important}.tall #toast{top:56px;width:max-content;max-width:94%;white-space:normal;text-align:center}
 </style></head><body>
 <div id="safe"><main id="game">
 <section id="title" class="scr"><canvas id="ttcv"></canvas><h1 class="hid">ツギハギロボ！</h1><div id="tbox"><p id="t-note"></p><button id="t-go" class="main"></button><button id="t-opt">オプション</button></div></section>
@@ -1068,7 +1068,99 @@ function cleanDrill(raw) {
   if (!raw || typeof raw !== 'object') return oldDrill(); const d = { at: Math.max(0, Math.min(DRILL_N, Math.floor(+raw.at) || 0)), ok: {}, end: ['', 'done', 'skip', 'old'].includes(raw.end) ? raw.end : 'old', said: raw.said ? 1 : 0 };
   for (let n = 1; n <= DRILL_N; n++) if ((raw.ok || {})[n]) d.ok[n] = 1; if (!d.end && !d.at) d.at = 1; return d;
 }
+// 練習場ができる前のセーブ。1回でもボスに勝った人には、始めないし、開いたときの案内も出さない。勝つ前の人は、とばしたのと同じ
+function fixDrill(s) { const had = !!s.drill; s.drill = cleanDrill(s.drill); if (had) return; if (s.cleared > 0 || Object.keys(s.kills || {}).length) s.seen = { ...(s.seen || {}), all: 1 }; else s.drill.end = 'skip'; }
 const drillDue = save => save.start != null && !!save.drill && !save.drill.end;   // 練習場のとちゅう
+
+// 機能が開いたときの案内の表。文・順番・出す条件を直すときは、ここだけを直せばよい（動かすのは 65_guide.js の tipTick）
+//   1回のホームで出すのは1つまで。いくつも重なったら、上にあるもの（いちばん役に立つもの）を先に出し、残りは次のホームに回す
+// ---- 書き方
+//   id セーブの seen に残す名前　name 教えること　when 出る条件の説明（仕様書の表と同じ）　need 出してよいか　free 1回のホームに数えない（その場で必要なもの）
+//   steps 手順（押すのは3手まで） { at:画面, pop:窓の中なら1, say:文, hl:光らせる所, lead:そこへ行くまでの道案内（とばして始めてもよい）, prep:出す前の用意, ok:押したあと、進んでよいか, when:この手順を出してよいか, go:'any' なら結果の文（どこかを押すと消える）, sec:結果の文を消すまでの秒 }
+//   文は2行まで、1行は20字まで。数字は、データから入れる
+const tipSel = x => { if (x.u !== gSel) { gSlot = PARTS[x.p].slot; gSel = x.u; drawGarage(); } };   // ガレージで、そのパーツを選ぶ
+const wornList = () => SLOTS.map(worn), tipTune = () => { const ok = x => x && canGrow(x) && S.screws >= costOf(x), a = itemOf(S, gSel); return ok(a) && wearing(S, a.u) ? a : wornList().find(ok); };
+const tipQuirk = () => { const ok = x => x && x.q !== 'plain', a = itemOf(S, gSel); return ok(a) ? a : wornList().find(ok) || S.items.find(ok); };
+const tipFuse = () => S.items.filter(x => x.t === 0 && !x.f && mateOf(S, x).length).sort((a, b) => wearing(S, b.u) - wearing(S, a.u))[0];
+// あと1つ付けると、3つそろうパーツ
+const tipSet = () => { const n = {}; for (const x of wornList()) { const k = PARTS[x.p].series; n[k] = (n[k] || 0) + 1; } return S.items.find(x => { const k = PARTS[x.p].series; return n[k] === 2 && SET_TEXT[k] && PARTS[worn(PARTS[x.p].slot).p].series !== k; }); };
+const loadNow = () => loadOf(Object.fromEntries(SLOTS.map(s => [s, statsOf(worn(s))]))), nextLand = () => STAGES[Math.min(LAST_STAGE, S.cleared + 1)].land;
+const TIPS = [
+  { id: 'start', name: 'はじめての出撃', when: '練習場を出たとき', free: 1, need: () => !S.cleared && !S.trip, steps: [
+    { at: 'home', lead: 1, say: 'いよいよ、出発です！\n「出撃」を押しましょう', hl: ['#go'] },
+    { at: 'stage', say: 'いよいよ、本番です！\n「出撃」を押しましょう', hl: ['#card .btns .main'] }] },
+  { id: 'way', name: '道の選択と、耐久の持ちこし', when: 'はじめてエリアを越えたとき', free: 1, need: () => S.trip && S.trip.a > 0 && S.trip.a < areasOf(S.trip.st), steps: [
+    { at: 'result', say: '減った耐久は、次のエリアへ持ちこします。\n道を1つ、選びましょう', hl: ['.ways .way'] },
+    { at: 'battle', say: () => `「${ROUTES[S.trip.route].name}」を選びました！\n${ROUTES[S.trip.route].foe}`, go: 'any', sec: 5, when: () => S.trip && S.trip.route && ROUTES[S.trip.route].foe }] },
+  { id: 'equip', name: '付け替えと、▲▼の見方', when: 'はじめてパーツをもらったとき', free: 1, need: () => !!newPart(), steps: [
+    { at: 'home', lead: 1, say: 'パーツがもらえました！\n「ガレージ」で、付けてみましょう', hl: ['#togarage'] },
+    { at: 'garage', prep: () => { const x = itemOf(S, gSel); if (wearing(S, x.u)) tipSel(newPart()); }, say: '▲は上がる所、▼は下がる所です。\n「付け替える」を押してみましょう', hl: ['#equip'] },
+    { at: 'garage', say: '姿と、できることが変わりました！\nパーツに、強い弱いはありません', hl: ['#gback'], go: 'any' }] },
+  { id: 'town', name: '街', when: 'ステージ1をクリアして、建てられる建物があるとき', need: () => townOpen(S) && Object.keys(TOWN).some(k => !townLv(S, k) && buildOk(S, k)), steps: [
+    { at: 'home', lead: 1, say: '「街」が開きました！\n資材で、建物を建てましょう', hl: ['#totown'] },
+    { at: 'town', say: '光っている空き地を、押しましょう', hl: ['#lots .lot.none.new'] },
+    { at: 'town', pop: 1, say: '資材とネジで、建てられます。\n「建てる」を押しましょう', hl: ['#build'], ok: () => $('modal').hidden },
+    { at: 'town', say: '建ちました！ 街の建物は、\nネジやパーツ集めを助けてくれます', go: 'any' }] },
+  { id: 'hut', name: 'ガチャ小屋と、金のネジ', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+    { at: 'home', lead: 1, say: '街に「ガチャ小屋」が建ちました！\n見に行ってみましょう', hl: ['#totown'] },
+    { at: 'town', lead: 1, say: '「ガチャ小屋」を押しましょう', hl: ['#lots [data-k=gacha]'] },
+    { at: 'gacha', say: 'お金は使わず「金のネジ」で回します。\n1回、まわしてみましょう', hl: ['#g-one'], when: () => !GS.play && GS.tab === 'gold', ok: () => !!GS.play },
+    { at: 'gacha', say: () => `1回まわすと「設計図」が1枚。\n${GACHA.plan}枚で、好きなパーツを選べます`, hl: ['#g-plan'], go: 'any', when: () => !GS.play }] },
+  { id: 'rival', name: 'スペシャル', when: '1章をクリアしたとき', need: () => rivalSeen().length > 0, steps: [
+    { at: 'home', lead: 1, say: '「スペシャル」が開きました！\nお客さんが、待っていますよ', hl: ['#torival'] },
+    { at: 'special', say: '上のタブで、相手の種類を選べます。\n押してみましょう', hl: ['#sptabs button:not(.sel)'] },
+    { at: 'special', say: '勝つと、相手のパーツがもらえます。\n何度でも、いどめますよ', go: 'any' }] },
+  { id: 'daily', name: 'ログインボーナスと、きょうの目標', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+    { at: 'home', say: '「きょうの目標」ができました！\n押してみましょう', hl: ['#daily'] },
+    { at: 'home', pop: 1, say: '1つ終えるごとに「金のネジ」が1個。\n毎日、はじめて開いたときにももらえます', go: 'any' }] },
+  { id: 'tower', name: 'はてなしの塔', when: '1章をクリアしたとき', need: () => extraOpen(S) && !S.tower && !S.run, steps: [
+    { at: 'home', say: '「塔」が開きました！\n終わりのない、力だめしの場所です', hl: ['#tower'] },
+    { at: 'home', pop: 1, say: () => `${TOWER.step}階ごとにボスが出ます。勝つたびに、\n「帰る」か「続ける」かを選べますよ`, hl: ['#mbox .go2'], go: 'any' }] },
+  { id: 'moon', name: '5章', when: '4章のエンディングを見たあと', need: () => OPEN.moon && S.cleared === END_STAGE && !!S.story[END_CH], steps: [
+    { at: 'home', lead: 1, say: () => `5章「${CHAPTERS[5].name}」が開きました！\n「出撃」を押してみましょう`, hl: ['#go'] },
+    { at: 'stage', say: '新しいロボたちが、待っています。\n準備ができたら「出撃」です', hl: ['#card .btns .main'], go: 'any' }] },
+  { id: 'reqs', name: '依頼と、実績', when: 'ステージ6をクリアしたとき', need: () => S.cleared > CHAPTER1, steps: [
+    { at: 'home', lead: 1, say: '街から「依頼」が届いています。\n「街」へ行ってみましょう', hl: ['#totown'] },
+    { at: 'town', say: '「依頼」は、街の人のたのみごとです。\n押してみましょう', hl: ['#toreq'] },
+    { at: 'town', pop: 1, say: 'かなえると、ネジと資材がもらえます。\n「実績」は、メニューで見られますよ', go: 'any' }] },
+  // ---- ステージを選ぶ画面と、戦闘
+  { id: 'hard', name: 'ハードと「改」', when: '章をクリアして、ステージを選ぶ画面を開いたとき', need: () => hardOpen(S, stSel) && !stHard, steps: [
+    { at: 'stage', say: '「ハード」が開きました！\n押すと、切り替わります', hl: ['#hard'], ok: () => stHard },
+    { at: 'stage', say: '敵は強くなりますが、クセが2つ付いた\n「改」のパーツが落ちます', hl: ['#hard'], go: 'any' }] },
+  { id: 'auto', name: 'AUTOと、ほしい部位を狙う', when: 'ステージ3をクリアして、戦っているとき', need: () => S.cleared >= 3 && !S.opt.auto && !lastRun.tower && !lastRun.ride && !!B && B.state === 'command' && V.hold <= 0 && V.walk <= 0, steps: [
+    { at: 'battle', say: '「AUTO」で、ロボが自分で戦います。\n押してみましょう', hl: ['#auto'], ok: () => S.opt.auto, when: () => !!B && B.state === 'command' },
+    { at: 'battle', say: 'もう一度押すと、自分で選べます。\nメニューの「設定」で、狙う部位も選べます', hl: ['#auto'], go: 'any', sec: 8 }] },
+  // ---- ガレージ
+  { id: 'tune', name: '調整', when: 'ネジがたまって、ガレージを開いたとき', need: () => seen('equip') && !!tipTune(), steps: [
+    { at: 'garage', prep: () => tipSel(tipTune()), say: '「ネジ」がたまりましたね！\n「調整」を押してみましょう', hl: ['#tune'] },
+    { at: 'garage', pop: 1, say: '伸ばしたい項目を、1つ押しましょう。\nあとから、元にはもどせません', hl: ['#mbox .tunes button:not(:disabled)'] },
+    { at: 'garage', pop: 1, say: 'もう一度押すと、決まります', hl: ['#mbox .tunes .arm'], ok: () => !document.querySelector('#mbox .tunes .arm') },
+    { at: 'garage', pop: 1, say: '伸びました！ ネジは、エリアや\nボスに勝つと、もらえますよ', go: 'any' }] },
+  { id: 'fuse', name: '★と、重ねる', when: 'ステージ3をクリアして、同じパーツが2つあるとき', need: () => S.cleared >= 3 && !!tipFuse(), steps: [
+    { at: 'garage', prep: () => tipSel(tipFuse()), say: () => `同じ名前のパーツが、${mateOf(S, itemOf(S, gSel)).length + 1}個あります。\n「重ねる」を押してみましょう`, hl: ['#stack'] },
+    { at: 'garage', pop: 1, say: '材料にするパーツを、1つ押しましょう', hl: ['#mbox .grid button'] },
+    { at: 'garage', pop: 1, say: '材料は、なくなります。\nよければ、下のボタンで決定です', hl: ['#pick-go'], ok: () => $('modal').hidden },
+    { at: 'garage', say: () => `★が増えて、強くなりました！\n★${TRAIT_AT}で、とくべつな力も付きますよ`, go: 'any' }] },
+  { id: 'quirk', name: 'クセ', when: '付け替えたあと、クセのあるパーツを持っているとき', need: () => seen('equip') && !!tipQuirk(), steps: [
+    { at: 'garage', prep: () => tipSel(tipQuirk()), say: 'パーツには「クセ」が1つ付きます。\n「くわしく」を押してみましょう', hl: ['#more'] },
+    { at: 'garage', pop: 1, say: '「クセ」は、得意と苦手のことです。\n同じ名前でも、1個ずつちがいますよ', hl: ['#mbox .quirk'], go: 'any' }] },
+  { id: 'load', name: '重さと積載', when: 'ステージ2をクリアしたか、重すぎるとき', need: () => seen('equip') && (S.cleared >= 2 || loadNow().k < 1), steps: [
+    { at: 'garage', say: 'パーツには「重さ」があります。\n「きゃくぶ」を押してみましょう', hl: ['#slots [data-s=legs]'] },
+    { at: 'garage', say: '「積載」は、脚がせおえる重さです。\nこえると、動きがおそくなります', hl: ['#load'], go: 'any' }] },
+  { id: 'land', name: '脚と地形', when: 'ステージ3をクリアして、ガレージを開いたとき', need: () => S.cleared >= 3, steps: [
+    { at: 'garage', say: () => `次のボスの場所は「${nextLand()}」です。\n「きゃくぶ」を押してみましょう`, hl: ['#slots [data-s=legs]'] },
+    { at: 'garage', say: '脚には、得意な地形があります。\n「くわしく」を押してみましょう', hl: ['#more'] },
+    { at: 'garage', pop: 1, say: '◎は速く、△はおそくなります。\nステージを選ぶ画面でも、分かりますよ', hl: ['#mbox .land'], go: 'any' }] },
+  { id: 'set', name: 'シリーズ効果', when: 'ステージ3をクリアして、あと1つで同じ系列が3つそろうとき', need: () => S.cleared >= 3 && !!tipSet(), steps: [
+    { at: 'garage', prep: () => tipSel(tipSet()), say: '同じロボのパーツを3つ付けると、\n効果が出ます。これを付けてみましょう', hl: ['#equip'] },
+    { at: 'garage', say: '効果が付きました！\n5つそろえると、もっと強くなります', hl: ['#setfx'], go: 'any' }] },
+  { id: 'sets', name: '装備セット', when: 'ステージ6をクリアして、ガレージを開いたとき', need: () => S.cleared > CHAPTER1 && !S.sets.some(e => e), steps: [
+    { at: 'garage', say: () => `「装備セット」は、${SLOTS.length}か所の装備を\nまとめて残せます。押してみましょう`, hl: ['#gsets button:nth-of-type(2)'] },
+    { at: 'garage', say: '新しいセットができました！ 付け替えは、\n選んだセットに、自動で残りますよ', hl: ['#gsets .sel'], go: 'any' }] },
+  { id: 'look', name: '塗装・名前・撮影', when: 'ステージ6をクリアして、ガレージを開いたとき', need: () => S.cleared > CHAPTER1, steps: [
+    { at: 'garage', say: '「見た目」では、色ぬりと、名前と、\n写真が使えます。押してみましょう', hl: ['#tolook'] },
+    { at: 'garage', pop: 1, say: '強さは変わりません。\n好きなように、かざってくださいね', go: 'any' }] },
+];
 
 // 案内人ルルと、物語の会話。画面は 56_talk.js、絵は tools/art/make_lulu.py（assets/guide/）
 //   1行は [表情か話し手, 文, 演出]。n=ふつう j=よろこび s=おどろき（ルル）、b=そのステージのボス
@@ -3257,7 +3349,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (s) { fresh = false; const old = JSON.stringify(s); if (migrate(s)) try { localStorage.setItem(SAVE_KEY + '-old', old); localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* 控えを残せなくても続ける */ } if (!s.seen && (s.cleared > 0 || Object.keys(s.kills || {}).length)) s.seen = { all: 1 }; if (!('start' in s) || (s.start !== null && !isFig(s.start))) s.start = 0; // 姿を選べる前のセーブは、ブリキで始めたことにする
       // 案内ができる前から遊んでいる人には出さない
-      if (s.start != null || s.drill) s.drill = cleanDrill(s.drill);   // 練習場ができる前からの人は old になる
+      if (s.start != null || s.drill) fixDrill(s);
       return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
   return ensureTown(d);
@@ -3305,7 +3397,7 @@ function backup() {
   for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
 }
 // 控えの中身を、いまの形で読む。こわれていれば null
-function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); s.drill = cleanDrill(s.drill); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); fixDrill(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
 // ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
 const EXP_DAYS = 7;
 function expDue(now = Date.now()) {
@@ -3504,7 +3596,7 @@ function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_$
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
   if (S.start == null) { openStart(); return; } if (drillDue(S)) { openDrill(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); guideHome(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); tipHome(); tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
@@ -3518,10 +3610,6 @@ function drawHome() {
   tile('tower', '塔', !ex ? '1章クリアで' : run ? `つづき ${floorsOf(S.run)}階` : S.tower ? `最高 ${S.tower}階` : '挑戦できる', run, ex, cv => thumbBld(cv, 60, 62, 'gate'));
   tile('torival', 'スペシャル', !rv.length ? '1章クリアで' : rn ? `新しい ${rn}人` : spStoryNew() ? 'お話あり' : 'コラボ・勝負', rn || spStoryNew(), rv.length, cv => { const c = fitCanvas(cv, 60, 62); drawRobot(c, 28, 60, .345, serAll(rk), { t: 0 }, true); });
   tile('book', '図鑑', `${got}/${serOn.length * SLOTS.length}`, false, true, BOOK_ICON);
-}
-function guideHome() {
-  guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
-  if (!seen('start')) guideShow('start'); else if (!seen('equip') && got && newPart()) guideShow('fit'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('town') && seen('again') && townOpen(S) && townHint()) guideShow('town'); else if (!seen('rival') && seen('again') && rivalSeen().length) guideShow('rival');
 }
 
 // はじめの姿を選ぶ画面と、ライバル（とくべつなボス）の画面。データは 13_data3.js
@@ -3544,7 +3632,7 @@ function chooseStart() {
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
 let spTab = 'collab', spSel = { rival: null, collab: null, week: null };
 const spList = tab => tab === 'week' ? WEEK_LIST : tab === 'collab' ? GUEST : rivalOrder(S), spBg = n => isWeek(n) ? 'week' : isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
+function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); }
 function drawSpecial() {
   const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? ids.length > 6 ? 4 : 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = spTab === 'week' ? weekNow() : ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
   putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ'], ...(weekOpen(S) ? [['week', '曜日']] : [])]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }
@@ -3599,7 +3687,7 @@ function openSet(i) {
 }
 function openGarage(slot, from) {
   gFrom = from === 'trip' && S.trip ? 'trip' : ''; if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideGarage();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideHide(); tipNow();
 }
 function drawGarage(anim) {
   if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(262, H * .31)) : 290, back = $('gback');
@@ -3609,7 +3697,7 @@ function drawGarage(anim) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; fil.art = ''; if (!['armR', 'armL'].includes(s) || !['格闘', '射撃', 'ビーム'].includes(fil.type)) fil.type = ''; if (fil.q && !QUIRKS[fil.q].at.includes(s)) fil.q = ''; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
-  $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); guideGarage(); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
+  $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
   const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0]; $('filter').textContent = filOn() ? `絞り中${filOn()}` : '絞る'; $('filter').classList.toggle('on', filOn() > 0);
 }
 // 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
@@ -3662,14 +3750,14 @@ function partLines(x) {
   const p = PARTS[x.p], ft = featOf(x), as = p.type && AFF[p.type], more = [], who = f => Object.keys(AFF).find(f);
   if (as) more.push(['hi', `${p.type}：${Object.keys(as).find(k => as[k] > 1)}に強い／${Object.keys(as).find(k => as[k] < 1)}に弱い`]);
   if (p.armor) more.push(['hi', `${p.armor}：${who(k => AFF[k][p.armor] < 1)}に強い／${who(k => AFF[k][p.armor] > 1)}に弱い`]);
-  if (p.land) more.push(['hi', Object.entries(p.land).map(([k, v]) => k + v).join(' ')]); more.push([x.t >= TRAIT_AT ? 'up' : '', `★3：${TRAIT_TEXT[p.slot]}`]); if (x.t < 5) more.push(['', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`]);
+  if (p.land) more.push(['hi land', Object.entries(p.land).map(([k, v]) => k + v).join(' ')]); more.push([x.t >= TRAIT_AT ? 'up' : '', `★3：${TRAIT_TEXT[p.slot]}`]); if (x.t < 5) more.push(['', `次の★まで、あと${TOTSU_COST[x.t] - x.f}個`]);
   return { skill: [...(p.desc ? [[p.act || 'わざ', p.desc]] : []), ...(ft ? [[ft.name, ft.text]] : [])], quirk: `クセ「${quirkName(x)}」${x.q === 'plain' && !x.k ? '' : ' ' + modText(x)}`, more };
 }
 function openPart(x) {
   const p = PARTS[x.p], L = partLines(x), st = statsOf(x);
   modal(nameOf(x), d => {
     const h = el('p', 'totsu'); h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
-    for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', '', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
+    for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', 'quirk', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
     const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
     const f = button('', () => { if (x.h) delete x.h; else x.h = 1; save(); put(); }), put = () => { f.textContent = x.h ? '♥ お気に入り' : '♡ お気に入りにする'; f.setAttribute('aria-pressed', !!x.h); }; f.id = 'fav'; put(); d.append(f);
   });
@@ -3728,14 +3816,14 @@ const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
   on('t-go', openHome); on('t-opt', openOption);
-  on('go', () => { guideDone('start'); if (seen('equip')) guideDone('again'); openStages(); }); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => { guideDone('town'); talkOnce('town', 1, openTown); }); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
+  on('go', () => openStages()); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => talkOnce('town', 1, openTown)); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
   on('daily', openDaily); on('tolook', () => openLook()); on('toreq', openReqs); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
-  on('tune', () => { guideDone('tune'); openTune(itemOf(S, gSel)); }); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
-  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); guideGarage(); };
+  on('tune', () => openTune(itemOf(S, gSel))); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
+  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
-  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = $('skip').onclick = () => { audioOn(); SE.tap(); openPause(); }; $('game').addEventListener('pointerdown', coachMiss, true);
+  $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = $('skip').onclick = () => { audioOn(); SE.tap(); openPause(); }; $('game').addEventListener('pointerdown', coachMiss, true); $('game').addEventListener('click', tipTap, true);
   addEventListener('keydown', e => { const a = { j: 'armR', f: 'armL', k: 'head', l: 'body', ' ': 'guard' }[e.key.toLowerCase()]; if (a && screen === 'battle' && $('modal').hidden) { e.preventDefault(); $('a-' + a).click(); } });
 }
 
@@ -3781,7 +3869,7 @@ function openPicker(title, cands, o) {
 }
 // 手つかずのうち、同じ名前で同じクセのものがほかに残る分
 function spare(cands, keep) { const have = new Set(S.items.filter(x => !cands.includes(x) || !isRaw(x)).concat(keep || []).map(x => x.p + x.q)); return cands.filter(x => { if (!isRaw(x)) return false; const k = x.p + x.q; if (have.has(k)) return true; have.add(k); return false; }); }
-const doneShop = anim => { $('modal').hidden = true; drawGarage(anim); guideGarage(); };
+const doneShop = anim => { $('modal').hidden = true; drawGarage(anim); tipNow(); };
 function openFuse(it) {
   const c = mateOf(S, it).sort((a, b) => grown(a) - grown(b) || (a.q < b.q ? -1 : 1));
   openPicker(`${nameOf(it)}に重ねる`, c, {
@@ -3916,24 +4004,19 @@ function endTower(safe, quit) {
   if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
 }
 
-// はじめての人への案内。出撃して戦いながら、1つずつ覚える。1度出たものは S.seen に残し、二度と出さない
+// はじめての人への案内。1度出たものは S.seen に残し、二度と出さない
+//   GUIDE：練習場（19_drill.js）の課をとばした人へ、本編の戦闘で出す案内。課を終えた人には出ない
 //   allow: 押してよい行動（null なら自由）、hl: 光らせるもの
 const GUIDE = {
-  start: { text: '「出撃」を押して、\n出発しましょう！', hl: ['#go'] },
-  fit: { text: 'パーツをもらえましたね！\n「ガレージ」で付けてみましょう', hl: ['#togarage'] },
   arm: { text: 'ゲージがたまると、時間が止まります。\nまずは「みぎうで」で攻撃です！', allow: ['armR'], hl: ['#a-armR'] },
   target: { text: '敵が2体いますね。\n右の敵を押して、狙いを変えてみましょう', allow: [], hl: ['.tg[data-i="1"]'] },
   light: { text: '「ひだりうで」は威力が低いかわりに、\nすぐ次に動けますよ', allow: ['armL'], hl: ['#a-armL'] },
   skill: { text: '「あたま」はスキルです。\n使うと、しばらくお休みになります', allow: null, hl: ['#a-head'] },
-  aim: { text: 'ボスです！ 壊した部位は、もらいやすくなります。\n欲しい部位を押して、狙いましょう', allow: [], hl: ['.tg[data-p=armR]', '.tg[data-p=armL]', '.tg[data-p=head]', '.tg[data-p=legs]'] },
-  big: { text: '赤い「大」は、ボスの大技です！\n「ひだりうで」で時間を合わせて、直前にガードしましょう', allow: null, hl: ['#a-armL'] },
+  aim: { text: '壊した部位のパーツは、もらいやすいです。\nほしい部位を押して、狙いましょう', allow: [], hl: ['.tg[data-p=armR]', '.tg[data-p=armL]', '.tg[data-p=head]', '.tg[data-p=legs]'] },
+  aff: { text: '▲は有利、▼は不利のしるしです。\n敵の守りと、うでの種類で決まります', allow: null, hl: ['#a-armR', '#a-armL'] },
+  big: { text: '赤い「大」は、大技です。「ひだりうで」で\n時間を合わせて、直前にガード！', allow: null, hl: ['#a-armL'] },
   guard: { text: '大技が来ます！ いま「ガード」です！', allow: ['guard'], hl: ['#a-guard'] },
   sp: { text: '必殺ゲージが満タンです！\n「どうたい」で大ダメージですよ', allow: null, hl: ['#a-body'] },
-  equip: { text: 'もらったパーツを付けてみましょう！\n「付け替える」で、見た目も変わりますよ', hl: ['#equip'] },
-  town: { text: '「街」が開きましたよ！\nもらった資材で、建物を建ててみましょう', hl: ['#totown'] },
-  rival: { text: '「スペシャル」が開きました！\nお客さんとライバルさんが、待ってますよ', hl: ['#torival'] },
-  again: { text: 'パーツに、強い弱いはないんです。\nちがうのは「わざ」と「クセ」。\n好きな組み合わせで、次のボスへ！', hl: ['#go', '#gback'] },
-  tune: { text: 'ネジがたまりましたね！\n「調整」で、好きな項目を伸ばせますよ', hl: ['#tune'] },
 };
 const seen = id => S.seen.all || S.seen[id];
 function guideDone(id) { if (!seen(id)) { S.seen[id] = 1; save(); } }
@@ -3950,19 +4033,19 @@ function coach(text, hl = [], { close = null, strict = false, face = 'n' } = {})
 const coBox = e => { const [x, y] = spotOf(e), w = e.offsetWidth / 2, h = e.offsetHeight / 2; return [x - w, y - h, x + w, y + h]; }, coHit = (a, b, m = 0) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > -m && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > -m;
 function coachPlace() {
   if (!CO || !$('guide').textContent) return; const g = $('guide'), y = { garage: () => H - $('side').offsetTop - $('garage').offsetTop + 8, home: () => H - $('hbay').offsetTop - $('hbay').offsetHeight + 14, battle: () => 0 }[screen], lit = coachMark().map(coBox), pop = !$('modal').hidden;   // 縦画面のガレージでは、性能の欄のすぐ上に出す
-  g.classList.remove('free'); g.classList.toggle('pop', pop); g.style.width = ''; if (y) g.style.setProperty('--gy', y() + 'px'); g.classList.toggle('boss', screen === 'battle' && !!B && B.isBoss && !drillTop());
-  if (y && !pop && !lit.some(b => coHit(b, coBox(g), 2))) return;
-  g.classList.add('free'); g.style.width = 'max-content'; const w = Math.min(g.offsetWidth, tall ? 370 : 360, W - 20); g.style.width = w + 'px'; const h = g.offsetHeight, l = lit[0] || [W / 2, H, W / 2, H], cx = (l[0] + l[2]) / 2, cy = (l[1] + l[3]) / 2, X = v => Math.max(8, Math.min(W - w - 8, v)), Y = v => Math.max(8, Math.min(H - h - 8, v));
-  const root = pop ? $('mbox') : $(screen), other = [...root.querySelectorAll('button,h2,h3')].filter(e => e.offsetParent !== null).map(coBox), all = [[X(cx - w / 2), l[1] - h - 14], [X(cx - w / 2), l[3] + 14], [l[0] - w - 14, Y(cy - h / 2)], [l[2] + 14, Y(cy - h / 2)]]; for (let v = 8; v < H - h; v += 22) for (const u of [8, W / 2 - w / 2, W - w - 8]) all.push([u, v]);
-  let best = null, low = 1e9; all.forEach(([u, v], i) => { const b = [u, v, u + w, v + h]; if (u < 4 || v < 4 || b[2] > W - 4 || b[3] > H - 4 || lit.some(q => coHit(q, b, 5))) return; const s = other.filter(q => coHit(q, b)).length * 10 + (i < 4 ? i : 6 + (Math.abs(u + w / 2 - cx) + Math.abs(v + h / 2 - cy)) / 40); if (s < low) { low = s; best = b; } });
+  g.classList.remove('free'); g.dataset.at = screen; g.classList.toggle('pop', pop); g.style.width = ''; if (y) g.style.setProperty('--gy', y() + 'px'); g.classList.toggle('boss', screen === 'battle' && !!B && B.isBoss && !drillTop());
+  if (y && !pop && !lit.some(b => coHit(b, coBox(g), 2)) && (screen !== 'garage' || g.offsetHeight < 66)) return;   // 3行になるときも、広い所へ
+  g.classList.add('free'); g.dataset.at = 'free'; g.style.width = 'max-content'; const w = Math.min(g.offsetWidth + 3, tall ? 370 : 410, W - 20); g.style.width = w + 'px'; const h = g.offsetHeight, l = lit[0] || [W / 2, H, W / 2, H], cx = (l[0] + l[2]) / 2, cy = (l[1] + l[3]) / 2, X = v => Math.max(8, Math.min(W - w - 8, v)), Y = v => Math.max(8, Math.min(H - h - 8, v));
+  const root = pop ? $('mbox') : $(screen), see = q => [...root.querySelectorAll(q)].filter(e => e.offsetParent !== null).map(coBox), other = [...see('button,h2,h3'), ...($('toast').hidden ? [] : [coBox($('toast'))])], text = see('p,dl,li,td,.need,.stats,.tbars,canvas:not([id])'), all = [[X(cx - w / 2), l[1] - h - 14], [X(cx - w / 2), l[3] + 14], [l[0] - w - 14, Y(cy - h / 2)], [l[2] + 14, Y(cy - h / 2)]]; for (let v = 8; v < H - h; v += 22) for (const u of [8, W / 2 - w / 2, W - w - 8]) all.push([u, v]);
+  let best = null, low = 1e9; all.forEach(([u, v], i) => { const b = [u, v, u + w, v + h]; if (u < 4 || v < 4 || b[2] > W - 4 || b[3] > H - 4 || lit.some(q => coHit(q, b, 5))) return; const s = other.filter(q => coHit(q, b)).length * 10 + text.filter(q => coHit(q, b)).length * 4 + (pop && coHit(coBox(root), b) ? 4 : 0) + (i < 4 ? i : 4 + (Math.abs(u + w / 2 - cx) + Math.abs(v + h / 2 - cy)) / 90); if (s < low) { low = s; best = b; } });
   best = best || [X(cx - w / 2), 8]; g.style.setProperty('--fx', best[0] + 'px'); g.style.setProperty('--fy', best[1] + 'px');
 }
-function coachMark() { const a = CO.hl.map(q => document.querySelector(q)).filter(e => e && e.offsetParent !== null); for (const e of a) if (!e.classList.contains('hl')) e.classList.add('hl'); return a; }
+function coachMark() { const a = CO.hl.flatMap(q => [...document.querySelectorAll(q)]).filter(e => e.offsetParent !== null); for (const e of a) if (!e.classList.contains('hl')) e.classList.add('hl'); return a; }
 function guideHide() { CO = null; document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); $('guide').hidden = true; $('hand').hidden = true; }
 // 画面の中での、まん中の位置（#game の座標）。画面を拡大・回転していても合う
 function spotOf(e) { const g = $('game'); let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (let q = e; q && q !== g; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; for (let r = q.parentElement; r && r !== g; r = r.parentElement) { x -= r.scrollLeft; y -= r.scrollTop; if (r === q.offsetParent) break; } } return [x, y]; }
 function coachTick(dt) {
-  if (!CO || !CO.hl.length) return; const h = $('hand'), a = $('modal').hidden || CO.hl.some(q => q.startsWith('#mbox')) ? coachMark() : []; CO.t += dt; const e = a.find(q => !q.disabled); h.hidden = !e || (CO.t < HAND_AT && CO.miss < HAND_MISS); if (h.hidden) return;
+  if (!CO) return; const h = $('hand'), up = $('modal').hidden || CO.hl.some(q => q.startsWith('#mbox')) || !!(CO.tip && CO.tip.pop); if (up) CO.t += dt; const a = up ? coachMark() : [], e = a.find(q => !q.disabled); h.hidden = !e || CO.calm || (CO.t < HAND_AT && CO.miss < HAND_MISS); if (h.hidden) return;
   const [x, y] = spotOf(e); h.style.left = x + 'px'; h.style.top = y + 'px';
 }
 // 光っている所だけ押せるときに、違う所を押した回数を数える
@@ -3975,21 +4058,45 @@ function guidePick() {
   if (!B.isBoss) { if (!seen('target') && B.alive(0) && B.alive(1)) return 'target'; if (seen('target') && !seen('light') && B.can('armL')) return 'light'; if (seen('light') && !seen('skill') && B.can('head')) return 'skill'; }
   else {
     if (f.big && !seen('guard') && f.left <= B.guardWait() / sp + .02) return 'guard';
-    if (!seen('aim')) return 'aim';
+    if (!seen('aim')) return 'aim'; if (!seen('aff') && (B.aff('armR') !== 1 || B.aff('armL') !== 1)) return 'aff';
     if (f.big && !seen('big') && B.can('armL')) return 'big'; if (!seen('sp') && B.can('body')) return 'sp';
   }
   return null;
 }
 let gNow = null;
-function guideBattle(cmd) { if (DR) return drillGuide(cmd); gNow = cmd ? guidePick() : null; if (!gNow) { if (!$('guide').hidden) guideHide(); return null; } return guideShow(gNow); }
+function guideBattle(cmd) { if (DR) return drillGuide(cmd); gNow = cmd ? guidePick() : null; if (!gNow) { if (CO && !CO.tip) guideHide(); return null; } return guideShow(gNow); }
 function guideAct(a) { if (DR) { drillAct(a); return; } if (!gNow) return; if (gNow !== 'target' && gNow !== 'aim') guideDone(gNow); if (a === 'guard') guideDone('guard'); if (a === 'head') guideDone('skill'); if (a === 'body') guideDone('sp'); gNow = null; }
 function guideTarget(i, p) { if (DR) { drillAim(p); return; } if (gNow === 'target' && i === 1) guideDone('target'); if (gNow === 'aim' && p !== 'body') guideDone('aim'); }
-// ガレージで出す案内
-function newPart() { return S.items.find(x => PARTS[x.p].series !== S.start && !wearing(S, x.u)); }
-function guideGarage() {
-  guideHide(); const got = S.items.some(x => PARTS[x.p].series !== S.start);
-  if (!seen('equip') && got && newPart()) guideShow('equip'); else if (seen('equip') && !seen('again')) guideShow('again'); else if (!seen('tune') && S.screws >= costOf(itemOf(S, gSel)) && canGrow(itemOf(S, gSel))) guideShow('tune');
+// ---- 開いたときの案内（22_tips.js の表）。画面が開いたとき（tipNow）と、0.15秒ごと（tipTick）に、出せるものがないかを見る
+let TP = null;   // いまの案内 { t:表の1行, i:何手目, tap:光る所を押した, prep:用意をした手順, shown:結果の文を出した }
+const TIP = { free: true, wait: 0, n: {} };   // free=このホームで、まだ出していない n=出したのに、進まなかった回数
+const newPart = () => S.items.find(x => PARTS[x.p].series !== S.start && !wearing(S, x.u));
+const tipHl = s => s.hl || [], tipLit = s => tipHl(s).flatMap(q => [...document.querySelectorAll(q)]).filter(e => e.offsetParent !== null && (s.go || !e.disabled));
+const tipAt = s => screen === s.at && $('modal').hidden === !s.pop && (screen !== 'home' || $('hsay').hidden) && (!s.when || s.when()) && (!tipHl(s).length || tipLit(s).length > 0);
+// いまの画面から始められる案内のうち、表のいちばん上のもの。lead（道案内）は、とばして始めてもよい
+function tipPick() {
+  for (const t of TIPS) { if (seen(t.id) || (!t.free && !TIP.free)) continue; const i = t.steps.findIndex(s => s.at === screen); if (i < 0 || t.steps.slice(0, i).some(s => !s.lead) || !t.need()) continue; const s = t.steps[i]; if (s.prep || tipAt(s)) return { t, i }; } return null;
 }
+function tipTick(dt) {
+  if (S.seen.all || DR || S.start == null || (TIP.wait -= dt) > 0) return; TIP.wait = .15; const s = TP && TP.t.steps[TP.i], on = !!CO && CO.tip === s;
+  if (s) {
+    if (TP.tap && (!s.ok || s.ok())) { tipNext(); return; } if (s.go && TP.shown && (!on || !tipAt(s) || (s.sec && CO.t > s.sec))) { tipEnd(); return; }
+    if (on && !tipAt(s)) guideHide(); else if (!CO) tipShow(s); return;
+  }
+  if (CO || !$('modal').hidden || (screen === 'home' && !$('hsay').hidden)) return; const p = tipPick(); if (p) { TP = { ...p, prep: -1 }; if (!p.t.free || screen === 'home') TIP.free = false; tipShow(p.t.steps[p.i]); }
+}
+const tipNow = () => { TIP.wait = 0; tipTick(0); };
+function tipShow(s) {
+  if (screen === s.at && $('modal').hidden === !s.pop && s.prep && TP.prep !== TP.i) { TP.prep = TP.i; s.prep(); } if (!tipAt(s)) return;
+  coach(typeof s.say === 'function' ? s.say() : s.say, tipHl(s), { close: tipEnd, face: s.go ? 'j' : 'n' }); CO.tip = s; CO.calm = !!s.go; TP.shown = !!s.go;
+}
+// 次の手順へ。押す手順が残っていなければ、見終わったことにする
+function tipNext() { const a = TP.t.steps; TP.i++; TP.tap = TP.shown = false; guideHide(); if (a.slice(TP.i).every(s => s.go)) guideDone(TP.t.id); if (TP.i >= a.length) TP = null; TIP.wait = .1; }
+function tipEnd() { if (TP) guideDone(TP.t.id); TP = null; if (CO && CO.tip) guideHide(); }
+// 光る所を押したら、次へ。結果の文は、どこかのボタンを押したら消す
+function tipTap(e) { const s = TP && TP.t.steps[TP.i]; if (!s || !CO || CO.tip !== s || !e.target.closest || e.target.closest('#guide')) return; if (s.go) { if (e.target.closest('button,#modal')) tipEnd(); } else { TP.tap = !!e.target.closest('.hl'); if (TP.tap) TIP.wait = 0; } }
+// ホームへ戻った。1つだけ出せるようになる。2回出しても進まなかった案内は、もう出さない
+function tipHome() { if (TP) { const id = TP.t.id; if ((TIP.n[id] = (TIP.n[id] || 0) + 1) > 1) guideDone(id); TP = null; if (CO && CO.tip) guideHide(); } TIP.free = true; }
 
 // 街の画面。計算は 52_town.js、絵は 32_town_art.js と assets/town/
 const LOTS = [...Object.keys(TOWN), ...(OPEN.gacha ? ['gacha'] : [])], ROW = LOTS.length > 6 ? 4 : 3, npcOf = k => NPC[k] || NPC_HUT, hutLv = k => k === 'gacha' ? hutOpen(S) ? 1 : 0 : townLv(S, k), lotW = () => (W - 24) / (tall ? ROW : LOTS.length), lotX = i => 12 + lotW() * ((tall ? i % ROW : i) + .5), townY = r => tall ? r ? H - 84 : H - 84 - Math.min(270, (H - 150) * .44) : 300, lotY = i => townY(i / ROW | 0);   // 縦画面では、通りを2本にする
@@ -4301,8 +4408,8 @@ function drillLog(e) {
   if (e.t === 'act') DR.log.push({ a: e.a, d: e.hits.reduce((a, h) => a + (h.d || 0), 0), wait: B.wait }); if (e.t === 'foe') { DR.hurt.push(e.d); if (DR.end === 'hurt') DR.fin = 1.1; }
   if (e.t === 'fixed') { later(((V.foes[0].act || {}).hit || 0) + .4, () => { V.me.gone = {}; SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#9fe0b4', 130); meLabel(145, 122, 'ルルが直しました！', '#9fe0b4', 22); refresh(); }); V.hold = Math.max(V.hold, 1.2); }
 }
-// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験は、本編と同じ並び）
-const DR_CHIP = 118, drillTop = () => !!DR && tall && B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
+// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験と、とても低い画面は、本編と同じ並び）
+const DR_CHIP = 118, drillTop = () => !!DR && tall && TFLOOR.foe > 234 && !!B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
 // ---- 絵。課の名前と、行動順の線の上に残す印
 const DR_TITLE = 1.5;
 function drillDraw(c) {
@@ -4325,7 +4432,7 @@ function drillEnd() {
 // 終えた課を覚える。本編で同じ案内を二重に出さないように、見たことにする
 function drillPass(n) { const d = S.drill; d.ok[n] = 1; for (const id of DRILLS[n - 1].seen) if (!S.seen.all) S.seen[id] = 1; if (!DR.from) { if (n >= DRILL_N) { d.at = 0; d.end = 'done'; } else d.at = n + 1; } save(); }
 // 札。画面を回したら、同じ中身で描き直す（DR.card）
-function drillBox(fn) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
+function drillBox(fn, last) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); if (!last) { const q = button('とばす', openSkip, 'dskip'); q.id = 'dr-skip'; b.append(q); } }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
 const drillBtns = (...a) => { const r = el('div', 'btns'); r.append(...a.filter(Boolean)); return r; };
 const drillBack = () => { drillLeave(); openMenu('help'); };   // ノートへもどる
 function drillCard() {
@@ -4364,11 +4471,11 @@ function drillTrial() { DR.trial = true; DR.flags = []; $('battle').classList.re
 function drillAll() {
   SE.win(); drillBox(b => {
     b.classList.add('all'); const g = el('ol', 'dall'); DRILLS.slice(0, -1).forEach((l, i) => { const li = el('li', S.drill.ok[i + 1] ? '' : 'no'); li.append(el('i', '', S.drill.ok[i + 1] ? '✓' : '・'), el('span', '', l.key)); g.append(li); });
-    b.append(el('p', 'ok', '卒業試験 合格！'), el('h2', '', DR.from ? '練習は、いつでもできます' : 'これで、旅に出られます！'), g, el('p', 'say', 'わすれたら、メニューの「遊び方」で見直せます。')); const go = button(DR.from ? 'ノートへもどる' : 'ステージ1へ', DR.from ? drillBack : drillGo, 'main'); go.id = 'dr-go'; b.append(drillBtns(go));
-  });
+    b.append(el('p', 'ok', '卒業試験 合格！'), el('h2', '', DR.from ? '練習は、いつでもできます' : 'これで、旅に出られます！'), g, el('p', 'say', 'わすれたら「遊び方」で、見直せます。')); const go = button(DR.from ? 'ノートへもどる' : 'ステージ1へ', DR.from ? drillBack : drillGo, 'main'); go.id = 'dr-go'; b.append(drillBtns(go));
+  }, true);
 }
 // 練習場を出て、ステージ1を選ぶ画面へ
-function drillGo() { drillLeave(); if (!S.seen.all) S.seen.start = 1; save(); bgm('garage'); openStages(1); coach('いよいよ、本番です！\n「出撃」を押しましょう', ['#card .btns .main']); }
+function drillGo() { drillLeave(); bgm('garage'); openStages(1); tipNow(); }
 // ---- とばす
 function openSkip() {
   if (!DR) return; const { n, les, from } = DR; modal(`練習場　${n}/${DRILL_N}　${les.name}`, d => {
@@ -4378,7 +4485,7 @@ function openSkip() {
 }
 function drillSkip(n) { if (n && n < DRILL_N) { openDrill(n + 1); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }
 // ---- 練習場ができる前から遊んでいる人へのお知らせ。1回だけ出す
-const drillNews = () => S.drill && S.drill.end === 'old' && !S.drill.said;
+const drillNews = () => S.drill && !S.drill.said;
 function openDrillNews() {
   S.drill.said = 1; save(); modal('ルルの練習場ができました', d => {
     d.append(el('p', '', `戦いの基本を、1つずつためせる場所です。全部で${DRILL_N}課。貸し出しのロボで遊ぶので、いまのパーツやネジは変わりません。`), el('p', 'sub', 'メニューの「遊び方」から、いつでも入れます。')); const r = el('div', 'opts'), go = button('練習場へ行く', () => { $('modal').hidden = true; openDrill(1, 'note'); }, 'go2'); go.id = 'dr-visit'; r.append(button('あとで', closeModal), go); d.append(r);
@@ -4534,7 +4641,7 @@ function refresh() {
 // 時間つきの効果の表示：[項目, 呼び名, 符号]
 const BUFS = [['power', '威力', '＋'], ['haste', '速さ', '＋'], ['cut', '被ダメージ', '−'], ['weak', '敵の攻撃', '−'], ['vuln', '敵の守り', '−'], ['mirror', 'はね返し', ''], ['blind', '命中', '−'], ['tired', '威力', '−']];
 function toggles() { $('auto').setAttribute('aria-pressed', S.opt.auto); $('spd').setAttribute('aria-pressed', S.opt.speed > 1); }
-function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { guideAct(a); guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (DR) drillRun(); if (V.hold <= 0) refresh(); } }
+function doCommand(a) { if (V.hold > 0) return; if (B.command(a)) { guideAct(a); if (CO && CO.tip) { if (!CO.tip.go) tipEnd(); } else guideHide(); for (const k of ACTS) $('a-' + k).disabled = true; $('stop').hidden = true; consume(); if (DR) drillRun(); if (V.hold <= 0) refresh(); } }
 const later = (sec, fn) => V.later.push({ t: sec, fn });
 function spark(x, y, n, col, sp = 160) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random()); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: .3 + Math.random() * .35, l0: .6, col, r: 1.8 + Math.random() * 2.6, g: 560, dr: 1.4 }); } }
 const label = (x, y, s, col = '#fff', z = 20) => { if (typeof s === 'number') { const n = V.txt.filter(p => p.num && p.l > .45 && Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 60).length; if (n) { x += [0, 62, -62, 34, -34][n % 5]; y += [0, -14, 10, 34, -36][n % 5]; } } V.txt.push({ x, y, s, col, z, l: .95, num: typeof s === 'number' }); };
@@ -4629,7 +4736,7 @@ function hurtFx(e, kind) {
 }
 let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now; coachTick(raw); figTick(raw);
+  requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now; coachTick(raw); tipTick(raw); figTick(raw);
   if (screen === 'title') { drawTitle(raw); return; } if (screen === 'talk') { drawTalk(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
@@ -4831,7 +4938,7 @@ function finish(win) {
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); if (win && !isR) S.trip = null; const tr = !isR && S.trip; rollShop(S); const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
-    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) S.cleared = st; const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
+    S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
     g.append(el('h3', '', `${def.boss.name}を倒した`), xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
     if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); setTimeout(SE.drop, 60);
@@ -4918,7 +5025,7 @@ for (const k in BORROW) {
 
 // 設定・遊び方・セーブの書き出しと読み込み
 function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') { drawHome(); guideHome(); } if (screen === 'garage') { drawGarage(a || null); guideGarage(); } if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); }
+function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(a || null); if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); tipNow(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
 const MENU = [['book', '図鑑', d => bookPane(d)], ['ach', '実績', d => achPane(d)], ['help', '遊び方', d => helpPane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {
@@ -4946,13 +5053,13 @@ function importSave(text) {
       if (!r || !has(PARTS, r.p)) continue; const slot = PARTS[r.p].slot, it = { u: ++d.nid, p: r.p, q: quirksOf(slot).includes(r.q) ? r.q : 'plain', ...(r.k && !isSpSer(PARTS[r.p].series) ? { k: 1, ...(quirksOf(slot).includes(r.r) && r.r !== r.q ? { r: r.r } : {}) } : {}), t: n(r.t, 0, 5), f: 0, n: {} }; it.f = it.t < 5 ? n(r.f, 0, TOTSU_COST[it.t] - 1) : 0;
       for (const k of SLOT_STATS[slot]) { const v = n((r.n || {})[k], 0, tuneMax(it) - tuneLv(it)); if (v) it.n[k] = v; } if (r.c && paintOf(r) && canPaint(it)) it.c = r.c; if (r.l) it.l = 1; if (r.h) it.h = 1; if (r.w) it.w = 1; its.push(it); nu[r.u] = it; note(d, it); if ((raw.equip || {})[slot] === r.u) d.equip[slot] = it.u; else if (!its.some(x => x.u === d.equip[slot] && PARTS[x.p].slot === slot)) d.equip[slot] = it.u;
     }
-    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); d.drill = cleanDrill(raw.drill); d.expAt = Date.now(); cleanExtra(d, raw); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
+    d.gold = cleanInt(raw.gold, 0, 1e6); d.gacha = cleanGacha(raw.gacha); d.daily = cleanDaily(raw.daily); d.goldGot = cleanGot(raw.goldGot); fixDrill(raw); d.drill = raw.drill; d.expAt = Date.now(); cleanExtra(d, raw); if (SLOTS.some(s => !its.some(x => PARTS[x.p].slot === s))) return { err: '中身が足りないため、読み込めませんでした。' };
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
     d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, 115) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = Math.max(n(raw.cleared, 0, 25), n(raw.moonAt, 0, 25)); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; d.tower = n(raw.tower, 0, 9999); for (let i = 1; i <= 5; i++) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of ALL_KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
-    for (const id of ['all', ...Object.keys(GUIDE)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
+    for (const id of ['all', ...Object.keys(GUIDE), ...TIPS.map(t => t.id)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}${s.gold ? `／金のネジ ${s.gold}個` : ''}`;

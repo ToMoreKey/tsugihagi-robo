@@ -27,9 +27,12 @@ def bubble(g, tag=''):
 def fit(g, tag=''): q = g.ev('__t.card()'); assert not q['out'] and not q['cut'] and not q['wide'], (tag, q); return q
 
 
-def lesson(g, n, stop=None, card=None, tag=''):
+def lesson(g, n, stop=None, card=None, tag='', runs=False):
     """n 課を、光っている所を押して終わりまで進める。stop・card は、止まるたび・札が出るたびに呼ぶ"""
     assert g.ev('DR&&DR.n') == n, (n, g.ev('DR&&DR.n')); k = 0
+    def moving(i):   # 時間が動いているあいだの文
+        if runs and g.p.is_visible('#guide'): g.wait(40); bubble(g, (n, i, 'run')); g.shot(f'{tag}{n}_{i:02d}r')
+    if runs: g.ev('for(let i=0;i<55;i++)tick(1/30)'); g.wait(40); assert g.p.is_visible('#guide') or n == 8, n; moving(0)
     for _ in range(60):
         g.ev('__t.fast()'); g.wait(30)
         if g.p.is_visible('#dcard'):
@@ -44,7 +47,7 @@ def lesson(g, n, stop=None, card=None, tag=''):
             k += 1; bubble(g, (n, k)); g.shot(f'{tag}{n}_{k:02d}')
             if stop: stop()
             if not g.ev("DR&&!DR.card&&B.state==='command'&&V.hold<=0"): continue
-            h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; assert h, (n, '光る所がない', g.ev('__t.bub()')); h[0].tap()
+            h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; assert h, (n, '光る所がない', g.ev('__t.bub()')); h[0].tap(); moving(k)
         else:   # 卒業試験。大技の直前だけガード
             if stop: stop()
             f = g.ev('[B.foes[0].big,B.foes[0].left]'); a = 'guard' if f[0] and f[1] < 1.6 else 'body' if g.p.is_enabled('#a-body') else 'head' if g.p.is_enabled('#a-head') else 'armL' if f[0] and f[1] < 4 else 'armR'
@@ -58,7 +61,7 @@ def drill_all(b):
     for tall in (False, True):
         g = new(b, tall); t = 't' if tall else 'w'
         for n in range(1, 9):
-            lesson(g, n, tag=t); assert g.saved()['drill']['ok'].get(str(n)) == 1
+            lesson(g, n, tag=t, runs=True); assert g.saved()['drill']['ok'].get(str(n)) == 1
             g.tap('#dr-next' if n < 8 else '#dr-go', 200)
         s = g.saved(); assert s['drill']['end'] == 'done' and g.ev('screen') == 'stage' and '出撃' in bubble(g)['text']; g.shot(f'{t}9_stage'); assert g.p.locator('#card .btns .main.hl').count() == 1; g.close()
 
@@ -91,6 +94,13 @@ def drill_skip(b):
         for n in range(2, 8):
             g.ev('__t.fast()'); g.tap('#skip', 80); assert g.p.is_visible('#skip-one'); g.shot(f"{'t' if tall else 'w'}_skip"); g.tap('#skip-no'); assert g.ev('DR.n') == n; g.tap('#skip', 60); g.tap('#skip-one', 100); assert g.ev('DR.n') == n + 1
         g.tap('#skip', 60); g.tap('#skip-one', 200); s = g.saved(); assert s['drill']['end'] == 'skip' and s['drill']['ok'] == {'1': 1} and s['seen'] == {'arm': 1} and g.ev('screen') == 'home', s; assert '出撃' in g.p.inner_text('#guide'); g.close()
+    # 札が出ているあいだも、とばせる
+    g = new(b, True, at=7); g.p.wait_for_function("()=>window.__ev('DR&&DR.n===7')")
+    for _ in range(12):
+        g.ev('__t.fast()'); g.wait(40)
+        if g.p.is_visible('#dr-swap'): break
+        h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; h[0].tap()
+    g.tap('#dr-swap', 60); g.tap('#dr-skip', 60); assert g.p.is_visible('#skip-one'); g.tap('#skip-no', 60); assert g.p.is_visible('#dr-equip'); g.tap('#dr-skip', 60); g.tap('#skip-one', 100); assert g.ev('DR.n') == 8 and g.ev("ride.armR.p") == 'armR_00'; g.close()
     g = new(b); g.wait(200); g.tap('#skip', 60); g.tap('#skip-all', 200); assert g.ev('screen') == 'home' and g.saved()['drill']['end'] == 'skip' and g.ev('ride===null'); g.reload(); g.home(); assert g.ev('screen') == 'home'
     # とばした人には、いままでの戦闘の案内が出る
     g.ev("S.opt.speed=2;S.talk.a1=1;startBattle(1)"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=15000); g.wait(80); assert 'みぎうで' in g.p.inner_text('#guide'); g.close()
@@ -142,6 +152,160 @@ def drill_calm(b):
     assert g.p.is_visible('#hand') and g.ev("getComputedStyle($('hand')).animationName") == 'none' and g.ev("getComputedStyle($('a-armR')).animationName") == 'none' and g.ev("getComputedStyle($('a-armR')).outlineStyle") == 'solid'
     for n in range(1, 9): lesson(g, n); assert g.ev('figLive.length') == 0; g.tap('#dr-next' if n < 8 else '#dr-go', 120)
     g.close()
+
+
+@test
+def drill_sizes(b):
+    """ほかの大きさの画面でも、文と札が収まり、押す所を隠さない"""
+    for w, h in ((667, 375), (740, 360), (932, 430), (844, 600), (360, 640), (412, 732), (390, 601)):
+        g = new(b, h > w); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(250)
+        for n in range(1, 9): lesson(g, n, tag=f'z{w}_', runs=True); g.tap('#dr-next' if n < 8 else '#dr-go', 120)
+        bubble(g, (w, h)); g.close()
+
+
+# ---- 開いたときの案内（22_tips.js）
+TIPS = ('start', 'way', 'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'moon', 'reqs', 'hard', 'auto', 'tune', 'fuse', 'quirk', 'load', 'land', 'set', 'sets', 'look')
+FIGHT = ('arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard', 'sp')
+MATS = {str(i): 30 for i in range(1, 10)}
+SKIP = {'at': 0, 'ok': {}, 'end': 'skip', 'said': 1}
+
+
+def tipsave(only=(), cleared=5, **k):
+    """only の案内だけが、まだ出ていないセーブ。はじめの姿は 22 で、ほかのパーツも少し持っている"""
+    s = robo(22, cleared=cleared); s['items'] += [item(20, 'armR_01', 'hasty'), item(21, 'armR_01'), item(22, 'legs_01'), item(23, 'body_01')]; story = {str(i): 1 for i in range(1, cleared // 5 + 1)}
+    return {**s, **CLR, 'start': 22, 'talk': {'all': 1}, 'seen': {x: 1 for x in TIPS + FIGHT if x not in only}, 'drill': SKIP, 'screws': 900, 'rl': 12, 'mats': dict(MATS), 'town': {}, 'story': story, 'gold': 12, 'opt': {'auto': False, 'speed': 1}, **k}
+
+
+# 案内ごとの、セーブと、はじめに開く画面
+HOW = {'start': (dict(cleared=0, items=None), ''), 'way': (dict(cleared=1, trip={'st': 2, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: .8 for x in SLOTS}, 'sp': .2}), 'drawTrip()'), 'equip': (dict(cleared=1), ''), 'town': (dict(cleared=1), ''), 'moon': (dict(cleared=20), ''), 'reqs': (dict(cleared=6), ''),
+       'hard': ({}, 'openStages(2)'), 'auto': ({}, 'startBattle(5)'), 'tune': ({}, 'openGarage()'), 'fuse': ({}, 'openGarage()'), 'quirk': ({}, 'openGarage()'), 'load': ({}, 'openGarage()'), 'land': ({}, 'openGarage()'), 'set': ({}, 'openGarage()'), 'sets': (dict(cleared=6), 'openGarage()'), 'look': (dict(cleared=6), 'openGarage()')}
+
+
+def tipgame(b, id, tall=False, **more):
+    k, go = HOW.get(id, ({}, '')); k = {**k, **more}
+    s = tipsave((id,), **{x: v for x, v in k.items() if x != 'items'})
+    if 'items' in k: s['items'] = s['items'][:5]
+    if id == 'set': s['equip'] = {**s['equip'], 'armR': 20, 'legs': 22}
+    g = Game(b, s, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); g.home()
+    if go: g.ev(go); g.wait(60)
+    return g
+
+
+def walk(g, id, tag=''):
+    """案内のとおりに押して、終わりまで。文は2行まで、押す所を隠さない。戻り値は、出た文"""
+    out, taps = [], 0
+    for _ in range(80):
+        if g.ev(f"!TP&&!CO&&!!S.seen['{id}']"): break
+        if g.p.is_visible('#talk'): g.tap('#tkskip', 150); continue
+        if g.ev("!!(typeof GS!=='undefined'&&GS&&GS.play)"):
+            for q in ('#g-next', '#g-done'):
+                if g.p.is_visible(q): g.tap(q, 150); break
+            else: g.p.touchscreen.tap(200, 200); g.wait(200)
+            continue
+        if not g.ev('!!(CO&&CO.tip)'): g.wait(120); continue
+        g.wait(330); q = g.ev('__t.bub()')
+        if not q: continue
+        home = g.ev("tall&&screen==='home'"); assert not q['over'] and not q['out'] and not q['cut'] and q['lines'] <= (3 if home else 2), (id, q)
+        if not out or out[-1] != q['text']: out.append(q['text']); g.shot(f"{tag}_{id}_{len(out)}")
+        if g.ev('!!CO.tip.go'):
+            if g.ev('screen') == 'battle': g.ev('CO.t=99'); g.wait(250)
+            else: g.tap('#guide .gx', 200)
+        else: [e for e in g.p.locator('.hl').all() if e.is_visible() and e.is_enabled()][0].tap(); taps += 1; g.wait(150)
+    else: raise AssertionError((id, '終わらない', out, g.ev('screen')))
+    assert taps <= 3 and len(out) >= 2, (id, taps, out); return out
+
+
+@test
+def tip_each(b):
+    """20の案内を、1つずつ、縦と横で最後まで。押すのは3手まで"""
+    for id in TIPS:
+        for tall in (False, True):
+            g = tipgame(b, id, tall); a = walk(g, id, 'tt' if tall else 'tw'); g.wait(200); assert not g.p.is_visible('#guide') and g.saved()['seen'].get(id) == 1; g.close()
+        print(f'  {id:6}', ' → '.join(x.replace(chr(10), '') for x in a))
+
+
+@test
+def tip_queue(b):
+    """条件がいくつも重なっても、1回のホームで出るのは1つだけ。残りは、次のホームで順に出る"""
+    for cleared, tall in ((5, False), (20, True)):
+        g = Game(b, tipsave(TIPS, cleared=cleared, kills={'1': 4}), tall=tall, open=('gacha', 'week', 'moon')); g.home(); order = []
+        for n in range(30):
+            got = []
+            for go in ('', 'openGarage()', 'openStages(1)', 'openTown()', "openHut('gold')", 'openSpecial()', 'openGarage()'):
+                if go: g.ev('guideHide();' + go)
+                g.wait(200); q = g.ev('CO&&CO.tip?TP.t.id:null')
+                if q and q not in got: got.append(q); g.tap('#guide .gx', 60); assert g.ev(f"!TP&&!!S.seen['{q}']")
+            free = [x for x in got if x in ('equip', 'way')]; assert len(got) - len(free) <= 1, (n, got); order += got
+            if not got: break
+            g.ev('openHome()')
+        need = {'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'hard', 'tune', 'fuse', 'quirk', 'load', 'land'} | ({'moon', 'reqs', 'sets', 'look'} if cleared > 5 else set()); assert need <= set(order) and len(order) == len(set(order)), (need - set(order), order); print('  ', cleared, ' '.join(order)); g.close()
+    # 押さずに2回通りすぎたら、もう出さない
+    g = tipgame(b, 'town'); g.wait(200); assert g.ev('TP.t.id') == 'town'; g.ev('openHome()'); g.wait(200); assert g.ev('TP.t.id') == 'town'; g.ev('openHome()'); g.wait(300); assert g.ev('TP') is None and g.saved()['seen'].get('town') == 1; g.close()
+
+
+@test
+def tip_old(b):
+    """前から遊んでいる人には、案内を出さない。お知らせは1回だけ。見直しを選んだ人には、1つずつ出る"""
+    for cleared in (1, 5, 20):
+        s = {**tipsave((), cleared=cleared), 'seen': {'start': 1, 'arm': 1}, 'drill': None}; g = Game(b, s, open=('gacha', 'week', 'moon')); assert g.ev('S.seen.all') == 1; g.home(); assert g.p.is_visible('#dr-visit'); g.ev('closeModal()')
+        for go in ('openHome()', 'openGarage()', 'openStages(1)', 'openTown()', 'openHome()'): g.ev(go); g.wait(250); assert not g.p.is_visible('#guide') and not g.p.is_visible('#modal'), go
+        g.ev("openMenu('set')"); g.p.locator('#mpane button', has_text='案内をもう一度見る').tap(); g.wait(300); assert g.p.is_visible('#guide'); g.close()
+    # 練習場ができる前に始めて、まだ1回も勝っていない人には、いままでどおり案内を出す
+    g = Game(b, {**tipsave((), cleared=0), 'kills': {}, 'seen': {}, 'drill': None}, open=('gacha', 'week', 'moon')); assert g.ev('[S.drill.end,S.seen.all]') == ['skip', None]; g.home(); g.ev('closeModal()'); g.wait(200); assert g.p.is_visible('#guide'); g.close()
+
+
+def play(g, tag='', n=900):
+    """本編の1戦を、案内があればそのとおりに、なければ AUTO と同じ手で進める"""
+    for _ in range(n):
+        g.ev('__t.fast(400)'); g.wait(25)
+        if g.p.is_visible('#talk'): g.tap('#tkskip', 120); continue
+        if g.ev('screen') != 'battle': return
+        if g.ev("B.state!=='command'||V.hold>0"): continue
+        if g.ev('!!CO&&!CO.tip'):
+            q = bubble(g, tag); g.shot(f"{tag}_{q['text'][:4]}"); [e for e in g.p.locator('#battle .hl').all() if e.is_visible() and e.is_enabled()][0].tap(); g.wait(40)
+        else: g.ev('doCommand(B.autoPick([]))')
+    raise AssertionError('戦闘が終わらない')
+
+
+@test
+def first_run(b):
+    """はじめから：タイトル → 姿えらび → 練習場 → ステージ1 → 付け替え → ステージ2の出撃まで、縦と横"""
+    for tall in (False, True):
+        t = 'ft' if tall else 'fw'; g = Game(b, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); p = g.p; assert p.inner_text('#t-go') == 'はじめる'; g.home(); g.tap('#tkskip', 200); assert g.ev('screen') == 'start'; p.locator('.pickme').nth(1).tap(); g.wait(80); g.tap('#startgo', 200); g.tap('#tkskip', 250)
+        for n in range(1, 9): lesson(g, n); g.tap('#dr-next' if n < 8 else '#dr-go', 150)
+        assert g.ev('screen') == 'stage' and '出撃' in bubble(g)['text']; g.tap('#card .btns .main', 200); tips = []
+        for _ in range(40):   # ステージ1。道の案内が1回だけ出る
+            if p.is_visible('#talk'): g.tap('#tkskip', 150); continue
+            if p.is_visible('.ways'):
+                g.wait(250); q = g.ev('CO&&CO.tip?TP.t.id:null'); tips.append(q) if q else None
+                if q: bubble(g, 'way'); g.shot(t + '_way')
+                p.locator('.way').first.tap(); g.wait(200); continue
+            if g.ev('screen') == 'battle': play(g, t); g.wait(150); continue
+            if g.ev('S.cleared'): break
+            p.locator('#resbox .btns button', has_text='もう一度').first.tap() if p.locator('#resbox .btns button', has_text='もう一度').count() else p.locator('#resbox .btns button').first.tap(); g.wait(150)
+        assert g.ev('S.cleared') == 1 and tips == ['way'], tips; assert not [k for k in g.saved()['seen'] if k == 'all']; g.shot(t + '_win'); p.locator('#resbox .btns .main').tap(); g.wait(300); assert g.ev('[screen,TP.t.id]') == ['garage', 'equip']; bubble(g, 'equip'); g.shot(t + '_equip'); g.tap('#equip', 300); assert '変わりました' in bubble(g, 'equip2')['text']; g.shot(t + '_equip2')
+        g.tap('#gback', 300)
+        if p.is_visible('#talk'): g.tap('#tkskip', 300)
+        assert g.ev('screen') == 'home' and g.ev('!CO||!!CO.tip'); q = g.ev('TP&&TP.t.id'); assert q in (None, 'town'); g.shot(t + '_home'); g.tap('#go', 250); g.tap('#card .btns .main', 300)
+        if p.is_visible('#talk'): g.tap('#tkskip', 300)
+        q = g.ev('[screen,B&&B.stage,TP&&TP.t.id,stSel]'); g.shot(t + '_end'); assert q[:2] == ['battle', 2], q; g.wait(300); g.shot(t + '_st2'); g.close()
+
+
+@test
+def skip_run(b):
+    """練習場をとばした人には、本編の戦闘で案内が出る。文は2行まで、押す所を隠さない"""
+    for tall in (False, True):
+        t = 'st' if tall else 'sw'; g = Game(b, {**robo(22), 'seen': {'start': 1, 'way': 1}, 'talk': {'all': 1}, 'rl': 1, 'screws': 0, 'story': {}, 'drill': SKIP, **CLR}, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); p = g.p
+        for _ in range(6):   # まれに負けるので、案内が出そろうまで
+            g.ev('S.trip=null;startBattle(1)')
+            for _ in range(30):
+                g.wait(60)
+                if p.is_visible('.ways'): p.locator('.way').first.tap(); continue
+                if g.ev('screen') == 'battle': play(g, t); continue
+                break
+            seen = set(g.saved()['seen'])
+            if {'arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard'} <= seen: break
+        print('  ', sorted(seen)); assert {'arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard'} <= seen, seen; g.close()
 
 
 if __name__ == '__main__': T.main()

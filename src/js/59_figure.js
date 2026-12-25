@@ -18,7 +18,7 @@ function chooseStart() {
 // ---- スペシャルステージ。上のタブで「ライバル」と「コラボ」を切り替え、相手を選ぶと、下にくわしく出る
 let spTab = 'collab', spSel = { rival: null, collab: null, week: null };
 const spList = tab => tab === 'week' ? WEEK_LIST : tab === 'collab' ? GUEST : rivalOrder(S), spBg = n => isWeek(n) ? 'week' : isGuest(n) ? 'c' + n : FIGURES[n].scene;
-function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); guideDone('rival'); }
+function openSpecial(tab) { if (talkNew('special') && guestOpen(S)) { talkOnce('special', 5, () => openSpecial(tab)); return; } B = null; bgm('garage'); if (tab) spTab = tab; show('special'); drawSpecial(); }
 function drawSpecial() {
   const ids = spList(spTab), slim = W < 840, tabs = $('sptabs'), list = $('splist'), card = $('spcard'), cw = W - 24, cols = tall && ids.length > 4 ? ids.length > 6 ? 4 : 3 : ids.length, tw = (cw - 8 * (cols - 1)) / cols, ch = tall ? H - (cols < ids.length ? H < 720 ? 208 : 230 : 154) : 234, pw = cw * (tall ? .46 : .3); let n = spSel[spTab]; if (!ids.includes(n) || !spOpen(S, n)) n = spSel[spTab] = spTab === 'week' ? weekNow() : ids.find(i => spOpen(S, i) && !killsOf(S, spKey(i))) ?? ids.find(i => spOpen(S, i)) ?? ids[0];
   putScrews(); tabs.innerHTML = ''; for (const [k, name] of [['rival', 'ライバル'], ['collab', 'コラボ'], ...(weekOpen(S) ? [['week', '曜日']] : [])]) { const b = button(name, () => { spTab = k; drawSpecial(); }, k === spTab ? 'sel' : ''); b.dataset.tab = k; if (spList(k).some(i => picksOwed(S, spKey(i)) > 0)) b.append(el('i', 'dot')); tabs.append(b); }

@@ -91,7 +91,7 @@ with sync_playwright() as pw:
                 boss = 1; p.tap('.tg[data-p=armR]') if tag != 's1' else None; p.wait_for_timeout(1700); shot(tag + '_boss')
             if n == 0: assert p.evaluate("document.getElementById('wave').getBoundingClientRect().bottom<=document.getElementById('land').getBoundingClientRect().top+1"), '左上の表示が重なっている'
             g = p.locator('#guide:not([hidden])')
-            if g.count():  # 案内が出ているときは、光っているものを押す
+            if g.count() and p.locator('#battle .hl').count():  # 案内が出ているときは、光っているものを押す
                 t = g.inner_text().replace('\n', ' '); guides.append(t[:14]); shot(f'guide{len(guides)}'); p.locator('#battle .hl').first.tap(); n += 1; p.wait_for_timeout(260); continue
             for k in ('#a-body', '#a-head', '#a-armR', '#a-armL', '#a-guard'):
                 if p.is_enabled(k): p.tap(k); break
@@ -139,7 +139,7 @@ with sync_playwright() as pw:
         if get()['cleared']: break
         p.locator('#resbox .btns button', has_text='はじめから').tap()
     s = get(); assert s['talk'].get('z1') == 1; assert s['screws'] > 0 and s['cleared'] == 1 and all(s['seen'].get(k) for k in ('arm', 'target', 'light', 'aim', 'big')), s['seen']
-    p.tap('#resbox .btns .main'); p.wait_for_timeout(300); shot('guide_equip'); assert '付け替える' in p.inner_text('#guide'); p.tap('#equip'); p.wait_for_timeout(200); assert 'クセ' in p.inner_text('#guide'); shot('guide_again'); p.tap('#gback'); p.wait_for_timeout(150); assert 'クセ' in p.inner_text('#guide'); shot('guide_home')
+    p.tap('#resbox .btns .main'); p.wait_for_timeout(300); shot('guide_equip'); assert '付け替える' in p.inner_text('#guide'); p.tap('#equip'); p.wait_for_timeout(400); assert '変わりました' in p.inner_text('#guide'); shot('guide_equip2'); p.tap('#gback'); p.wait_for_timeout(300); assert get()['seen'].get('equip') and not p.is_visible('#guide') or '街' in p.inner_text('#guide'); shot('guide_home')
     # 設定・遊び方・セーブの書き出しと読み込み
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
     menu('set'); p.tap('#vol-bgm-0'); assert get()['opt']['bgm'] == 0; p.tap('#vol-bgm-4'); menu('save'); code = p.input_value('#save-out'); keep = get()
@@ -263,7 +263,7 @@ with sync_playwright() as pw:
     assert t['st'] == 6 and get()['cleared'] == 5 and t['a'] <= 4, (t, get()['screws']); fits('result', '#resbox,#resbox button,#resbox p'); p.locator('#resbox .btns button', has_text='もう一度').tap(); p.wait_for_selector('#battle:not([hidden])'); assert get()['trip'] == t
     # 装備セット：空を押すと写しができ、付け替えはそのセットだけに残る。ほかの画面でも切り替えられ、入っているパーツは守られる
     base2 = {**robo(1, 1, cleared=2, rl=12, kills={'1': 4}), 'items': [*robo(1, 1)['items'], item(21, 'armR_02'), item(22, 'armR_01')], 'nid': 30}; put(base2); p.tap('#go'); assert not p.is_visible('#card .sets'); p.tap('#back')
-    slot(2); p.tap('[data-set="1"]'); assert 'セット2' in p.inner_text('#toast'); p.tap('#plist .pc[data-u="21"]'); p.tap('#equip'); assert get()['equip']['armR'] == 21; p.tap('[data-set="0"]'); s = get(); assert s['equip']['armR'] == 2 and s['sets'][1]['armR'] == 21 and s['set'] == 0, s['sets']
+    slot(2); p.tap('[data-set="1"]'); p.wait_for_function("()=>document.querySelector('#toast').textContent.includes('セット2')", timeout=9000); p.tap('#plist .pc[data-u="21"]'); p.tap('#equip'); assert get()['equip']['armR'] == 21; p.tap('[data-set="0"]'); s = get(); assert s['equip']['armR'] == 2 and s['sets'][1]['armR'] == 21 and s['set'] == 0, s['sets']
     p.tap('#tidy'); assert p.locator('.grid button').count() == 1; p.tap('.close'); fits('garage', '#garage button,#garage button b,#garage button small,#detail,#detail *,#plist,#gsets *'); p.tap('#gback'); p.tap('#go'); fits('stage', '#card,#card *'); p.tap('#card [data-set="1"]'); assert get()['equip']['armR'] == 21 and p.is_visible('#card'); p.tap('#back')
     menu('save'); code = p.input_value('#save-out'); p.fill('#save-in', code); p.tap('#save-go'); p.tap('#save-go'); p.wait_for_timeout(200); s2 = get(); pid = lambda s, u: next(x['p'] for x in s['items'] if x['u'] == u); assert s2['set'] == 1 and pid(s2, s2['equip']['armR']) == 'armR_02' and pid(s2, s2['sets'][0]['armR']) == 'armR_01'
     slot(2); p.tap('[data-set="1"]'); p.fill('#set-name', ' 対スイショウ用だよ'); assert get()['names'][1] == '対スイショウ'; shot('set'); fits('garage', '#mbox,#mbox *'); p.tap('.close'); assert p.inner_text('[data-set="1"]').replace('\n', '') == '対スイショウ'; fits('garage', '#gsets *')

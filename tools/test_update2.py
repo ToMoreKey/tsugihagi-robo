@@ -1,6 +1,6 @@
 """大型アップデートの画面テスト:  python3 tools/test_update2.py [画像の保存先] [--only 名前]
 土台・新しいロボ・ガチャ・5章・音・塗装などを、項目ごとに確かめる。テスト版の形でビルドして使う"""
-import json, sys, shutil, subprocess, tempfile, datetime
+import json, sys, shutil, subprocess, tempfile, datetime, traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent
@@ -140,7 +140,7 @@ def robot_battle(b):
 def robot_garage(b):
     for tall in (False, True):
         g = Game(b, robo([34, 38, 49, 52, 44], t=3, cleared=20), open=ALL, tall=tall); g.home(); g.tap('#togarage', 500); g.shot('w2_gar_' + ('tall' if tall else 'wide')); g.tap('#slots [data-s=body]', 200); g.tap('#more'); g.shot('w2_part_' + ('tall' if tall else 'wide')); g.close()
-    g = Game(b, robo(3, cleared=20)); g.home(); g.ev("openMenu('help')"); t = g.p.inner_text('#mpane'); assert '低重力弾' not in t and '星くず' in t; g.close()
+    g = Game(b, robo(3, cleared=20)); g.home(); t = g.ev("JSON.stringify(NOTE.find(n=>n.id==='arts').more())"); assert '低重力弾' not in t and '星くず' in t; g.close()
 
 
 CLR = {'goldGot': {'hut': 1, 'st': 20, 'book': 0, 'tower': 0}, 'daily': {'last': '2099-01-01', 'n': 3, 'day': '2099-01-01', 'goals': [{'k': 'boss', 'v': 1}, {'k': 'tune', 'v': 0}, {'k': 'tower', 'v': 5}], 're': '', 'week': ''}}   # 贈り物も目標も、もう済んでいるセーブ
@@ -337,7 +337,7 @@ def main():
             for f in TESTS:
                 if only and only not in f.__name__: continue
                 try: f(b); print('ok  ', f.__name__)
-                except Exception as e: bad += 1; print('FAIL', f.__name__, type(e).__name__, str(e)[:600])
+                except Exception as e: bad += 1; print('FAIL', f.__name__, 'L' + '・'.join(str(x.lineno) for x in traceback.extract_tb(e.__traceback__) if 'tools' in x.filename)[-30:], type(e).__name__, str(e)[:600])
             b.close()
     finally: PAGE.unlink(missing_ok=True)
     print('RESULT', 'NG' if bad else 'OK'); sys.exit(bool(bad))

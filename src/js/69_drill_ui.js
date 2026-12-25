@@ -28,8 +28,8 @@ function drillLog(e) {
   if (e.t === 'act') DR.log.push({ a: e.a, d: e.hits.reduce((a, h) => a + (h.d || 0), 0), wait: B.wait }); if (e.t === 'foe') { DR.hurt.push(e.d); if (DR.end === 'hurt') DR.fin = 1.1; }
   if (e.t === 'fixed') { later(((V.foes[0].act || {}).hit || 0) + .4, () => { V.me.gone = {}; SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#9fe0b4', 130); meLabel(145, 122, 'ルルが直しました！', '#9fe0b4', 22); refresh(); }); V.hold = Math.max(V.hold, 1.2); }
 }
-// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験は、本編と同じ並び）
-const DR_CHIP = 118, drillTop = () => !!DR && tall && B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
+// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験と、とても低い画面は、本編と同じ並び）
+const DR_CHIP = 118, drillTop = () => !!DR && tall && TFLOOR.foe > 234 && !!B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
 // ---- 絵。課の名前と、行動順の線の上に残す印
 const DR_TITLE = 1.5;
 function drillDraw(c) {
@@ -52,7 +52,7 @@ function drillEnd() {
 // 終えた課を覚える。本編で同じ案内を二重に出さないように、見たことにする
 function drillPass(n) { const d = S.drill; d.ok[n] = 1; for (const id of DRILLS[n - 1].seen) if (!S.seen.all) S.seen[id] = 1; if (!DR.from) { if (n >= DRILL_N) { d.at = 0; d.end = 'done'; } else d.at = n + 1; } save(); }
 // 札。画面を回したら、同じ中身で描き直す（DR.card）
-function drillBox(fn) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
+function drillBox(fn, last) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); if (!last) { const q = button('とばす', openSkip, 'dskip'); q.id = 'dr-skip'; b.append(q); } }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
 const drillBtns = (...a) => { const r = el('div', 'btns'); r.append(...a.filter(Boolean)); return r; };
 const drillBack = () => { drillLeave(); openMenu('help'); };   // ノートへもどる
 function drillCard() {
@@ -91,11 +91,11 @@ function drillTrial() { DR.trial = true; DR.flags = []; $('battle').classList.re
 function drillAll() {
   SE.win(); drillBox(b => {
     b.classList.add('all'); const g = el('ol', 'dall'); DRILLS.slice(0, -1).forEach((l, i) => { const li = el('li', S.drill.ok[i + 1] ? '' : 'no'); li.append(el('i', '', S.drill.ok[i + 1] ? '✓' : '・'), el('span', '', l.key)); g.append(li); });
-    b.append(el('p', 'ok', '卒業試験 合格！'), el('h2', '', DR.from ? '練習は、いつでもできます' : 'これで、旅に出られます！'), g, el('p', 'say', 'わすれたら、メニューの「遊び方」で見直せます。')); const go = button(DR.from ? 'ノートへもどる' : 'ステージ1へ', DR.from ? drillBack : drillGo, 'main'); go.id = 'dr-go'; b.append(drillBtns(go));
-  });
+    b.append(el('p', 'ok', '卒業試験 合格！'), el('h2', '', DR.from ? '練習は、いつでもできます' : 'これで、旅に出られます！'), g, el('p', 'say', 'わすれたら「遊び方」で、見直せます。')); const go = button(DR.from ? 'ノートへもどる' : 'ステージ1へ', DR.from ? drillBack : drillGo, 'main'); go.id = 'dr-go'; b.append(drillBtns(go));
+  }, true);
 }
 // 練習場を出て、ステージ1を選ぶ画面へ
-function drillGo() { drillLeave(); if (!S.seen.all) S.seen.start = 1; save(); bgm('garage'); openStages(1); coach('いよいよ、本番です！\n「出撃」を押しましょう', ['#card .btns .main']); }
+function drillGo() { drillLeave(); bgm('garage'); openStages(1); tipNow(); }
 // ---- とばす
 function openSkip() {
   if (!DR) return; const { n, les, from } = DR; modal(`練習場　${n}/${DRILL_N}　${les.name}`, d => {
@@ -105,7 +105,7 @@ function openSkip() {
 }
 function drillSkip(n) { if (n && n < DRILL_N) { openDrill(n + 1); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }
 // ---- 練習場ができる前から遊んでいる人へのお知らせ。1回だけ出す
-const drillNews = () => S.drill && S.drill.end === 'old' && !S.drill.said;
+const drillNews = () => S.drill && !S.drill.said;
 function openDrillNews() {
   S.drill.said = 1; save(); modal('ルルの練習場ができました', d => {
     d.append(el('p', '', `戦いの基本を、1つずつためせる場所です。全部で${DRILL_N}課。貸し出しのロボで遊ぶので、いまのパーツやネジは変わりません。`), el('p', 'sub', 'メニューの「遊び方」から、いつでも入れます。')); const r = el('div', 'opts'), go = button('練習場へ行く', () => { $('modal').hidden = true; openDrill(1, 'note'); }, 'go2'); go.id = 'dr-visit'; r.append(button('あとで', closeModal), go); d.append(r);
