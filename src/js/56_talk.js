@@ -43,9 +43,9 @@ function drawTalk(dt) {
   $('talk').dataset.size = [lh, ...bots.map(([s, q]) => Math.round(tallS(s) * q))].join(); $('talk').dataset.fx = fx || '';
   const born = fx === 'n', boss = foe != null && !past && !(tall && fx === 'g'), me = can && fx !== 'r' && !(tall && boss), mx = tall ? W * .7 : boss ? W * .5 : W * .62, lx = tall ? 84 : W * .24;
   if (me && fx === 'p') { c.save(); c.translate(mx - tallS(ser) * mk * .45, fl - 40); c.rotate(1.42); drawRobot(c, 0, 0, mk, ser, { t: 0, pose: { gs: 0 }, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true); c.restore(); }   // たおれている
-  else if (me) drawRobot(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
+  else if (me) drawIdle(c, mx, fl + 4, mk, ser, { t, gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) }, true);
   if (born) { const x = tall ? W * .71 : W * .8, r = c.createRadialGradient(x, fl - 90, 0, x, fl - 90, 150); r.addColorStop(0, `rgba(255,232,150,${.75 * TK.fx})`); r.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = r; c.fillRect(x - 150, fl - 240, 300, 300); drawRobot(c, x, fl + 4, nk, NEWBORN, { t }, true); }
-  else if (boss) drawRobot(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true);
+  else if (boss) drawIdle(c, tall ? W * .71 : W * .8, fl + 4 - (says ? hop : 0), bkOf(foe), serAll(foe), { t }, true, 1);
   if (fx === 'r') drawRobot(c, tall ? W * .71 : W * .62, fl + 4, hk, serAll(LAST_STAGE), { t: t * .6 }, true);
   drawLulu(c, lx, fl + 8 - (says ? 0 : hop), lh, says ? 'n' : who, t);
   if (past) { c.save(); c.globalAlpha = TK.fx; c.globalCompositeOperation = 'color'; c.fillStyle = '#b98d52'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, fl * .6, fl * .35, W / 2, fl * .6, Math.max(W, fl) * .75); v.addColorStop(0, 'rgba(255,236,190,.16)'); v.addColorStop(1, 'rgba(50,30,14,.72)'); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); }

@@ -15,7 +15,7 @@ function jointsOf(ser) {
 // 部位の中心（狙う場所・攻撃を受ける場所）
 const CZ = { head: [0, -36], armR: [-3, 16], armL: [3, 16], body: [0, -24], legs: [0, 8] };
 const CZF = { head: [0, -34], armR: [22, 8], armL: [-6, 24], body: [0, -20], legs: [0, 16] }, REACH = { armR: [74, 8], armL: [46, 2], head: [24, -30], body: [30, -18] };   // 描き直したロボの、部位の中心と発射口
-const zoneOf = (ser, s) => { const j = jointsOf(ser)[s], o = CJ[ser[s]] ? [...(CJ[ser[s]].f ? CZF : CZ)[s]] : [ZONE[s][0] - JOINT[s][0], ZONE[s][1] - JOINT[s][1]]; if (s === 'body' && CJ[ser.body] && CJ[ser.body].f) o[1] = Math.round(CJ[ser.body].head[1] * .38); return [j[0] + o[0], j[1] + o[1]]; };
+const zoneOf = (ser, s) => { const j = jointsOf(ser)[s], o = CJ[ser[s]] ? [...(CJ[ser[s]].f ? CZF : CZ)[s]] : [ZONE[s][0] - JOINT[s][0], ZONE[s][1] - JOINT[s][1]]; if (s === 'body' && CJ[ser.body] && CJ[ser.body].f) o[1] = Math.round(CJ[ser.body].head[1] * .38); return [j[0] + o[0], j[1] + o[1] + (s === 'head' ? NECK[ser.head] || 0 : 0)]; };
 // 帽子などで背が高くなる組み合わせは、画面に入るように小さくする。ふつうのロボは 1
 function fitS(ser, max = 182) { const a = ART['head_0' + ser.head], h = GROUND - jointsOf(ser).head[1] + (a ? -a[2] : 70); return Math.min(1, max / h); }
 // ロボの背の高さ（倍率1のとき）。帽子やアンテナの分は数えすぎないように、首から60までにする

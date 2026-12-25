@@ -281,9 +281,9 @@ function harbor(c, t) {
 function mePose(t) {
   const m = V.me; if (m.down) { const k = Math.min(1, (t - m.down) * 1.6); return { lean: -k * .5, y: k * 18, shake: 2 * (1 - k), rot: { armR: .22 + k * .9, armL: .22 + k * .9, head: k * .5 } }; }
   if (m.act && !(m.dodge && t - m.dodge < DODGE)) return poseOf(m.act); if (m.joy) { const q = Math.abs(Math.sin((t - m.joy) * 6)); return { y: -q * 24, rot: { armR: -.75 - q * .3, armL: -1.9 - q * .4 } }; }
-  const dg = m.dodge && dodgePose((t - m.dodge) / DODGE, m.dk); if (dg) return dg; return B.guard ? { rot: { armR: -.55, armL: -.75 }, lean: -.05 } : null;
+  const dg = m.dodge && dodgePose((t - m.dodge) / DODGE, m.dk); if (dg) return dg; return B.guard ? { rot: { armR: -.55, armL: -.75 }, lean: -.05, sq: 6 } : V.walk > 0 ? null : idleOf(t, seriesOf(), 0, { fight: true });
 }
-const foePose = (v, t) => (v.dodge && dodgePose((t - v.dodge) / DODGE, v.dk)) || poseOf(v.act);
+const foePose = (v, t) => (v.dodge && dodgePose((t - v.dodge) / DODGE, v.dk)) || poseOf(v.act) || (B.isBoss && !v.dying && V.walk <= 0 ? idleOf(t, serAll(foeSer()), 1, { fight: true }) : null);
 // 速く動いているときは残像を重ね、よけたときは、もとの場所に消えていく影を残す。draw(姿勢) で1体を描く
 function actor(c, v, t, k, pose, draw) {
   const a = v.act, al = c.globalAlpha, dq = v.dodge ? (t - v.dodge) / DODGE : 1; if (dq >= 0 && dq < .8) { c.globalAlpha = al * .5 * (1 - dq / .8); draw({ rot: {} }); }
@@ -296,7 +296,8 @@ let idleT = 0, bot = null, port = null;
 function idleDraw(dt, q) {
   const { c, w, h } = q; c.clearRect(0, 0, w, h);
   if (q.pop && (q.pop.k += dt * 2.6) >= 1) q.pop = null; if (q.cheer > 0) q.cheer -= dt;
-  drawRobot(c, q.x, q.y, q.s * fitS(q.ser, q.max), q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip);
+  if (q.poke && (q.poke[1] += dt / GEST[q.poke[0]][0]) >= 1) q.poke = null;
+  drawIdle(c, q.x, q.y, q.s * fitS(q.ser, q.max), q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip, q.flip ? 3 : 0, { act: q.poke });
 }
 const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
 const ground = (c, a, b, y = 14) => { c.fillStyle = a; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = b; c.fillRect(-20, FLOOR + y, W + 40, H); };

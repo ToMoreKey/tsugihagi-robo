@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     put(robo(0, 2)); slot(1); assert '★★' in p.inner_text('#detail'); p.tap('#gback')
     # ルル：前からのセーブには1回だけあいさつ。ステージ前・ボスのあと・章の終わり・はじめての場所。見たものは二度出ない
     old = robo(5, 5, cleared=4, rl=99); old['talk'] = {}; put(old); assert talk() == 'hello'; skip(); assert p.is_visible('#home'); p.reload(); p.wait_for_timeout(300); p.tap('#t-go'); p.wait_for_timeout(80); assert p.is_visible('#home')
-    p.tap('#hlulu'); a = p.inner_text('#hsay'); assert '次は' in a and 'さん' in a, a; seen = {a}
+    p.tap('#hcv', position={'x': 230, 'y': 150}); p.wait_for_timeout(500); p.tap('#hlulu'); a = p.inner_text('#hsay'); assert '次は' in a and 'さん' in a, a; seen = {a}
     for _ in range(6): p.tap('#hlulu'); seen.add(p.inner_text('#hsay'))
     assert len(seen) >= 2; fits('home', '#home button,#hsay')
     p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(300); p.tap('#hlulu'); p.wait_for_timeout(600)
