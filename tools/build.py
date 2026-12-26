@@ -37,6 +37,13 @@ def build(variant):
         for v in table.values():
             v[0] += '?v=' + hashlib.sha256((ROOT / v[0]).read_bytes()).hexdigest()[:8]
         js = js.replace('const ART = {};', 'const ART = ' + json.dumps(table, ensure_ascii=False) + ';')
+    # 音楽（tools/bgm/make_bgm.py が作る）。無い曲は合成で鳴らす
+    if js.count('const BGMF = {};') != 1:
+        sys.exit('26_bgm.js の BGMF が見つかりません')
+    songs = json.loads((ROOT / 'assets/bgm.json').read_text(encoding='utf-8'))
+    for v in songs.values():
+        v[0] += '?v=' + hashlib.sha256((ROOT / v[0]).read_bytes()).hexdigest()[:8]
+    js = js.replace('const BGMF = {};', 'const BGMF = ' + json.dumps(songs) + ';')
     html = (ROOT / 'src/index.template.html').read_text(encoding='utf-8').replace('{{JS}}', js)
     if html.count(PROD_KEY) != 1 or html.count('<!--BADGE-->') != 1:
         sys.exit('セーブのキーか <!--BADGE--> が見つかりません')

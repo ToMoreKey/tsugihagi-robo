@@ -5,7 +5,7 @@ const gcImg = (id, h, cls = '') => { const a = ART['gc_' + id], e = el('img', cl
 function drawGc(c, id, x, y, h, rot = 0, sx = 1) { const im = IMG['gc_' + id]; if (!im) return; const w = h * im.width / im.height; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, 1); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
 const goldLine = () => { const p = el('span', 'gold'); p.append(gcImg('gold', 20), el('b', '', String(S.gold || 0))); return p; };
 function openHut(tab) {
-  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('garage'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
+  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
 }
 // 右（縦画面では下）の操作パネル
 function drawHut() {

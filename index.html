@@ -1539,7 +1539,9 @@ function cry(n, mood) {
   }, .04);
 }
 
-// BGM（音声ファイルは使わず、WebAudioで合成する）
+// BGM。BGMF にある曲は音声ファイル（tools/bgm/make_bgm.py が作る）、ない曲と、まだ読みこめていない曲は、WebAudioで合成する
+// 曲名: [ファイル, くり返しの頭（秒）, くり返しの終わり（秒）]。tools/build.py が assets/bgm.json の中身を入れる
+const BGMF = {"garage": ["assets/bgm/garage.ogg?v=ebbfcb95", 7.8261, 57.3913], "title": ["assets/bgm/title.ogg?v=62ab01c7", 6.5581, 61.1185], "town": ["assets/bgm/town.ogg?v=65653699", 13.005, 49.925], "gacha": ["assets/bgm/gacha.ogg?v=7224fc80", 13.2552, 55.6072], "boss": ["assets/bgm/boss.ogg?v=014bb801", 8.0154, 59.2154], "boss2": ["assets/bgm/boss2.ogg?v=28b6e413", 2.7042, 60.9899], "boss3": ["assets/bgm/boss3.ogg?v=38c12c96", 5.2553, 59.5599], "boss4": ["assets/bgm/boss4.ogg?v=90bb36a7", 1.5135, 66.0135], "boss5": ["assets/bgm/boss5.ogg?v=527db153", 15.4365, 48.7685], "last": ["assets/bgm/last.ogg?v=56ef5ce3", 2.351, 62.351], "final": ["assets/bgm/final.ogg?v=f179d21e", 6.9929, 66.9929], "moon1": ["assets/bgm/moon1.ogg?v=57fe4d7d", 9.7091, 52.0611], "moon2": ["assets/bgm/moon2.ogg?v=22be01ce", 1.6216, 73.6169], "end": ["assets/bgm/end.ogg?v=82990f11", 15.0103, 63.0103], "s1": ["assets/bgm/s1.ogg?v=c82afa91", 3.3671, 62.4101], "s2": ["assets/bgm/s2.ogg?v=98b478a9", 2.8905, 61.8049], "s3": ["assets/bgm/s3.ogg?v=9e9388b3", 9.2458, 62.7884], "s4": ["assets/bgm/s4.ogg?v=dd8a85ad", 8.8467, 67.082], "s6": ["assets/bgm/s6.ogg?v=f525ddd5", 3.394, 62.8197]};
 // 1曲＝8小節のくり返し。lead は1小節8文字（8分音符）で、0〜9とa〜dが音階の何番目か、-は伸ばす、.は休み
 const SCALES = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10] };
 const SONGS = {
@@ -1580,7 +1582,7 @@ const SONGS = {
   last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   end: { bpm: 80, root: 60, scale: 'maj', chords: '04532013', lead: ['4---2-4-', '6---4---', '7---5-7-', '5---3---', '4-6-9---', '9-8-7-4-', '8---5-8-', '7-5-3-5-'], wave: 'triangle', drum: 0, bass: 'slow' },
 };
-const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0 };
+const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0, src: null, amp: null, at: 0, seen: 0, wait: 0, pos: {}, raw: {}, dec: {}, bad: {} };
 const degMidi = (s, d) => { const sc = SCALES[s.scale], n = sc.length; return s.root + sc[(d % n + n) % n] + 12 * Math.floor(d / n); };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function bgm(name) { BGM.want = name; }
@@ -1615,12 +1617,40 @@ function bgmStep(ctx, s, i, t) {
   if (s.drum >= 2 && (k === 2 || k === 6)) drum(ctx, tt, 's'); if (s.drum === 1 && k === 4) drum(ctx, tt, 's'); if (s.drum >= 2 ? true : s.drum && k % 2) drum(ctx, tt, 'h');
   return e;
 }
+// ---- 音声ファイルの曲
+const BGM_AMP = .9, BGM_KEEP = 2, bgmFile = n => location.protocol !== 'file:' && BGMF[n] && !BGM.bad[n] ? BGMF[n] : null;
+// 中身を取ってくる（まだ音にはしない）。先に取っておくときにも使う
+function bgmRaw(n) { const f = bgmFile(n); if (!f || BGM.raw[n] || BGM.dec[n]) return; BGM.raw[n] = fetch(f[0]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }); BGM.raw[n].catch(() => { delete BGM.raw[n]; BGM.bad[n] = 1; setTimeout(() => { delete BGM.bad[n]; }, 30000); }); }   // 電波がないときは、30秒おいてもう一度
+// 音にする。1曲で20MBほど使うので、2曲ぶんだけ残す
+function bgmLoad(n) {
+  if (BGM.dec[n]) return; bgmRaw(n); if (!BGM.raw[n]) return; const d = BGM.dec[n] = { buf: null, t: performance.now() };
+  BGM.raw[n].then(b => AC.decodeAudioData(b)).then(b => { d.buf = b; const ks = Object.keys(BGM.dec).filter(k => k !== BGM.now && k !== BGM.want && k !== n).sort((x, y) => BGM.dec[y].t - BGM.dec[x].t); for (const k of ks.slice(BGM_KEEP - 1)) delete BGM.dec[k]; }).catch(() => { delete BGM.dec[n]; BGM.bad[n] = 1; }).finally(() => { delete BGM.raw[n]; });
+}
+const bgmResume = n => /^(garage|town|gacha|s\d+)$/.test(n);   // もどってきたときに、続きから鳴らす曲
+function bgmPlay(n, now) {
+  const [, a, b] = BGMF[n], d = BGM.dec[n], s = BGM.src = AC.createBufferSource(); d.t = performance.now(); BGM.amp = AC.createGain(); BGM.amp.gain.value = BGM_AMP; s.buffer = d.buf; s.loop = true; s.loopStart = a; s.loopEnd = b;
+  BGM.at = bgmResume(n) && BGM.pos[n] || 0; BGM.seen = now; s.connect(BGM.amp).connect(BGM.bus); s.start(now + .03, BGM.at);
+}
+function bgmStop() { const s = BGM.src; if (!s) return; BGM.pos[BGM.now] = BGM.at; BGM.src = null; s.stop(); s.disconnect(); }
 function bgmTick() {
+  if (!AC && screen === 'title' && performance.now() > 5000 && volOf('bgm')) bgmRaw('garage');   // タイトルのあいだに、ホームの曲を取っておく
   if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
-  if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
+  if (want && bgmFile(want)) bgmLoad(want); const d = want && BGM.dec[want], ready = !!(d && d.buf);
+  // 曲が変わったとき、または、合成の曲を鳴らしているあいだに音声ファイルがそろったとき
+  if (BGM.now !== want || (want && ready && !BGM.src && !BGM.wait)) {
+    BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;
+    if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; bgmStop(); BGM.now = want; BGM.step = 0; BGM.next = now + .08; BGM.wait = want && bgmFile(want) ? now + 2.5 : 0; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } }
+  } else if (BGM.fade) { BGM.fade = 0; BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); }   // 消えきる前に、元の曲へもどった
   // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
-  if (!BGM.now || BGM.fade) return; const s = SONGS[BGM.now]; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
+  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : BGM.src ? 20000 : 9000, now, still ? .09 : .05);
+  if (!BGM.now || BGM.fade) return;
+  if (BGM.wait) { if (ready) { BGM.wait = 0; bgmPlay(want, now); } else if (now < BGM.wait && bgmFile(want)) return; else { BGM.wait = 0; BGM.next = now + .05; } }   // 2.5秒待ってもそろわなければ、先に合成の曲を鳴らす
+  if (BGM.src) {
+    // ボスが弱ると、曲が少し速くなる（残り30%で4%、12%で8%）
+    const [, a, b] = BGMF[BGM.now], p = BGM.src.playbackRate; BGM.at += (now - BGM.seen) * p.value; BGM.seen = now; if (BGM.at >= b) BGM.at -= b - a; p.setTargetAtTime([1, 1, 1.04, 1.08][BGM.hot], now, .4);
+    if (B && screen === 'battle' && lastRun && !lastRun.tower && !DR) { bgmRaw(stageSong('boss')); if (BGM.now === 'moon1') bgmRaw('moon2'); } return;   // ボスの曲を、道中で取っておく
+  }
+  const s = SONGS[BGM.now] || SONGS.garage; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
 }
 setInterval(bgmTick, 90);
 document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend().catch(() => {}) : AC.resume().catch(() => {}); });
@@ -3950,7 +3980,7 @@ const loadLulu = () => loadSome(['n', 'j', 's'].map(luluId).filter(id => ART[id]
 // タイトル画面と、オプション（画面の向き・音）
 let TT = null;   // タイトルの動き { t: 時刻, c: 描く先 }
 const TITLE_COL = [['#e2574c', '#8d2a22'], ['#f0a63a', '#9c5f12'], ['#4fae6a', '#226b3a'], ['#4a94d6', '#1f5688'], ['#8a6fd0', '#4d3a8a'], ['#d9dde4', '#7d8794'], ['#ffcf4a', '#a87a12']];
-function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; $('mpane').innerHTML = ''; bgm('garage'); show('title'); putTitle(); }
+function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; $('mpane').innerHTML = ''; bgm('title'); show('title'); putTitle(); }
 function putTitle() {
   for (const k of ['go', 'opt', 'note']) { const a = ART['title_ui_' + k]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
   const fresh1 = S.start == null; $('t-go').textContent = fresh1 ? 'はじめる' : 'つづきから';
@@ -4044,7 +4074,7 @@ const srcName = i => i >= 35 && i < 47 ? `「${BOXES[boxKey(i)].name}」` : stOf
 const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : []), ...(weekOpen(S) ? WEEK_LIST.filter(n => spOpen(S, n)) : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (tall ? (W - 24 - 10) / 2 : (W - 24 - 30) / 4) - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
-function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
+function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('title'); show('start'); drawStart(); }
 function drawStart() {
   const box = $('figs'); box.innerHTML = ''; figs = [];
   for (const n of FIG) { const f = FIGURES[n], b = figCard(box, n, tall ? Math.min(200, (H - 236) / 2 - 58) : 176, 'pickme' + (n === stPick ? ' sel' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.append(el('b', '', f.kind), el('p', '', f.note)); b.onclick = () => { audioOn(); SE.tap(); stPick = n; for (const e of box.children) e.classList.toggle('sel', +e.dataset.n === n); putStart(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }
@@ -4587,7 +4617,7 @@ const FOLK_TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、
   11: ['まぶしいなあ', 'トンネル、ほっていい？', '石、ひろったよ'], 12: ['しめってるのが、おちつく', '胞子は、とばさないよ', 'にょきっ'], 13: ['あったまっていく？', 'おふろ、わかしたよ', 'やけどに気をつけて'], 14: ['きらきらでしょ', '光、わけてあげる', 'みがいてほしいな'], 15: ['……ごきげんよう', '千年ぶりの街だ', 'むかしを思い出すよ'],
   16: ['風が気持ちいいね', 'ふーっ、てして！', '花をふやしていい？'], 17: ['いっしょに遊ぼ！', 'ふわふわするよ', 'わるい子には、パンッ'], 18: ['おやつの時間だよ', 'ねぼうしてない？', 'チクタク'], 19: ['おはよう！', 'せんたくもの、かわくよ', '夜は小さくなるね'], 20: ['ぼくも、つぎはぎなんだ', '名前、つけてほしいな', 'ここが、ぼくのおうち'] };
 function openTown() {
-  B = null; bgm('garage'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
+  B = null; bgm('town'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
   const all = residents(S), step = Math.max(1, all.length / 26); T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: Array.from({ length: Math.min(26, all.length) }, (_, i) => all[Math.floor(i * step)]).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, row: i % 2, wait: i % 3 })) };
   show('town'); placeTown(); drawTownInfo(); if (S.gift) openGift();
 }
@@ -4739,7 +4769,7 @@ const gcImg = (id, h, cls = '') => { const a = ART['gc_' + id], e = el('img', cl
 function drawGc(c, id, x, y, h, rot = 0, sx = 1) { const im = IMG['gc_' + id]; if (!im) return; const w = h * im.width / im.height; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, 1); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
 const goldLine = () => { const p = el('span', 'gold'); p.append(gcImg('gold', 20), el('b', '', String(S.gold || 0))); return p; };
 function openHut(tab) {
-  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('garage'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
+  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
 }
 // 右（縦画面では下）の操作パネル
 function drawHut() {

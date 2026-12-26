@@ -1,0 +1,97 @@
+{
+ "garage": [
+  "assets/bgm/garage.ogg",
+  7.8261,
+  57.3913
+ ],
+ "title": [
+  "assets/bgm/title.ogg",
+  6.5581,
+  61.1185
+ ],
+ "town": [
+  "assets/bgm/town.ogg",
+  13.005,
+  49.925
+ ],
+ "gacha": [
+  "assets/bgm/gacha.ogg",
+  13.2552,
+  55.6072
+ ],
+ "boss": [
+  "assets/bgm/boss.ogg",
+  8.0154,
+  59.2154
+ ],
+ "boss2": [
+  "assets/bgm/boss2.ogg",
+  2.7042,
+  60.9899
+ ],
+ "boss3": [
+  "assets/bgm/boss3.ogg",
+  5.2553,
+  59.5599
+ ],
+ "boss4": [
+  "assets/bgm/boss4.ogg",
+  1.5135,
+  66.0135
+ ],
+ "boss5": [
+  "assets/bgm/boss5.ogg",
+  15.4365,
+  48.7685
+ ],
+ "last": [
+  "assets/bgm/last.ogg",
+  2.351,
+  62.351
+ ],
+ "final": [
+  "assets/bgm/final.ogg",
+  6.9929,
+  66.9929
+ ],
+ "moon1": [
+  "assets/bgm/moon1.ogg",
+  9.7091,
+  52.0611
+ ],
+ "moon2": [
+  "assets/bgm/moon2.ogg",
+  1.6216,
+  73.6169
+ ],
+ "end": [
+  "assets/bgm/end.ogg",
+  15.0103,
+  63.0103
+ ],
+ "s1": [
+  "assets/bgm/s1.ogg",
+  3.3671,
+  62.4101
+ ],
+ "s2": [
+  "assets/bgm/s2.ogg",
+  2.8905,
+  61.8049
+ ],
+ "s3": [
+  "assets/bgm/s3.ogg",
+  9.2458,
+  62.7884
+ ],
+ "s4": [
+  "assets/bgm/s4.ogg",
+  8.8467,
+  67.082
+ ],
+ "s6": [
+  "assets/bgm/s6.ogg",
+  3.394,
+  62.8197
+ ]
+}

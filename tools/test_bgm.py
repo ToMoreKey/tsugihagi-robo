@@ -1,0 +1,76 @@
+"""音楽のテスト:  python3 tools/test_bgm.py
+公開と同じ形のサイトを手元のサーバーに置き、音声ファイルの曲を確かめる（つなぎ目、切りかえ、読めないとき、おそいとき、電波なし）"""
+import functools, http.server, json, shutil, sys, tempfile, threading, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build
+from test_update2 import CLR, robo
+R = Path(__file__).resolve().parent.parent
+slow, broken, asked = {}, set(), []
+
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def do_GET(self):
+        n = self.path.split('?')[0].rsplit('/', 1)[-1]
+        if n.endswith('.ogg'):
+            asked.append(n[:-4]); time.sleep(slow.get(n[:-4], 0))
+            if n[:-4] in broken: self.send_error(503); return
+        try: super().do_GET()
+        except (BrokenPipeError, ConnectionResetError): pass
+
+
+with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
+    site = Path(t) / 'g'; site.mkdir(); shutil.copytree(R / 'assets', site / 'assets'); h = build.build('dev'); end = h.rindex('</script>'); i = h.rindex('}', 0, end)
+    (site / 'index.html').write_text(h[:i] + '\nwindow.__ev=s=>eval(s);\n' + h[i:], encoding='utf-8'); build.pwa(site, 'dev')
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Site, directory=str(site))); threading.Thread(target=srv.serve_forever, daemon=True).start(); base = f'http://127.0.0.1:{srv.server_port}/'
+    exe = shutil.which('google-chrome'); b = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch(); errs = []
+    save = {**robo([4, 9, 3, 15, 27], cleared=20), **CLR, 'rl': 99, 'drill': {'at': 0, 'ok': {}, 'end': 'old', 'said': 1}, 'opt': {'bgm': True, 'se': False}, 'goldGot': {**CLR['goldGot'], 'st': 20}}
+
+    def page(c):
+        p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.goto(base); p.evaluate("s=>{localStorage.setItem('tsugihagi-dev-v1',s);localStorage.setItem('tsugihagi-dev-open','{\"gacha\":true}')}", json.dumps(save)); p.reload(); p.wait_for_timeout(500); p.click('#t-go'); return p
+
+    ev = lambda p, js: p.evaluate('s=>window.__ev(s)', js)
+
+    def until(p, js, ms=8000):
+        try: p.wait_for_function('s=>window.__ev(s)', arg=js, timeout=ms)
+        except Exception: raise AssertionError((js, ev(p, "[screen,BGM.want,BGM.now,!!BGM.src,BGM.step,BGM.wait,BGM.fade,Object.keys(BGM.dec),Object.keys(BGM.raw),BGM.bad,AC.state]"), asked[-5:], errs)) from None
+
+    c = b.new_context(viewport={'width': 844, 'height': 390}); p = page(c)
+    until(p, "BGM.now==='garage'&&!!BGM.src"); assert ev(p, 'BGM.step') == 0, '合成の曲が先に鳴った'
+
+    # 全部の曲が読めて、つなぎ目で音がとぎれず、段差もない（ゲームと同じ鳴らし方で、つなぎ目の前後2秒ずつを書き出す）
+    for n in ev(p, 'Object.keys(BGMF)'):
+        r = p.evaluate("""async n=>{const [f,a,b]=window.__ev('BGMF')[n],c=new OfflineAudioContext(1,48000*4,48000),d=await c.decodeAudioData(await (await fetch(f,{cache:'no-store'})).arrayBuffer()),s=c.createBufferSource();s.buffer=d;s.loop=true;s.loopStart=a;s.loopEnd=b;s.connect(c.destination);s.start(0,b-2);
+          const x=(await c.startRendering()).getChannelData(0),S=48000,v=[];for(let k=0;k<16;k++){let e=0;for(let i=0;i<S/4;i++)e+=x[k*S/4+i]**2;v.push(10*Math.log10(e/(S/4)+1e-12))}
+          let m=0,q=[];for(let i=S*1.9|0;i<S*2.1;i++){const g=Math.abs(x[i]-x[i-1]);if(Math.abs(i-2*S)<4)m=Math.max(m,g);else q.push(g)}q.sort((a,b)=>a-b);return {len:d.duration,a,b,v,jump:m/q[q.length*.998|0]}}""", n)
+        assert r['len'] > r['b'] + .05 and r['b'] - r['a'] > 30, (n, r); assert min(r['v'][4:12]) > -45, (n, 'とぎれる', r['v']); assert r['jump'] < 2, (n, '段差', r['jump'])
+    print('つなぎ目 OK', len(ev(p, 'Object.keys(BGMF)')), '曲')
+
+    # 画面ごとの曲。もどると続きから鳴る。ボスの曲は、道中で先に取っておく
+    p.wait_for_timeout(1500); ev(p, 'openTown()'); until(p, "BGM.now==='town'&&!!BGM.src"); at = ev(p, 'BGM.pos.garage'); assert at > 1; ev(p, 'openHome()'); until(p, "BGM.now==='garage'&&!!BGM.src"); assert ev(p, 'BGM.at') >= at
+    ev(p, 'openHut()'); until(p, "BGM.now==='gacha'&&!!BGM.src"); ev(p, 'openTitle()'); until(p, "BGM.now==='title'&&!!BGM.src")
+    go = lambda st, a: ev(p, f"lastRun={{stage:{st},direct:{'false' if a == 0 else 'true'}}};enter({{stage:{st},direct:lastRun.direct,def:areaDef({{st:{st},hard:false,route:'gate',a:{a}}})}})")
+    go(1, 0); until(p, "BGM.now==='s1'&&!!BGM.src"); p.wait_for_timeout(400); assert ev(p, '!!BGM.raw.boss'); go(1, 'areasOf(1)'); until(p, "BGM.now==='boss'&&!!BGM.src")
+    # ボスが弱ると速くなる。時間が止まっているあいだは、こもる
+    ev(p, 'B.foes[0].hp.body=B.foes[0].max.body*.1'); p.wait_for_timeout(2500); assert 1.06 < ev(p, 'BGM.src.playbackRate.value') <= 1.081; assert ev(p, 'BGM.low.frequency.value') < 1500 or ev(p, 'B.state') != 'command'
+    # つなぎ目をこえても、いまの位置を正しく数える
+    ev(p, "BGM.src.stop();BGM.pos.garage=BGMF.garage[2]-1;openHome()"); until(p, "BGM.now==='garage'&&!!BGM.src"); p.wait_for_timeout(1800); x = ev(p, '[BGM.at,...BGMF.garage.slice(1)]'); assert x[1] <= x[0] < x[1] + 3, x
+    assert ev(p, 'Object.keys(BGM.dec).length') <= 3, ev(p, 'Object.keys(BGM.dec)')
+    # いそいで行き来しても、2曲いっしょに鳴らない・消えたままにならない
+    for f in ('openTown()', 'openHome()', 'openTown()', 'openTitle()', 'openHome()'): ev(p, f); p.wait_for_timeout(130)
+    until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45
+    ev(p, 'S.opt.bgm=0'); until(p, '!BGM.src&&BGM.now===null'); ev(p, 'S.opt.bgm=4'); until(p, "!!BGM.src&&BGM.now==='garage'")
+    # 音声ファイルのない曲は、合成で鳴る
+    go(7, 0); until(p, "BGM.now==='s7'&&!BGM.src&&BGM.step>4"); print('切りかえ OK')
+
+    # 電波なしでも、一度流れた曲は鳴る。流れていない曲は、合成で鳴る
+    keep = p.evaluate("caches.open('tsugihagi-dev-bgm').then(c=>c.keys()).then(a=>a.map(r=>r.url.split('/').pop().split('.')[0]))"); assert {'garage', 'town'} <= set(keep), keep
+    p.close(); c.set_offline(True); q = c.new_page(); q.on('pageerror', lambda e: errs.append(str(e))); q.goto(base); q.wait_for_timeout(500); q.click('#t-go'); until(q, "BGM.now==='garage'&&!!BGM.src"); q.close(); c.close(); print('電波なし OK')
+
+    # 読めないときは合成で鳴り、おそいときは、合成で鳴らしておいて、そろったら入れかわる
+    c = b.new_context(viewport={'width': 844, 'height': 390}, service_workers='block'); broken.add('garage'); slow['town'] = 4.5; p = page(c); until(p, "BGM.now==='garage'&&!BGM.src&&BGM.step>4")
+    ev(p, 'openTown()'); until(p, "BGM.now==='town'&&!BGM.src&&BGM.step>4"); until(p, "BGM.now==='town'&&!!BGM.src"); p.wait_for_timeout(700); assert ev(p, 'BGM.bus.gain.value') > .45; print('読めないとき・おそいとき OK')
+    assert not errs, errs; b.close(); srv.shutdown(); print('RESULT: OK')

@@ -6,7 +6,7 @@ const FOLK_TALK = { 1: ['ここ、すみやすいね', 'くず鉄のスープ、
   11: ['まぶしいなあ', 'トンネル、ほっていい？', '石、ひろったよ'], 12: ['しめってるのが、おちつく', '胞子は、とばさないよ', 'にょきっ'], 13: ['あったまっていく？', 'おふろ、わかしたよ', 'やけどに気をつけて'], 14: ['きらきらでしょ', '光、わけてあげる', 'みがいてほしいな'], 15: ['……ごきげんよう', '千年ぶりの街だ', 'むかしを思い出すよ'],
   16: ['風が気持ちいいね', 'ふーっ、てして！', '花をふやしていい？'], 17: ['いっしょに遊ぼ！', 'ふわふわするよ', 'わるい子には、パンッ'], 18: ['おやつの時間だよ', 'ねぼうしてない？', 'チクタク'], 19: ['おはよう！', 'せんたくもの、かわくよ', '夜は小さくなるね'], 20: ['ぼくも、つぎはぎなんだ', '名前、つけてほしいな', 'ここが、ぼくのおうち'] };
 function openTown() {
-  B = null; bgm('garage'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
+  B = null; bgm('town'); if (!S.shop && townLv(S, 'shop')) rollShop(S);
   const all = residents(S), step = Math.max(1, all.length / 26); T = { t: 0, puff: [], say: null, next: 2, pop: {}, folk: Array.from({ length: Math.min(26, all.length) }, (_, i) => all[Math.floor(i * step)]).map((r, i) => ({ ...r, x: 40 + (i * 137.5) % (W - 80), v: (i % 2 ? 1 : -1) * (13 + i * 7 % 12), z: i % 4, row: i % 2, wait: i % 3 })) };
   show('town'); placeTown(); drawTownInfo(); if (S.gift) openGift();
 }

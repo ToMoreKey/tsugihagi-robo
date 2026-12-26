@@ -1,4 +1,6 @@
-// BGM（音声ファイルは使わず、WebAudioで合成する）
+// BGM。BGMF にある曲は音声ファイル（tools/bgm/make_bgm.py が作る）、ない曲と、まだ読みこめていない曲は、WebAudioで合成する
+// 曲名: [ファイル, くり返しの頭（秒）, くり返しの終わり（秒）]。tools/build.py が assets/bgm.json の中身を入れる
+const BGMF = {};
 // 1曲＝8小節のくり返し。lead は1小節8文字（8分音符）で、0〜9とa〜dが音階の何番目か、-は伸ばす、.は休み
 const SCALES = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10] };
 const SONGS = {
@@ -39,7 +41,7 @@ const SONGS = {
   last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   end: { bpm: 80, root: 60, scale: 'maj', chords: '04532013', lead: ['4---2-4-', '6---4---', '7---5-7-', '5---3---', '4-6-9---', '9-8-7-4-', '8---5-8-', '7-5-3-5-'], wave: 'triangle', drum: 0, bass: 'slow' },
 };
-const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0 };
+const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0, src: null, amp: null, at: 0, seen: 0, wait: 0, pos: {}, raw: {}, dec: {}, bad: {} };
 const degMidi = (s, d) => { const sc = SCALES[s.scale], n = sc.length; return s.root + sc[(d % n + n) % n] + 12 * Math.floor(d / n); };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function bgm(name) { BGM.want = name; }
@@ -74,12 +76,40 @@ function bgmStep(ctx, s, i, t) {
   if (s.drum >= 2 && (k === 2 || k === 6)) drum(ctx, tt, 's'); if (s.drum === 1 && k === 4) drum(ctx, tt, 's'); if (s.drum >= 2 ? true : s.drum && k % 2) drum(ctx, tt, 'h');
   return e;
 }
+// ---- 音声ファイルの曲
+const BGM_AMP = .9, BGM_KEEP = 2, bgmFile = n => location.protocol !== 'file:' && BGMF[n] && !BGM.bad[n] ? BGMF[n] : null;
+// 中身を取ってくる（まだ音にはしない）。先に取っておくときにも使う
+function bgmRaw(n) { const f = bgmFile(n); if (!f || BGM.raw[n] || BGM.dec[n]) return; BGM.raw[n] = fetch(f[0]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }); BGM.raw[n].catch(() => { delete BGM.raw[n]; BGM.bad[n] = 1; setTimeout(() => { delete BGM.bad[n]; }, 30000); }); }   // 電波がないときは、30秒おいてもう一度
+// 音にする。1曲で20MBほど使うので、2曲ぶんだけ残す
+function bgmLoad(n) {
+  if (BGM.dec[n]) return; bgmRaw(n); if (!BGM.raw[n]) return; const d = BGM.dec[n] = { buf: null, t: performance.now() };
+  BGM.raw[n].then(b => AC.decodeAudioData(b)).then(b => { d.buf = b; const ks = Object.keys(BGM.dec).filter(k => k !== BGM.now && k !== BGM.want && k !== n).sort((x, y) => BGM.dec[y].t - BGM.dec[x].t); for (const k of ks.slice(BGM_KEEP - 1)) delete BGM.dec[k]; }).catch(() => { delete BGM.dec[n]; BGM.bad[n] = 1; }).finally(() => { delete BGM.raw[n]; });
+}
+const bgmResume = n => /^(garage|town|gacha|s\d+)$/.test(n);   // もどってきたときに、続きから鳴らす曲
+function bgmPlay(n, now) {
+  const [, a, b] = BGMF[n], d = BGM.dec[n], s = BGM.src = AC.createBufferSource(); d.t = performance.now(); BGM.amp = AC.createGain(); BGM.amp.gain.value = BGM_AMP; s.buffer = d.buf; s.loop = true; s.loopStart = a; s.loopEnd = b;
+  BGM.at = bgmResume(n) && BGM.pos[n] || 0; BGM.seen = now; s.connect(BGM.amp).connect(BGM.bus); s.start(now + .03, BGM.at);
+}
+function bgmStop() { const s = BGM.src; if (!s) return; BGM.pos[BGM.now] = BGM.at; BGM.src = null; s.stop(); s.disconnect(); }
 function bgmTick() {
+  if (!AC && screen === 'title' && performance.now() > 5000 && volOf('bgm')) bgmRaw('garage');   // タイトルのあいだに、ホームの曲を取っておく
   if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
-  if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
+  if (want && bgmFile(want)) bgmLoad(want); const d = want && BGM.dec[want], ready = !!(d && d.buf);
+  // 曲が変わったとき、または、合成の曲を鳴らしているあいだに音声ファイルがそろったとき
+  if (BGM.now !== want || (want && ready && !BGM.src && !BGM.wait)) {
+    BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;
+    if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; bgmStop(); BGM.now = want; BGM.step = 0; BGM.next = now + .08; BGM.wait = want && bgmFile(want) ? now + 2.5 : 0; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } }
+  } else if (BGM.fade) { BGM.fade = 0; BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); }   // 消えきる前に、元の曲へもどった
   // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);
-  if (!BGM.now || BGM.fade) return; const s = SONGS[BGM.now]; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
+  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : BGM.src ? 20000 : 9000, now, still ? .09 : .05);
+  if (!BGM.now || BGM.fade) return;
+  if (BGM.wait) { if (ready) { BGM.wait = 0; bgmPlay(want, now); } else if (now < BGM.wait && bgmFile(want)) return; else { BGM.wait = 0; BGM.next = now + .05; } }   // 2.5秒待ってもそろわなければ、先に合成の曲を鳴らす
+  if (BGM.src) {
+    // ボスが弱ると、曲が少し速くなる（残り30%で4%、12%で8%）
+    const [, a, b] = BGMF[BGM.now], p = BGM.src.playbackRate; BGM.at += (now - BGM.seen) * p.value; BGM.seen = now; if (BGM.at >= b) BGM.at -= b - a; p.setTargetAtTime([1, 1, 1.04, 1.08][BGM.hot], now, .4);
+    if (B && screen === 'battle' && lastRun && !lastRun.tower && !DR) { bgmRaw(stageSong('boss')); if (BGM.now === 'moon1') bgmRaw('moon2'); } return;   // ボスの曲を、道中で取っておく
+  }
+  const s = SONGS[BGM.now] || SONGS.garage; if (BGM.next < now - .3) BGM.next = now + .05; while (BGM.next < now + .35) BGM.next += bgmStep(AC, s, BGM.step++, BGM.next);
 }
 setInterval(bgmTick, 90);
 document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend().catch(() => {}) : AC.resume().catch(() => {}); });

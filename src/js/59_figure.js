@@ -4,7 +4,7 @@ const srcName = i => i >= 35 && i < 47 ? `「${BOXES[boxKey(i)].name}」` : stOf
 const rivalSeen = () => FIG.filter(n => rivalOpen(S, n)), spSeen = () => [...rivalSeen(), ...(guestOpen(S) ? GUEST : []), ...(weekOpen(S) ? WEEK_LIST.filter(n => spOpen(S, n)) : [])];
 // ロボを大きく見せるカードを4枚ならべる
 function figCard(box, n, h, cls) { const b = el('div', 'fig ' + cls), cv = el('canvas'), w = (tall ? (W - 24 - 10) / 2 : (W - 24 - 30) / 4) - 6; b.dataset.n = n; b.append(cv); box.append(b); figs.push({ c: fitCanvas(cv, w, h), w, h, x: w / 2 - 6, y: h - 8, s: h / 178, ser: serAll(n) }); return b; }
-function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('garage'); show('start'); drawStart(); }
+function openStart() { if (talkNew('meet1')) { talkOnce('meet1', 1, openStart); return; } B = null; stPick = null; guideHide(); $('modal').hidden = true; bgm('title'); show('start'); drawStart(); }
 function drawStart() {
   const box = $('figs'); box.innerHTML = ''; figs = [];
   for (const n of FIG) { const f = FIGURES[n], b = figCard(box, n, tall ? Math.min(200, (H - 236) / 2 - 58) : 176, 'pickme' + (n === stPick ? ' sel' : '')); b.setAttribute('role', 'button'); b.tabIndex = 0; b.append(el('b', '', f.kind), el('p', '', f.note)); b.onclick = () => { audioOn(); SE.tap(); stPick = n; for (const e of box.children) e.classList.toggle('sel', +e.dataset.n === n); putStart(); }; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.onclick(); } }; }
