@@ -180,7 +180,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 /* 縦画面。幅390・高さ600〜860 */
 #stop i{font-style:normal}
 .tall .hangar{background:linear-gradient(transparent var(--fl,300px),var(--ink) var(--fl,300px) calc(var(--fl,300px) + 4px),#3b3029 0),repeating-linear-gradient(#263846 0 22px,#213240 22px 24px)}
-.tall #home{--fl:calc(100% - 454px)}.tall #hbay{right:0;bottom:306px}.tall #hbay .beam{left:22%;right:12%;height:var(--fy)}.tall #hbay .stand{left:23%;right:17%}
+.tall #home{--fl:calc(100% - 454px)}.tall #hbay{right:0;bottom:306px}.tall #hbay .beam{left:17%;right:17%;height:var(--fy)}.tall #hbay .stand{left:20%;right:20%}
 .tall #hinfo{left:14px}.tall h1{font-size:21px}.tall #hright{right:12px;gap:9px}.tall #cfg{padding:0 12px}.tall #goal{left:12px;right:12px;width:auto;top:auto;bottom:126px;height:176px}.tall #gtext b{font-size:20px}.tall #go{width:200px}
 .tall #hnav{left:12px;right:12px;width:auto;top:auto;bottom:10px;height:108px;gap:6px}.tall #hnav b{font-size:14px}.tall #hnav #torival b{font-size:12.5px;letter-spacing:-.8px}.tall #hnav small{font-size:10.5px}
 .tall #start .sub{padding:0 18px}.tall .figs{grid-template-columns:1fr 1fr}.tall #figs{top:92px;height:auto;bottom:74px;grid-template-rows:1fr 1fr}.tall #startgo{bottom:14px}
@@ -1237,8 +1237,8 @@ const TALK = {
   more: [['j', 'お話が、ふえましたよ！'], ['n', 'ステージを選ぶ画面の「お話」で、これまでのお話を、はじめから見直せます。'], ['s', '同じボスさんを10回倒すと、そのボスさんの思い出も聞けるんですって！']],
   more2: [['j', 'またまた、お話がふえましたよ！'], ['n', '「スペシャル」のライバルさんや、鐘の世界のお客さんが、話を聞かせてくれるそうです。'], ['n', '見たお話は、「スペシャル」の画面の「お話」で、見直せます。'], ['n', '大きな旅が終わったあとの、町のお話もありますよ。そちらは、ステージの「お話」の4章です！']],
   // 1章　だれかの、よぶ声
-  a2: [['n', 'さびた港です。足もとに水がたまっているので、脚によっては動きにくいですよ。'], ['b', 'ツメ……ツメ……。ゼンブ、海ヘ……！'], ['s', '荷物を、ぜんぶ投げちゃってます！　グランクレーンさん、いま行きますからね！']],
-  a3: [['n', 'まよいの森……。木の根っこで、でこぼこの道です。'], ['n', 'ザクリーパーさんは、木を切りすぎないように、森を守る係だったんですよ。'], ['b', 'キル……キル……。ヨブ声ガ、トマラナイ……！'], ['s', 'よぶ声？　わたしには、なんにも聞こえません……。']],
+  a2: [['n', 'さびた港の、いちばん奥です。足もとに水がたまっているので、脚によっては動きにくいですよ。'], ['b', 'ツメ……ツメ……。ゼンブ、海ヘ……！'], ['s', '荷物を、ぜんぶ投げちゃってます！　グランクレーンさん、いま、起こしますからね！']],
+  a3: [['n', 'まよいの森の、いちばん奥……。木の根っこで、でこぼこです。'], ['n', 'ザクリーパーさんは、木を切りすぎないように、森を守る係だったんですよ。'], ['b', 'キル……キル……。ヨブ声ガ、トマラナイ……！'], ['s', 'よぶ声？　わたしには、なんにも聞こえません……。']],
   a4: [['s', 'ひゃっ、かみなり！　……アンテナが、びりびりします。'], ['b', '電気ヲ、モット……。空ノ上マデ、トドケ……！'], ['n', 'ボルトダイナモさんは、町に電気をおくる係。目を覚ましてくれたら、明かりがもどります。']],
   a5: [['n', '雲の上の、ロケット基地です。ひびいているのは、警報の音ですね……。'], ['b', 'ヨンデイル……。イカナケレバ。ハヤク、イカナケレバ……！'], ['n', '赤い「大」が近づいたら、ガードですよ。スターブースターさんを、止めてあげましょう！']],
   z1: [['b', '……あれ？　ぼくは、なにを……。'], ['j', 'ガリガドリルさん、目が覚めたんですね！　よかった！'], ['b', 'きみの腕がふれたとき、あったかい光が見えたんだ。金色の、細い光。', 'g'], ['s', '金色……？　あなたのぬい目が、光ってます！'], ['b', 'ふしぎだなあ。めいわくをかけたね。ぼくの部品、持っていってくれ。']],
@@ -1251,8 +1251,8 @@ const TALK = {
   a6: [['s', 'わあ……。ガラスの向こうを、お魚が泳いでます！'], ['b', 'フカク……モット、フカク……。声ハ、下カラモ、スル……！'], ['n', 'フカモグールさんは、もぐってかくれます。きゃくぶを壊せば、もぐれなくなりますよ。']],
   a7: [['n', 'さ、寒いです……。関節が、きしきしします。'], ['b', 'トオサナイ……。ダレモ、コノ先ヘ、イカセナイ……！'], ['n', 'コオリワリンさんは、氷のかべで身を守ります。ひだりうでを狙ってみましょう。']],
   a8: [['s', '前が見えません！　このふぶきは、ユキカキングさんのしわざです。'], ['n', '雪をつもらされると、動きがおそくなります。みぎうでを壊すと止まりますよ。'], ['n', '……ふう。なんだか、体が重いなあ。ううん、へっちゃらです！']],
-  a9: [['n', 'もう、すっかり元気です。……きのうは、びっくりさせてごめんなさい。'], ['n', 'しーっ。つららが落ちてきますから、しずかに行きましょう。'], ['n', 'ツララギアさんのバリアには、格闘の腕がよく効きますよ。']],
-  a10: [['s', '見てください、オーロラです！　……あの光、海の底に届いていた光と同じです。'], ['b', '……タスケテ……。マダ、ワタシガ……ワタシデ、アルウチニ……。'], ['n', 'キョッコーンさんが、助けをよんでいたんですね。急ぎましょう！']],
+  a9: [['n', 'もう、すっかり元気です。……きのうは、びっくりさせてごめんなさい。'], ['n', 'しーっ。大きな声を出すと、つららが落ちてきますよ。'], ['n', 'ツララギアさんのバリアには、格闘の腕がよく効きますよ。']],
+  a10: [['s', '見てください、オーロラです！　……あの光、海の底に届いていた光と同じです。'], ['b', '……タスケテ……。マダ、ワタシガ……ワタシデ、アルウチニ……。'], ['n', 'キョッコーンさんが、助けをよんでいたんですね。いま、助けます！']],
   z6: [['b', 'ひとりで掘っていたら、さみしくなってねえ。声を聞いたら、もう、止まらなくなっちゃった。'], ['n', 'さみしいときに聞くと、よけいに引っぱられちゃうんですね……。'], ['j', 'じゃあ、このトンネル、みんなで通れるようにしましょう！　もう、さみしくないですよ。']],
   z7: [['b', '道を作るつもりが、こおらせていた。めんぼくない。'], ['j', '氷のかべ、すべり台にしたら楽しそうです！'], ['b', 'はっはっは。……おや、おじょうさん。すそから、金の糸が、ほつれておるぞ。'], ['s', 'えっ？　ほんとだ。……こんな糸、いつからついてたんだろう。']],
   z8: [['b', '雪をどけるのが仕事なのに、つもらせてどうする！　わっはっは！'], ['n', 'ふふ、元気になって、よかった……。……あれ？　足が、うごか……ない……。'], ['b', 'おい、しっかりせい！　体が、氷みたいにつめたいぞ！'], ['s', '……あったかい。あなたの手から、金色の光が、ながれてきます。', 'g'], ['n', 'わたしの糸と、あなたの糸……同じ色。半分こしたみたいに、つながってるんですね。', 'g'], ['j', 'ありがとう。もう、だいじょうぶです。……えへへ、はじめて、なおしてもらっちゃいました。']],
@@ -1264,7 +1264,7 @@ const TALK = {
   a12: [['s', 'きのこが、光ってます！　……食べちゃ、だめですよね？'], ['b', 'ネムレ……。ネムレバ、サミシク、ナイ……。'], ['n', 'しびれる胞子を出してきます。あたまを壊すと止まりますよ。']],
   a13: [['n', 'あつーい！　わたし、とけちゃいそうです。'], ['b', 'アツク……モットアツク……。力ヲ、空ヘ……！'], ['n', 'ドロドロスさんは重装です。ビームの腕が、よく効きますよ。']],
   a14: [['n', 'きれい……。でも、あの結晶は、攻撃をはね返してきます。'], ['n', 'はね返しているあいだは、ガードか、弱い攻撃でようすを見ましょう。'], ['s', '……いま、結晶の中に、わたしが映りました。となりに、知らないだれかがいたような……。']],
-  a15: [['n', 'この奥から、力が流れてきます。……なんだか、なつかしい感じがするんです。'], ['b', '……来タカ。ダガ、炉ハ止メラレヌ。アノ子ガ、マッテイル……！'], ['n', 'オオイニシエさんは、長引くほど強くなります。早めに勝負を決めましょう！']],
+  a15: [['n', 'ここから、力が流れてきます。……なんだか、なつかしい感じがするんです。'], ['b', '……来タカ。ダガ、炉ハ止メラレヌ。アノ子ガ、マッテイル……！'], ['n', 'オオイニシエさんは、長引くほど強くなります。早めに勝負を決めましょう！']],
   z11: [['b', 'ブレーキが、どこかへ行っちまってたんだ。'], ['j', 'わたしのポケットに、合いそうなネジがあります。はい、どうぞ！'], ['b', 'ありがとよ。……その糸、見おぼえがあるな。むかし、金色の石を運んだことがあるんだ。上へ、上へとな。'], ['n', '上へ……。やっぱり、空の上なんですね。']],
   z12: [['b', 'ふわぁ……。よくねたあ。'], ['j', 'ねぼすけさんですね。おはようございます！'], ['b', 'ゆめで、だれかが歌ってたよ。「ルル、ルル」って。こもりうたみたいに。'], ['s', 'それ……わたしの、名前です。']],
   z13: [['b', 'あつくなりすぎた。……きみは、いい鉄でできているね。'], ['s', 'えっ、わたしですか？　どこで作られたのか、自分でも知らないんです。'], ['b', 'ここの鉄だよ。まちがいない。むかし、とびきりいい鉄を、空の上へおくった。1体ぶんだけね。'], ['n', '1体ぶんだけ……。それが、わたし？']],
@@ -4014,7 +4014,7 @@ function openHome() {
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
-  hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: tall ? bw / 2 + 36 : bw / 2 + 22, y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), back: homeAir }; drawHomeBg();
+  hbot = { c: fitCanvas($('hcv'), bw, bh), w: bw, h: bh, x: homeX(), y: tall ? bh - SAY : 296, s: tall ? Math.min(2.1, (bh - 56 - SAY) / 162) : slim ? 1.46 : 1.6, ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), back: homeAir }; drawHomeBg();
   thumbBg($('gbg'), rw, 176, st, .8); $('gbg').style.left = 0; hport = { c: fitCanvas($('gport'), 180, 176), w: 180, h: 176, x: 92, y: 170, s: 1.02, ser: serAll(bossSer(st)), flip: true, tint: on && on.hard ? HARD_TINT : null };
   putHomeLulu(hbot); lvLine($('hlv')); $('htitle').textContent = S.title && ACHS[S.title] ? `「${ACHS[S.title].title}」` : ''; $('home').classList.toggle('ttl', !!S.title); putScrews(); putDaily(); const t = $('gtext'); t.innerHTML = ''; t.append(el('span', '', on ? `とちゅう　ステージ${st}・${on.a >= areasOf(st) ? 'ボスの手前' : `エリア${on.a + 1}`}` : done ? `ステージ${st}　全部クリア！` : `つぎの目標　ステージ${st}`), el('b', '', STAGES[st].name), `ボス ${d.boss.name}${lvAim(st, false) > S.rl ? `・目安 Lv${Math.max(1, lvAim(st, false) - 2)}` : ''}`);
   const fresh = S.items.filter(x => x.w).length, owed = KEYS.some(k => picksOwed(S, k) > 0), tw = townOpen(S), ex = extraOpen(S), run = S.run && S.run.b, got = Object.keys(S.book).filter(partOn).length, rv = spSeen(), rn = rv.filter(n => !killsOf(S, spKey(n))).length, rk = GUEST[new Date().getDate() % 6];
@@ -4399,7 +4399,8 @@ function openNews() {
 // ステージの道のり（エリア）の画面。計算は 42_modes.js の trip
 //   エリアを越えるたびに保存する。閉じても、ガレージで付け替えても、そこから続けられる
 const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `${roboName(S)}Lv${S.rl - x.up} → ${S.rl}！` : `${roboName(S)}Lv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
-function startArea() { const t = S.trip; save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
+// ボスとの会話は、ボスのエリアに入るときに、はじめの1回だけ出す
+function startArea() { const t = S.trip; if (t.a >= areasOf(t.st) && !t.hard && t.st > S.cleared && talkNew('a' + t.st)) { talkOnce('a' + t.st, t.st, startArea); return; } save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
 // 道のりの図。○がエリア、最後がボス
 function tripMap(t) { const AREAS = areasOf(t.st), r = el('div', 'tmap'); for (let i = 0; i <= AREAS; i++) { const d = el('div', i < t.a ? 'done' : i === t.a ? 'now' : ''); d.append(el('b', '', i < AREAS ? i + 1 : 'ボス')); r.append(d); if (i < AREAS) r.append(el('i', i < t.a ? 'done' : '')); } return r; }
 function areaClear() {
@@ -5014,7 +5015,6 @@ const seriesOf = () => Object.fromEntries(SLOTS.map(s => [s, PARTS[shownId(s)].s
 let lastRun = { stage: 1, direct: false };
 // 出撃。通しはエリアを順に進み（63_trip.js）、ボス直行はボスだけ
 function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = lastRun.hard) {
-  if (!direct && !hard && stage > S.cleared && talkNew('a' + stage)) { talkOnce('a' + stage, stage, () => startBattle(stage)); return; }
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }
@@ -5533,8 +5533,8 @@ function luluCall(k) {
 // ---- ホームの景色。窓の外は、いちばん新しくクリアしたステージ。時間と季節で変わる。部屋は bg_home_day・evening・night の絵
 const dayPart = (h = new Date().getHours()) => h >= 5 && h < 16 ? 'day' : h >= 16 && h < 19 ? 'evening' : 'night', seasonOf = (m = new Date().getMonth()) => m < 2 || m > 10 ? 'snow' : m < 5 ? 'petal' : m < 8 ? 'mote' : 'leaf';
 const SKY = { day: ['rgba(255,250,225,0)', 'rgba(255,246,214,.2)', .16], evening: ['rgba(255,130,70,.42)', 'rgba(255,190,110,.24)', .22], night: ['rgba(16,26,74,.74)', 'rgba(130,160,255,.12)', .1] };
-const homeX = () => { const w = W < 840 ? W - 394 : W - 436; return tall ? W / 2 + 36 : w / 2 + 22; }, homeRoom = () => IMG['bg_home_' + dayPart()] || null;   // ロボの立つ位置と、工房の絵
-function homeWin() { const n = !!ART.bg_home_day; return tall ? { x: n ? homeX() - 150 : 26, y: 78, w: n ? 288 : W - 52, h: Math.max(110, (H - 306) * .5) } : n ? { x: homeX() - 98, y: 74, w: 196, h: 118 } : { x: 34, y: 78, w: (W < 840 ? W - 394 : W - 436) - 66, h: 132 }; }
+const homeX = () => (tall ? W : W < 840 ? W - 394 : W - 436) / 2, homeRoom = () => IMG['bg_home_' + dayPart()] || null;   // ロボの立つ位置と、工房の絵
+function homeWin() { const n = !!ART.bg_home_day; return tall ? { x: n ? homeX() - 144 : 26, y: 78, w: n ? 288 : W - 52, h: Math.max(110, (H - 306) * .5) } : n ? { x: homeX() - 98, y: 74, w: 196, h: 118 } : { x: 34, y: 78, w: (W < 840 ? W - 394 : W - 436) - 66, h: 132 }; }
 // 工房の部屋。まん中の台に、ロボが乗る。横が足りない所は、裏返した絵でつなぐ
 function drawRoom(c, im, fl) { const hh = Math.max(fl / .775, (H - fl) / .225 * (tall ? 0 : 1)), w = hh * im.width / im.height, x = homeX() - w / 2, y = fl - hh * .775; c.drawImage(im, x, y, w, hh); if (x + w < W) { c.save(); c.translate(x + w * 2 - 1, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, hh); c.restore(); } if (y + hh < H) c.drawImage(im, 0, im.height - 4, im.width, 3, x, y + hh - 1, w, H - y - hh + 1); }
 function drawHomeBg() {

@@ -30,8 +30,8 @@ function luluCall(k) {
 // ---- ホームの景色。窓の外は、いちばん新しくクリアしたステージ。時間と季節で変わる。部屋は bg_home_day・evening・night の絵
 const dayPart = (h = new Date().getHours()) => h >= 5 && h < 16 ? 'day' : h >= 16 && h < 19 ? 'evening' : 'night', seasonOf = (m = new Date().getMonth()) => m < 2 || m > 10 ? 'snow' : m < 5 ? 'petal' : m < 8 ? 'mote' : 'leaf';
 const SKY = { day: ['rgba(255,250,225,0)', 'rgba(255,246,214,.2)', .16], evening: ['rgba(255,130,70,.42)', 'rgba(255,190,110,.24)', .22], night: ['rgba(16,26,74,.74)', 'rgba(130,160,255,.12)', .1] };
-const homeX = () => { const w = W < 840 ? W - 394 : W - 436; return tall ? W / 2 + 36 : w / 2 + 22; }, homeRoom = () => IMG['bg_home_' + dayPart()] || null;   // ロボの立つ位置と、工房の絵
-function homeWin() { const n = !!ART.bg_home_day; return tall ? { x: n ? homeX() - 150 : 26, y: 78, w: n ? 288 : W - 52, h: Math.max(110, (H - 306) * .5) } : n ? { x: homeX() - 98, y: 74, w: 196, h: 118 } : { x: 34, y: 78, w: (W < 840 ? W - 394 : W - 436) - 66, h: 132 }; }
+const homeX = () => (tall ? W : W < 840 ? W - 394 : W - 436) / 2, homeRoom = () => IMG['bg_home_' + dayPart()] || null;   // ロボの立つ位置と、工房の絵
+function homeWin() { const n = !!ART.bg_home_day; return tall ? { x: n ? homeX() - 144 : 26, y: 78, w: n ? 288 : W - 52, h: Math.max(110, (H - 306) * .5) } : n ? { x: homeX() - 98, y: 74, w: 196, h: 118 } : { x: 34, y: 78, w: (W < 840 ? W - 394 : W - 436) - 66, h: 132 }; }
 // 工房の部屋。まん中の台に、ロボが乗る。横が足りない所は、裏返した絵でつなぐ
 function drawRoom(c, im, fl) { const hh = Math.max(fl / .775, (H - fl) / .225 * (tall ? 0 : 1)), w = hh * im.width / im.height, x = homeX() - w / 2, y = fl - hh * .775; c.drawImage(im, x, y, w, hh); if (x + w < W) { c.save(); c.translate(x + w * 2 - 1, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, hh); c.restore(); } if (y + hh < H) c.drawImage(im, 0, im.height - 4, im.width, 3, x, y + hh - 1, w, H - y - hh + 1); }
 function drawHomeBg() {

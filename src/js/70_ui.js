@@ -47,7 +47,6 @@ const seriesOf = () => Object.fromEntries(SLOTS.map(s => [s, PARTS[shownId(s)].s
 let lastRun = { stage: 1, direct: false };
 // 出撃。通しはエリアを順に進み（63_trip.js）、ボス直行はボスだけ
 function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = lastRun.hard) {
-  if (!direct && !hard && stage > S.cleared && talkNew('a' + stage)) { talkOnce('a' + stage, stage, () => startBattle(stage)); return; }
   hard = !!hard && hardOpen(S, stage); direct = direct && killsOf(S, keyOf(stage, hard)) >= DIRECT_AFTER;
   if (!direct) { S.trip = newTrip(stage, hard); startArea(); return; } lastRun = { stage, direct, hard }; enter({ stage, direct, def: areaDef({ st: stage, hard, a: areasOf(stage) }) });
 }

@@ -298,7 +298,7 @@ with sync_playwright() as pw:
     assert len(seen) >= 2; fits('home', '#home button,#hsay')
     p.set_viewport_size({'width': 844, 'height': 390}); p.wait_for_timeout(300); p.tap('#hlulu'); p.wait_for_timeout(600)
     r = p.evaluate("(()=>{const a=document.querySelector('#hlulu').getBoundingClientRect(),b=document.querySelector('#hsay').getBoundingClientRect(),g=document.querySelector('#goal').getBoundingClientRect();return b.left>=a.right-2&&b.bottom<=a.bottom+20&&b.right<=g.left})()"); assert r, 'ルルのセリフが真横にない'
-    go(5); p.wait_for_timeout(100); assert talk() == 'a5'; skip(); assert p.is_visible('#battle'); quit(); go(5); p.wait_for_timeout(100); assert p.is_visible('#battle'); quit()
+    go(5); p.wait_for_timeout(100); assert p.is_visible('#battle') and not p.is_visible('#talk'); quit()   # 会話は、ボスのエリアに入るとき（test_update2.py の boss_talk）
     old = {**strong(cleared=4, rl=99), 'talk': {'hello': 1, 'a5': 1}}; put(old); assert talk() == 'more'; skip(); go(5)
     for _ in range(9):
         p.wait_for_selector('#talk:not([hidden]),#result:not([hidden])', timeout=120000); p.wait_for_timeout(200)

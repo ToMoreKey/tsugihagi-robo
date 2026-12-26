@@ -217,7 +217,8 @@ def moon_stage(b):
     for tall in (False, True):
         n = 'tall' if tall else 'wide'; s = {**robo(20, t=5, cleared=20), 'rl': 99, 'talk': {'hello': 1, 'more': 1, 'more2': 1}, 'story': {str(i): 1 for i in range(1, 5)}, **CLR}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.shot(f'w4_home_{n}'); g.tap('#go'); g.shot(f'w4_stage_{n}'); assert g.p.locator('#stlist button').count() == 5 and g.ev('stSel') == 21
         for st in range(21, 26):
-            g.ev(f"startBattle({st})"); g.p.wait_for_selector('#talk:not([hidden])'); g.wait(900); g.shot(f'w4_talk{st}_{n}'); assert g.p.locator('#talk').get_attribute('data-id') == f'a{st}'; g.p.evaluate("document.querySelector('#tkskip').click()"); g.wait(500); g.shot(f'w4_area{st}_{n}') if st in (21, 24) else None
+            g.ev(f"startBattle({st})"); g.wait(200); assert not g.p.is_visible('#talk'); g.ev(f"S.trip.a=areasOf({st});startArea()"); g.p.wait_for_selector('#talk:not([hidden])');   # 会話は、ボスのエリアに入るとき
+            g.wait(900); g.shot(f'w4_talk{st}_{n}'); assert g.p.locator('#talk').get_attribute('data-id') == f'a{st}'; g.p.evaluate("document.querySelector('#tkskip').click()"); g.wait(500); g.shot(f'w4_area{st}_{n}') if st in (21, 24) else None
             g.ev(f"S.kills[{st}]=S.kills[{st}]||0;enter({{stage:{st},direct:false,def:areaDef({{st:{st},hard:false,a:areasOf({st})}})}});lastRun={{stage:{st},direct:false,hard:false}}"); g.wait(2300); g.shot(f'w4_boss{st}_{n}'); assert g.ev('foeSer()') == st + 9
             win_boss(g) if st < 25 else None
             if st == 25:
@@ -451,6 +452,17 @@ def long(b):
         g.ev("B.foes[0].hp.body=1;B.hp.body=B.max.body*.5;S.opt.auto=true"); p.wait_for_selector('#resbox h2', timeout=30000); g.wait(200); g.shot('l7_g1_' + n); p.locator('#resbox .main').tap(); g.wait(2200); assert g.ev('B.def.boss.name') == 'きいの影' and g.ev('B.hp.body/B.max.body') < .62
         g.ev("B.foes[0].hp.body=1"); p.wait_for_selector('#resbox h2', timeout=30000); g.wait(200); g.shot('l7_g2_' + n); assert '全員に勝った' in p.inner_text('#resbox'); q = g.saved(); assert q['mem']['best'] == 2 and all(q[k] == a[k] for k in ('items', 'screws', 'kills', 'xp'))
         c = g.ev('exportSave()'); z = g.ev(f"JSON.stringify(importSave('{c}').save.mem)"); assert json.loads(z) == q['mem'], (z, q['mem']); g.close()
+
+
+@test
+def boss_talk(b):
+    """ボスとの会話は、ステージの入口ではなく、ボスのエリアに入るときに1回だけ。負けてやり直しても、二度は出ない"""
+    for tall in (False, True):
+        g = Game(b, {**robo(3, t=4, cleared=4), 'rl': 40, 'talk': {'hello': 1, 'more': 1, 'more2': 1}, **CLR}, tall=tall); p = g.p; g.home(); assert abs(g.ev("hbot.x-(tall?W:W<840?W-394:W-436)/2")) < 1
+        g.ev("startBattle(5)"); g.wait(300); assert g.ev('screen') == 'battle' and not p.is_visible('#talk')
+        g.ev("S.trip.a=areasOf(5)-1;S.trip.route='near';startArea()"); g.wait(200); assert g.ev('screen') == 'battle' and not g.ev('B.isBoss')
+        g.ev("S.trip.a=areasOf(5);startArea()"); g.wait(700); assert p.locator('#talk').get_attribute('data-id') == 'a5'; g.shot(f'bosstalk_{tall}'); p.evaluate("document.querySelector('#tkskip').click()"); g.wait(300); assert g.ev('screen') == 'battle' and g.ev('B.isBoss') and g.saved()['talk'].get('a5') == 1
+        g.ev("startArea()"); g.wait(200); assert g.ev('screen') == 'battle' and not p.is_visible('#talk'); g.close()
 
 
 def main():

@@ -1,7 +1,8 @@
 // ステージの道のり（エリア）の画面。計算は 42_modes.js の trip
 //   エリアを越えるたびに保存する。閉じても、ガレージで付け替えても、そこから続けられる
 const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `${roboName(S)}Lv${S.rl - x.up} → ${S.rl}！` : `${roboName(S)}Lv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
-function startArea() { const t = S.trip; save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
+// ボスとの会話は、ボスのエリアに入るときに、はじめの1回だけ出す
+function startArea() { const t = S.trip; if (t.a >= areasOf(t.st) && !t.hard && t.st > S.cleared && talkNew('a' + t.st)) { talkOnce('a' + t.st, t.st, startArea); return; } save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
 // 道のりの図。○がエリア、最後がボス
 function tripMap(t) { const AREAS = areasOf(t.st), r = el('div', 'tmap'); for (let i = 0; i <= AREAS; i++) { const d = el('div', i < t.a ? 'done' : i === t.a ? 'now' : ''); d.append(el('b', '', i < AREAS ? i + 1 : 'ボス')); r.append(d); if (i < AREAS) r.append(el('i', i < t.a ? 'done' : '')); } return r; }
 function areaClear() {
