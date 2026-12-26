@@ -36,7 +36,7 @@ function openGarage(slot, from) {
 }
 function drawGarage(anim) {
   if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(262, H * .31)) : 290, back = $('gback');
-  $('garage').style.setProperty('--bh', bh + 'px'); bot = { c: fitCanvas($('gcv'), w, bh), w, h: bh, x: tall ? 156 : w / 2 + (slim ? 8 : 10), y: bh - (tall ? 26 : 18), s: tall ? Math.min(1.6, (bh - 58) / 158) : slim ? 1.42 : 1.55, max: tall || slim ? 188 : 172, ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
+  $('garage').style.setProperty('--bh', bh + 'px'); bot = { c: fitCanvas($('gcv'), w, bh), w, h: bh, x: tall ? 156 : w / 2 + (slim ? 8 : 10), y: bh - (tall ? 26 : 18), s: tall ? Math.min(1.6, (bh - 58) / 158) : slim ? 1.42 : 1.55, max: tall || slim ? 188 : 172, ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' && CALM ? { slot: anim, k: 0 } : null, sew: anim && anim !== 'all' && !CALM ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
   for (const s of SLOTS) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
@@ -113,11 +113,11 @@ function drawDetail() {
   // [全文, 入りきらないときの短い形]。短い形も入らないものは出さず、「くわしく」で読めるようにする
   const add = (cls, full, short) => { const e = el('p', 'sub ' + cls, tight(full)); d.append(e); return () => { if (short && e.textContent !== short) { e.textContent = short; return true; } e.remove(); return false; }; }, skill = [];
   const L = partLines(x); for (const [a, b] of L.skill) skill.push(add('feat', `${a}：${b}`, a)); const qk = add('', L.quirk, `クセ「${quirkName(x)}」`);
-  const t = el('div', 'stats');
+  const t = el('div', 'stats'), pool = S.items.filter(q => PARTS[q.p].slot === gSlot).map(q => [q, statsOf(q)]), kind0 = q => q.power ? 1 : q.times || q.skill === 'search' ? 2 : 3;
   for (const k of SLOT_STATS[p.slot]) {
     // 効果の単位（秒・回・ダメージ）が違うものどうしは比べない
     const kind = q => q.power ? 1 : q.times || q.skill === 'search' ? 2 : 3, cmp = !same && !((k === 'eff' || k === 'sp') && kind(p) !== kind(PARTS[c.p])), less = STAT[k].less, raw = (it, s) => parseFloat(statText(it, k, s[k])), va = raw(c, a), vb = raw(x, b), up = less ? vb < va : vb > va, n = { wait: '待ち', cool: '待ち', brk: '破壊', need: 'ゲージ', sp: '必殺' }[k] || statName(x, k), txt = statText(x, k, b[k]).replace(/^(\d+\.\d)\d秒$/, '$1秒');
-    const r = el('div'), v = el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', txt); if (cmp && va !== vb) v.append(el('i', '', up ? '▲' : '▼')); r.append(el('span', '', n), v); t.append(r);
+    const r = el('div'), v = el('b', cmp && va !== vb ? up ? 'up' : 'down' : '', txt); if (cmp && va !== vb) v.append(el('i', '', up ? '▲' : '▼')); r.append(el('span', '', n), v); { const all = pool.filter(([q]) => (k !== 'eff' && k !== 'sp') || kind0(PARTS[q.p]) === kind0(p)).map(([q, s]) => parseFloat(statText(q, k, s[k]))).filter(q => q > 0); if (vb > 0) r.append(statBar(k, cmp ? va : vb, vb, less ? Math.min(...all) : Math.max(...all), less, cmp)); } t.append(r);
   }
   d.append(t); const rest = L.more.map(([c, v]) => add(c, v)), over = () => d.scrollHeight > d.clientHeight + 1;
   while (over() && rest.length) rest.pop()(); if (over()) qk(); while (over() && skill.length) skill.pop()();
@@ -165,7 +165,7 @@ function bindUI() {
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
   on('daily', openDaily); on('tolook', () => openLook()); on('toreq', openReqs); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
   on('tune', () => openTune(itemOf(S, gSel))); on('more', () => openPart(itemOf(S, gSel))); on('stack', () => openFuse(itemOf(S, gSel))); on('tidy', openTidy); on('filter', openFilter);
-  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.equip(); buzz(30); drawGarage(gSlot); };
+  $('equip').onclick = () => { audioOn(); const x = itemOf(S, gSel); S.equip[gSlot] = gSel; delete x.w; if (PARTS[x.p].series !== S.start) guideDone('equip'); save(); SE.sew(); buzz(30); drawGarage(gSlot); };
   on('lock', () => { const x = itemOf(S, gSel); if (x.l) delete x.l; else x.l = 1; save(); drawGarage(); }); on('sort', () => { S.opt.sort = ((S.opt.sort || 0) + 1) % SORTS.length; save(); drawGarage(); });
   $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
   $('auto').onclick = () => { S.opt.auto = !S.opt.auto; save(); toggles(); refresh(); }; $('spd').onclick = () => { S.opt.speed = S.opt.speed > 1 ? 1 : 2; save(); toggles(); }; $('quit').onclick = $('skip').onclick = () => { audioOn(); SE.tap(); openPause(); }; $('game').addEventListener('pointerdown', coachMiss, true); $('game').addEventListener('click', tipTap, true);

@@ -39,7 +39,7 @@ const SONGS = {
   last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   end: { bpm: 80, root: 60, scale: 'maj', chords: '04532013', lead: ['4---2-4-', '6---4---', '7---5-7-', '5---3---', '4-6-9---', '9-8-7-4-', '8---5-8-', '7-5-3-5-'], wave: 'triangle', drum: 0, bass: 'slow' },
 };
-const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: false };
+const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0 };
 const degMidi = (s, d) => { const sc = SCALES[s.scale], n = sc.length; return s.root + sc[(d % n + n) % n] + 12 * Math.floor(d / n); };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function bgm(name) { BGM.want = name; }
@@ -65,15 +65,17 @@ function bgmStep(ctx, s, i, t) {
   else if (ch !== '-' && ch !== '.') { let len = 1; while (k + len < 8 && line[k + len] === '-') len++; const f = hz(degMidi(s, parseInt(ch, 16)) + 12), v = s.wave === 'triangle' ? .2 : (s.wave === 'square' ? .085 : .08) * loud; voice(ctx, tt, f, e * len, s.wave, v, s.wave === 'triangle' ? 0 : 3200); if (lap === 1) voice(ctx, tt + e * .75, f, e * len * .7, 'triangle', v * .3); if (lap === 3) voice(ctx, tt, f * 2, e * len * .8, 'sine', v * .35); }
   if (k === 0 || (s.bass !== 'slow' && k === 4)) for (const d of [0, 2, 4]) voice(ctx, tt, hz(degMidi(s, c + d)), e * (s.bass === 'slow' ? 7.4 : 3.4), 'triangle', .055); // 和音
   if (s.drum < 2 && k % 2 === 0) voice(ctx, tt, hz(degMidi(s, c + [0, 2, 4, 2][k / 2]) + 12), e * 1.6, 'sine', .05);
-  // ボスが残り半分になったら、細かくきざむ高い音を1つ足す
-  if (BGM.hot) voice(ctx, tt, hz(degMidi(s, c + [7, 4, 9, 4, 7, 4, 11, 9][k]) + 12), e * .55, 'square', .034, 2600);
+  // ボスが弱るほど、楽器がふえる。1（残り半分）細かくきざむ高い音　2（残り30%。怒り）低い音の連打と、メロディの厚み　3（残り12%）鐘と、細かい太鼓
+  const heat = BGM.hot; if (heat >= 2) { voice(ctx, tt, hz(degMidi(s, c) - 12), e * .5, 'sawtooth', .07, 900); if (ch !== '-' && ch !== '.' && lap !== 2) voice(ctx, tt, hz(degMidi(s, parseInt(ch, 16))), e * 1.2, 'triangle', .11); }
+  if (heat >= 3) { if (k === 0) voice(ctx, tt, hz(degMidi(s, c + 7) + 12), e * 5, 'sine', .1); drum(ctx, tt + e / 2, 'h'); if (k === 3 || k === 7) drum(ctx, tt, 's'); }
+  if (heat) voice(ctx, tt, hz(degMidi(s, c + [7, 4, 9, 4, 7, 4, 11, 9][k]) + 12), e * .55, 'square', .034, 2600);
   const b = { slow: [0, , , , 4, , , ,], run: [0, , 0, , 4, , 2, ,], hop: [0, , , 0, , , 4, ,], drive: [0, 0, 7, 0, 0, 0, 7, 4] }[s.bass][k]; if (b != null) voice(ctx, tt, hz(degMidi(s, c + b) - 24), e * (s.bass === 'slow' ? 3.4 : s.bass === 'drive' ? .85 : 1.6), s.bass === 'drive' ? 'sawtooth' : 'triangle', s.bass === 'drive' ? .15 : .26, s.bass === 'drive' ? 620 : 0);
   if (s.drum && (k === 0 || (s.drum === 3 && k % 4 === 0) || (s.drum >= 2 && (k === 4 || (bar % 2 && k === 7))))) if (!(s.drum === 2 && k === 4)) drum(ctx, tt, 'k');
   if (s.drum >= 2 && (k === 2 || k === 6)) drum(ctx, tt, 's'); if (s.drum === 1 && k === 4) drum(ctx, tt, 's'); if (s.drum >= 2 ? true : s.drum && k % 2) drum(ctx, tt, 'h');
   return e;
 }
 function bgmTick() {
-  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); BGM.hot = !!(screen === 'battle' && B && B.isBoss && B.foes[0] && B.foes[0].hp.body <= B.foes[0].max.body / 2);
+  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
   if (BGM.now !== want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45; if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; BGM.now = want; BGM.step = 0; BGM.next = now + .08; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } } }
   // 時間が止まっている間は、音楽もこもらせる
   const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : 9000, now, still ? .09 : .05);

@@ -26,7 +26,7 @@ function limbOf(n, col) {
     const low = [X0, kn[1] - L.r - 1, X1, fx ? end : an[1] + L.q + 2]; let shin = cut(low, [c => { half(c, kn, a2, false); disc(c, kn, L.r * .72); }, c => { half(c, an, 1.571, true); disc(c, L.e ? L.e[i] : an, L.e ? L.e[i][2] : L.q * .8); }]); if (fx) { const c2 = cut(low, [c => half(c, an, 1.571, false), c => { c.rect(-far, -far, far + fx[0], far * 2); c.rect(fx[1], -far, far, far * 2); }]); shin = merge2(shin, c2); }
     o[s] = { thigh: cut([X0, A[2], X1, kn[1] + L.r + 2], [c => { half(c, kn, a1, true); disc(c, kn, L.r * .72); }]), shin, foot: cut([X0, an[1] - L.q - 2, X1, end], [wide, inX]), knee: cut([(L.k ? Math.min(L.k[i][0][0], L.k[i][1][0]) : kn[0]) - 9, kn[1] - L.r - 5, (L.k ? Math.max(L.k[i][0][0], L.k[i][1][0]) : kn[0]) + 9 + L.r * .4, kn[1] + L.r + 5], [c => { for (const d of L.k ? L.k[i] : [[...kn, L.r]]) disc(c, d, d[2]); }]), l1: Math.hypot(kn[0] - h[0], kn[1] - h[1]), l2: Math.hypot(an[0] - kn[0], an[1] - kn[1]), a1, a2 };
   }
-  if (LIMBS.size > 16) LIMBS.delete(LIMBS.keys().next().value); LIMBS.set(key, o); return o;
+  if (LIMBS.size > 24) LIMBS.delete(LIMBS.keys().next().value); LIMBS.set(key, o); return o;
 }
 function merge2(a, b) { const cv = fxCv(a.width, a.height), c = cv.getContext('2d'); cv.box = a.box; c.drawImage(a, 0, 0); c.drawImage(b, 0, 0); return cv; }
 // 足の置き方。q：sq＝腰を落とす深さ、w＝歩きの時刻、run＝走りの強さ0〜1、lean＝体の傾き、air＝空中0〜1、sx＝体の横ずれ（足を動かさない）、step＝{ a:[前へ, 上へ, つま先], b:[…] }

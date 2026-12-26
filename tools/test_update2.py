@@ -261,11 +261,16 @@ def sound(b):
     g.p.evaluate("()=>{const E=window.__ev;window.__max=0;for(const k of E('Object.keys(SE)'))for(const m of ['iron','ice','wood','stone','cloth'])E(`SE['${k}'](${JSON.stringify(k==='cry'?5:k==='roll'?10:m)})`);window.__max=E('SB.n')}"); assert 0 < g.p.evaluate('window.__max') <= 60, g.p.evaluate('window.__max')
     g.wait(2600); assert g.ev('SB.n') == 0, g.ev('SB.n'); assert g.ev("Object.keys(CRY).length") == 54
     for n in range(54): g.ev(f'SB.last={{}};cry({n})')
-    g.wait(1500); assert g.ev('SB.n') == 0
+    for m in ('atk', 'hurt', 'pinch', 'joy'): g.ev(f"SB.last={{}};cry(5,'{m}')")
+    for c in range(1, 6): g.ev(f'SE.win({c})')
+    assert set(g.ev("[...new Set(Object.keys(PARTS).filter(k=>PARTS[k].slot==='legs').map(k=>legSound(PARTS[k].series)))]")) == {'foot', 'tread', 'hover', 'boat'}
+    for l in ('foot', 'tread', 'hover', 'boat'):
+        for a in ('平地', '水辺', '悪路', '空中'): g.ev(f"SB.last={{}};SE.step('{l}','{a}',true)")
+    g.wait(2400); assert g.ev('SB.n') == 0
     assert g.p.evaluate("()=>{const E=window.__ev,b=E('SONGS');return Object.values(b).every(s=>s.lead.length===8&&s.lead.every(x=>x.length===8&&/^[0-9a-e.-]+$/.test(x))&&s.chords.length===8)}")
     for st, song in ((3, 'boss'), (8, 'boss2'), (12, 'boss3'), (18, 'boss4'), (20, 'final'), (22, 'boss5')):
         g.ev(f"enter({{stage:{st},direct:true,def:areaDef({{st:{st},hard:false,a:areasOf({st})}})}})"); g.wait(120); assert g.ev('BGM.want') == song, (st, g.ev('BGM.want'))
-    g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0')"); g.wait(700); assert g.ev('BGM.low.frequency.value') < 1500 and g.ev('BGM.hot') is False; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.4'); g.wait(300); assert g.ev('BGM.hot') is True
+    g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0')"); g.wait(700); assert g.ev('BGM.low.frequency.value') < 1500 and g.ev('BGM.hot') == 0; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.4'); g.wait(300); assert g.ev('BGM.hot') == 1; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.2'); g.wait(300); assert g.ev('BGM.hot') == 2; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.1'); g.wait(300); assert g.ev('BGM.hot') == 3
     g.ev("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'suspended'; g.ev('SE.hit()'); g.ev("Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'running'
     g.close()
     for tall in (False, True):
@@ -325,6 +330,49 @@ def loot(b):
                 x = g.p.locator('.loot button').nth(i); x.tap(); g.wait(60); assert x.get_attribute('aria-pressed') == 'true' and x.get_attribute('aria-label') == g.p.inner_text('.prize h2') and g.p.evaluate(fit), (w, h, n, i)
             if n > 1: g.p.locator('.loot button', has_text='').nth(0).tap(); g.p.locator('.qpick button').nth(1).tap(); u = [x for x in g.saved()['items'][c0:] if x['p'].startswith('head')][0]; assert u['q'] == 'plain'
             g.close()
+
+
+@test
+def feel(b):
+    """手ごたえ：止める・とどめのスロー・傷・ぴったりガード。計算の結果は変えない"""
+    for tall, calm in ((False, False), (True, False), (True, True)):
+        g = Game(b, {**robo(22, t=5), **CLR, 'cleared': 6, 'rl': 60, 'seen': {'all': 1}, 'talk': {'all': 1}, 'kills': {'2': 9}}, tall=tall, calm=calm); g.home(); g.ev("startBattle(2,true)"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=20000)
+        assert g.ev("[woundLv(1),woundLv(.6),woundLv(.3),woundLv(0),wounded('@3',.5),wounded(null,.1),wounded(null,.9)]") == [0, 1, 2, 0, '@3~1', '~2', None]
+        g.ev("for(const s of SLOTS){B.hp[s]=B.max[s]*.5;B.foes[0].hp[s]=B.foes[0].max[s]*.2}"); g.wait(250); g.shot(f'feel_{tall}_{calm}')
+        q = g.ev("""(()=>{const e=t=>{V.gAt=B.time-t;return isJust({t:'foe',big:true,guard:true})};return [e(.3),e(.69),e(.8),isJust({big:false,guard:true}),isJust({big:true,guard:false})]})()"""); assert q == [True, True, False, False, False], q
+        g.ev("V.txt=[];hurtFx({t:'foe',i:0,big:true,guard:true,just:true,p:'body',d:42},'tackle')"); assert g.ev("V.txt.some(x=>x.s==='ぴったり！')") and bool(g.ev("V.frz>0")) == (not calm)
+        g.wait(500); n = g.ev("performance.now()"); g.ev("B.foes[0].hp.body=1;B.target={e:0,p:'body'};B.rng=()=>.5;V.hold=0;doCommand('armR')"); g.p.wait_for_selector('#result:not([hidden])', timeout=9000); assert g.ev("performance.now()") - n < 7500; assert g.saved()['kills']['2'] == 10; g.close()
+
+
+@test
+def show(b):
+    """ボスの登場・怒り・必殺の背景。登場しても、始まるまでの長さは変わらない。「動きをへらす」では出さない"""
+    for tall, calm in ((False, False), (True, True)):
+        g = Game(b, {**robo(22, t=3), **CLR, 'cleared': 25, 'rl': 90, 'seen': {'all': 1}, 'talk': {'all': 1}, 'kills': {str(i): 9 for i in range(1, 26)}}, tall=tall, calm=calm, open=ALL); g.home()
+        for st in range(1, 26):
+            g.ev(f"startBattle({st},true)"); assert bool(g.ev('entryNow()')) == (not calm), st
+            q = g.ev("(()=>{let t=0;while(V.walk>0&&t<200){tick(1/30);render();t++}return [t/30,entryNow()]})()"); assert 1 < q[0] < 1.5 and q[1] is None, (st, q)
+        assert not g.ev('!!V.rage'); g.ev("B.foes[0].hp.body=B.foes[0].max.body*.29;rageCheck()"); assert g.ev('!!V.rage'); g.wait(400)
+        for s in range(0, 54): g.ev(f"ultOn({s},1);V.ult&&(V.ult.at-=.5);render()")
+        assert bool(g.ev('!!V.ult')) == (not calm); g.close()
+
+
+@test
+def steal(b):
+    """うばう演出・ぬいつける演出・性能の棒。押すとすぐ終わり、結果は変わらない"""
+    for tall, calm in ((False, False), (True, False), (True, True)):
+        r = robo(22, t=3); r['items'][1]['t'] = 1; r['items'] += [item(30, 'armR_01'), item(31, 'armR_03', t=4)]
+        g = Game(b, {**r, **CLR, 'cleared': 6, 'rl': 60, 'seen': {'all': 1}, 'talk': {'all': 1}, 'kills': {'2': 9}}, tall=tall, calm=calm); g.home(); p = g.p
+        g.ev("openGarage('armR');gSel=30;drawGarage()"); g.wait(100); n = p.locator('#detail .stats div').count(); assert p.locator('#detail .sb').count() >= n - 2, (n, p.locator('#detail .sb').count()); assert p.locator('#detail .sb s.up').count() and p.locator('#detail .sb s.down').count()
+        assert g.ev("$('detail').scrollHeight<=$('detail').clientHeight+1")
+        q = g.ev("(()=>{const w=(...a)=>{const e=statBar('x',...a);return [parseFloat(e.children[0].style.width),parseFloat(e.children[1].style.width),e.children[1].className]};return [w(50,80,100,false,true),w(80,50,100,false,true),w(2,1,1,true,true),w(50,50,100,false,false)]})()"); assert q == [[50, 30, 'up'], [50, 30, 'down'], [50, 50, 'up'], [50, 0, 'down']], q
+        g.tap('#equip', 60); assert g.ev("!!bot.sew") == (not calm) and g.ev("worn('armR').u") == 30; g.ev("gSlot='legs';gSel=S.equip.legs;drawGarage()"); g.wait(1300); assert g.ev("!bot.sew")
+        g.ev("startBattle(2,true)"); g.wait(300); g.ev("rollDrops=()=>['armR_02','head_02','body_02'];B.state='win';V.hold=0;finish(true)"); a = g.saved(); assert len(a['items']) == 10
+        if calm: assert not p.locator('#steal').count()
+        else:
+            assert p.locator('#steal').count() == 1; g.wait(500); g.shot(f'steal_{tall}'); p.locator('#steal').tap(); g.wait(60); assert not p.locator('#steal').count() and g.ev('screen') == 'result'
+            g.ev("rollDrops=()=>['legs_02'];startBattle(2,true);B.state='win';finish(true)"); p.wait_for_function("()=>!document.querySelector('#steal')", timeout=5000)
+        assert g.saved()['items'][:10] == a['items']; g.close()
 
 
 @test
