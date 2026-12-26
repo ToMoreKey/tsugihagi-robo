@@ -36,7 +36,8 @@ function loadOf(st) { const w = SLOTS.reduce((a, s) => a + (st[s].wt || 0), 0), 
 function titleOf(it) { let b = null; for (const k of SLOT_STATS[PARTS[it.p].slot]) { const v = (it.n || {})[k] || 0; if (v >= TITLE_AT && (!b || v > it.n[b])) b = k; } return b; }
 const partName = it => PARTS[it.p].name + (it.k ? '改' : '');
 const nameOf = it => { const k = titleOf(it); return (k ? STAT[k].title + 'の' : '') + partName(it); };
-const tintOf = it => { const c = paintTint(it); if (c) return c; const k = !isGuest(PARTS[it.p].series) && titleOf(it); return k ? STAT[k].col : null; };
+// パーツの絵の仕上げ。塗装の色と、★のつや（36_shine.js の段階）。コラボのパーツは、絵を変えない
+const tintOf = (it, paint = paintTint(it)) => { const lv = isGuest(PARTS[it.p].series) ? 0 : shineLv(it.t); return paint || lv ? (paint || '') + (lv ? '@' + lv : '') : null; };
 const canTune = (it, k) => { const d = STAT[k], v = statsOf(it)[k]; return tuneLv(it) < tuneMax(it) && !(d.max && v >= d.max) && !(d.min && v <= d.min); };
 // スキルと必殺の「効果」を、分かる言葉で出す
 function statText(it, k, v) {

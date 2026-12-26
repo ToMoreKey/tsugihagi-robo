@@ -55,7 +55,7 @@ const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
-  V = { gold: goldOf(wornAll()), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
+  V = { shine: shinesOf(wornAll(), true), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
@@ -315,7 +315,7 @@ function idleDraw(dt, q) {
   const { c, w, h } = q; c.clearRect(0, 0, w, h);
   if (q.pop && (q.pop.k += dt * 2.6) >= 1) q.pop = null; if (q.cheer > 0) q.cheer -= dt;
   if (q.poke && (q.poke[1] += dt / GEST[q.poke[0]][0]) >= 1) q.poke = null;
-  drawIdle(c, q.x, q.y, q.s * fitS(q.ser, q.max), q.ser, { t: idleT, gold: q.gold, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip, q.flip ? 3 : 0, { act: q.poke });
+  drawIdle(c, q.x, q.y, q.s * fitS(q.ser, q.max), q.ser, { t: idleT, shine: q.shine, tint: q.tint, kai: q.kai, pop: q.pop, flash: q.pop && q.pop.k < .3 ? q.pop.slot : null, pose: q.cheer > 0 ? { y: -Math.abs(Math.sin(q.cheer * 9)) * 12, rot: { armR: -.7, armL: -1.7 } } : null }, q.flip, q.flip ? 3 : 0, { act: q.poke });
 }
 const loop = (k, step, f) => { const o = V.scroll * k; for (let i = -1; i < W / step + 2; i++) f(i * step - o % step, Math.abs(i + Math.floor(o / step))); };
 const ground = (c, a, b, y = 14) => { c.fillStyle = a; c.fillRect(-20, FLOOR - 14, W + 40, H); c.fillStyle = b; c.fillRect(-20, FLOOR + y, W + 40, H); };
@@ -381,7 +381,7 @@ function render() {
     if (f.big && !enter && f.hp.body > 0) { c.strokeStyle = `rgba(255,70,40,${.55 + .4 * Math.sin(t * 12)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y - 108, 104, 116, 0, 0, 7); c.stroke(); } });
   if (B.isBoss && !enter && V.hold <= 0 && B.foes[0].hp.body > 0) { const [x, y] = zone(0, B.target.p), r = 25 + Math.sin(t * 5) * 2; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = '#fff3b0'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.setLineDash([]); }
   if (BACKLIT.has(scn())) glow(c, MEPOS[0], MEPOS[1] - 84 * MEPOS[2], 120 * MEPOS[2], '255,226,186', .3);
-  const ser = seriesOf(); actor(c, V.me, t, MEPOS[2], mePose(t), pose => drawRobot(c, ...MEPOS, ser, { ...V.me, t, walk: V.walk > 0 ? t : 0, pose, tired: B.hp.body < B.max.body * .3, gold: V.gold, tint: V.tint, kai: V.kai }));
+  const ser = seriesOf(); actor(c, V.me, t, MEPOS[2], mePose(t), pose => drawRobot(c, ...MEPOS, ser, { ...V.me, t, walk: V.walk > 0 ? t : 0, pose, tired: B.hp.body < B.max.body * .3, shine: V.shine, tint: V.tint, kai: V.kai }));
   if (B.smoke > 0) for (let q = 0; q < 10; q++) { const a = (t * .5 + q / 10) % 1; cc(c, MEPOS[0] + Math.cos(q * 2.4 + t) * 62, MEPOS[1] - 30 - (q * 37 % 120) + Math.sin(t * 2 + q) * 6, 15 + a * 14, `rgba(60,70,98,${.42 * (1 - a)})`, null); }
   for (let q = 0; q < B.drones.length; q++) { const x = MEPOS[0] + 40 - q * 64 + Math.sin(t * 2 + q * 2) * 10, y = MEPOS[1] - 184 + Math.sin(t * 3 + q) * 6 + q * 14; rr(c, x - 12, y - 5, 24, 11, 5, '#eef2fb', INK, 2.5); cc(c, x + 6, y, 3, '#7cf0c0', INK, 1.5); c.fillStyle = 'rgba(199,155,255,.8)'; c.beginPath(); c.ellipse(x, y - 9, 15, 2.5, 0, 0, 7); c.fill(); }
   if (B.wall > 0) { c.globalAlpha = .82; for (let q = 0; q < 4; q++) rr(c, MEPOS[0] + 66, MEPOS[1] - 34 - q * 33, 24, 31, 4, q % 2 ? '#cbb57f' : '#b8a169', INK, 2.5); c.globalAlpha = 1; }

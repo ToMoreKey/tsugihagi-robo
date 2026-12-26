@@ -41,10 +41,11 @@ function artFrame(a, t, w) {
   if (mode === 'r') return Math.floor(Math.abs(Math.sin(Math.floor(t * 14) * 12.9898) * 43758.5) % 1 * n);
   return Math.floor(u * n);
 }
-// 育てたパーツの塗り替え。陰影を残して色を変えた絵を作り、使い回す。顔が見えるように、あたまはうすく塗る
+// 絵の仕上げを変えて、使い回す。col は「塗装」か「塗装@★の段階」（つやと金のふち。36_shine.js）。色だけのときは、陰影を残して塗る（ハードのボスなど）。顔が見えるように、あたまはうすく
 const TINTED = new Map();
 function tinted(id, col) {
-  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const im = IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const [paint, lv] = col.split('@'), im = lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  if (lv) { g.drawImage(im, 0, 0); polish(g, im, id, +lv); if (TINTED.size > 48) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   if (TINTED.size > 36) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;

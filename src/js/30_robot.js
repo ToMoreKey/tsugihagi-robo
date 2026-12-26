@@ -131,7 +131,7 @@ function drawPart(c, slot, series, t = 0, w = 0, col = null, look = false) {
 const NECK = { 3: 3, 5: 1.5, 9: 3, 10: 1.5, 12: 2.5, 14: 3.5, 16: 3, 18: 3, 20: 1.5 };
 function neckClip(c, n, w) { if (n <= .1) return; c.beginPath(); c.rect(-400, -400, 800, 800); c.moveTo(w, -n - 3); c.lineTo(w, 60); c.lineTo(-w, 60); c.lineTo(-w, -n - 3); c.quadraticCurveTo(0, -n + 4, w, -n - 3); c.clip('evenodd'); }
 // 姿勢 st:
-//   gone:{部位:true} flash:部位 recoil:0〜1 walk:歩きの時刻 t:時刻 gold:{部位} pop:{slot,k}
+//   gone:{部位:true} flash:部位 recoil:0〜1 walk:歩きの時刻 t:時刻 shine:{部位:{lv,col,few}}（36_shine.js） pop:{slot,k}
 //   pose:{ x, y, lean, rot:{部位:角度}, push:{部位:前へ}, spin }（攻撃の動き。45_fx.js が作る） tired:弱っている
 function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   const t = st.t || 0, ps = st.pose || {}, lb = hasLimb(ser.legs) && !(st.gone && st.gone.legs), w = st.walk || (lb && ps.brace ? 0 : ps.run) || 0, g = st.gone || {}, rot = ps.rot || {}, push = ps.push || {};
@@ -145,7 +145,7 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
   const J = jointsOf(ser), on = s => { const x = J[s][0] - J.body[0], y = J[s][1] - J.body[1], a = Math.cos(br0) - 1, b = Math.sin(br0); return [x * a - y * b, x * b + y * a]; };   // 胴をひねると、首と肩もいっしょに動く
   const limb = lb && { sq, w, run: st.walk ? .15 : 1, air, step: ps.step, sx: ps.idle && !air ? ps.x : 0, g: [-J.legs[0], GROUND - J.legs[1]], lean: (ps.lean || 0) + (w ? .035 : 0) - rq * .11 + (st.tired ? .05 : 0) };
   // 正面を向いた体（CJ の f）では、ひだりうでは体の向こう側。攻撃するときだけ、いちばん手前に出す
-  const front = isFront(ser), reach = ps.spin === 'armL' ? ps.reach || 0 : 0;
+  const dots = [], front = isFront(ser), reach = ps.spin === 'armL' ? ps.reach || 0 : 0;
   for (const s of front && reach > .02 ? ['legs', 'body', 'head', 'armR', 'armL'] : ['armL', 'legs', 'body', 'head', 'armR']) {
     if (s === (front && reach > .02 ? 'legs' : 'armL')) { const hr = 'hair_0' + ser.head; if (IMG[hr] && !g.head) { c.save(); { const o = on('head'); c.translate(J.head[0] + hx + o[0], J.head[1] + lag + sq + nk + o[1]); } c.rotate(br0); c.rotate((rot.head || 0) + (w ? Math.sin(w * 7) * .03 : Math.sin(t * 1.1) * .022) - (ps.lean || 0) * .8 + (ps.idle ? Math.sin(t * 1.9 - .9) * .03 : 0)); drawArt(c, hr, t, w, st.tint && st.tint.head); c.restore(); } }   // 長い髪は、体のうしろ
     if (s === 'legs' && IMG['back_0' + ser.body] && !g.body) { c.save(); c.translate(J.body[0], J.body[1] + bob + sq); c.rotate(rot.body || 0); drawArt(c, 'back_0' + ser.body, t, w, st.tint && st.tint.body); c.restore(); }   // スカートの奥など、脚のうしろに見える所
@@ -161,9 +161,11 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
     if (st.kai && st.kai[s]) glow(c, 0, s === 'head' ? -26 : s === 'legs' ? 26 : 0, 34, '255,206,90', .26 + .14 * Math.sin(t * 3 + jx));
     const fast = ps.spin === s ? t * 2.6 : t; const part = col => s === 'legs' && limb ? drawLimbs(c, ser.legs, limb, col) : drawPart(c, s, ser[s], fast, w, col, ps.look); part(st.tint && st.tint[s]);
     if (st.flash === s) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; part(null); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
-    if (st.gold && st.gold[s]) { c.strokeStyle = '#ffdf6b'; c.lineWidth = 2; c.setLineDash([5, 3]); c.lineDashOffset = -t * 9; c.beginPath(); c.arc(0, 0, 13, 0, 7); c.stroke(); c.setLineDash([]); }
+    const sh = !CALM && st.shine && st.shine[s]; if (sh) { if (!(s === 'legs' && limb)) shineBand(c, s + '_0' + ser[s], sh, t, SLOTS.indexOf(s)); dots.push([s, sh, c.getTransform()]); }
     c.restore();
   }
+  // キラキラは、ほかの部位にかくれないように、最後にまとめて
+  if (dots.length) { const base = c.getTransform(), inv = base.inverse(); for (const [s, sh, m] of dots) { const k = SLOTS.indexOf(s); c.setTransform(m); shineDots(c, s + '_0' + ser[s], sh, t, k); if (sh.lv > 2) { const o = inv.multiply(m); c.setTransform(base); shineDust(c, o.e, o.f, sh, t, k); } } c.setTransform(base); }
   c.restore();
 }
 function drawMob(c, x, y, k, st = {}, kind = 1) {

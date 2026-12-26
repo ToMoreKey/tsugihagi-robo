@@ -327,6 +327,24 @@ def loot(b):
             g.close()
 
 
+@test
+def shine(b):
+    """育てたパーツ：体は塗らず、★と調整はキラキラで見せる。★が増えると、前と後を見せる（操作のじゃまはしない）"""
+    for tall, calm in ((False, False), (True, False), (True, True)):
+        r = robo(22); its = r['items']; its[0]['t'] = 5; its[1]['n'] = {'power': 4}; its[2].update(t=3, n={'crit': 4}); its += [item(40, 'armR_01', t=2), item(41, 'armR_01'), item(42, 'armR_01'), item(43, 'armR_01'), item(44, 'armR_01'), item(45, 'armR_025', t=5)]
+        g = Game(b, {**r, **CLR, 'cleared': 6, 'rl': 30, 'screws': 900}, tall=tall, calm=calm); g.home()
+        assert g.ev("[tintOf(worn('head')),tintOf(worn('armR')),tintOf(worn('armL')),tintOf(worn('body'))]") == ['@3', None, '@2', None]
+        q = g.ev("shinesOf(wornAll())"); assert q['armR'] == {'lv': 0, 'col': '#e2402a', 'few': False} and q['head']['lv'] == 3 and q['armL'] == {'lv': 2, 'col': '#8a3fd1', 'few': False} and q['body'] is None, q
+        assert g.ev("tintOf(itemOf(S,45))") is None and g.ev("shineOf(itemOf(S,45)).lv") == 3 and g.ev("tintOf(worn('head'),'#fff|1|0')") == '#fff|1|0@3'
+        # 顔の上では光らせない
+        bad = g.ev("Object.keys(PARTS).filter(k=>PARTS[k].slot==='head'&&IMG[k]&&FACE[PARTS[k].series]).filter(k=>{const f=FACE[PARTS[k].series];return shineAt(k).some(([x,y])=>((x-f[0])/f[2])**2+((y-f[1])/f[3])**2<1)})"); assert not bad, bad
+        n = g.ev("(()=>{let n=0;const o=star;star=(...a)=>{n++;o(...a)};const c=document.createElement('canvas').getContext('2d');for(let i=0;i<60;i++)drawRobot(c,100,200,1,seriesOf(),{t:i*.1,shine:shinesOf(wornAll()),tint:tintsOf(wornAll())});star=o;return n})()"); assert (n == 0) if calm else (n > 60), (calm, n)
+        g.ev("openGarage('armR');gSel=40;drawGarage()"); g.wait(150); assert g.p.locator('.pc.s3').count() == 1; g.tap('#stack', 150)
+        for x in g.p.locator('#mbox .grid button').all(): x.tap()
+        g.tap('#pick-go', 200); assert '★3になった' in g.p.inner_text('#starup') and '特性' in g.p.inner_text('#starup'); g.shot(f'starup_{tall}_{calm}'); assert not g.p.is_visible('#modal') and g.p.locator('.pc.s2').count() == 1
+        g.tap('#equip', 100); assert g.ev("worn('armR').u") == 40; g.p.wait_for_selector('#starup', state='hidden', timeout=5000); g.close()
+
+
 def main():
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0

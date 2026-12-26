@@ -19,7 +19,7 @@ function openFuse(it) {
   openPicker(`${nameOf(it)}に重ねる`, c, {
     keep: [it], full: m => fusePreview(it, m).t >= 5, act: m => { const c = m.reduce((a, x) => a + copiesOf(x), 0); return `${m.length}個${c > m.length ? `（${c}個分）` : ''}を使って重ねる`; },
     info: m => { const n = fusePreview(it, m); return `クセ「${quirkName(it)}」の1個に重ねる。使ったパーツはなくなる。　★${it.t}${n.t > it.t ? ` → ★${n.t}` : ''}${n.t >= 5 ? `（最大${n.over ? `・${n.over}個分あまる` : ''}）` : `（★${n.t + 1}まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
-    go: m => { const a = it.t; fuse(S, it, m); goalNews(goalUp(S, 'fuse')); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); },
+    go: m => { const a = it.t; fuse(S, it, m); goalNews(goalUp(S, 'fuse')); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); if (it.t > a) starUp(it, a); },
   });
 }
 function openTidy() {

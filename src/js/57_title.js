@@ -34,7 +34,7 @@ function drawTitle(dt) {
   else {
     const its = wornAll(), pals = residents(S).map(r => r.st).filter((v, i, a) => a.indexOf(v) === i).slice(-3), x = tall ? W * .6 : W * .42;
     pals.forEach((p, i) => { c.save(); c.translate(x - (tall ? 104 : 122) - i * (tall ? 52 : 74) + sway * 3, fl + nod); c.scale(-1, 1); drawMob(c, 0, 0, tall ? .72 : .86, { t: t + i * .4 }, p); c.restore(); });
-    bot(x, (tall ? Math.min(1.55, (fl - 250) / 165) : 1.2) * fitS(seriesOf(), 182), seriesOf(), { gold: goldOf(its), tint: tintsOf(its), kai: kaiSet(its) });
+    bot(x, (tall ? Math.min(1.55, (fl - 250) / 165) : 1.2) * fitS(seriesOf(), 182), seriesOf(), { shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its) });
   }
   front();
   if (tall) { const d = c.createLinearGradient(0, H - 210, 0, H); d.addColorStop(0, 'rgba(20,14,12,0)'); d.addColorStop(1, 'rgba(20,14,12,.6)'); c.fillStyle = d; c.fillRect(0, H - 210, W, 210); }

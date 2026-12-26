@@ -17,7 +17,7 @@ const EXTRA_DROP = .5;                  // 必ずの1個のほかに、壊した
 const TUNE_BASE = 5;                    // チューニングの上限は、これ＋★の数
 const tuneCost = lv => Math.round(20 * 1.35 ** lv);  // どのパーツも同じ
 const SCRAP = 12;                       // 分解1個でもらえるネジ
-const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と色が変わる
+const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と、キラキラの色が付く
 
 // 相性。攻撃タイプ → 装甲タイプ
 const AFF = {
