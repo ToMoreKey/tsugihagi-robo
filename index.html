@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .st{font-style:normal;letter-spacing:-.5px;color:var(--or)}.up{color:var(--good)!important}.down{color:var(--bad)!important}.sub{font-size:12px;color:var(--dim)}.hi{color:#ffd98a}.feat{color:var(--good)}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}
 .xp{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:8px;align-items:center;font-size:13px}.xp i,.lv i,#load i{height:9px;border-radius:5px;background:var(--deep);overflow:hidden}.xp u,.lv u,#load u{display:block;height:100%;background:#6fd08c}
 /* タイトル */
-#title{background:#1d2b36}#ttcv{position:absolute;inset:0}.hid{position:absolute;opacity:0;pointer-events:none}#tbox{position:absolute;right:26px;bottom:34px;width:250px;display:flex;flex-direction:column;gap:11px}#t-note{text-align:center;font-size:13.5px;font-weight:900;background:rgba(22,33,43,.86);border-radius:10px;padding:4px 10px;white-space:nowrap}#t-note:empty{display:none}#t-go{height:64px;font-size:25px;border-radius:16px}#tbox>.ui{border:0 solid transparent;border-image:var(--ui) 0 86 fill/0 34px stretch;background:none!important;box-shadow:none!important;text-shadow:0 2px 3px rgba(0,0,0,.6);border-radius:0!important}#t-note.ui{border-image:var(--ui) 0 60 fill/0 17px stretch}#t-opt{height:48px;font-size:16px;font-weight:900;background:rgba(48,68,79,.95)}
+#title{background:#1d2b36}#ttcv{position:absolute;inset:0}.hid{position:absolute;opacity:0;pointer-events:none}#tbox{position:absolute;right:26px;bottom:34px;width:250px;display:flex;flex-direction:column;gap:11px}#t-note{text-align:center;font-size:13.5px;font-weight:900;background:rgba(22,33,43,.86);border-radius:10px;padding:4px 10px;white-space:nowrap}#t-note:empty{display:none}#t-go{height:64px;font-size:25px;border-radius:16px}#tbox .ui{border:0 solid transparent;border-image:var(--ui) 0 86 fill/0 34px stretch;background:none!important;box-shadow:none!important;text-shadow:0 2px 3px rgba(0,0,0,.6);border-radius:0!important}#t-note.ui{border-image:var(--ui) 0 60 fill/0 17px stretch}#t-sub{display:flex;gap:8px}#t-sub button{flex:1;min-width:0;height:48px;padding:0;font-size:14px;font-weight:900;white-space:nowrap;background:rgba(48,68,79,.95)}#t-sub .ui{border-image:var(--ui) 0 60 fill/0 18px stretch}.credit{text-align:center}.credit h3{margin:12px 0 2px}.credit h3:first-child{margin-top:0}.credit p{font-size:14px;line-height:1.6;margin:0;word-break:auto-phrase;text-wrap:balance}.credit .sub{font-size:12px;margin-top:12px}.credit .sub+.sub{margin-top:4px}
 .tall #tbox{left:50px;right:50px;width:auto;bottom:22px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mbody .seg button{min-height:52px;font-size:17px;font-weight:900;padding:0}.mbody .snd{grid-template-columns:repeat(3,1fr)}.vols{display:flex;flex-direction:column;gap:6px}.vol{display:grid;grid-template-columns:52px repeat(6,1fr);gap:4px;align-items:center}.vol span{font-size:13px;font-weight:900}.mbody .vol button{min-height:40px;padding:0;font-size:14px;font-weight:900;text-align:center}.mbody .vol .on:not([aria-pressed=true]){background:var(--sel);color:var(--or)}.mbody .snd button{padding:4px 6px;font-weight:900}.tall .mbody .snd button{font-size:13px;white-space:nowrap;letter-spacing:-.3px}
 .trio>div{display:flex;flex-direction:column;gap:8px}#game:not(.tall) .trio{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-content:start}#game:not(.tall) .trio>:nth-child(2){grid-column:2;grid-row:1/3}#game:not(.tall) .trio .looks button{height:176px}#game:not(.tall) .trio .looks img{height:126px}#game:not(.tall) .trio .snd button{font-size:13.5px;letter-spacing:-.5px}
@@ -218,7 +218,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .tall #guide[data-at=battle]:not(.boss):not([hidden])~#toast{top:116px!important}.tall #toast{top:56px;width:max-content;max-width:94%;white-space:normal;text-align:center}
 </style></head><body>
 <div id="safe"><main id="game">
-<section id="title" class="scr"><canvas id="ttcv"></canvas><h1 class="hid">ツギハギロボ！</h1><div id="tbox"><p id="t-note"></p><button id="t-go" class="main"></button><button id="t-opt">オプション</button></div></section>
+<section id="title" class="scr"><canvas id="ttcv"></canvas><h1 class="hid">ツギハギロボ！</h1><div id="tbox"><p id="t-note"></p><button id="t-go" class="main"></button><div id="t-sub"><button id="t-opt">オプション</button><button id="t-credit">クレジット</button></div></div></section>
 <section id="talk" class="scr" hidden><canvas id="tkcv"></canvas><button id="tkskip">とばす</button><button id="tkbox"><b id="tk-name"></b><p id="tk-text"></p><i id="tk-next" hidden></i></button></section>
 <section id="home" class="scr hangar" hidden><canvas id="hbg"></canvas>
  <div id="hbay"><div class="beam"></div><div class="stand"></div><canvas id="hcv"></canvas><button id="hlulu" aria-label="ルルと話す"><img alt=""></button><p id="hsay" hidden></p></div>
@@ -3977,12 +3977,12 @@ function luluRows(d) {
 }
 const loadLulu = () => loadSome(['n', 'j', 's'].map(luluId).filter(id => ART[id] && !IMG[id]), () => {});
 
-// タイトル画面と、オプション（画面の向き・音）
+// タイトル画面と、オプション（画面の向き・音）、クレジット
 let TT = null;   // タイトルの動き { t: 時刻, c: 描く先 }
 const TITLE_COL = [['#e2574c', '#8d2a22'], ['#f0a63a', '#9c5f12'], ['#4fae6a', '#226b3a'], ['#4a94d6', '#1f5688'], ['#8a6fd0', '#4d3a8a'], ['#d9dde4', '#7d8794'], ['#ffcf4a', '#a87a12']];
 function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; $('mpane').innerHTML = ''; bgm('title'); show('title'); putTitle(); }
 function putTitle() {
-  for (const k of ['go', 'opt', 'note']) { const a = ART['title_ui_' + k]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
+  for (const [k, u] of [['go', 'go'], ['opt', 'opt'], ['credit', 'opt'], ['note', 'note']]) { const a = ART['title_ui_' + u]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
   const fresh1 = S.start == null; $('t-go').textContent = fresh1 ? 'はじめる' : 'つづきから';
   $('t-note').textContent = fresh1 ? '' : drillDue(S) ? `ルルの練習場　${S.drill.at}/${DRILL_N}` : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
 }
@@ -4039,6 +4039,16 @@ function soundRows(d) {
   const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, vr);
 }
 function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }
+// ---- クレジット。タイトルとメニューの「設定」から開く（構成は「鐘鳴りのダンジョン」と同じ）。素材の作り方を変えたら、ここも直す
+const CREDITS = [
+  ['企画・制作', 'ToMoreKey'],
+  ['イラスト（ロボ・人物・敵・街・背景）', '画像生成AI（Google Gemini）で生成し、制作者が選定・調整'],
+  ['音楽', '音楽生成AI（Google Gemini）で生成し、制作者が選定・調整'],
+  ['効果音', 'ゲーム内で合成（外部の音源は使っていません）'],
+  ['プログラム・制作補助', 'Claude（Anthropic）'],
+  ['コラボ', '「鐘鳴りのダンジョン」（ToMoreKey）'],
+];
+function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
 
 // ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
 let hbot = null, hport = null;
@@ -4271,7 +4281,7 @@ function drawChapters() {
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
-  on('t-go', openHome); on('t-opt', openOption);
+  on('t-go', openHome); on('t-opt', openOption); on('t-credit', openCredits);
   on('go', () => openStages()); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => talkOnce('town', 1, openTown)); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
   on('gback', () => gFrom ? drawTrip() : openHome()); for (const id of ['back', 'fromtown', 'mback', 'rback']) on(id, openHome); on('endback', () => { const ch = E ? E.ch : 1; talkOnce('c' + ch, CHAPTERS[ch].to, openHome); }); $('again').onclick = () => { audioOn(); SE.tap(); openStories(stCh); }; $('sptale').onclick = () => { audioOn(); SE.tap(); openSpStories(); }; $('hlulu').onclick = tapLulu; $('tkbox').onclick = $('tkcv').onclick = talkTap; $('tkskip').onclick = () => { audioOn(); SE.tap(); talkEnd(); }; on('hard', () => { stHard = !stHard; openStages(stSel); });
   on('daily', openDaily); on('tolook', () => openLook()); on('toreq', openReqs); on('fromhut', openTown); $('gacv').onclick = $('gshow').onclick = e => { if (GS && GS.play) { if (e.target.closest('button')) return; tapPlay(); } else if (GS) hutTalk(); };
@@ -5762,7 +5772,7 @@ function openMenu(tab) {
 }
 function setPane(d) {
     viewRows(d); easeRows(d); luluRows(d); soundRows(d); wishRows(d); stackRows(d); openRows(d);
-    const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); }), button('タイトルへもどる', openTitle)); d.append(el('h3', '', 'そのほか'));
+    const r = el('div', 'opts'); r.append(button('案内をもう一度見る', () => { S.seen = {}; save(); openHome(); }), button('タイトルへもどる', openTitle), button('クレジット', openCredits)); d.append(el('h3', '', 'そのほか'));
     let arm = 0; const del = el('button', 'danger', 'データを消す'); del.id = 'reset'; del.onclick = () => { if (Date.now() - arm < 4000) { S = ensureTown(JSON.parse(JSON.stringify(DEF))); fresh = false; save(); openHome(); } else { arm = Date.now(); del.textContent = 'もう一度押すと、すべて消えます'; setTimeout(() => { del.textContent = 'データを消す'; }, 4000); } }; r.append(del);
     if ($('devBadge') && S.cleared < END_STAGE - 1) { const t = button('テスト用：全ステージと全パーツ（Lv80）', () => { S.cleared = END_STAGE - 1; S.rl = ROBO.lv = Math.max(S.rl, 80); S.seen = { all: 1 }; S.screws += 20000; for (const i of serOn) for (const id of partIdsOf(i)) if (!S.items.some(x => x.p === id)) addItem(S, id, rollQuirk(PARTS[id].slot), { t: 2 }); save(); openHome(); }); t.id = 'test-open'; r.append(t); } // テスト版だけ
     d.append(r);

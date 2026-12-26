@@ -280,6 +280,20 @@ def sound(b):
 
 
 @test
+def credits(b):
+    """クレジット：タイトルと設定から開ける。絵と音楽をGeminiで作ったことが書いてあり、どの大きさの画面でもはみ出さない"""
+    s = {**robo([3, 20, 37, 36, 21], cleared=20), **CLR, 'rl': 70}
+    fit = "(()=>{const q=document.querySelector('#game').getBoundingClientRect(),b=document.querySelector('#mbox').getBoundingClientRect(),m=document.querySelector('.mbody');return b.top>=q.top-1&&b.bottom<=q.bottom+1&&m.scrollWidth<=m.clientWidth+1})()"
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; g = Game(b, s, tall=tall, open=ALL); g.wait(900); g.shot('w7_title_' + n)
+        for w, h in ((360, 640), (390, 844), (320, 568)) if tall else ((568, 320), (667, 375), (844, 390)):
+            g.p.set_viewport_size({'width': w, 'height': h}); g.wait(350)
+            assert g.p.evaluate("(()=>{const q=document.querySelector('#game').getBoundingClientRect(),a=['t-go','t-opt','t-credit'].map(i=>document.getElementById(i)),r=a.map(e=>e.getBoundingClientRect());return a.every(e=>e.scrollWidth<=e.clientWidth+1)&&r.every(x=>x.left>=q.left&&x.right<=q.right&&x.bottom<=q.bottom)&&r[1].right<=r[2].left&&r[0].bottom<=r[1].top})()"), (w, h)
+            g.tap('#t-credit'); t = g.p.inner_text('#mbox'); assert t.count('Google Gemini') == 2 and '© 2026 ToMoreKey' in t and 'Claude' in t, t; assert g.p.evaluate(fit), (w, h); g.shot(f'w7_credit_{w}'); g.tap('#mbox .close'); assert not g.p.is_visible('#modal')
+        g.home(); g.tap('#cfg'); g.ev("menuTab='set'") if g.ev("typeof menuTab!=='undefined'") else None; g.p.locator('#mtabs button', has_text='設定').tap(); g.p.locator('#mpane button', has_text='クレジット').tap(); g.wait(200); assert '音楽生成AI' in g.p.inner_text('#mbox'); g.tap('#mbox .close'); g.p.locator('#mpane button', has_text='クレジット').scroll_into_view_if_needed(); g.shot('w7_set_' + n); g.close()
+
+
+@test
 def extra_look(b):
     """見た目：塗装・名前・撮影・組み合わせの文字。保存に残り、書き出しと読みこみでも残る"""
     fit = "(()=>{const b=document.querySelector('#mbox').getBoundingClientRect(),q=document.querySelector('#game').getBoundingClientRect(),m=document.querySelector('.mbody');return b.bottom<=q.bottom+1&&b.right<=q.right+1&&m.scrollWidth<=m.clientWidth+1&&[...m.querySelectorAll('button')].filter(e=>e.offsetParent&&!e.closest('.pick1')).every(e=>e.scrollWidth<=e.clientWidth+1)})()"

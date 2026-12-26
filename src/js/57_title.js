@@ -1,9 +1,9 @@
-// タイトル画面と、オプション（画面の向き・音）
+// タイトル画面と、オプション（画面の向き・音）、クレジット
 let TT = null;   // タイトルの動き { t: 時刻, c: 描く先 }
 const TITLE_COL = [['#e2574c', '#8d2a22'], ['#f0a63a', '#9c5f12'], ['#4fae6a', '#226b3a'], ['#4a94d6', '#1f5688'], ['#8a6fd0', '#4d3a8a'], ['#d9dde4', '#7d8794'], ['#ffcf4a', '#a87a12']];
 function openTitle() { B = null; TT = { t: 0, c: null }; V = { scroll: 0 }; guideHide(); $('modal').hidden = true; $('mpane').innerHTML = ''; bgm('title'); show('title'); putTitle(); }
 function putTitle() {
-  for (const k of ['go', 'opt', 'note']) { const a = ART['title_ui_' + k]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
+  for (const [k, u] of [['go', 'go'], ['opt', 'opt'], ['credit', 'opt'], ['note', 'note']]) { const a = ART['title_ui_' + u]; const e = $('t-' + k); if (a && !e.classList.contains('ui')) { const im = new Image(); im.onload = () => { e.style.setProperty('--ui', `url("${im.src}")`); e.classList.add('ui'); }; im.src = a[0]; } }
   const fresh1 = S.start == null; $('t-go').textContent = fresh1 ? 'はじめる' : 'つづきから';
   $('t-note').textContent = fresh1 ? '' : drillDue(S) ? `ルルの練習場　${S.drill.at}/${DRILL_N}` : `ロボLv${S.rl}　${S.cleared >= LAST_STAGE ? '全ステージクリア' : `ステージ${S.cleared + 1}に挑戦中`}`;
 }
@@ -60,3 +60,13 @@ function soundRows(d) {
   const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, vr);
 }
 function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }
+// ---- クレジット。タイトルとメニューの「設定」から開く（構成は「鐘鳴りのダンジョン」と同じ）。素材の作り方を変えたら、ここも直す
+const CREDITS = [
+  ['企画・制作', 'ToMoreKey'],
+  ['イラスト（ロボ・人物・敵・街・背景）', '画像生成AI（Google Gemini）で生成し、制作者が選定・調整'],
+  ['音楽', '音楽生成AI（Google Gemini）で生成し、制作者が選定・調整'],
+  ['効果音', 'ゲーム内で合成（外部の音源は使っていません）'],
+  ['プログラム・制作補助', 'Claude（Anthropic）'],
+  ['コラボ', '「鐘鳴りのダンジョン」（ToMoreKey）'],
+];
+function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
