@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45
     ev(p, 'S.opt.bgm=0'); until(p, '!BGM.src&&BGM.now===null'); ev(p, 'S.opt.bgm=4'); until(p, "!!BGM.src&&BGM.now==='garage'")
     # 音声ファイルのない曲は、合成で鳴る
-    go(7, 0); until(p, "BGM.now==='s7'&&!BGM.src&&BGM.step>4"); print('切りかえ OK')
+    ev(p, 'delete BGMF.s8'); go(8, 0); until(p, "BGM.now==='s8'&&!BGM.src&&BGM.step>4"); print('切りかえ OK')
 
     # 電波なしでも、一度流れた曲は鳴る。流れていない曲は、合成で鳴る
     keep = p.evaluate("caches.open('tsugihagi-dev-bgm').then(c=>c.keys()).then(a=>a.map(r=>r.url.split('/').pop().split('.')[0]))"); assert {'garage', 'town'} <= set(keep), keep
