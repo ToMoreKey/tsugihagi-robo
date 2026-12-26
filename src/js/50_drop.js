@@ -50,7 +50,7 @@ function fusePreview(it, mats) {
   return { t, f: t >= 5 ? 0 : f, over: t >= 5 ? f : 0 };
 }
 function drop(save, us) { save.items = save.items.filter(x => !us.includes(x.u)); }
-function fuse(save, it, mats) { const n = fusePreview(it, mats); it.t = n.t; it.f = n.f; delete it.w; drop(save, mats.map(m => m.u)); return n; }
+function fuse(save, it, mats) { const n = fusePreview(it, mats); it.t = n.t; it.f = n.f; delete it.w; { const m = Math.max(it.m || 0, ...mats.map(x => x.m || 0)); if (m) it.m = m; } drop(save, mats.map(m => m.u)); return n; }
 function scrap(save, its) { const k = scrapWorth(save, its); save.screws += k; drop(save, its.map(x => x.u)); return k; }
 // ---- チューニング：やり直しはできない
 function tune(save, it, k) { const c = costFor(save, it); if (save.screws < c || !canTune(it, k)) return false; save.screws -= c; it.n[k] = (it.n[k] || 0) + 1; return true; }

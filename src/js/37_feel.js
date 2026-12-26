@@ -1,16 +1,16 @@
 // 戦闘の手ごたえ。見た目と音だけで、強さ・行動順・待ち時間は変えない
 // ---- 傷。耐久が減った部位の絵に、すす・ひび・欠けを重ねる。段階は 1＝残り60%以下、2＝30%以下。絵は 28_art.js の tinted に「~段階」で渡す
 const WOUND = [.6, .3], woundLv = v => v <= 0 ? 0 : v <= WOUND[1] ? 2 : v <= WOUND[0] ? 1 : 0;
-const wounded = (col, v) => { const n = woundLv(v); return n ? (col || '') + '~' + n : col || null; };
+const wounded = (col, v) => { const n = woundLv(v); return lit(n ? (col || '') + '~' + n : col || null); };
 // tint は、部位ごとの色（なければ null）。hp と max から、いまの傷を付けて返す
 const woundTint = (tint, hp, max) => Object.fromEntries(SLOTS.map(s => [s, wounded(tint && tint[s], (hp[s] ?? 1) / (max[s] || 1))]));
 const hurtOf = (hp, max) => Object.fromEntries(SLOTS.map(s => [s, woundLv((hp[s] ?? 1) / (max[s] || 1))]));
 function wound(g, im, id, lv) {
-  const w = im.width, h = im.height, a = ART[id], fr = a && a[5] ? a[5] + (a[8] || 0) : 1, fw = w / fr, u = a ? fw / a[3] : 1, n = +id.split('_')[1], f = /^head/.test(id) && FACE[n], seed = [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7), r = i => Math.abs(Math.sin(seed + i * 78.233) * 43758.5453) % 1, m = document.createElement('canvas'); m.width = w; m.height = h; const c = m.getContext('2d');
+  const w = im.width, h = im.height, a = ART[id], fr = a && a[5] ? a[5] + (a[8] || 0) : 1, fw = w / fr, mob = id.startsWith('mob'), u = (a ? fw / a[3] : 1) * (mob ? .55 : 1), n = +id.split('_')[1], f = /^head/.test(id) && FACE[n], seed = [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7), r = i => Math.abs(Math.sin(seed + i * 78.233) * 43758.5453) % 1, m = document.createElement('canvas'); m.width = w; m.height = h; const c = m.getContext('2d');
   for (let k = 0; k < fr; k++) {
     c.save(); c.beginPath(); c.rect(k * fw, 0, fw, h); c.clip(); c.translate(k * fw, 0);
     for (let i = 0; i < 5 + lv * 5; i++) { const x = r(i) * fw, y = r(i + 40) * h, q = u * (7 + r(i + 80) * 11), t = c.createRadialGradient(x, y, 0, x, y, q); t.addColorStop(0, `rgba(24,20,22,${.5 + lv * .16})`); t.addColorStop(.55, 'rgba(30,24,24,.34)'); t.addColorStop(1, 'rgba(30,24,24,0)'); c.fillStyle = t; c.fillRect(x - q, y - q, q * 2, q * 2); }
-    c.lineCap = 'round'; c.lineJoin = 'round'; for (let i = 0; i < 2 + lv * 3; i++) {   // ひび。暗い線のわきに、明るい線を添えて、へこんで見せる
+    c.lineCap = 'round'; c.lineJoin = 'round'; for (let i = 0; i < (mob ? lv + 1 : 2 + lv * 3); i++) {   // ひび。暗い線のわきに、明るい線を添えて、へこんで見せる
       const P = [[(.12 + r(i + 120) * .76) * fw, (.1 + r(i + 160) * .8) * h]]; let d = r(i + 200) * 6.3; for (let j = 0; j < 3 + lv; j++) { d += (r(i * 9 + j + 240) - .5) * 2; const q = P[P.length - 1], l = u * (4 + r(i * 7 + j + 300) * 6); P.push([q[0] + Math.cos(d) * l, q[1] + Math.sin(d) * l]); }
       for (const [col, lw, o] of [['rgba(255,240,220,.6)', .9, 1.2], ['rgba(20,16,20,.95)', 1.7, 0]]) { c.strokeStyle = col; c.lineWidth = u * lw; c.beginPath(); P.forEach(([x, y], j) => c[j ? 'lineTo' : 'moveTo'](x + o * u, y + o * u)); c.stroke(); }
     }
@@ -43,4 +43,4 @@ const focusK = () => { const q = V.focus; if (!q) return 0; const k = q.t / q.du
 function focusBars(c, k) { if (k <= 0) return; const h = (tall ? 58 : 30) * k; c.fillStyle = '#0b0f16'; c.fillRect(0, 0, W, h); c.fillRect(0, H - h, W, h); }
 // ---- ぴったりガード。大技が当たる直前（0.7秒以内）にガードしたとき。音と光だけで、へらすダメージは同じ
 const isJust = e => e.big && e.guard && V.gAt != null && B.time - V.gAt <= FEEL.just;
-function justFx() { const x = MEPOS[0] + 46, y = MEPOS[1] - 88 * MEPOS[2]; SE.just(); buzz([20, 30, 40]); freeze(.14); rays(x, y, 'rgba(180,232,255,.9)', 84); FX.ring(x, y, '#fff3b0', 150); FX.ring(x, y, '#aee4ff', 105, .07); FX.flash(x, y, 110, '190,232,255', .3); spark(x, y, 22, '#d8f3ff', 340); meLabel(135, 116, 'ぴったり！', '#ffe27a', 27); }
+function justFx() { luluCall('just'); const x = MEPOS[0] + 46, y = MEPOS[1] - 88 * MEPOS[2]; SE.just(); buzz([20, 30, 40]); freeze(.14); rays(x, y, 'rgba(180,232,255,.9)', 84); FX.ring(x, y, '#fff3b0', 150); FX.ring(x, y, '#aee4ff', 105, .07); FX.flash(x, y, 110, '190,232,255', .3); spark(x, y, 22, '#d8f3ff', 340); meLabel(135, 116, 'ぴったり！', '#ffe27a', 27); }

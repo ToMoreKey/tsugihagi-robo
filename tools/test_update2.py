@@ -300,7 +300,7 @@ def extra_reqs(b):
     for tall in (False, True):
         n = 'tall' if tall else 'wide'; s = {**robo([3, 1, 4, 1, 1], t=5, cleared=20), **CLR, 'rl': 99, 'kills': {'1': 9}, 'mats': {}}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.wait(1200); g.shot('w6_ach0_' + n); g.ev('openTown()'); g.wait(300); g.shot('w6_town_' + n); g.tap('#toreq', 500); g.shot('w6_req_' + n); assert g.p.locator('.reqs>div').count() == 3; g.ev('closeModal()')
         g.ev("startBattle(1,true)"); g.wait(1800); win_boss(g); g.wait(200); q = g.saved(); assert q['reqs']['done'] == {'0': 1} or '0' in q['reqs']['done'], q['reqs']; g.shot('w6_reqwin_' + n)
-        g.ev("openMenu('ach')"); g.wait(200); g.shot('w6_ach_' + n); assert g.p.locator('.achs button').count() == 50; g.tap('.achs [data-k=c20]'); assert g.saved()['title'] == 'c20'; assert g.p.evaluate("[...document.querySelectorAll('.achs button,#mtabs button')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.ev('openHome()'); g.wait(300); g.shot('w6_title_' + n); assert '金の糸の友だち' in g.p.inner_text('#htitle')
+        g.ev("openMenu('ach')"); g.wait(200); g.shot('w6_ach_' + n); assert g.p.locator('.achs button').count() == 54; g.tap('.achs [data-k=c20]'); assert g.saved()['title'] == 'c20'; assert g.p.evaluate("[...document.querySelectorAll('.achs button,#mtabs button')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.ev('openHome()'); g.wait(300); g.shot('w6_title_' + n); assert '金の糸の友だち' in g.p.inner_text('#htitle')
         t = g.ev('exportSave()'); g.ev(f"S=importSave('{t}').save;save()"); assert g.saved()['title'] == 'c20' and '0' in g.saved()['reqs']['done']; g.close()
 
 
@@ -337,7 +337,7 @@ def feel(b):
     """手ごたえ：止める・とどめのスロー・傷・ぴったりガード。計算の結果は変えない"""
     for tall, calm in ((False, False), (True, False), (True, True)):
         g = Game(b, {**robo(22, t=5), **CLR, 'cleared': 6, 'rl': 60, 'seen': {'all': 1}, 'talk': {'all': 1}, 'kills': {'2': 9}}, tall=tall, calm=calm); g.home(); g.ev("startBattle(2,true)"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=20000)
-        assert g.ev("[woundLv(1),woundLv(.6),woundLv(.3),woundLv(0),wounded('@3',.5),wounded(null,.1),wounded(null,.9)]") == [0, 1, 2, 0, '@3~1', '~2', None]
+        assert g.ev("[woundLv(1),woundLv(.6),woundLv(.3),woundLv(0),wounded('@3',.5),wounded(null,.1),wounded(null,.9)]") == [0, 1, 2, 0, '@3~1^2', '~2^2', '^2']
         g.ev("for(const s of SLOTS){B.hp[s]=B.max[s]*.5;B.foes[0].hp[s]=B.foes[0].max[s]*.2}"); g.wait(250); g.shot(f'feel_{tall}_{calm}')
         q = g.ev("""(()=>{const e=t=>{V.gAt=B.time-t;return isJust({t:'foe',big:true,guard:true})};return [e(.3),e(.69),e(.8),isJust({big:false,guard:true}),isJust({big:true,guard:false})]})()"""); assert q == [True, True, False, False, False], q
         g.ev("V.txt=[];hurtFx({t:'foe',i:0,big:true,guard:true,just:true,p:'body',d:42},'tackle')"); assert g.ev("V.txt.some(x=>x.s==='ぴったり！')") and bool(g.ev("V.frz>0")) == (not calm)
@@ -358,6 +358,24 @@ def show(b):
 
 
 @test
+def ease(b):
+    """装備のおすすめ・ふり返り・見やすさと操作の設定"""
+    for tall in (False, True):
+        r = robo(1, t=1); r['items'] += [item(30 + i, p, t=2) for i, p in enumerate(['armR_03', 'armR_04', 'armL_04', 'armL_05', 'legs_02', 'body_04', 'head_05'])]
+        g = Game(b, {**r, **CLR, 'cleared': 6, 'rl': 9, 'seen': {'all': 1}, 'talk': {'all': 1}, 'kills': {'4': 3}}, tall=tall); p = g.p; g.home(); a = g.ev('S.equip'); q = g.ev("(()=>{const s=JSON.stringify(S),r=recommend(4,false),t=recommend(4,false);return [JSON.stringify(S)===s,r.best>=r.from,SLOTS.map(k=>r.its[k].u).join()===SLOTS.map(k=>t.its[k].u).join(),SLOTS.every(k=>PARTS[r.its[k].p].slot===k)]})()"); assert q == [True] * 4, q
+        g.ev('openStages(4)'); g.wait(100); g.tap('#rec', 50); p.wait_for_selector('#rec-go', timeout=20000); g.shot(f'rec_{tall}'); g.tap('#rec-go', 80); assert g.saved()['equip'] != a; g.tap('#rec-un', 80); assert g.saved()['equip'] == a; p.tap('.close')
+        # 設定：4つとも、押すと残る。片手は縦画面だけ
+        g.ev("openMenu('set')")
+        for k in ('big', 'cvd', 'light'): p.locator('#ease-' + k).tap(); assert g.saved()['opt'][k] is True
+        assert g.ev("['bigt','cvd'].every(c=>$('game').classList.contains(c))") and g.ev("hpCol(.1)!=='#ff5a3c'")
+        for h in ('r', 'l', 'n'):
+            p.locator('#hand-' + h).tap(); g.ev("startBattle(4,true)"); g.wait(120); c = g.ev("(()=>{const o=ACTS.map(a=>{const e=$('a-'+a);return [e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2,e.offsetWidth/2]});let bad=0;for(let i=0;i<5;i++)for(let j=0;j<i;j++)if(Math.hypot(o[i][0]-o[j][0],o[i][1]-o[j][1])<o[i][2]+o[j][2]-3)bad++;return [bad,Math.min(...o.map(q=>q[0]-q[2])),Math.max(...o.map(q=>q[0]+q[2])),W]})()"); assert c[0] == 0 and c[1] >= 0 and c[2] <= c[3], (h, c)
+            if tall and h != 'n': assert (c[1] > 120) if h == 'r' else (c[2] < 270), (h, c)
+            g.shot(f'hand_{h}_{tall}'); g.ev("openMenu('set')")
+        g.ev("S.opt.auto=true;S.opt.speed=2;startBattle(4,true)"); p.wait_for_selector('#result:not([hidden])', timeout=120000); p.wait_for_function("()=>!document.querySelector('#steal')"); g.tap('#look-back', 100); t = p.inner_text('#mbox'); assert '与えたダメージ' in t and 'みぎうで' in t; assert g.ev("$('mbox').scrollWidth<=$('mbox').clientWidth+1"); g.close()
+
+
+@test
 def steal(b):
     """うばう演出・ぬいつける演出・性能の棒。押すとすぐ終わり、結果は変わらない"""
     for tall, calm in ((False, False), (True, False), (True, True)):
@@ -372,7 +390,7 @@ def steal(b):
         else:
             assert p.locator('#steal').count() == 1; g.wait(500); g.shot(f'steal_{tall}'); p.locator('#steal').tap(); g.wait(60); assert not p.locator('#steal').count() and g.ev('screen') == 'result'
             g.ev("rollDrops=()=>['legs_02'];startBattle(2,true);B.state='win';finish(true)"); p.wait_for_function("()=>!document.querySelector('#steal')", timeout=5000)
-        assert g.saved()['items'][:10] == a['items']; g.close()
+        cut = lambda v: [{k: x[k] for k in x if k != 'm'} for x in v]; assert cut(g.saved()['items'][:10]) == cut(a['items']); g.close()   # m は、いっしょに倒した数
 
 
 @test
@@ -391,6 +409,48 @@ def shine(b):
         for x in g.p.locator('#mbox .grid button').all(): x.tap()
         g.tap('#pick-go', 200); assert '★3になった' in g.p.inner_text('#starup') and '特性' in g.p.inner_text('#starup'); g.shot(f'starup_{tall}_{calm}'); assert not g.p.is_visible('#modal') and g.p.locator('.pc.s2').count() == 1
         g.tap('#equip', 100); assert g.ev("worn('armR').u") == 40; g.p.wait_for_selector('#starup', state='hidden', timeout=5000); g.close()
+
+
+@test
+def life(b):
+    """光と影・ザコの気持ち・ルルのひとこと・ホームの景色。「うごきを軽く」「動きをへらす」では、ひかえる"""
+    for tall, calm in ((False, False), (True, False), (True, True)):
+        g = Game(b, {**robo(22, t=3), **CLR, 'cleared': 12, 'rl': 60, 'seen': {'all': 1}, 'talk': {'all': 1}}, tall=tall, calm=calm); g.home()
+        for h, part in ((8, 'day'), (17, 'evening'), (22, 'night')): assert g.ev(f'dayPart({h})') == part
+        assert [g.ev(f'seasonOf({m})') for m in (0, 3, 7, 10, 11)] == ['snow', 'petal', 'mote', 'leaf', 'snow'] and g.ev("['day','evening','night'].includes($('hbg').dataset.part)"); assert g.ev('lightKey()') == 0
+        g.tap('#hlulu', 200); assert len(g.p.inner_text('#hsay')) > 4   # ホームのルルは、押すと話す
+        g.ev("startBattle(4,false)"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=20000); assert g.ev("lightKey()>0&&lit(null).startsWith('^')"); g.ev("S.opt.light=true"); assert g.ev("lit('x')") == 'x'; g.ev("S.opt.light=false")
+        g.ev("mobFell(0)"); assert g.ev("B.foes.length<2||mobMood(1,V.t)==='shock'"); assert g.ev("mobMood(0,V.t+2)") == 'angry'; g.ev("B.foes[0].hp.body=B.foes[0].max.body*.2"); assert g.ev("mobMood(0,V.t+2)") == 'scared'; assert (g.ev("moodPose('scared',1,0)") is None) == calm
+        g.ev("V.lu={};V.luAt=-9;luluCall('broke')"); assert g.p.is_visible('#lusay') and '壊しました' in g.p.inner_text('#lusay'); g.wait(200); g.shot(f'life_{tall}_{calm}'); g.ev("$('lusay').hidden=true;luluCall('broke')"); assert not g.p.is_visible('#lusay')
+        g.ev("luluCall('pinch')"); g.wait(400); q = g.ev("(()=>{const a=$('lusay').getBoundingClientRect(),r=$('game').getBoundingClientRect();return a.left>=r.left&&a.right<=r.right&&a.bottom<=r.bottom&&a.height<60})()"); assert q; g.close()
+
+
+@test
+def long(b):
+    """見た目の変更・広場・挑戦・アルバム・思い出・街の反応・勝ち抜き戦。強さは変わらず、保存と書き出しで残る"""
+    fit = "(()=>{const b=document.querySelector('#mbox').getBoundingClientRect(),q=document.querySelector('#game').getBoundingClientRect(),m=document.querySelector('.mbody');return b.bottom<=q.bottom+1&&b.right<=q.right+1&&m.scrollWidth<=m.clientWidth+1&&[...m.querySelectorAll('button')].filter(e=>e.offsetParent).every(e=>e.scrollWidth<=e.clientWidth+1)})()"
+    for tall in (False, True):
+        n = 'tall' if tall else 'wide'; bk = {f'{s}_0{i}': ['plain'] for s in SLOTS for i in (1, 2, 3, 5, 14)}
+        g = Game(b, {**robo(3, t=4), **CLR, 'cleared': 12, 'rl': 99, 'name': 'ツギ', 'mats': {}, 'book': bk, 'kills': {str(i): 4 for i in range(2, 13)}, 'seen': {'all': 1}, 'talk': {'all': 1}, 'town': {'craft': 2, 'scrap': 2}}, tall=tall, open=ALL); p = g.p; g.home()
+        st = g.ev("JSON.stringify(SLOTS.map(s=>statsOf(worn(s))))"); g.tap('#togarage', 400); g.tap('#tolook', 200); g.tap('.lktabs [data-t=skin]', 300)
+        for s, i in (('head', 14), ('body', 5), ('legs', 1)): g.tap(f'.lkslots [data-s={s}]', 60); g.tap(f'.skins [data-id="{s}_0{i}"]', 60)
+        g.wait(400); g.shot('l7_skin_' + n); assert p.evaluate(fit), '姿'; assert g.ev("SLOTS.map(s=>seriesOf()[s])") == [14 if s == 'head' else 5 if s == 'body' else 1 if s == 'legs' else 3 for s in SLOTS]; assert g.ev("JSON.stringify(SLOTS.map(s=>statsOf(worn(s))))") == st
+        g.tap('.lktabs [data-t=park]', 200)
+        for i in range(3): g.tap(f'.park [data-i="{i}"]', 80)
+        g.wait(300); g.shot('l7_park_' + n); assert p.evaluate(fit), '広場'; assert len(g.saved()['mem']['park']) == 3
+        g.ev("S.mem.chal=Object.fromEntries(Array.from({length:18},(_,i)=>[i+2,7]));closeModal();openTown()"); g.wait(900); g.shot('l7_town_' + n); assert g.ev("decoOn(S).length") == 6; g.ev("S.mem.chal={}")
+        assert g.ev("wearSay(S,'lab').length") >= 1 and g.ev("wearSay(S,'mill').length") == 0
+        g.ev("openStages(1)"); g.wait(200); g.shot('l7_st_' + n); assert p.evaluate("['rec','chal'].every(i=>{const e=document.getElementById(i);return e.scrollWidth<=e.clientWidth+1})"); g.tap('#chal', 200); g.shot('l7_chal_' + n); assert p.locator('.chals>div').count() == 3; g.ev('closeModal()')
+        g.ev("lastRun={stage:13,direct:true,hard:false};enter({stage:13,direct:true,def:areaDef({st:13,hard:false,a:areasOf(13)})})"); g.wait(1800); win_boss(g); g.wait(200); q = g.saved(); g.shot('l7_win_' + n); assert q['mem']['chal'].get('13', 0) > 0 and q['mem']['album'] and sum(x.get('m', 0) for x in q['items']) == 5, q['mem']
+        g.ev("openMenu('book')"); g.wait(200); g.shot('l7_book_' + n); g.tap('#album', 700); g.shot('l7_album_' + n); assert p.locator('.album figure').count() == 1; g.ev('closeModal()')
+        g.ev("openGarage('head')"); g.wait(200); g.tap('#more', 200); assert 'いっしょに倒したボス' in p.inner_text('#mbox'); g.ev('closeModal()')
+        # 勝ち抜き戦：2人。耐久を持ちこす。パーツやネジは動かない
+        t = [g.ev(f"shareText({{rl:9,name:'{x}'}},wornAll())") for x in ('あお', 'きい')]; g.tap('#tolook', 200); g.tap('.lktabs [data-t=share]', 200)
+        for x in t: p.fill('#share-in', x); g.tap('#pal-add', 60)
+        g.ev("$('gaunt-go').scrollIntoView()"); g.shot('l7_pal_' + n); assert p.evaluate(fit), '登録'; a = g.saved(); assert len(a['mem']['pals']) == 2; g.tap('#gaunt-go', 2200); assert g.ev('B.def.boss.name') == 'あおの影'
+        g.ev("B.foes[0].hp.body=1;B.hp.body=B.max.body*.5;S.opt.auto=true"); p.wait_for_selector('#resbox h2', timeout=30000); g.wait(200); g.shot('l7_g1_' + n); p.locator('#resbox .main').tap(); g.wait(2200); assert g.ev('B.def.boss.name') == 'きいの影' and g.ev('B.hp.body/B.max.body') < .62
+        g.ev("B.foes[0].hp.body=1"); p.wait_for_selector('#resbox h2', timeout=30000); g.wait(200); g.shot('l7_g2_' + n); assert '全員に勝った' in p.inner_text('#resbox'); q = g.saved(); assert q['mem']['best'] == 2 and all(q[k] == a[k] for k in ('items', 'screws', 'kills', 'xp'))
+        c = g.ev('exportSave()'); z = g.ev(f"JSON.stringify(importSave('{c}').save.mem)"); assert json.loads(z) == q['mem'], (z, q['mem']); g.close()
 
 
 def main():

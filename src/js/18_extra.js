@@ -72,8 +72,41 @@ const ACHS = {
   b6: at('街の建物6つを、全部建てる', '町づくり', 6, s => Object.keys(TOWN).filter(k => townLv(s, k)).length), b24: at('建物Lvを合わせて24にする', '町の顔', 24, s => townSum(s)), b48: at('建物を全部Lv8にする', 'ロボの都の主', 48, s => townSum(s)), r40: at('住民を40にする', 'にぎやかな町', 40, s => residents(s).length),
   v4: at('ライバル4体に勝つ', '好敵手', 4, s => keyN(s, /^s/)), g6: at('コラボの6人に勝つ', '鐘の友だち', 6, s => keyN(s, /^c/)), d1: at('曜日のロボに勝つ', 'きょうの相手', 1, s => keyN(s, /^w/)), d7: at('曜日のロボ7体に勝つ', '一週間のともだち', 7, s => keyN(s, /^w/)),
   m5: at('思い出を5つ聞く', '聞き上手', 5, memoN), m20: at('思い出を20聞く', '思い出の番人', 20, memoN), e5: at('同じボスのパーツを5か所に付ける', 'おそろい', 5, s => Math.max(0, ...wornOf(s).map((x, i, a) => PARTS[x.p].series === s.start ? 0 : a.filter(y => PARTS[y.p].series === PARTS[x.p].series).length))), x5: at('5か所ぜんぶ、ちがうボスのパーツにする', 'ツギハギ魂', 5, s => new Set(wornOf(s).map(x => PARTS[x.p].series)).size),
-  a10: at('住民の依頼を10件かなえる', '町のたすけ', 10, s => reqDone(s)), a40: at('住民の依頼を40件かなえる', '町の英雄', 40, s => reqDone(s)), z5: at('5か所ぜんぶに色をぬる', '色の魔法使い', 5, s => wornOf(s).filter(paintOf).length), l5: at('ガチャの限定ロボのパーツを5種見つける', 'カプセルの友', 5, s => Object.keys(s.book || {}).filter(id => PARTS[id] && PARTS[id].series >= 35 && PARTS[id].series < 47).length), i1: at('写真をとる', '記念の1枚', 1, s => (s.cnt || {}).shot || 0), y3: at('影との勝負に3回勝つ', '影ふみ名人', 3, s => (s.cnt || {}).shade || 0),
+  a10: at('住民の依頼を10件かなえる', '町のたすけ', 10, s => reqDone(s)), a40: at('住民の依頼を40件かなえる', '町の英雄', 40, s => reqDone(s)), z5: at('5か所ぜんぶに色をぬる', '色の魔法使い', 5, s => wornOf(s).filter(paintOf).length), l5: at('ガチャの限定ロボのパーツを5種見つける', 'カプセルの友', 5, s => Object.keys(s.book || {}).filter(id => PARTS[id] && PARTS[id].series >= 35 && PARTS[id].series < 47).length), n10: at('ボスの挑戦を10こ達成する', 'ひとひねり', 10, s => chalSum(s)), n30: at('ボスの挑戦を30こ達成する', '挑戦の達人', 30, s => chalSum(s)), o50: at('1つのパーツで、ボスを50回倒す', '相棒といっしょ', 50, s => Math.max(0, ...s.items.map(x => x.m || 0))), g3: at('勝ち抜き戦で、3人抜く', '三人抜き', 3, s => (s.mem || {}).best || 0), i1: at('写真をとる', '記念の1枚', 1, s => (s.cnt || {}).shot || 0), y3: at('影との勝負に3回勝つ', '影ふみ名人', 3, s => (s.cnt || {}).shade || 0),
 };
 // 新しく達成したものの番号を返す
 function achCheck(save) { const a = save.ach || (save.ach = {}), out = []; for (const k in ACHS) if (!a[k] && ACHS[k].now(save) >= ACHS[k].need) { a[k] = 1; out.push(k); } return out; }
-function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } }
+function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } d.mem = cleanMem(raw.mem); }
+
+// ---- 長く遊ぶ楽しみ。mem = { skin:見た目だけ替えた部位, park:広場にかざったロボ, chal:挑戦の達成（ステージごとのビット）, album:旅のアルバム, pals:友だちの組み合わせ, best:勝ち抜きの記録 }
+const PARK_MAX = 3, ALBUM_MAX = 40, PAL_MAX = 5, newMem = () => ({ skin: {}, park: [], chal: {}, album: [], pals: [], best: 0 }), memOf = save => { const m = save.mem || (save.mem = {}), n = newMem(); for (const k in n) if (!(k in m)) m[k] = n[k]; return m; };
+// 見た目を写したもの q:5か所の系列 t:★の段階 c:塗装。広場とアルバムで使う
+const okLook = l => { if (!l || !Array.isArray(l.q) || l.q.length !== 5 || !SLOTS.every((s, i) => Object.prototype.hasOwnProperty.call(PARTS, `${s}_0${l.q[i]}`))) return null; return { q: l.q.map(Number), t: SLOTS.map((_, i) => Math.max(0, Math.min(5, Math.floor(+(l.t || [])[i]) || 0))), c: SLOTS.map((_, i) => /^[0-9a-f][0-2]$/.test((l.c || [])[i] || '') ? l.c[i] : ''), n: robotNameOk(l.n) }; };
+const lookItems = l => Object.fromEntries(SLOTS.map((s, i) => [s, { p: `${s}_0${l.q[i]}`, t: l.t[i], q: 'plain', n: {}, ...(l.c[i] ? { c: l.c[i] } : {}) }])), lookFrom = (its, skin = {}, name = '') => ({ q: SLOTS.map(s => PARTS[skin[s] || its[s].p].series), t: SLOTS.map(s => its[s].t || 0), c: SLOTS.map(s => its[s].c || ''), n: name });
+function cleanMem(raw) {
+  const o = newMem(), r = raw && typeof raw === 'object' ? raw : {}; for (const s of SLOTS) { const id = (r.skin || {})[s]; if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(PARTS, id) && PARTS[id].slot === s) o.skin[s] = id; }
+  o.park = (Array.isArray(r.park) ? r.park : []).map(okLook).filter(Boolean).slice(0, PARK_MAX); for (const st in STAGES) { const v = Math.max(0, Math.min(7, Math.floor(+(r.chal || {})[st]) || 0)); if (v) o.chal[st] = v; }
+  o.album = (Array.isArray(r.album) ? r.album : []).slice(-ALBUM_MAX).map(a => { const l = okLook(a); return l && /^\d{4}-\d\d-\d\d$/.test(a.d || '') ? { ...l, d: a.d, s: robotTextOk(a.s), st: STAGES[a.st] ? +a.st : 1 } : null; }).filter(Boolean); o.pals = (Array.isArray(r.pals) ? r.pals : []).filter(t => typeof t === 'string' && readShare(t)).slice(0, PAL_MAX); o.best = Math.max(0, Math.min(PAL_MAX, Math.floor(+r.best) || 0)); return o;
+}
+const robotTextOk = t => [...String(t == null ? '' : t).replace(/[\u0000-\u001f<>]/g, '')].slice(0, 30).join('');
+// ---- ボスの挑戦。ステージごとに3つ。ふつうに勝ったときに、いっしょに判定する（ハードとボス直行でもよい）。ごほうびは、広場の飾りと称号だけ
+const CHAL = [
+  ['格闘のうでだけで勝つ', c => armTy(c, '格闘')], ['30秒以内に勝つ', c => c.B.time <= 30], ['自分の部位を、1つも壊されない', c => SLOTS.every(s => c.B.hp[s] > 0)], ['射撃のうでだけで勝つ', c => armTy(c, '射撃')], ['4つの部位を、全部壊して勝つ', c => ['head', 'armR', 'armL', 'legs'].every(s => c.broke.includes(s))], ['ガードを使わずに勝つ', c => !c.n.guard],
+  ['5か所とも、ちがうロボのパーツで勝つ', c => new Set(SLOTS.map(s => PARTS[c.its[s].p].series)).size === 5], ['ビームのうでだけで勝つ', c => armTy(c, 'ビーム')], ['必殺技を使わずに勝つ', c => !c.n.sp], ['大技を「ぴったり」ガードして勝つ', c => (c.n.just || 0) > 0], ['どうたいの耐久を、半分以上残す', c => c.B.hp.body >= c.B.max.body * .5],
+];
+const chalOf = st => [0, 4, 7].map(k => CHAL[(st * 3 + k) % CHAL.length]), chalSum = save => Object.values((save.mem || {}).chal || {}).reduce((a, v) => a + (v & 1) + (v >> 1 & 1) + (v >> 2 & 1), 0);
+// 勝ったあとに呼ぶ。新しく達成した挑戦の文を返す
+function chalUp(save, st, c) { const m = memOf(save), was = m.chal[st] || 0, out = []; let v = was; chalOf(st).forEach(([t, f], i) => { if (!(was >> i & 1) && f(c)) { v |= 1 << i; out.push(t); } }); if (v !== was) m.chal[st] = v; return out; }
+// 広場の飾り。挑戦の数で、ひとりでにふえる
+const PARK_DECO = [[3, 'flower', '花だん'], [8, 'lamp', 'ちょうちん'], [15, 'bench', 'ベンチ'], [25, 'fountain', 'ふんすい'], [38, 'balloon', '風船のアーチ'], [52, 'statue', '金のロボ像']], decoOn = save => PARK_DECO.filter(d => chalSum(save) >= d[0]).map(d => d[1]);
+// ---- 街の人が、いまの装備に気づいて話す。[付けている系列の集まり（FAM の名前か番号）, いくつ以上, 文…]
+const WEAR = {
+  craft: [['fire', 2, 'そのパーツ、まだ、あったかいね。火をあつかう子の、いい鉄だ！'], ['roll', 1, '足まわりの音、いいねえ。油、さしていきなよ！'], ['ice', 2, 'ひんやりしてる！ 関節がこおらないように、ちょっと見せて']],
+  scrap: [['wood', 2, '森のにおいがする。おれの花も、よろこんでる'], ['old', 2, '石のパーツ、重いだろ。おれが、かたをもんでやる'], ['person', 3, 'きれいな姿だな。だいじに、だいじに、使うんだぞ']],
+  mill: [[[22], 1, 'おや、ツバメの郵便屋さんの。手紙は、とどいたかねえ'], [[21], 1, 'その傘、すてきだねえ。むかし、じいさんと相合い傘をしたもんさ'], ['ice', 2, 'まあ、つめたい体だこと。ほら、お茶であったまっておいき']],
+  shop: [['sea', 2, '海のパーツだ！ うちの魚の缶づめ、いっしょにどう？'], [[17], 1, 'カーニバロンの風船だ！ 1つ、売ってくれない？'], ['sky', 2, '空のパーツ、いいなあ。配達、手伝ってくれない？']],
+  lab: [['sound', 2, 'いま、いい音がしたわ。もう1回、鳴らして。研究のためよ'], ['beast', 1, 'そのお顔、かわいい！ なでても…いえ、調べても、いいかしら？'], [[14], 1, '水晶のパーツね！ 光のまがり方が、たまらないわ']],
+  gate: [['sky', 2, '空のパーツなら、塔も、ひとっとびでありますな！'], [[23], 1, '灯台の騎士どのの装備！ 思わず、けいれいであります！'], [[18], 1, 'その時計、合っておりますか？ わたしのは、止まっております']],
+};
+const wearN = (ser, f) => { const a = Array.isArray(f) ? f : FAM[f]; return ser.filter(n => a.includes(n)).length; };
+const wearSay = (save, k) => { const it = SLOTS.map(s => itemOf(save, save.equip[s])); if (it.some(x => !x)) return []; const skin = (save.mem || {}).skin || {}, ser = it.map((x, i) => PARTS[skin[SLOTS[i]] || x.p].series), a = (WEAR[k] || []).filter(w => wearN(ser, w[0]) >= w[1]).map(w => ['j', w[2]]); if (it.every(x => x.t >= 5) && WEAR[k]) a.push(['j', '全身、金色にかがやいてる！']); return a; };

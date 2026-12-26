@@ -27,7 +27,7 @@ const NPC_HUT = { name: 'カプセルン', h: 58, talk: [['j', 'いらっしゃ�
 function npcLine(save, k, ev = '', rng = Math.random) {
   const n = NPC[k], pick = a => a[Math.floor(rng() * a.length) % a.length], put = l => [l[0], l[1].replace('{t}', save.tower)];
   if (ev && ev !== 'talk' && n[ev]) return put(n[ev]); if (!ev && !(save.npc || {})[k]) return put(n.hi);
-  const talk = n.talk.filter(l => !l[2] || l[2](save)); if (ev === 'talk') return put(pick(talk));
+  const talk = n.talk.filter(l => !l[2] || l[2](save)); const wear = wearSay(save, k); if (wear.length && rng() < .4) return put(pick(wear)); if (ev === 'talk') return put(pick(talk));
   if (k === 'mill') { const m = millNow(save); if (millFull(save)) return n.full; if (!m) return n.none; if (rng() < .5) return n.some; }
   if (k === 'gate' && !extraOpen(save)) return n.shut;
   if (k === 'shop') { const g = save.shop || []; if (g.length && g.every(x => x.sold)) return n.sold; if (g.some(x => x.k && !x.sold)) return n.kai; }

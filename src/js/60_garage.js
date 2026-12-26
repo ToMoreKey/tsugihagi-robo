@@ -2,7 +2,7 @@
 const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
 let gSlot = 'armR', gSel = 0;
 const worn = slot => ride ? ride[slot] : itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
-const shinesOf = (its, few = false) => Object.fromEntries(SLOTS.map(s => { const q = shineOf(its[s]); return [s, q && { ...q, few }]; })), tintsOf = its => Object.fromEntries(SLOTS.map(s => [s, tintOf(its[s])]));
+const shinesOf = (its, few = false) => Object.fromEntries(SLOTS.map(s => { const q = shineOf(its[s]); return [s, q && { ...q, few }]; })), tintsOf = its => Object.fromEntries(SLOTS.map(s => { const id = its[s].u && its[s] === worn(s) && skinId(s); return [s, id && isGuest(PARTS[id].series) ? null : tintOf(its[s])]; }));
 const kaiSet = its => Object.fromEntries(SLOTS.map(s => [s, !!its[s].k]));
 const costOf = it => costFor(S, it);
 const SORTS = ['系列順', '新しい順', '育てた順'];
@@ -102,7 +102,7 @@ function openPart(x) {
   const p = PARTS[x.p], L = partLines(x), st = statsOf(x);
   modal(nameOf(x), d => {
     const h = el('p', 'totsu'); h.append(el('i', 'st', stars(x.t))); h.append(`Lv${tuneLv(x)}/${tuneMax(x)}　${SLOT_NAME[p.slot]}`); d.append(h);
-    for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', 'quirk', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
+    if (x.m) d.append(el('p', 'sub', `いっしょに倒したボス ${x.m}体${memoRank(x.m) ? `　「${memoRank(x.m)}」` : ''}`)); for (const [a, b] of L.skill) d.append(el('p', 'feat', `${a}：${b}`)); d.append(el('p', 'quirk', L.quirk + (x.q === 'plain' && !x.k ? ' 目立つ特徴はない' : '')));
     const t = el('div', 'stats many'); for (const k of SLOT_STATS[p.slot]) { const r = el('div'); r.append(el('span', '', statName(x, k)), el('b', '', statText(x, k, st[k]))); t.append(r); } d.append(t); for (const [c, v] of L.more) d.append(el('p', c, v));
     const f = button('', () => { if (x.h) delete x.h; else x.h = 1; save(); put(); }), put = () => { f.textContent = x.h ? '♥ お気に入り' : '♡ お気に入りにする'; f.setAttribute('aria-pressed', !!x.h); }; f.id = 'fav'; put(); d.append(f);
   });
@@ -139,7 +139,7 @@ function openStages(sel) {
   port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: serAll(bossSer(st)), flip: true, tint: stHard ? HARD_TINT : null };
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
-  inf.append(fitRows(d)); if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
+  { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + bossSer(st), a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
   rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));

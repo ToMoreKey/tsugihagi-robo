@@ -236,6 +236,10 @@ if 45 in R3:
 # ザコ：1枚に5体。上の段に3体、下の段に2体
 MOB = {1: dict(solid=[]), 2: dict(solid=[]), 3: dict(solid=[box(860, 40, 1030, 175)]), 4: dict(solid=[box(40, 60, 410, 318), box(215, 460, 560, 815)], mist=[box(40, 60, 410, 318)]), 5: dict(solid=[])}
 MOBH = {1: 60, 2: 70, 3: 70, 4: 70, 5: 64, 6: 60, 7: 64, 8: 74, 9: 62, 10: 78, 11: 66, 12: 66, 13: 76, 14: 76, 15: 74, 16: 78, 17: 68, 18: 70, 19: 72, 20: 68, 21: 72, 22: 66, 23: 76, 24: 70, 25: 72}   # 背の高さ
+# 90 まとロボ（練習場の相手。パーツとしては手に入らない）
+add(90, dict(head=[box(225, 331, 300, 372)], armR=[box(200, 505, 236, 556)], armL=[box(770, 104, 818, 152)]),
+    dict(body=(608, 442), legs=(907, 492), head=(262, 330), armR=(172, 522), armL=(842, 113)), dict(head=(603, 140), armR=(510, 218), armL=(696, 196)),
+    dict(head=.16, armR=.165, armL=.165, legs=.165, body=.165), tilt=6, foot=822, walk=0)
 def mobs(R, K=4.4):
     R = Path(R); J = R / 'assets/art.json'; art = json.loads(J.read_text(encoding='utf-8'))
     for ch, o in MOB.items():

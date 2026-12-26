@@ -164,7 +164,7 @@ function drawRobot(c, x, y, scale, ser, st = {}, flip = false) {
     if (st.rage && s === 'head') rageFx(c, ser.head, t);
     if (st.flash === s) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75; part(null); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
     if (st.hurt && st.hurt[s] === 2) woundFx(c, t, SLOTS.indexOf(s));
-    const sh = !CALM && st.shine && st.shine[s]; if (sh) { if (!(s === 'legs' && limb)) shineBand(c, s + '_0' + ser[s], sh, t, SLOTS.indexOf(s)); dots.push([s, sh, c.getTransform()]); }
+    const sh = !CALM && st.shine && !(S.opt.light && st.shine[s] && st.shine[s].few) && st.shine[s]; if (sh) { if (!(s === 'legs' && limb)) shineBand(c, s + '_0' + ser[s], sh, t, SLOTS.indexOf(s)); dots.push([s, sh, c.getTransform()]); }
     c.restore();
   }
   // キラキラは、ほかの部位にかくれないように、最後にまとめて
@@ -222,4 +222,4 @@ function partIcon(cv, id, size = 64, col = null) {
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), q = Math.min(62 / (x1 - x0), (r ? 52 : 58) / (y1 - y0), .95); o[0] = 32 - (x0 + x1) / 2 * q; o[1] = (r ? 28 : 32) - (y0 + y1) / 2 * q; o[2] = q; }
   c.translate(o[0] * k, o[1] * k); c.scale(o[2] * k, o[2] * k); c.rotate(r); drawPart(c, p.slot, p.series, 0, 0, col);
 }
-function fitCanvas(cv, w, h) { const d = Math.min(3, (window.devicePixelRatio || 1) * 1.25); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }
+function fitCanvas(cv, w, h) { const d = Math.min(S && S.opt.light && cv.id === 'cv' ? 1.5 : 3, (window.devicePixelRatio || 1) * 1.25); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }

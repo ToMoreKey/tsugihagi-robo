@@ -1,9 +1,9 @@
 // ガレージの「見た目」（塗装・名前・撮影・組み合わせの文字）、街の「依頼」、メニューの「実績」の画面。計算は 18_extra.js
 let LK = null;   // { tab, slot, i:色, g:質感, pose, bg, plate }
-const LK_TABS = [['paint', '塗装'], ['name', '名前'], ['photo', '撮影'], ['share', '組み合わせ']];
+const LK_TABS = [['paint', '塗装'], ['skin', '姿'], ['name', '名前'], ['photo', '撮影'], ['park', '広場'], ['share', '組み合わせ']];
 function openLook(tab) {
   if (screen !== 'garage' && screen !== 'home') { B = null; openGarage(); } LK = LK || { slot: 'body', i: 0, g: 0, pose: 'wave', bg: 'town', plate: true }; if (tab) LK.tab = tab; LK.tab = LK.tab || 'paint';
-  modal('ロボの見た目', d => { const nav = el('div', 'lktabs'), box = el('div'); for (const [k, name] of LK_TABS) { const b = button(name, () => { LK.tab = k; put(); }); b.dataset.t = k; nav.append(b); } const put = () => { for (const b of nav.children) b.setAttribute('aria-pressed', b.dataset.t === LK.tab); box.innerHTML = ''; ({ paint: paintPane, name: namePane, photo: photoPane, share: sharePane })[LK.tab](box); }; d.append(nav, box); put(); });
+  modal('ロボの見た目', d => { const nav = el('div', 'lktabs'), box = el('div'); for (const [k, name] of LK_TABS) { const b = button(name, () => { LK.tab = k; put(); }); b.dataset.t = k; nav.append(b); } const put = () => { for (const b of nav.children) b.setAttribute('aria-pressed', b.dataset.t === LK.tab); box.innerHTML = ''; ({ paint: paintPane, skin: skinPane, park: parkPane, name: namePane, photo: photoPane, share: sharePane })[LK.tab](box); }; d.append(nav, box); put(); });
 }
 // ---- 塗装。塗る前に、左の絵で試せる
 function paintPane(box) {
@@ -44,12 +44,13 @@ function canShareFile() { try { return !!(navigator.share && navigator.canShare 
 function shotFile(fn) { const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; drawShot(cv.getContext('2d'), 1280, 720); SE.shot(); try { cv.toBlob(b => { if (!b) { toast('画像を作れませんでした'); return; } cntUp(S, 'shot'); save(); achNews(); fn(new File([b], 'tsugihagi-robo.png', { type: 'image/png' })); }, 'image/png'); } catch (e) { toast('この環境では、画像を作れませんでした'); } }
 // ---- 組み合わせの文字
 function sharePane(box) {
-  const g = el('div'), o = el('textarea', 'lkin'), i = el('textarea', 'lkin'), msg = el('p', 'sub'), info = '友だちのロボの「影」と、1戦だけ勝負できる。勝っても負けても、パーツやネジは動かない。', cp = button('コピー', () => { const done = () => toast('コピーした'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.value).then(done, () => { o.select(); document.execCommand('copy'); done(); }); else { o.select(); document.execCommand('copy'); done(); } }), go = button('影と勝負する', () => { const s = readShare(i.value); if (!s) { msg.textContent = '読めない文字でした。最初の「TGHG1」から最後まで、貼り付けてください。'; SE.miss(); return; } startShade(i.value); }, 'go2');
+  const g = el('div'), o = el('textarea', 'lkin'), i = el('textarea', 'lkin'), msg = el('p', 'sub'), info = '友だちのロボの「影」と、1戦だけ勝負できる。勝っても負けても、パーツやネジは動かない。', cp = button('コピー', () => { const done = () => toast('コピーした'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.value).then(done, () => { o.select(); document.execCommand('copy'); done(); }); else { o.select(); document.execCommand('copy'); done(); } }), go = button('影と勝負する', () => { GA = null; const s = readShare(i.value); if (!s) { msg.textContent = '読めない文字でした。最初の「TGHG1」から最後まで、貼り付けてください。'; SE.miss(); return; } startShade(i.value); }, 'go2');
   g.style.cssText = 'display:flex;flex-direction:column;gap:7px'; o.id = 'share-out'; i.id = 'share-in'; go.id = 'share-go'; o.readOnly = true; o.value = shareText(S, wornAll()); i.oninput = () => { msg.textContent = info; }; i.placeholder = '友だちの文字を、ここに貼り付ける'; msg.textContent = info;
-  g.append(el('h3', '', 'いまの組み合わせ'), o, cp, el('h3', '', '友だちの組み合わせ'), i, go, msg); box.append(g);
+  g.append(el('h3', '', 'いまの組み合わせ'), o, cp, el('h3', '', '友だちの組み合わせ'), i, go, msg); palRows(g); box.append(g);
 }
-function startShade(text) { const sh = readShare(text); if (!sh) return false; $('modal').hidden = true; const st = Math.max(1, S.cleared); lastRun = { stage: st, direct: true, hard: false, ride: 'shade', shade: text }; enter({ stage: st, direct: true, def: shadeDef(S, sh) }); return true; }
+function startShade(text) { const sh = readShare(text); if (!sh) return false; $('modal').hidden = true; const st = Math.max(1, S.cleared); lastRun = { stage: st, direct: true, hard: false, ride: 'shade', shade: text }; enter({ stage: st, direct: true, def: shadeDef(S, sh), keep: GA && GA.keep }); return true; }
 function endShade(win) {
+  if (gauntEnd(win)) return;
   const text = lastRun.shade, name = B.def.boss.name; B = null; if (win) { cntUp(S, 'shade'); save(); achNews(); } const box = resBox('week'), bt = el('div', 'btns'); box.append(el('h2', '', win ? '影に勝った！' : '影は強かった…'), el('p', 'big', name), el('p', '', win ? 'こんどは、自分の組み合わせを送ってみよう。' : '装備を変えて、もう一度ためしてみよう。')); bt.append(button('もう一度', () => startShade(text), 'main'), button('組み合わせへ', () => openLook('share')), button('ガレージへ', () => openGarage())); box.append(bt);
 }
 // ---- 住民の依頼

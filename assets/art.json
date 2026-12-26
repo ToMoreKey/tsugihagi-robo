@@ -3432,5 +3432,56 @@
   "assets/fx/bits.webp",
   4,
   4
+ ],
+ "armL_090": [
+  "assets/parts/armL_090.webp",
+  -7.26,
+  -11.38,
+  54.29,
+  41.91
+ ],
+ "legs_090": [
+  "assets/parts/legs_090.webp",
+  -25.74,
+  -4.29,
+  53.13,
+  62.04
+ ],
+ "body_090": [
+  "assets/parts/body_090.webp",
+  -22.44,
+  -54.62,
+  40.92,
+  65.01
+ ],
+ "head_090": [
+  "assets/parts/head_090.webp",
+  -15.52,
+  -45.44,
+  31.04,
+  46.08
+ ],
+ "armR_090": [
+  "assets/parts/armR_090.webp",
+  -8.42,
+  -7.1,
+  56.1,
+  38.28
+ ],
+ "bg_drill": [
+  "assets/bg/bg_drill.webp",
+  1
+ ],
+ "bg_home_day": [
+  "assets/bg/bg_home_day.webp",
+  1
+ ],
+ "bg_home_evening": [
+  "assets/bg/bg_home_evening.webp",
+  1
+ ],
+ "bg_home_night": [
+  "assets/bg/bg_home_night.webp",
+  1
  ]
 }

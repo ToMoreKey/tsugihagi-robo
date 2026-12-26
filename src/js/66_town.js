@@ -70,6 +70,7 @@ function drawTown(dt) {
     f.wait -= dt; if (f.wait < -5 - f.z) { f.wait = 1 + Math.random() * 2; if (Math.random() < .4) f.v = -f.v; } const go = f.wait < 0; if (go) f.x += f.v * dt; if (f.x < 24) f.v = Math.abs(f.v); if (f.x > W - 24) f.v = -Math.abs(f.v);
     const y = townY(tall ? f.row : 0) + 6 + f.z * 5; c.save(); c.translate(f.x, y); if (f.v > 0) c.scale(-1, 1); const st = { t: t + f.x * .01, walk: go && !CALM }; if (f.hard && IMG['mob_' + f.st]) { c.scale(-.46, .46); drawArt(c, 'mob_' + f.st, t, 0, '#7a2a86'); } else drawMob(c, 0, 0, .46, st, f.st); c.restore();
   }
+  drawPark(c, t);
   if (T.call && (T.call.l -= dt) <= 0) T.call = null;
   if ((T.next -= dt) < 0 && !T.call && (T.turn = !T.turn)) { const q = npcCall(S); if (q) { T.call = { k: q[0], s: q[1], l: 3 }; T.next = 4 + Math.random() * 2; } }
   if (T.next < 0 && T.folk.length) { const f = T.folk[Math.floor(Math.random() * T.folk.length)], a = FOLK_TALK[f.st]; T.say = { f, s: a[Math.floor(Math.random() * a.length)], k: 3 }; T.next = 5 + Math.random() * 3; }

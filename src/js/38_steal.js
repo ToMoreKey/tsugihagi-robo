@@ -3,6 +3,7 @@
 let ST = null;   // { got:もらったパーツ, t, cv, c, n:何個目までつかんだか }
 const STEAL = { lead: .3, gap: .3, pull: .42, end: .5 };
 function openSteal(got) {
+  stealEnd();   // 前の演出が残っていたら、先に片づける
   if (CALM || !got.length) return false; const cv = el('canvas'), k = brisk() < 1 ? 1.7 : 1; cv.id = 'steal'; ST = { got: got.map(o => o.it), t: 0, k, cv, c: fitCanvas(cv, W, H), n: 0, st: scn(), its: wornAll(), ser: seriesOf(), bits: [] }; cv.style.width = cv.style.height = '100%'; cv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); stealEnd(); }); $('result').append(cv); return true;
 }
 function stealEnd() { if (!ST) return; ST.cv.remove(); ST = null; }

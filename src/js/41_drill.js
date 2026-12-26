@@ -4,13 +4,13 @@ const DR_RND = .39, DR_K = .9 + .2 * DR_RND;   // DR_K は、この乱数のと�
 // 貸し出しのパーツ。u がマイナスのものは、手持ちには入らない
 const drillItems = (swap = {}) => Object.fromEntries(SLOTS.map((s, i) => { const p = swap[s] || DRILL_BOT[s]; return [s, { u: -50 - i, p, q: 'plain', t: 0, f: 0, n: {}, hit: 1 }]; }));
 // 課の表から、敵の組み立て（STAGES と同じ形）を作る
+const MATO = 90;   // まとロボの絵の番号（パーツとしては無い）
 function drillDef(les) {
   const f = les.foe, boss = f.ser != null, free = les.free, d = STAGES[1], atk = (f.hurt || 0) / DR_K, armor = f.armor || '軽装';
-  return { ...d, name: '練習場', screws: 0, waves: boss ? [] : [1], end: true, size: f.size || 1, ...(boss ? { rival: f.ser, mix: Object.fromEntries(SLOTS.map(s => [s, f.ser])), mixTint: Object.fromEntries(SLOTS.map(s => [s, DRILL_FOE_TINT])) } : {}),
+  return { ...d, name: '練習場', scene: 'drill', screws: 0, waves: boss ? [] : [1], end: true, size: f.size || 1, ...(boss ? { rival: f.ser, mix: Object.fromEntries(SLOTS.map(s => [s, (f.real || []).includes(s) ? f.ser : MATO])) } : {}),
     boss: { ...BOSS_BASE, name: f.name || 'まとロボ', armor, type: '格闘', core: f.hp, part: f.part || 1, atk, big: '大パンチ', bigMul: f.big ? f.big / f.hurt : BOSS_BASE.bigMul, ...(free || {}) },
     mob: { ...d.mob, name: f.name || d.mob.name, armor, hp: f.hp, atk, interval: 99 } };
 }
-const DRILL_FOE_TINT = '#c98f4e|1|0.06';   // まとロボ。木の人形のような色
 class DrillBattle extends Battle {
   constructor(les, items) {
     const def = drillDef(les); super(items, { stage: 1, direct: les.foe.ser != null, rng: () => DR_RND, def });

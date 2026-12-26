@@ -1,6 +1,6 @@
 // はてなしの塔の画面。計算は 42_modes.js
 const landText = st => `${STAGES[st].name}（${STAGES[st].land}）　${STAGES[st].boss.armor}の敵`;
-function hpBars(run) { const g = el('div', 'tbars'); for (const s of SLOTS) { const v = run.hp[s], i = el('i'), u = el('u'); u.style.width = v * 100 + '%'; u.style.background = v > .5 ? '#6fd08c' : v > .25 ? '#ffc247' : '#ff5a3c'; i.append(u); g.append(el('b', '', SLOT_NAME[s]), i, el('span', v <= 0 ? 'down' : '', v <= 0 ? '故障' : Math.max(1, Math.round(v * 100)) + '%')); } return g; }
+function hpBars(run) { const g = el('div', 'tbars'); for (const s of SLOTS) { const v = run.hp[s], i = el('i'), u = el('u'); u.style.width = v * 100 + '%'; u.style.background = hpCol(v); i.append(u); g.append(el('b', '', SLOT_NAME[s]), i, el('span', v <= 0 ? 'down' : '', v <= 0 ? '故障' : Math.max(1, Math.round(v * 100)) + '%')); } return g; }
 function upText(run) { return [['atk', '威力'], ['cut', '受けるダメージ'], ['spd', '速さ']].map(([k, n]) => { const v = Math.round((run.up[k] - 1) * 100); return v ? `${n}${v > 0 ? '＋' : '−'}${Math.abs(v)}%` : ''; }).filter(Boolean).join('　'); }
 const loot = (run, half) => { const n = kaiNow(run); return { mats: Object.fromEntries(Object.entries(run.mats || {}).map(([k, v]) => [k, half ? Math.ceil(v / 2) : v])), screws: half ? Math.round(run.screws / 2) : run.screws, kai: half ? Math.ceil(n / 2) : n }; };
 const lootText = l => `ネジ${l.screws}・資材${Object.values(l.mats).reduce((a, b) => a + b, 0)}${l.kai ? `・改${l.kai}個` : ''}`;

@@ -32,7 +32,7 @@ function entryFx() {
 const RAGE_AT = .3;
 function rageCheck() {
   if (DR || !B || !B.isBoss || V.rage || !B.foes[0]) return; const f = B.foes[0]; if (f.hp.body <= 0 || f.hp.body > f.max.body * RAGE_AT) return; V.rage = V.t || .01;
-  later(.3, () => { if (!B || !B.isBoss || B.foes[0].hp.body <= 0) return; const [x, y] = zone(0, 'head'); SE.cry(foeSer()); SE.rage(); V.shake = Math.max(V.shake, 9); FX.ring(x, y + 40, '#ff6a4a', 170); FX.ring(x, y + 40, '#ffb08a', 110, .08); rays(x, y + 30, 'rgba(255,110,80,.7)', 100, .3); label(x - 78, y + 34, 'おこった！', '#ff8a6a', 24); });
+  later(.3, () => { if (!B || !B.isBoss || B.foes[0].hp.body <= 0) return; const [x, y] = zone(0, 'head'); SE.cry(foeSer()); SE.rage(); V.shake = Math.max(V.shake, 9); FX.ring(x, y + 40, '#ff6a4a', 170); FX.ring(x, y + 40, '#ffb08a', 110, .08); rays(x, y + 30, 'rgba(255,110,80,.7)', 100, .3); label(x - 78, y + 34, 'おこった！', '#ff8a6a', 24); luluCall('rage'); });
 }
 // 頭の関節が原点。目のあたりを光らせ、両わきから湯気を出す
 function rageFx(c, n, t) {
@@ -61,6 +61,6 @@ function ultDraw(c) {
 }
 // ---- 戦闘中のロボの声と、歩く音。声は、うるさくならないように、間を2.2秒あける（ピンチと勝利は、いつでも）
 function voiceOf(n, mood) { const now = V.rt || 0; if (mood !== 'pinch' && mood !== 'joy' && now - (V.said ?? -9) < 2.2) return; V.said = now; SE.cry(n, mood); }
-function pinchCheck() { if (DR || !B || V.pinch || B.hp.body <= 0 || B.hp.body > B.max.body * RAGE_AT) return; V.pinch = true; later(.35, () => { if (B) voiceOf(seriesOf().head, 'pinch'); }); }
+function pinchCheck() { if (DR || !B || V.pinch || B.hp.body <= 0 || B.hp.body > B.max.body * RAGE_AT) return; V.pinch = true; later(.35, () => { if (B) { voiceOf(seriesOf().head, 'pinch'); luluCall('pinch'); } }); }
 const legSound = n => { const l = PARTS['legs_0' + n].land; return LIMB[n] ? 'foot' : l && l.空中 === '◎' ? 'hover' : l && l.水辺 === '◎' ? 'boat' : 'tread'; };
 const stepNow = () => SE.step(legSound(seriesOf().legs), B.def.land, [7, 8, 9, 10].includes(scn()));

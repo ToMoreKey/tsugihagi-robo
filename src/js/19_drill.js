@@ -53,7 +53,7 @@ const DRILLS = [
       { say: 'ボタンの▼は、不利のしるしです。\nまず「ひだりうで」で攻撃！', act: ['armL'], run: 'ダメージは、{d}でした。\nもう1本のうでは、どうでしょう？' },
       { say: '▲は、有利のしるしです。\nこんどは「みぎうで」で攻撃！', act: ['armR'] },
     ], fig: 'aff', end: '敵の守りの種類は、左上に出ています。' },
-  { name: 'うばって付け替える', key: '勝つと、敵のパーツがもらえる', seen: ['aim'], foe: { ser: 1, hp: 25, part: 60, name: 'ドリルのまとロボ', size: .86 }, armor: true, rate: true,
+  { name: 'うばって付け替える', key: '勝つと、敵のパーツがもらえる', seen: ['aim'], foe: { ser: 1, hp: 25, part: 60, name: 'ドリルのまとロボ', size: .86, real: ['armR'] }, armor: true, rate: true,
     start: { me: 2.4, run: '小さなボスです！\n勝つと、敵のパーツがもらえますよ' },
     steps: [
       { say: 'ほしい部位を壊すと、もらいやすいです。\n敵の「みぎうで」を狙いましょう', aim: ['armR'] },

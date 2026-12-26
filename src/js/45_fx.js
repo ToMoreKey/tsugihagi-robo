@@ -98,7 +98,7 @@ const FX = {
       c.globalAlpha = Math.min(1, (1 - k) * 2.2); arc(r * .5, `rgba(${rgb},.55)`, 3); add(c, () => { arc(r * .42, `rgba(${rgb},.6)`, 2); arc(r * .2, '#fff', 0); arc(r * .06, `rgba(${rgb},.9)`, 9); arc(r * .04, `rgba(${rgb},.7)`, -r * .36); }); c.restore(); }, delay);
   },
   // 煙：もこもこしたかたまりが、ふくらみながらほどける
-  smoke(x, y, n = 6, col = '120,120,128', sp = 26, big = 1) { if (V.fx.length > 150) n = Math.min(n, 1); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, r = (13 + Math.random() * 13) * big, v = sp * (.5 + Math.random() * 1.1), ro = Math.random() * 6, dr = (Math.random() - .5) * 1.4; FX.add(.55 + Math.random() * .4, (c, k) => { const e = 1 - Math.pow(1 - k, 2.4); c.globalAlpha = .85 * Math.min(1, k * 9); stampFx(c, tinted2('puff', col), x + Math.cos(a) * v * e, y + Math.sin(a) * v * .6 * e - 22 * k, r * (.55 + .8 * e), k * .98, ro + dr * k); }); } },
+  smoke(x, y, n = 6, col = '120,120,128', sp = 26, big = 1) { if (V.fx.length > (S.opt.light ? 30 : 150)) n = Math.min(n, 1); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, r = (13 + Math.random() * 13) * big, v = sp * (.5 + Math.random() * 1.1), ro = Math.random() * 6, dr = (Math.random() - .5) * 1.4; FX.add(.55 + Math.random() * .4, (c, k) => { const e = 1 - Math.pow(1 - k, 2.4); c.globalAlpha = .85 * Math.min(1, k * 9); stampFx(c, tinted2('puff', col), x + Math.cos(a) * v * e, y + Math.sin(a) * v * .6 * e - 22 * k, r * (.55 + .8 * e), k * .98, ro + dr * k); }); } },
   // 地面をはう土けむり
   dust(x, y, dir = 0, n = 5, col = '196,178,148', big = 1) { for (let i = 0; i < n; i++) { const r = (12 + Math.random() * 12) * big, vx = (dir ? -dir * (20 + Math.random() * 64) : (i % 2 ? 1 : -1) * (24 + Math.random() * 62)) * big, ro = Math.random() * 6; FX.add(.45 + Math.random() * .35, (c, k) => { const e = 1 - Math.pow(1 - k, 2.6); c.globalAlpha = .8 * Math.min(1, k * 10); stampFx(c, tinted2('puff', col), x + vx * e, y - r * .45 - 9 * e, r * (.6 + .8 * e), k * .98, ro, 1, .74); }); } },
   // 爆発：炎のコマ絵、白い閃光、照り返し、衝撃波、火の粉、黒い煙
@@ -176,7 +176,7 @@ function attackFx(a, series, from, tos, dir, miss = false) {
 }
 // ステージごとの、ただよう小物。位置は時刻だけで決める
 function ambient(c, st, t, front) {
-  if (CALM) return; if (st > 6) { ambient2(c, st, t, front); return; } const h = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5) % 1, sx = V.scroll;
+  if (CALM || S.opt.light) return; if (st > 6) { ambient2(c, st, t, front); return; } const h = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5) % 1, sx = V.scroll;
   const wrap = (v, m) => ((v % m) + m) % m;
   if (st === 1 && !front) for (let i = 0; i < 16; i++) { const x = wrap(h(i, 1) * 1000 + t * (22 + h(i, 2) * 30) - sx * .8, W + 40) - 20, y = 150 + h(i, 3) * 150 + Math.sin(t * 1.4 + i) * 9; c.fillStyle = `rgba(255,236,190,${.25 + h(i, 4) * .35})`; c.fillRect(x, y, 2 + h(i, 5) * 3, 2 + h(i, 5) * 2); }
   if (st === 2 && !front) for (let i = 0; i < 5; i++) { const x = wrap(h(i, 1) * 1400 - t * (26 + i * 5) - sx * .3, W + 160) - 80, y = 84 + i * 15 + Math.sin(t + i) * 8, f = Math.sin(t * 7 + i * 2) * 7; c.strokeStyle = '#fff5e6'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 13, y - f); c.quadraticCurveTo(x - 5, y - 5, x, y); c.quadraticCurveTo(x + 5, y - 5, x + 13, y - f); c.stroke(); c.lineCap = 'butt'; }

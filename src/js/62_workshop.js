@@ -19,7 +19,7 @@ function openFuse(it) {
   openPicker(`${nameOf(it)}に重ねる`, c, {
     keep: [it], full: m => fusePreview(it, m).t >= 5, act: m => { const c = m.reduce((a, x) => a + copiesOf(x), 0); return `${m.length}個${c > m.length ? `（${c}個分）` : ''}を使って重ねる`; },
     info: m => { const n = fusePreview(it, m); return `クセ「${quirkName(it)}」の1個に重ねる。使ったパーツはなくなる。　★${it.t}${n.t > it.t ? ` → ★${n.t}` : ''}${n.t >= 5 ? `（最大${n.over ? `・${n.over}個分あまる` : ''}）` : `（★${n.t + 1}まで あと${TOTSU_COST[n.t] - n.f}個）`}`; },
-    go: m => { const a = it.t; fuse(S, it, m); goalNews(goalUp(S, 'fuse')); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); if (it.t > a) starUp(it, a); },
+    go: m => { const a = it.t; fuse(S, it, m); goalNews(goalUp(S, 'fuse')); gSel = it.u; save(); it.t > a ? SE.up() : SE.equip(); doneShop(wearing(S, it.u) ? gSlot : null); if (it.t > a) { if (it.t >= 5 && S.items.filter(q => q.t >= 5).length === 1) { shotAdd(`はじめての★5「${PARTS[it.p].name}」`, S.cleared || 1); save(); } starUp(it, a); } },
   });
 }
 function openTidy() {
@@ -51,7 +51,7 @@ let bkSlot = 'armR';
 function bookPane(d) {
   const top = Math.min(LAST_STAGE, S.cleared + 2), cn = el('div', 'cnts'), ch = el('div', 'chips'), n = (t, a, b) => { const s = el('span', '', t + ' '); s.append(el('b', '', `${a}/${b}`)); cn.append(s); }, own = Object.keys(S.book).filter(partOn).length;
   n('パーツ', own, SLOTS.length * serOn.length); n('クセ', bookNow(S), bookAll); n('改', Object.keys(S.kai).filter(partOn).length, SLOTS.length * (LAST_STAGE + (OPEN.gacha ? 12 : 0)));
-  for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); d.append(cn, ch);
+  for (const k of [...SLOTS, 'boss']) ch.append(button(k === 'boss' ? 'ボス順' : SLOT_NAME[k], () => { bkSlot = k; openMenu('book'); }, k === bkSlot ? 'sel' : '')); { const b = button('旅のアルバム', openAlbum); b.id = 'album'; cn.append(b); } d.append(cn, ch);
   const one = (s, i) => { const id = s + '_0' + i, b = S.book[id] || [], x = el('button', b.length ? '' : 'no'), cv = el('canvas'); x.append(cv, el('b', '', b.length ? PARTS[id].name : '？？？'), el('small', '', b.length ? `クセ ${b.length}/${quirksOf(s).length}` : srcName(i))); if (S.kai[id]) x.append(el('u', 'tag kaitag', '改')); partIcon(cv, id, 50); x.onclick = () => { audioOn(); SE.tap(); openBookPart(s, i); }; return x; };
   const all = [...Array.from({ length: top }, (_, i) => bossSer(i + 1)), ...rivalOrder(S), ...GUEST, ...(weekOpen(S) ? WEEK_LIST : []), ...(hutOpen(S) ? Object.values(BOXES).flatMap(b => b.ser) : [])];
   if (bkSlot === 'boss') for (const i of all) { const g = el('div', 'zk'); for (const s of SLOTS) g.append(one(s, i)); d.append(el('h3', '', i >= 35 && i < 47 ? `ガチャ　${ROBO5[i - 30]}` : isSpSer(i) ? `${isWeek(i) ? weekOf(i) + '曜日' : isGuest(i) ? 'コラボ' : 'ライバル'}　${spOpen(S, i) ? spName(i) : '？？？'}` : `${stOfSer(i)}　${unlocked(S, stOfSer(i)) ? STAGES[stOfSer(i)].boss.name : '？？？'}`), g); }

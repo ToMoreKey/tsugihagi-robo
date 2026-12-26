@@ -7,12 +7,12 @@ const ART_BUSY = new Set(), ART_WAIT = new Map(); const ALIAS = {}; let artQ = [
 const IMG = new Proxy({}, { get: (o, k) => { let v = o[k]; if (!v && ALIAS[k]) { const [id, col] = ALIAS[k]; if (IMG[id]) v = o[k] = tinted(id, col); return v; } if (!v && artLive && ART[k]) want(k); return v; } });
 // 読む順番：0=いまの装備・次の相手・ホームの絵、1=クリアしたステージまでと街、2=残り
 function artTier(id) {
-  if (id.startsWith('fx_')) return 1;
+  if (id.startsWith('fx_')) return 1; if (id === 'bg_drill' || id.endsWith('_090')) return drillDue(S) ? 0 : 2; if (id.startsWith('bg_home_')) return id.endsWith(dayPart()) ? 0 : 2;
   if (id.startsWith('title_')) return id.endsWith(tall ? 'tall' : 'wide') ? 0 : 2;
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
   const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
   if (Number.isNaN(n)) return id === 'bld_mill_2' || id === 'bld_gate_2' ? 0 : /^(npc|bld|bg_town)/.test(id) ? 1 : 2;
-  if (SLOTS.some(s => { const m = PARTS[worn(s).p].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n)) || (n === 0 && drillDue(S))) return 0;
+  if (SLOTS.some(s => { const m = PARTS[shownId(s)].series; return m === n || (BORROW[m] && BORROW[m][0] === n); }) && !/^(bg|mob)/.test(id)) return 0; if (at === on || (first && isFig(n)) || (n === 0 && drillDue(S))) return 0;
   return at >= 1 && at <= S.cleared + 1 && at <= LAST_STAGE ? 1 : 2;
 }
 function loadArt(done) {
@@ -44,11 +44,11 @@ function artFrame(a, t, w) {
 // 絵の仕上げを変えて、使い回す。col は「塗装」か「塗装@★の段階」（つやと金のふち。36_shine.js）。色だけのときは、陰影を残して塗る（ハードのボスなど）。顔が見えるように、あたまはうすく
 const TINTED = new Map();
 function tinted(id, col) {
-  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const [base, dm] = col.split('~'), [paint, lv] = base.split('@'), im = dm ? base ? tinted(id, base) : IMG[id] : lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
-  if (dm || lv) { g.drawImage(im, 0, 0); if (dm) { if (!/^(hair|look|back|spin)/.test(id)) wound(g, im, id, +dm); } else polish(g, im, id, +lv); if (TINTED.size > 90) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
-  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 90) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
+  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), [paint, lv] = base.split('@'), im = lk ? mid ? tinted(id, mid) : IMG[id] : dm ? base ? tinted(id, base) : IMG[id] : lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  if (lk || dm || lv) { g.drawImage(im, 0, 0); if (lk) relight(g, im, id, lk); else if (dm) { if (!/^(hair|look|back|spin)/.test(id)) wound(g, im, id, +dm); } else polish(g, im, id, +lv); if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
+  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
-  if (TINTED.size > 90) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
+  if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
 }
 // 塗装。陰影を残して色を変え、質感を重ねる。顔（29_face.js のだ円）には塗らない。col は「色|質感|明るさ」
 function painted(g, im, id, col) {

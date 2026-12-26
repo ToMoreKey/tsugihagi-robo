@@ -50,6 +50,7 @@ def lesson(g, n, stop=None, card=None, tag='', runs=False):
             h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; assert h, (n, '光る所がない', g.ev('__t.bub()')); h[0].tap(); moving(k)
         else:   # 卒業試験。大技の直前だけガード
             if stop: stop()
+            if g.ev('!B||!!DR.card'): continue   # 連打の間に、決着していた
             f = g.ev('[B.foes[0].big,B.foes[0].left]'); a = 'guard' if f[0] and f[1] < 1.6 else 'body' if g.p.is_enabled('#a-body') else 'head' if g.p.is_enabled('#a-head') else 'armL' if f[0] and f[1] < 4 else 'armR'
             if g.ev("B.state==='command'&&V.hold<=0&&!DR.card"): g.p.tap('#a-' + a)
     raise AssertionError(f'{n}課が終わらない')
@@ -125,7 +126,8 @@ def drill_mash(b):
     for tall in (False, True):
         g = new(b, tall); w, h = (390, 844) if tall else (844, 390)
         def mash():
-            for _ in range(7): g.p.touchscreen.tap(rnd.uniform(4, w - 4), rnd.uniform(4, h - 4))
+            for _ in range(7):
+                if not g.p.is_visible('#skip-no'): g.p.touchscreen.tap(rnd.uniform(4, w - 4), rnd.uniform(4, h - 4))   # 「とばす」の確認が出たら、そこで止める
             for q in 'jfkl ': g.p.keyboard.press('Space' if q == ' ' else q)
             g.wait(30)
             if g.p.is_visible('#skip-no'): g.tap('#skip-no', 40)
@@ -401,10 +403,10 @@ def lose_top(b):
     for tall in (False, True):
         for a, hard in ((1, False), (4, False), (4, True)):
             g = Game(b, tipsave((), cleared=5, rl=60, screws=500), tall=tall); g.ev(JS); g.home(); g.ev(f"S.trip={{...newTrip(5,{str(hard).lower()}),a:{a},route:'gate',opts:null,hp:{{head:.2,armR:0,armL:.3,body:.1,legs:.4}},sp:.5}};startArea()")
-            n = len(g.saved()['items']); g.ev("B.hp.body=0;B.state='lose';finish(false)"); g.wait(150); s = g.saved(); assert s['trip'] is None and s['screws'] >= 500 and len(s['items']) == n; assert g.p.locator('#resbox .btns button').all_inner_texts() == ['ステージの最初から', 'ガレージへ']; g.shot(f'lose_{a}_{tall}')
+            n = len(g.saved()['items']); g.ev("B.hp.body=0;B.state='lose';finish(false)"); g.wait(150); s = g.saved(); assert s['trip'] is None and s['screws'] >= 500 and len(s['items']) == n; assert g.p.locator('#resbox .btns button').all_inner_texts() [:2] == ['ステージの最初から', 'ガレージへ']; g.shot(f'lose_{a}_{tall}')
             g.reload(); g.home(); assert g.ev('S.trip') is None; g.ev(f"S.trip={{...newTrip(5,{str(hard).lower()}),a:{a},route:'gate'}};startArea();B.state='lose';finish(false)"); g.wait(100); g.p.locator('#resbox .btns button').first.tap(); g.wait(200)
             t = g.saved()['trip']; assert g.ev('screen') == 'battle' and t['st'] == 5 and t['a'] == 0 and t['hard'] == hard and all(v == 1 for v in t['hp'].values()) and t['sp'] == 0, t; g.close()
-    g = Game(b, tipsave((), cleared=5, rl=60, kills={'3': 9})); g.home(); g.ev("S.trip={...newTrip(5,false),a:2,route:'near'};save();startBattle(3,true);B.state='lose';finish(false)"); g.wait(100); assert g.saved()['trip']['a'] == 2 and g.p.locator('#resbox .btns button').all_inner_texts() == ['もう一度', 'ガレージへ']; g.close()
+    g = Game(b, tipsave((), cleared=5, rl=60, kills={'3': 9})); g.home(); g.ev("S.trip={...newTrip(5,false),a:2,route:'near'};save();startBattle(3,true);B.state='lose';finish(false)"); g.wait(100); assert g.saved()['trip']['a'] == 2 and g.p.locator('#resbox .btns button').all_inner_texts() [:2] == ['もう一度', 'ガレージへ']; g.close()
 
 
 @test
