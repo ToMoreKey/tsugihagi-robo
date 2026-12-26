@@ -51,6 +51,17 @@ function fusePreview(it, mats) {
 }
 function drop(save, us) { save.items = save.items.filter(x => !us.includes(x.u)); }
 function fuse(save, it, mats) { const n = fusePreview(it, mats); it.t = n.t; it.f = n.f; delete it.w; { const m = Math.max(it.m || 0, ...mats.map(x => x.m || 0)); if (m) it.m = m; } drop(save, mats.map(m => m.u)); return n; }
+// 自動で重ねる（設定でONのときだけ）。いま手に入れた物だけを材料にし、同じ名前でいちばん★の高い1個へ重ねる。前から持っている物は使わない
+//   残す物：はじめてのクセ・改・研究所で新しいクセを選べる物・同じ名前の★5をもう持っている物。重ねたら o.auto に { it:重ねた先, a:前の★, t:今の★, left:次まで } を入れ、回数を返す
+function autoFuse(save, got) {
+  if (!save.opt.stack) return 0; let n = 0;
+  for (const o of got) {
+    const m = o.it, book = save.book[m.p] || []; if (o.first || o.newQ || m.k || m.l || kept(save, m.u) || (o.alt && !book.includes(o.alt.q))) continue;
+    const to = save.items.filter(x => x.p === m.p && x.u !== m.u).sort((a, b) => b.t - a.t || b.f - a.f || wearing(save, b.u) - wearing(save, a.u) || !!b.k - !!a.k || tuneLv(b) - tuneLv(a) || a.u - b.u)[0]; if (!to || to.t >= 5) continue;
+    const a = to.t, w = to.w; fuse(save, to, [m]); if (w) to.w = w; o.auto = { it: to, a, t: to.t, left: to.t < 5 ? TOTSU_COST[to.t] - to.f : 0 }; o.alt = null; n++;
+  } return n;
+}
+const autoText = o => o.auto ? `自動で重ねた　★${o.auto.a}${o.auto.t > o.auto.a ? ` → ★${o.auto.t}` : ''}${o.auto.left ? `（★${o.auto.t + 1}まで あと${o.auto.left}個）` : ''}` : '';
 function scrap(save, its) { const k = scrapWorth(save, its); save.screws += k; drop(save, its.map(x => x.u)); return k; }
 // ---- チューニング：やり直しはできない
 function tune(save, it, k) { const c = costFor(save, it); if (save.screws < c || !canTune(it, k)) return false; save.screws -= c; it.n[k] = (it.n[k] || 0) + 1; return true; }

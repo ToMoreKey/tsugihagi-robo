@@ -19,7 +19,7 @@ const DEF = {
   mem: null, // 見た目の変更・広場・挑戦・アルバム・友だち（18_extra.js の newMem）
   adv: '', // 負けたときのひとことで、前に出したもの（72_advice.js）
   drill: null, // 練習場の進み具合（19_drill.js の newDrill）。null は、姿を選ぶ前
-  opt: { bgm: true, se: true, vib: true, auto: false, wish: false, speed: 1, sort: 0, view: 'auto', lulu: 1, big: false, cvd: false, light: false, hand: '' },
+  opt: { bgm: true, se: true, vib: true, auto: false, wish: false, stack: false, speed: 1, sort: 0, view: 'auto', lulu: 1, big: false, cvd: false, light: false, hand: '' },
 };
 // まれに、起動直後だけ保存領域が空に見えることがある。そのまま初期状態で上書きしないよう、
 // 「はじめて」と判断したときは、少しあとと最初の保存の直前に読み直す

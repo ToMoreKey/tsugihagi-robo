@@ -49,6 +49,15 @@ function longWin(first, isR, st, broken) {
   for (const s of SLOTS) { const x = worn(s); x.m = Math.min(99999, (x.m || 0) + 1); } if (first) shotAdd(`${STAGES[st].boss.name}を、はじめて倒した`, st); if (isR) return;
   const a = chalUp(S, st, { its: wornAll(), B, n: V.cnt, broke: broken }); if (a.length) { const n = chalSum(S), d = PARK_DECO.find(q => q[0] > n - a.length && q[0] <= n); toast(a.length > 1 ? `ボスの挑戦を${a.length}こ達成！` : `挑戦達成！「${a[0]}」`); if (d) toast(`広場に「${d[2]}」がふえた！`); }
 }
+// 自動で重ねたあとの、きょうの目標とアルバム。保存の前に呼ぶ
+function autoStack(got) {
+  const had = S.items.some(x => x.t >= 5), n = autoFuse(S, got); if (!n) return; goalNews(goalUp(S, 'fuse', n)); const o = got.find(o => o.auto && o.auto.t >= 5); if (o && !had) shotAdd(`はじめての★5「${PARTS[o.it.p].name}」`, S.cleared || 1);
+}
+function stackRows(d) {
+  const g = el('div', 'seg duo'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', !!+b.dataset.v === !!S.opt.stack); };
+  for (const [v, t] of [[0, 'しない'], [1, 'する']]) { const b = button(t, () => { S.opt.stack = !!v; save(); put(); }); b.dataset.v = v; b.id = 'stack-' + v; g.append(b); } put();
+  d.append(el('h3', '', 'パーツを自動で重ねる'), g, el('p', 'sub', '手に入れたパーツを、同じ名前でいちばん★の高い1個に、その場で重ねる。はじめてのクセ、「改」、★5をもう持っているパーツは、重ねずに残す。重ねたパーツのクセは消えて、元に戻せない。'));
+}
 // ---- 勝ち抜き戦。友だちの組み合わせを5人まで登録して、続けて戦う。耐久は持ちこす
 let GA = null;   // { i:何人目, list, keep }
 function palRows(g) {

@@ -465,6 +465,18 @@ def boss_talk(b):
         g.ev("startArea()"); g.wait(200); assert g.ev('screen') == 'battle' and not p.is_visible('#talk'); g.close()
 
 
+@test
+def stack(b):
+    """自動で重ねる：設定は、はじめはOFF。ONなら、ボスでもガチャでも、その場で重なって保存される"""
+    for tall in (False, True):
+        r = robo(2, cleared=6); bk = {}; QA = "rollDrops=()=>['armR_02','head_02'];labAlt=()=>null;lastRun={stage:2,direct:true,hard:false};enter({stage:2,direct:true,def:areaDef({st:2,hard:false,a:areasOf(2)})});B.state='win';finish(true)"
+        g = Game(b, {**r, **CLR, 'book': bk, 'mats': {}, 'gold': 40}, tall=tall, open=ALL); p = g.p; g.home(); g.ev("for(const s of SLOTS)S.book[s+'_02']=quirksOf(s).slice();save()"); assert not g.ev('S.opt.stack')
+        g.ev(QA); g.wait(200); assert len(g.saved()['items']) == 7; g.ev("openMenu('set')"); p.locator('#stack-1').tap(); assert g.saved()['opt']['stack'] is True; g.ev("$('stack-1').scrollIntoView()"); g.shot(f'stack_set_{tall}')
+        n = g.saved(); g.ev(QA); g.wait(200); q = g.saved(); assert len(q['items']) == 7 and sum(x['t'] for x in q['items']) + sum(x['f'] for x in q['items']) == 2, q['items']; p.wait_for_function("()=>!document.querySelector('#steal')"); t = p.inner_text('.prize'); assert '自動で重ねた' in t, t; g.shot(f'stack_win_{tall}')
+        assert p.evaluate("(()=>{const r=document.querySelector('#resbox');return r.scrollHeight<=r.clientHeight+1&&[...r.querySelectorAll('.prize *')].every(e=>e.tagName==='CANVAS'||e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')})()")
+        g.ev("S.items=S.items.filter(x=>x.u<6);openHut('gold')"); g.wait(200); g.ev("(()=>{const r=[{rank:'normal',...gainPart(S,'legs_02')}];autoStack(r);save();play(r,'gold')})()"); p.wait_for_selector('#g-next', timeout=9000); g.wait(200); assert '自動で重ねた' in p.inner_text('#gshow') and not p.locator('#g-equip').count() and len(g.saved()['items']) == 5; g.shot(f'stack_g_{tall}'); g.close()
+
+
 def main():
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)
     PAGE.write_text(tmp.read_text(encoding='utf-8').replace('const CALM = matchMedia', 'window.__ev=s=>eval(s);const CALM = matchMedia', 1), encoding='utf-8'); bad = 0

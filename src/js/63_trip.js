@@ -9,7 +9,7 @@ function areaClear() {
   const t = S.trip, st = t.st, hard = t.hard, r = ROUTES[t.route], def = stageDef(st, hard), got = [];
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
-  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null;
+  const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null; if (item) autoStack([item]);
   passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); reqNews(reqUp(S, reqCtx('area', { st, hard }))); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
@@ -17,7 +17,7 @@ function drawTrip(gain) {
   tripGain = gain;
   const t = S.trip, AREAS = areasOf(t.st), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; const box = resBox(t.st); bgm('garage');
   box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp)); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
-  if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 36); l.append(d); }
+  if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', gain.item.auto ? autoText(gain.item) : `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 36); l.append(d); }
   const ways = t.a < AREAS ? t.opts || [t.route] : ['boss'], two = ways.length > 1, h = tall ? 92 : 66, g = el('div', 'ways' + (two ? '' : ' one'));
   r.append(el('p', 'ask', two ? 'どちらの道へ進む？　1つ選ぼう' : ways[0] === 'boss' ? 'この先はボス！' : 'この道を進もう')); r.append(g); box.append(row);
   for (const k of ways) {

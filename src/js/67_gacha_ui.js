@@ -51,8 +51,8 @@ function openTrade(k) {
 let hutSayT = 0;
 function hutTalk() { const b = $('gsay'), l = NPC_HUT.talk[Math.floor(Math.random() * NPC_HUT.talk.length)]; b.textContent = `${NPC_HUT.name}「${l[1]}」`; b.hidden = false; SE.tap(); clearTimeout(hutSayT); hutSayT = setTimeout(() => { b.hidden = true; }, 5000); }
 // ---- まわす。結果は演出の前に保存する
-function playGold(n) { const r = pullGold(S, n); if (!r) return; save(); play(r, 'gold'); }
-function playJunk(n) { const r = pullJunk(S, n); if (!r) return; goalNews(goalUp(S, 'junk', n)); save(); play(r, 'junk'); }
+function playGold(n) { const r = pullGold(S, n); if (!r) return; autoStack(r); save(); play(r, 'gold'); }
+function playJunk(n) { const r = pullJunk(S, n); if (!r) return; autoStack(r); goalNews(goalUp(S, 'junk', n)); save(); play(r, 'junk'); }
 const capCol = r => r.rank === 'big' ? 'g' : r.rank === 'limit' ? 'b' : 's', PH = () => CALM ? [.25, .25, .25] : [.95, .85, .8];   // 長さ：回す・転がる・割れる
 const cueSE = (k, ...a) => (SE[k] || SE.tap)(...a);
 function play(res, from) {
@@ -63,14 +63,14 @@ const cur5 = () => GS.play.hot[GS.play.i];
 function openCap() { const p = GS.play, r = cur5(); if (!r) return summary(); p.ph = 2; p.t = 0; cueSE('pop', capCol(r)); }
 function reveal() {
   const p = GS.play, r = cur5(); p.ph = 3; p.t = 0; if (r.rank !== 'normal') { SE.win(); buzz(r.rank === 'big' ? 120 : 50); } else SE.up(); if (!CALM && r.rank !== 'normal') for (let i = 0; i < (r.rank === 'big' ? 60 : 26); i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; p.bits.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, l: 1 + Math.random() * .8, col: ['#ffd34d', '#ff7a5c', '#7ad0ff', '#fff'][i % 4], a, w: 4 + Math.random() * 5 }); }
-  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`));
-  const bt = el('div', 'btns'), on = button('いま付ける', () => { S.equip[slot] = it.u; delete it.w; save(); SE.equip(); buzz(30); p.ph = 4; p.t = 0; const its = wornAll(); p.bot = { ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), slot }; d.innerHTML = ''; const q = el('div', 'btns'); d.append(el('h2', '', `${partName(it)}を付けた！`), q); q.append(button(p.i < p.hot.length - 1 || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap, 'main'), button('ガレージへ', () => { endPlay(); openGarage(slot); })); }, 'main'); on.id = 'g-equip'; bt.append(on); const nx = button(!last || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap); nx.id = 'g-next'; bt.append(nx); d.append(bt);
+  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (r.auto) d.append(el('p', 'sub stk', autoText(r))); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`));
+  const bt = el('div', 'btns'), on = button('いま付ける', () => { S.equip[slot] = it.u; delete it.w; save(); SE.equip(); buzz(30); p.ph = 4; p.t = 0; const its = wornAll(); p.bot = { ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), slot }; d.innerHTML = ''; const q = el('div', 'btns'); d.append(el('h2', '', `${partName(it)}を付けた！`), q); q.append(button(p.i < p.hot.length - 1 || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap, 'main'), button('ガレージへ', () => { endPlay(); openGarage(slot); })); }, 'main'); on.id = 'g-equip'; if (!r.auto) bt.append(on); const nx = button(!last || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap); nx.id = 'g-next'; bt.append(nx); d.append(bt);
 }
 function nextCap() { const p = GS.play; if (!p) return; if (p.i < p.hot.length - 1) { p.i++; openCap(); $('gshow').innerHTML = ''; } else if (p.res.length > 1) summary(); else { endPlay(); drawHut(); } }
 function endPlay() { GS.play = null; $('gshow').innerHTML = ''; $('gacha').classList.remove('play'); }
 // 10回まとめて：最後に全部を並べる
 function summary() {
-  const p = GS.play, d = $('gshow'); p.ph = 5; p.t = 0; d.innerHTML = ''; d.className = 'sum'; d.append(el('h2', '', `${p.res.length}個のパーツ`)); const g = el('div', 'gsum'); for (const r of p.res) { const x = el('div', 'r-' + r.rank), cv = el('canvas'); x.append(cv, el('b', '', partName(r.it)), el('small', '', quirkName(r.it))); if (r.first) x.append(el('u', 'tag new', 'NEW')); partIcon(cv, r.it.p, 46); g.append(x); } const b = button('もどる', () => { endPlay(); drawHut(); }, 'main'); b.id = 'g-done'; d.append(g, b); SE.up();
+  const p = GS.play, d = $('gshow'); p.ph = 5; p.t = 0; d.innerHTML = ''; d.className = 'sum'; d.append(el('h2', '', `${p.res.length}個のパーツ`)); const g = el('div', 'gsum'); for (const r of p.res) { const x = el('div', 'r-' + r.rank), cv = el('canvas'); x.append(cv, el('b', '', partName(r.it)), el('small', '', quirkName(r.it))); if (r.first) x.append(el('u', 'tag new', 'NEW')); else if (r.auto) x.append(el('u', 'tag new', '重ねた')); partIcon(cv, r.it.p, 46); g.append(x); } const b = button('もどる', () => { endPlay(); drawHut(); }, 'main'); b.id = 'g-done'; d.append(g, b); SE.up();
 }
 // 押すと飛ばす
 function tapPlay() { const p = GS && GS.play; if (!p) return; audioOn(); if (p.ph < 3) { if (cur5()) { $('gshow').innerHTML = ''; reveal(); } else summary(); } }
@@ -119,10 +119,10 @@ function openDaily() {
 }
 // ホームを開いたとき、その日はじめてならルルが手わたしする。出したら true
 function homeGift() {
-  if (!hutOpen(S)) return false; const got = claimGold(S, bookNow(S)), hut = got.some(g => g[0] === 'ガチャ小屋が建った'), lg = takeLogin(S); ensureDay(S); if (!got.length && !lg) return false; save(); putDaily(); if (!lg && !hut) { toast(`${got[0][0]}　金のネジ ＋${got.reduce((a, g) => a + g[1], 0)}`); return false; }
+  if (!hutOpen(S)) return false; const got = claimGold(S, bookNow(S)), hut = got.some(g => g[0] === 'ガチャ小屋が建った'), lg = takeLogin(S); ensureDay(S); if (!got.length && !lg) return false; if (lg && lg.part) autoStack([lg.part]); save(); putDaily(); if (!lg && !hut) { toast(`${got[0][0]}　金のネジ ＋${got.reduce((a, g) => a + g[1], 0)}`); return false; }
   cueSE('login'); modal(hut ? 'ガチャ小屋が、できました！' : lg.gap >= 7 ? 'おかえりなさい！' : 'きょうも、ありがとうございます！', d => {
     const l = el('div', 'gift'), im = el('img'), t = el('div'); im.src = luluSrc('j'); im.alt = ''; l.append(im, t); d.append(l); if (hut) t.append(el('p', '', '街に「ガチャ小屋」が建ちました。金のネジで回すと、めずらしいロボに会えます。お祝いの金のネジを、どうぞ！')); else t.append(el('p', '', lg.gap >= 7 ? 'また会えて、うれしいです！　つづきの日から、お渡ししますね。' : 'ログインボーナスです。はい、どうぞ！'));
-    for (const [s, n] of got) t.append(el('p', 'row2', `${s}　金のネジ ＋${n}`)); if (lg) { t.append(el('p', 'row2', `${lg.n}日目　金のネジ ＋${lg.gold}　${lg.x === 'screws' ? `ネジ ＋${lg.v}` : lg.x === 'mats' ? lg.v : `パーツ「${partName(lg.part.it)}」`}`)); d.append(week7(lg.n)); }
+    for (const [s, n] of got) t.append(el('p', 'row2', `${s}　金のネジ ＋${n}`)); if (lg) { t.append(el('p', 'row2', `${lg.n}日目　金のネジ ＋${lg.gold}　${lg.x === 'screws' ? `ネジ ＋${lg.v}` : lg.x === 'mats' ? lg.v : `パーツ「${partName(lg.part.it)}」${lg.part.auto ? `　${autoText(lg.part)}` : ''}`}`)); d.append(week7(lg.n)); }
     const r = el('div', 'opts duo2'), a = button('ガチャ小屋へ', () => { $('modal').hidden = true; openHut('gold'); }), b = button('うけとる', closeModal, 'go2'); a.id = 'gift-hut'; b.id = 'gift-ok'; r.append(a, b); return r;
   }); return true;
 }
