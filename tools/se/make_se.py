@@ -18,8 +18,8 @@ MAT = {
     'cloth': (0, 0, 0, 0, 0, 0, .003, 118, (130, 1500, .085, 1.5), 0),
 }
 # 音の種類ごとの大きさ（いちばん大きい0.1秒の、耳に近い重み付けの実効値。dB）。ゲームでは 25_audio.js の SE_AMP で、合成の音とつり合う大きさに下げる
-LEVEL = {'hit': -21, 'big': -13, 'brk': -13.5, 'just': -15, 'grab': -17, 'ready': -22, 'tap': -31, 'miss': -26, 'guard': -18.5, 'chain': -27, 'stomp': -19, 'wake': -18, 'rage': -16, 'dash': -28, 'shot': -20, 'beam': -22,
-         'zap': -24, 'grind': -24, 'warn': -21, 'equip': -15.5, 'up': -18, 'lose': -18, 'cut': -11.5, 'sew': -15, 'drop': -18, 'crank': -25, 'roll': -21, 'pop': -15, 'login': -18, 'leg': -31, 'ground': -33, 'cry': -21}
+LEVEL = {'hit': -21, 'big': -13, 'brk': -13.5, 'just': -15, 'grab': -17, 'ready': -22, 'tap': -31, 'miss': -26, 'guard': -18.5, 'stomp': -19, 'wake': -18, 'rage': -16, 'dash': -28, 'shot': -20, 'beam': -22,
+         'zap': -24, 'grind': -24, 'warn': -21, 'up': -18, 'lose': -18, 'cut': -11.5, 'sew': -15, 'drop': -18, 'crank': -25, 'pop': -15, 'leg': -31, 'ground': -33, 'cry': -21}
 
 
 def T(sec): return np.arange(int(sec * SR)) / SR
@@ -174,7 +174,6 @@ def mix(sec, *parts):
 def s_miss(r): return room(r, mix(.3, (whoosh(r, (700, 2600, 900), .2, .38, .7), 0, 1), (whoosh(r, (3500, 7000, 3000), .12, .5), .02, .2)), .2, .04)
 def s_dash(r): return room(r, mix(.35, (whoosh(r, (500, 1800, 700), .22, .25, .8), 0, 1), (body(170, 70, .02, .05, .2), 0, .5), (click(r, 'iron', 2.2, .12), .005, .2)), .3, .05)
 def s_guard(r): return room(r, mix(1., (rough(r, 1500, 11000, .003, .04, .0001), 0, .5), (body(235, 78, .028, .11, .5, 2.8), 0, .75), (ring(r, 'iron', .8, .95, 1.15), 0, .7), (rough(r, 500, 3000, .03, .3), 0, .3), (bell(640, .16, .7), .001, .22)), .7, .12)
-def s_chain(r): return room(r, mix(.5, *[(click(r, 'iron', r.uniform(2.8, 4.2), .3), i * .036 + r.uniform(0, .01), r.uniform(.5, 1)) for i in range(5)]), .4, .05)
 def s_stomp(r): return room(r, mix(.8, (body(150, 40, .035, .13, .6, 3), 0, 1), (rough(r, 90, 900, .07, .4), 0, .55), (ring(r, 'iron', .3, .6, .5), 0, .25), (bits(r, 'stone', 9, .3, .4, 1.4), .03, 1)), .6, .1, 2400)
 
 
@@ -212,7 +211,6 @@ def s_warn(r):
     return room(r, mix(.75, horn(0), horn(.21), (np.sin(2 * np.pi * 82 * T(.5)) * np.exp(-T(.5) / .22), 0, .35)), .5, .1)
 
 
-def s_equip(r): return room(r, mix(.9, *[(click(r, 'iron', 2.4 + i * .3, .2), i * .045, .35 + i * .06) for i in range(3)], (clunk(r), .15, 1.), (bell(784, .16, .5, .002), .16, .1)), .5, .09)
 def s_lose(r):
     f = curve(.9, 196, 150, 74); u = np.linspace(0, 1, len(f)); return room(r, mix(1.7, (tune([(329.6, 0, .5), (277.2, .22, .5), (220, .44, .6)], .3, 1.), 0, 1), (saw(f, 700) * (1 - u) ** 1.2 * np.minimum(1, u / .1), .1, .28), (clunk(r, .7, .5), .95, .5)), .6, .16)
 def s_cut(r):
@@ -226,10 +224,6 @@ def s_crank(r):
     x = np.zeros(int(1. * SR))
     for i in range(9): put(x, click(r, 'iron', 1.9 + (i % 3) * .3 + i * .02, .22), i * .085, .7 + .3 * (i % 3 == 0)); put(x, body(170 + i * 5, 110, .01, .018, .08), i * .085, .4)
     return room(r, x, .4, .06)
-def s_roll(r, n):
-    x = np.zeros(int((n * .11 + .3) * SR))
-    for i in range(n): at = i * .07 * (1 + i * .04); put(x, ring(r, 'wood', .16, 1.7 - i * .05 + r.uniform(-.12, .12), 1.1), at, .8 * (1 - i / n * .5)); put(x, rough(r, 900, 5000, .004, .03), at, .3 * (1 - i / n * .5))
-    return room(r, x, .5, .06)
 def s_pop(r, c):
     seq = {'s': ((659.3, 784), .2), 'b': ((659.3, 880, 1108.7, 1318.5), .25), 'g': ((523.3, 659.3, 784, 1046.5, 1318.5, 1568), .38)}[c]; x = np.zeros(int((2.4 if c == 'g' else 1.5) * SR))
     put(x, rough(r, 1200, 15000, .0035, .04, .0001), 0, .8); put(x, ring(r, 'wood', .2, 2.4, 1), 0, .5); put(x, body(300, 120, .012, .045, .2), 0, .6); put(x, tune([(f, i * .065, .45) for i, f in enumerate(seq[0])], seq[1], 1.2), .08, .75)
@@ -237,14 +231,11 @@ def s_pop(r, c):
         put(x, body(120, 42, .06, .25, 1., 3), .07, .5)
         for u in np.sort(r.random(26)): put(x, bell(r.choice((2093, 2637, 3136, 4186, 5274)), .05, .3, .001), .3 + 1.1 * u, .09 * (1 - u * .7))
     return room(r, x, .7, .2 if c == 'g' else .12, 8000)
-def s_login(r): return room(r, tune([(784, 0, .5), (987.8, .09, .5), (1174.7, .18, .5), (1568, .27, .6)], .3, 1.2), .6, .15, 8000)
 def s_up(r): return room(r, mix(1.3, (tune([(523.3, 0, .5), (659.3, .07, .5), (784, .14, .5), (1046.5, .21, .65)], .22, .9), 0, 1), (whoosh(r, (1500, 6000), .3, .8, 1), 0, .08)), .55, .12, 7000)
 def s_ready(r): return room(r, tune([(659.3, 0, .5), (987.8, .07, .6)], .15, .6), .4, .08, 7000)
 def s_tap(r): return room(r, mix(.14, (click(r, 'wood', 2.6, .7, .2), 0, .8), (click(r, 'iron', 3.4, .07, .15), 0, .3)), .25, .03)
 # 歩く音は、脚の音と地面の音を別に作り、ゲームの中で重ねる
 def s_foot(r): return room(r, mix(.35, (body(165, 72, .016, .045, .25, 2.4), 0, .8), (ring(r, 'iron', .2, 1.2, .25), 0, .32), (rough(r, 700, 5000, .004, .03), 0, .3), (click(r, 'iron', 2.6, .15), .045, .14)), .35, .05)
-def s_tread(r): return room(r, mix(.35, *[(click(r, 'iron', 1.5 + (i % 2) * .5 + r.uniform(-.1, .1), .25), i * .042, .6) for i in range(4)], (body(100, 66, .03, .07, .25), 0, .5), (saw(curve(.2, 62, 70), 500) * np.hanning(int(.2 * SR)), 0, .35)), .35, .05)
-def s_hover(r): u = np.hanning(int(.26 * SR)); return room(r, mix(.4, (np.sin(2 * np.pi * np.cumsum(curve(.26, 128, 165, 150)) / SR) * u, 0, .6), (np.sin(2 * np.pi * np.cumsum(curve(.26, 256, 332, 300)) / SR) * u, 0, .25), (whoosh(r, (500, 1100, 700), .26, .5, 1), 0, .4)), .3, .05)
 def g_water(r):
     x = np.zeros(int(.4 * SR)); put(x, whoosh(r, (900, 2200, 1200), .16, .2, 1), 0, .7)
     for u in r.random(5): f = r.uniform(500, 1300); n = int(.05 * SR); put(x, np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.7, n)) / SR) * np.hanning(n), .02 + u * .13, r.uniform(.15, .4))
@@ -292,9 +283,9 @@ def make():
         for j, mat in enumerate(MAT): out[f'{kind}_{mat}'] = [finish(kind, fn(np.random.default_rng(1000 * i + 100 * j + v + 7), mat)) for v in range(num)]
     for v in ('hit_ice', 'big_ice'): out[v] = [finish(v[:3], ice(np.random.default_rng(4000 + i), v[0] == 'b')) for i in range(len(out[v]))]
     out['just'] = [finish('just', just(np.random.default_rng(5000 + v), 0)) for v in range(2)]; out['grab'] = [finish('grab', grab(np.random.default_rng(6000 + v), 0)) for v in range(2)]
-    more = [(k, k, globals()['s_' + k], n) for k, n in (('ready', 1), ('tap', 2), ('miss', 3), ('guard', 3), ('chain', 2), ('stomp', 3), ('wake', 1), ('rage', 1), ('dash', 3), ('shot', 3), ('beam', 3), ('zap', 3), ('grind', 2), ('warn', 1), ('equip', 1), ('up', 1), ('lose', 1), ('cut', 1), ('sew', 1), ('drop', 2), ('crank', 1), ('login', 1))]
-    more += [('roll_a', 'roll', lambda r: s_roll(r, 6), 2), ('roll_b', 'roll', lambda r: s_roll(r, 12), 1)] + [(f'pop_{c}', 'pop', lambda r, c=c: s_pop(r, c), 1) for c in 'sbg']
-    more += [(f'leg_{k}', 'leg', globals()['s_' + k], 3) for k in ('foot', 'tread', 'hover')] + [(f'ground_{k}', 'ground', globals()['g_' + k], 3) for k in ('water', 'cold', 'rough', 'flat')]
+    more = [(k, k, globals()['s_' + k], n) for k, n in (('ready', 1), ('tap', 2), ('miss', 3), ('guard', 3), ('stomp', 3), ('wake', 1), ('rage', 1), ('dash', 3), ('shot', 3), ('beam', 3), ('zap', 3), ('grind', 2), ('warn', 1), ('up', 1), ('lose', 1), ('cut', 1), ('sew', 1), ('drop', 2), ('crank', 1))]
+    more += [(f'pop_{c}', 'pop', lambda r, c=c: s_pop(r, c), 1) for c in 'sbg']
+    more += [('leg_foot', 'leg', s_foot, 3)] + [(f'ground_{k}', 'ground', globals()['g_' + k], 3) for k in ('water', 'cold', 'rough', 'flat')]
     more += [(f'cry_{k}{p}', 'cry', lambda r, k=k, p=p: s_cry(r, k, p), 1) for k in 'hbcgwrp' for p in (3, 7) if (k, p) != ('g', 7)]   # うなり声の高いほうは、使うロボがいない
     for i, (name, kind, fn, n) in enumerate(more): out[name] = [finish(kind, fn(np.random.default_rng(8000 + i * 10 + v))) for v in range(n)]
     return out

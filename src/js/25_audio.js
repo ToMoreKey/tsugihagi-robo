@@ -15,9 +15,9 @@ function soundOut() {
 // 先に作っておいた音。はじめて音を出せるようになったときに、1回だけ読む
 function seLoad() { if (SB.smp !== undefined || !AC || !OPEN.se || !SEF.file || location.protocol === 'file:') return; SB.smp = null; fetch(SEF.file).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { SB.smp = b; }).catch(() => { setTimeout(() => { SB.smp = undefined; }, 30000); }); }
 // 鳴らせたら true。何種類かある音は、前とちがうものを選ぶ
-const SE_AMP = .36, SE_HOLD = ['hit_ice', 'big_ice'];   // SE_HOLD=新しい音が決まるまで、合成の音で鳴らすもの
+const SE_AMP = .36;
 function sample(k, vol = 1) {
-  const a = SEF.at && SEF.at[k]; if (!OPEN.se || !SB.smp || !a || SE_HOLD.includes(k)) return false; if (!seOn()) return true;
+  const a = SEF.at && SEF.at[k]; if (!OPEN.se || !SB.smp || !a) return false; if (!seOn()) return true;
   soundOut(); SB.bus.gain.value = VOL[volOf('se')]; let i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === SB.pick[k]) i = (i + 1) % a.length; SB.pick[k] = i;
   const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SB.smp; s.playbackRate.value = SB.vp; g.gain.value = SE_AMP * vol * SB.vg; s.connect(g).connect(SB.bus); SB.n++; s.onended = () => { SB.n--; g.disconnect(); }; s.start(AC.currentTime, ...a[i]); return true;
 }
@@ -50,14 +50,14 @@ const SE = {
   miss() { vary('miss', () => { if (sample('miss')) return; noise(.16, 1500, .12, 0, 'bandpass', 1.4); tone(620, 300, .13, 'sine', .035); }); },
   guard() { vary('guard', () => { if (sample('guard')) return; thump(150, .16, .28); chime(640, .5, .075, 0, [1, 1.51, 2.9, 4.2]); noise(.05, 5000, .1, 0, 'highpass'); }); },
   just() { if (sample('just')) return; thump(190, .2, .34); noise(.04, 7500, .16, 0, 'highpass'); chime(1180, .9, .075, 0, [1, 1.5, 2.01, 3.02]); tone(1568, 2349, .2, 'triangle', .06, .05); },   // ぴったりガード
-  chain() { vary('chain', () => { if (sample('chain')) return; for (let i = 0; i < 3; i++) noise(.025, 3800, .12, i * .05, 'bandpass', 6); chime(520, .12, .03); }); }, stomp() { vary('stomp', () => { if (sample('stomp')) return; thump(84, .32, .46); noise(.2, 700, .2); }); },
+  chain() { vary('chain', () => { for (let i = 0; i < 3; i++) noise(.025, 3800, .12, i * .05, 'bandpass', 6); chime(520, .12, .03); }); }, stomp() { vary('stomp', () => { if (sample('stomp')) return; thump(84, .32, .46); noise(.2, 700, .2); }); },
   wake() { if (sample('wake')) return; tone(196, 392, .7, 'sine', .07, 0, .3); chime(784, .9, .04, .35); }, rage() { if (sample('rage')) return; tone(92, 58, .55, 'sawtooth', .07); noise(.5, 900, .16, .04, 'bandpass', 1.4); thump(70, .5, .4); },
   brk(mat = 'iron') { vary('brk', () => { if (sample('brk_' + (MAT_SE[mat] ? mat : 'iron'))) return; const m = MAT_SE[mat] || MAT_SE.iron; noise(.05, 7000, .3, 0, 'highpass'); thump(105, .4, .46); noise(.34, m.n[1] * .8, .26, .02); tone(360, 52, .32, 'sawtooth', .06); if (m.ring) { chime(m.ring[0] * 1.5, .5, .05, .04); chime(m.ring[0] * .9, .6, .04, .15); } shards(9, m.bits, .13, .5); }); },
   dash() { vary('dash', () => sample('dash') || noise(.14, 1900, .1, 0, 'bandpass', .9)); }, shot() { vary('shot', () => { if (sample('shot')) return; noise(.05, 5200, .2); thump(170, .12, .26); noise(.18, 1100, .07, .03); }); }, beam() { vary('beam', () => { if (sample('beam')) return; tone(1500, 460, .24, 'sawtooth', .04); tone(760, 1560, .18, 'triangle', .06); tone(190, 120, .24, 'sine', .12); }); },
   zap() { vary('zap', () => { if (sample('zap')) return; for (let i = 0; i < 4; i++) tone(900 + Math.random() * 1400, 200, .05, 'sawtooth', .045, i * .035); noise(.16, 5200, .08, 0, 'highpass'); }); }, grind() { vary('grind', () => { if (sample('grind')) return; for (let i = 0; i < 5; i++) { tone(150 + i % 2 * 50, 130, .045, 'sawtooth', .05, i * .035); noise(.03, 3600, .07, i * .035, 'bandpass', 2); } }); },
   warn() { if (sample('warn')) return; tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); tone(82, 82, .34, 'sine', .14); },
   // 装着：ラチェットが回って、がちっとはまる
-  equip() { if (sample('equip')) return; for (let i = 0; i < 3; i++) noise(.02, 3600, .13, i * .045, 'bandpass', 4); thump(170, .14, .3, .15); chime(520, .3, .05, .15); noise(.05, 3000, .14, .15); },
+  equip() { for (let i = 0; i < 3; i++) noise(.02, 3600, .13, i * .045, 'bandpass', 4); thump(170, .14, .3, .15); chime(520, .3, .05, .15); noise(.05, 3000, .14, .15); },
   up() { if (sample('up')) return; [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win(ch) { fanfare(FANFARE[ch] || FANFARE[1]); },
   lose() { if (sample('lose')) return; [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
   // 必殺：息を吸うように高くなって、はじける
@@ -67,13 +67,14 @@ const SE = {
   sew() { if (sample('sew')) return; for (let i = 0; i < 3; i++) { noise(.07, 2600 + i * 700, .07, .28 + i * .11, 'bandpass', 5); tone(880 + i * 170, 1180 + i * 170, .06, 'triangle', .035, .29 + i * .11); } thump(170, .14, .3, .68); chime(784, .4, .06, .69); noise(.04, 3200, .12, .68); },
   drop() { if (sample('drop')) return; thump(120, .2, .34); noise(.08, 2400, .16); chime(460, .3, .05); [880, 1175, 1568].forEach((f, i) => tone(f, f, .16, 'sine', .05, .16 + i * .06)); },
   // ガチャ：ハンドル（ラチェット）、転がるカプセル、割れる音（s=銀 b=青 g=金）、ログインボーナス
-  crank() { if (sample('crank')) return; for (let i = 0; i < 9; i++) { noise(.025, 2300 + i % 3 * 500, .15, i * .085, 'bandpass', 4); tone(150 + i * 6, 120, .04, 'square', .03, i * .085); } }, roll(n = 1) { if (sample(n > 3 ? 'roll_b' : 'roll_a')) return; for (let i = 0; i < Math.min(12, 5 + n); i++) { const t = i * .07 * (1 + i * .04); thump(260 - i * 9 + Math.random() * 40, .06, .16 - i * .008, t); noise(.03, 1900, .07, t, 'bandpass', 3); } },
+  crank() { if (sample('crank')) return; for (let i = 0; i < 9; i++) { noise(.025, 2300 + i % 3 * 500, .15, i * .085, 'bandpass', 4); tone(150 + i * 6, 120, .04, 'square', .03, i * .085); } }, roll(n = 1) { for (let i = 0; i < Math.min(12, 5 + n); i++) { const t = i * .07 * (1 + i * .04); thump(260 - i * 9 + Math.random() * 40, .06, .16 - i * .008, t); noise(.03, 1900, .07, t, 'bandpass', 3); } },
   pop(c = 's') { if (sample('pop_' + c)) return; noise(.05, 5200, .24, 0, 'highpass'); thump(210, .12, .3); const a = { s: [659, 784], b: [659, 880, 1109, 1319], g: [523, 659, 784, 1047, 1319, 1568] }[c] || [659]; a.forEach((f, i) => { tone(f, f, .22 + (c === 'g' ? .2 : 0), 'triangle', .07, .08 + i * .065); if (c !== 's') chime(f * 2, .4, .018, .08 + i * .065, [1, 2.76]); }); if (c === 'g') { thump(65, .7, .36, .06); shards(10, 7600, .05, .8); } },
-  login() { if (sample('login')) return; [784, 988, 1175, 1568].forEach((f, i) => chime(f, .5, .05, i * .09, [1, 2.01, 3.9])); },
+  login() { [784, 988, 1175, 1568].forEach((f, i) => chime(f, .5, .05, i * .09, [1, 2.01, 3.9])); },
   cry(n, mood) { cry(n, mood); },
   // 歩く音。leg＝脚の種類（foot 足・tread 車輪やキャタピラ・hover 浮く・boat 船）、land＝地形、cold＝雪や氷の上
   step(leg = 'foot', land = '平地', cold = false) { vary('step', () => {
-    if (leg === 'boat' ? sample('ground_water') : sample('leg_' + leg, 1)) { if (land === '水辺') { if (leg !== 'boat') sample('ground_water'); } else if (cold) sample('ground_cold'); else if (land === '悪路') sample('ground_rough'); else if (land === '平地' && leg === 'foot') sample('ground_flat'); return; }
+    if (leg === 'boat' && sample('ground_water')) return;
+    if (leg === 'foot' && sample('leg_foot')) { const g = land === '水辺' ? 'water' : cold ? 'cold' : { 悪路: 'rough', 平地: 'flat' }[land]; if (g) sample('ground_' + g); return; }   // 車輪と、浮く脚は、下の合成の音
     if (leg === 'hover') { tone(120, 150, .22, 'sine', .05, 0, .08); noise(.2, 900, .03, 0, 'bandpass', 1.5); } else if (leg === 'tread') { for (let i = 0; i < 3; i++) noise(.03, 1500 + i % 2 * 700, .07, i * .06, 'bandpass', 4); thump(74, .16, .1); } else if (leg !== 'boat') thump(land === '空中' ? 150 : 104, .09, .17);
     if (land === '水辺' || leg === 'boat') { noise(.13, 1300, .08, .01, 'bandpass', 1.1); tone(420, 700, .06, 'sine', .025, .05); } else if (cold) { noise(.09, 5200, .055, .01, 'highpass'); noise(.05, 2400, .06, .03, 'bandpass', 3); } else if (land === '悪路') shards(2, 1700, .05, .06); else if (land === '平地' && leg === 'foot') noise(.04, 900, .06);
   }, .16); },
