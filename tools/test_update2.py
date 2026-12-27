@@ -394,6 +394,18 @@ def loot(b):
 
 
 @test
+def loot_rate(b):
+    """落ちる確率の表示：4か所を全部壊すと、戦闘中のボタンがどうたいも60%になる。3か所までは低いまま"""
+    for tall in (False, True):
+        g = Game(b, {**robo([4, 9, 3, 15, 27], cleared=20), **CLR, 'rl': 99}, tall=tall, open=ALL); g.home(); g.ev("lastRun={stage:3,direct:true,hard:false};enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0&&rateShown()')", timeout=30000)
+        see = lambda: g.p.evaluate("()=>[...document.querySelectorAll('#game button')].filter(e=>e.offsetWidth&&/^(どうたい|あたま|みぎうで|ひだりうで|きゃくぶ)/.test(e.innerText)).map(e=>e.innerText.replace(/\\s+/g,' '))")
+        for q, want in ((['head', 'armR', 'armL'], '9%'), (['head', 'armR', 'armL', 'legs'], '60%')):
+            for k in q: g.ev(f"B.foes[0].hp['{k}']=0")
+            g.ev('refresh()')
+            g.wait(500); t = [x for x in see() if x.startswith('どうたい') and '%' in x]; assert any(want in x.split() or want in x for x in t), (tall, want, see())
+        g.shot(f'loot_rate_{tall}'); g.close()
+
+@test
 def feel(b):
     """手ごたえ：止める・とどめのスロー・傷・ぴったりガード。計算の結果は変えない"""
     for tall, calm in ((False, False), (True, False), (True, True)):

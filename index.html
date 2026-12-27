@@ -3453,24 +3453,20 @@ const pokeOf = q => { const w = (WAYS[q.ser.head] || WAYS[0])[0].split(' '); q.p
 function drawIdle(c, x, y, k, ser, st = {}, flip = false, seed = 0, opt = {}) { const ps = st.pose || idleOf(st.t || 0, ser, seed, opt); drawRobot(c, x, y, k, ser, { ...st, pose: ps }, flip); idleFx(c, x, y, k, ser, ps, st.t || 0, flip); return ps; }
 
 // ドロップ・★
-function dropWeights(broken) {
-  const w = {}; for (const s of SLOTS) w[s] = broken.includes(s) ? BREAK_WEIGHT : 1;
-  if (!broken.length) w.body = BREAK_WEIGHT;
-  return w;
-}
+// 「壊した部位」に数えるもの。どうたいは倒すと必ず0になるので、どこも壊さなかったときと、4か所を全部壊したときだけ数える
+const lootSlots = broken => { const a = SLOTS.filter(s => s !== 'body' && broken.includes(s)); return a.length === SLOTS.length - 1 ? [...SLOTS] : a.length ? a : ['body']; };
+function dropWeights(broken) { const l = lootSlots(broken), w = {}; for (const s of SLOTS) w[s] = l.includes(s) ? BREAK_WEIGHT : 1; return w; }
 function dropRates(broken) {
   const w = dropWeights(broken), sum = SLOTS.reduce((a, s) => a + w[s], 0), r = {};
   for (const s of SLOTS) r[s] = w[s] / sum; return r;
 }
-// 追加で落ちるかもしれない部位。どうたいは、ほかを1つも壊さなかったときだけ
-const extraSlots = broken => { const a = SLOTS.filter(s => s !== 'body' && broken.includes(s)); return a.length ? a : ['body']; };
 // 画面に出す確率：必ずの1個と、追加を合わせたもの
-function dropChance(broken) { const r = dropRates(broken); for (const s of extraSlots(broken)) r[s] += (1 - r[s]) * EXTRA_DROP; return r; }
+function dropChance(broken) { const r = dropRates(broken); for (const s of lootSlots(broken)) r[s] += (1 - r[s]) * EXTRA_DROP; return r; }
 // 落ちるパーツ。はじめが必ずの1個で、うしろが追加。同じ部位は重ならない
 function rollDrops(broken, series, rng = Math.random) {
   const r = dropRates(broken); let x = rng(), first = 'legs';
   for (const s of SLOTS) { x -= r[s]; if (x < 0) { first = s; break; } }
-  return [first, ...extraSlots(broken).filter(s => s !== first && rng() < EXTRA_DROP)].map(s => s + '_0' + series);
+  return [first, ...lootSlots(broken).filter(s => s !== first && rng() < EXTRA_DROP)].map(s => s + '_0' + series);
 }
 // ---- 手持ちのパーツ（1個ずつ別もの）
 const itemOf = (save, u) => save.items.find(x => x.u === u);
@@ -3809,7 +3805,7 @@ const NOTE = [
   { id: 'equip', cat: 'parts', name: '付け替え', words: '装備 ガレージ ▲ ▼ 変える 付ける', drill: 7, lines: [`ガレージで、${SLOTS.length}か所を付け替えます。`, '▲は上がる所、▼は下がる所です。', '姿も、できることも変わります。'], fig: () => figSwap(),
     more: () => ['パーツの基礎の強さは全部同じ。昔のパーツも、拾ったばかりのパーツも、すぐ使える。ちがうのは、わざ・特徴・クセ・重さ。', '同じパーツを、何個でも持てる。', 'エリアの間の画面からも、ガレージへ行ける。'] },
   { id: 'drop', cat: 'parts', name: 'もらえるパーツ', words: 'ドロップ 落ちる 確率 ほしい 10回 ごほうび', drill: 7, lines: ['ボスに勝つと、必ず1個もらえます。', `壊した部位は、${BREAK_WEIGHT}倍もらいやすくなります。`, `さらに${nPct(EXTRA_DROP)}で、もう1個もらえます。`], fig: () => figDrop(),
-    more: () => [`ボスを倒すと、必ずパーツが1個落ちる。壊した部位は${BREAK_WEIGHT}倍落ちやすい。`, `さらに、壊した部位ごとに${nPct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。何も壊さずに倒すと、どうたいが落ちやすい。`, ['壊した数と、落ちる確率', ...[1, 2, 3, 4].map(n => { const b = ['armR', 'armL', 'head', 'legs'].slice(0, n), c = dropChance(b); return `${n}か所：壊した部位 ${Math.round(c.armR * 100)}%、どうたい ${Math.round(c.body * 100)}%`; })], ['ごほうび', `同じボスを${PICK_EVERY}回倒すごとに、好きなパーツを1個選べる。`]] },
+    more: () => [`ボスを倒すと、必ずパーツが1個落ちる。壊した部位は${BREAK_WEIGHT}倍落ちやすい。`, `さらに、壊した部位ごとに${nPct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。どうたいは、何も壊さずに倒すか、4か所を全部壊して倒すと落ちやすい。`, ['壊した数と、落ちる確率', ...[1, 2, 3, 4].map(n => { const b = ['armR', 'armL', 'head', 'legs'].slice(0, n), c = dropChance(b); return `${n}か所：壊した部位 ${Math.round(c.armR * 100)}%、どうたい ${Math.round(c.body * 100)}%`; })], ['ごほうび', `同じボスを${PICK_EVERY}回倒すごとに、好きなパーツを1個選べる。`]] },
   { id: 'arts', cat: 'parts', name: 'わざと、特徴', words: 'コンボ ナパーム 連射 しびれ ミサイル 逆境 能力', lines: ['うでには「わざ」が付いています。', 'どうたいと脚には「特徴」があります。', 'ガレージの「くわしく」で読めます。'], fig: () => figArts(),
     more: () => [['うでの「わざ」', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`)], ['どうたいと、きゃくぶの「特徴」', ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`)]] },
   { id: 'quirk', cat: 'parts', name: 'クセ', words: 'せっかち がんこ 得意 苦手 別もの ちがい', lines: ['パーツに1つ付く、得意と苦手です。', '同じ名前でも、1個ずつちがいます。', '見つけたクセは、図鑑に残ります。'], fig: () => figQuirk(),
