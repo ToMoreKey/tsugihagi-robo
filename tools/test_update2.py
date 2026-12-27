@@ -280,6 +280,40 @@ def sound(b):
 
 
 @test
+def swipe(b):
+    """ステージ選択を左右になぞる：となりへ移る、章をまたぐ、開いていない所と短い動きではもどる、ボタンを押したことにならない"""
+    for cleared, tall, calm in ((7, True, False), (7, False, False), (2, True, True)):
+        s = {**robo([3, 20, 37, 36, 21], cleared=cleared), **CLR, 'rl': 30, 'goldGot': {**CLR['goldGot'], 'st': cleared}}; g = Game(b, s, tall=tall, open=ALL, calm=calm); g.home(); cdp = g.c.new_cdp_session(g.p); W, H = (390, 844) if tall else (844, 390)
+        def touch(x0, x1, y0=.55, y1=None, hold=0, up=True, step=8, ms=14):
+            pt = lambda k: [{'x': W * (x0 + (x1 - x0) * k), 'y': H * (y0 + ((y0 if y1 is None else y1) - y0) * k)}]; cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt(0)})
+            for i in range(1, step + 1): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': pt(i / step)}); g.wait(ms)
+            g.wait(hold)
+            if up: cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(500)
+        still = lambda: g.ev("screen==='stage'&&!$('card').style.transform&&!$('card').style.opacity&&$('stpeek').hidden&&$('modal').hidden"); at = lambda: g.ev('stSel')
+        top = cleared + 1; g.ev(f'openStages({top})'); g.wait(200); assert at() == top
+        touch(.8, .2, hold=120, up=False); assert g.p.inner_text('#stpeek').endswith(f'{top}クリアで開く'); g.shot(f'w8_lock_{W}'); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(500); assert at() == top and still(), '開いていない所へ移った'
+        touch(.2, .8); assert at() == top - 1 and still(), (at(), g.ev("[$('card').style.transform,$('stpeek').hidden,screen]"))
+        touch(.6, .45, hold=0, up=False); touch_name = g.p.inner_text('#stpeek'); g.shot(f'w8_drag_{W}'); cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(500); assert g.ev(f'STAGES[{top}].name') in touch_name; g.ev(f'openStages({top - 1})')
+        touch(.5, .45, hold=150); assert at() == top - 1 and still(), '少しの動きで移った'
+        touch(.5, .53, .3, .7); assert at() == top - 1 and still(), '縦になぞって移った'
+        r = g.p.eval_on_selector('#card .btns .main', 'e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}'); x = r[0] / W; touch(x, x + .4 if x < .5 else x - .4, r[1] / H, hold=0); assert g.ev('screen') == 'stage' and at() == (top - 2 if x < .5 else top) and still(), ('出撃の上から', at(), g.ev('screen'))
+        g.ev('openStages(1)'); touch(.2, .8); assert at() == 1 and still(), '1より前へ移った'
+        if cleared > 5:
+            g.ev('openStages(5)'); touch(.8, .2); assert at() == 6 and g.ev('stCh') == 2 and still(), '章をまたげない'; touch(.2, .8); assert at() == 5 and g.ev('stCh') == 1
+            for _ in range(3): touch(.8, .3, step=3, ms=5)
+            assert at() == 8 and still(), at()
+            g.p.mouse.move(W * .3, H * .5); g.p.mouse.down(); g.p.mouse.move(W * .5, H * .5, steps=4); g.p.mouse.move(W * .75, H * .5, steps=4); g.p.mouse.up(); g.wait(500); assert at() == 7 and still(), 'マウス'
+            g.ev('stSel=3;stHard=true;openStages(3)'); touch(.8, .2); assert at() == 4 and g.ev('stHard'), 'ハードのまま移る'
+        g.ev('openStages(1)'); g.wait(100); g.tap('#stlist button[data-st="2"]'); assert at() == 2; g.p.locator('#rec').tap(); g.wait(200); assert g.p.is_visible('#modal'); touch(.8, .2); assert at() == 2; g.close()
+    # 画面を回して見せているとき
+    g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=7), **CLR, 'rl': 30, 'goldGot': {**CLR['goldGot'], 'st': 7}}, tall=False, open=ALL); g.p.set_viewport_size({'width': 390, 'height': 844}); g.wait(300); g.ev("S.opt.view='wide';layout()"); g.home(); g.ev('openStages(4)'); g.wait(200); sp = g.ev('spin'); assert sp, '回っていない'
+    cdp = g.c.new_cdp_session(g.p); ys = (650, 250) if sp > 0 else (250, 650); cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 200, 'y': ys[0]}]})
+    for i in range(1, 9): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 200, 'y': ys[0] + (ys[1] - ys[0]) * i / 8}]}); g.wait(12)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(500); assert g.ev('stSel') == 5, ('回転', g.ev('stSel'))
+    g.close()
+
+
+@test
 def credits(b):
     """クレジット：タイトルと設定から開ける。絵と音楽をGeminiで作ったことが書いてあり、どの大きさの画面でもはみ出さない"""
     s = {**robo([3, 20, 37, 36, 21], cleared=20), **CLR, 'rl': 70}

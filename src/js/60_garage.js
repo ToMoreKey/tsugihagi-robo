@@ -157,8 +157,33 @@ function drawChapters() {
   const box = $('chaps'), last = chapterOf(Math.min(LAST_STAGE, S.cleared + 1)); box.innerHTML = ''; box.hidden = last < 2;
   for (let i = 1; i <= last; i++) { const c = CHAPTERS[i], b = el('button', i === stCh ? 'sel' : '', (i === stCh && !(tall && last > 4)) || (W >= 840 && last < 4) || (tall && last < 3) ? `${i}章 ${c.name}` : `${i}章`); b.setAttribute('aria-label', `${i}章 ${c.name}`); if (KEYS.some(k => !isSp(k) && picksOwed(S, k) > 0 && chapterOf(stOf(k)) === i)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); openStages(Math.min(c.to, S.cleared + 1)); }; box.append(b); }
 }
+// ステージ選択を、左右になぞって変える。カードが指についてきて、大きく動かすか、はやく払うと、となりへ移る（章もまたぐ）
+const SWIPE = { need: 52, fast: .45 };   // 移るのに要る動き（画面の中の長さ）と、払う速さ（1ミリ秒あたり）
+function bindSwipe() {
+  const box = $('stage'), card = $('card'), peek = $('stpeek'); let d = null, end = -1e9, busy = 0;
+  const pos = e => { const r = $('game').getBoundingClientRect(), k = (spin ? r.width / H : r.width / W) || 1, a = spin > 0 ? [e.clientY, -e.clientX] : spin < 0 ? [-e.clientY, e.clientX] : [e.clientX, e.clientY]; return [a[0] / k, a[1] / k]; };
+  const near = q => stSel + q >= 1 && stSel + q <= LAST_STAGE ? stSel + q : 0, can = q => near(q) && unlocked(S, near(q));
+  const put = (x, ms = 0) => { card.style.transition = ms ? `transform ${ms}ms ease-out,opacity ${ms}ms ease-out` : 'none'; card.style.transform = x ? `translateX(${x}px)` : ''; card.style.opacity = x ? Math.max(.25, 1 - Math.abs(x) / W * .75) : ''; if (!x && ms) setTimeout(() => { if (!d && !busy) card.style.transition = ''; }, ms); };
+  const tip = q => { peek.hidden = !q; if (!q) return; const st = near(q); peek.className = q > 0 ? 'next' : 'prev'; peek.textContent = !st ? (q > 0 ? 'ここまで' : 'はじめのステージ') : can(q) ? `${st}\n${STAGES[st].name}` : `${st}\n${st - 1}クリアで開く`; };
+  const drop = () => { if (d && d.on) { put(0, CALM ? 0 : 140); tip(0); } d = null; };
+  box.addEventListener('pointerdown', e => { if (busy) return; if (d) { drop(); return; } if (e.button || !e.isPrimary || e.target.closest('.bar')) return; const [x, y] = pos(e); d = { id: e.pointerId, x, y, px: x, t: e.timeStamp, v: 0, on: false }; });
+  addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return; const [x, y] = pos(e), dx = x - d.x, dy = y - d.y;
+    if (!d.on) { if (Math.hypot(dx, dy) < 9) return; if (Math.abs(dx) < Math.abs(dy) * 1.2) { d = null; return; } d.on = true; d.x += Math.sign(dx) * 9; }
+    const q = x < d.x ? 1 : -1, m = x - d.x, dt = Math.max(1, e.timeStamp - d.t); d.v = d.v * .4 + (x - d.px) / dt * .6; d.px = x; d.t = e.timeStamp; d.m = m; tip(m ? q : 0); if (!CALM) put(can(q) ? m : m * .25);
+  });
+  const up = e => {
+    if (!d || e.pointerId !== d.id) return; if (!d.on) { d = null; return; } end = e.timeStamp; const m = d.m || 0, q = m < 0 ? 1 : -1, v = e.timeStamp - d.t > 80 ? 0 : d.v, go = e.type === 'pointerup' && screen === 'stage' && can(q) && (Math.abs(m) > SWIPE.need || (Math.abs(m) > 14 && v * -q > SWIPE.fast));
+    if (!go) { drop(); return; } d = null; tip(0); audioOn(); SE.tap(); guideHide(); const st = near(q);
+    if (CALM) { put(0); openStages(st); return; }
+    busy = 1; put(-q * W * .7, 110); setTimeout(() => { if (screen !== 'stage') { busy = 0; put(0); return; } openStages(st); put(q * W * .5); void card.offsetWidth; put(0, 170); setTimeout(() => { busy = 0; }, 170); }, 110);
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  box.addEventListener('click', e => { if (e.timeStamp - end < 80) { e.stopPropagation(); e.preventDefault(); } }, true);   // なぞり終わりを、ボタンを押したことにしない
+}
 const HARD_TINT = Object.fromEntries(SLOTS.map(s => [s, '#7a2a86']));
 function bindUI() {
+  bindSwipe();
   const on = (id, fn) => { $(id).onclick = () => { audioOn(); SE.tap(); guideHide(); fn(); }; };
   on('t-go', openHome); on('t-opt', openOption); on('t-credit', openCredits);
   on('go', () => openStages()); on('togarage', () => openGarage()); for (const id of ['hcv', 'gcv']) $(id).onclick = () => { audioOn(); SE.tap(); const q = id === 'hcv' ? hbot : bot; if (q) pokeOf(q); }; on('totown', () => talkOnce('town', 1, openTown)); on('tower', () => talkOnce('tower', 5, () => { if (screen !== 'home') openHome(); openTower(); })); on('torival', () => openSpecial()); on('startgo', chooseStart); on('book', () => openMenu('book')); on('cfg', () => openMenu('set'));
