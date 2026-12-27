@@ -54,8 +54,8 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     ev(p, 'openHut()'); until(p, "BGM.now==='gacha'&&!!BGM.src"); ev(p, 'openTitle()'); until(p, "BGM.now==='title'&&!!BGM.src")
     go = lambda st, a: ev(p, f"lastRun={{stage:{st},direct:{'false' if a == 0 else 'true'}}};enter({{stage:{st},direct:lastRun.direct,def:areaDef({{st:{st},hard:false,route:'gate',a:{a}}})}})")
     go(1, 0); until(p, "BGM.now==='s1'&&!!BGM.src"); p.wait_for_timeout(400); assert ev(p, '!!BGM.raw.boss'); go(1, 'areasOf(1)'); until(p, "BGM.now==='boss'&&!!BGM.src")
-    # ボスが弱ると速くなる。時間が止まっているあいだは、こもる
-    ev(p, 'B.foes[0].hp.body=B.foes[0].max.body*.1'); p.wait_for_timeout(2500); assert 1.06 < ev(p, 'BGM.src.playbackRate.value') <= 1.081; assert ev(p, 'BGM.low.frequency.value') < 1500 or ev(p, 'B.state') != 'command'
+    # ボスが弱ると速くなる。行動を選んでいるあいだも、曲はこもらない
+    ev(p, 'B.foes[0].hp.body=B.foes[0].max.body*.1'); p.wait_for_timeout(2500); assert 1.06 < ev(p, 'BGM.src.playbackRate.value') <= 1.081; until(p, "B.state==='command'&&V.hold<=0"); p.wait_for_timeout(700); assert ev(p, 'B.state') == 'command' and ev(p, 'BGM.low.frequency.value') > 15000
     # つなぎ目をこえても、いまの位置を正しく数える
     ev(p, "BGM.src.stop();BGM.pos.garage=BGMF.garage[2]-1;openHome()"); until(p, "BGM.now==='garage'&&!!BGM.src"); p.wait_for_timeout(1800); x = ev(p, '[BGM.at,...BGMF.garage.slice(1)]'); assert x[1] <= x[0] < x[1] + 3, x
     assert ev(p, 'Object.keys(BGM.dec).length') <= 3, ev(p, 'Object.keys(BGM.dec)')

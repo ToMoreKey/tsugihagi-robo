@@ -100,8 +100,7 @@ function bgmTick() {
     BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;
     if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; bgmStop(); BGM.now = want; BGM.step = 0; BGM.next = now + .08; BGM.wait = want && bgmFile(want) ? now + 2.5 : 0; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } }
   } else if (BGM.fade) { BGM.fade = 0; BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); }   // 消えきる前に、元の曲へもどった
-  // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : BGM.src ? 20000 : 9000, now, still ? .09 : .05);
+  BGM.low.frequency.setTargetAtTime(BGM.src ? 20000 : 9000, now, .05);   // 合成の曲だけ、高い音を少しやわらげる。行動を選んでいる間も、曲はそのまま流す
   if (!BGM.now || BGM.fade) return;
   if (BGM.wait) { if (ready) { BGM.wait = 0; bgmPlay(want, now); } else if (now < BGM.wait && bgmFile(want)) return; else { BGM.wait = 0; BGM.next = now + .05; } }   // 2.5秒待ってもそろわなければ、先に合成の曲を鳴らす
   if (BGM.src) {

@@ -1654,8 +1654,7 @@ function bgmTick() {
     BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;
     if (now >= BGM.fade || !BGM.now) { BGM.fade = 0; bgmStop(); BGM.now = want; BGM.step = 0; BGM.next = now + .08; BGM.wait = want && bgmFile(want) ? now + 2.5 : 0; if (want) { BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); } }
   } else if (BGM.fade) { BGM.fade = 0; BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(.5, now, .1); }   // 消えきる前に、元の曲へもどった
-  // 時間が止まっている間は、音楽もこもらせる
-  const still = screen === 'battle' && B && B.state === 'command' && V.hold <= 0 && !isAuto(); BGM.low.frequency.setTargetAtTime(still ? 850 : BGM.src ? 20000 : 9000, now, still ? .09 : .05);
+  BGM.low.frequency.setTargetAtTime(BGM.src ? 20000 : 9000, now, .05);   // 合成の曲だけ、高い音を少しやわらげる。行動を選んでいる間も、曲はそのまま流す
   if (!BGM.now || BGM.fade) return;
   if (BGM.wait) { if (ready) { BGM.wait = 0; bgmPlay(want, now); } else if (now < BGM.wait && bgmFile(want)) return; else { BGM.wait = 0; BGM.next = now + .05; } }   // 2.5秒待ってもそろわなければ、先に合成の曲を鳴らす
   if (BGM.src) {
@@ -4260,6 +4259,10 @@ function drawDetail() {
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
 let stSel = 0, stHard = false, stCh = 0;
+// カードのボスのはし（足もとの中心から。画面に出す前の長さ）。[動いたときの左はし, ふだんの左はし, ふだんの右はし]。ステージ1から順
+const PORT_BOX = [[-90,-76,41],[-90,-78,44],[-83,-80,24],[-82,-66,38],[-82,-76,38],[-68,-63,29],[-69,-56,33],[-88,-70,41],[-90,-85,40],[-61,-56,64],[-84,-65,41],[-60,-56,37],[-74,-56,42],[-74,-69,41],[-79,-69,34],[-52,-48,29],[-74,-66,32],[-66,-59,23],[-65,-60,36],[-55,-53,25],[-65,-59,37],[-78,-69,42],[-83,-65,39],[-97,-89,23],[-51,-48,46]];
+// 全員を右へ寄せて、武器の先から体の右はしまでを、カードのまん中に置く。入りきらないときは、体の右はしをカードの右に合わせる
+function portFit(q, st) { const b = PORT_BOX[st - 1]; if (!b) return q; q.s = Math.min(q.s, (q.w - 8) / (b[2] - b[1])); q.x = Math.min(q.x - (b[0] + b[2]) / 2 * q.s, q.w - 3 - b[2] * q.s); return q; }
 function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
   const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh], slim = W < 840; show('stage'); drawChapters();
@@ -4270,7 +4273,7 @@ function openStages(sel) {
     b.append(cv, el('b', '', tall ? `${st}` : `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
   const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch2, st, .8);
-  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: serAll(bossSer(st)), flip: true, tint: stHard ? HARD_TINT : null };
+  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: serAll(bossSer(st)), flip: true, tint: stHard ? HARD_TINT : null }; portFit(port, st);
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
   { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));

@@ -257,7 +257,7 @@ def week_robo(b):
 
 @test
 def sound(b):
-    """音：全部の効果音と鳴き声が止まらずに鳴り、鳴り終えたら部品が残らない。同時に鳴る数に上限がある。前からの入切を引きつぐ。時間停止中はこもり、画面を隠すと止まる"""
+    """音：全部の効果音と鳴き声が止まらずに鳴り、鳴り終えたら部品が残らない。同時に鳴る数に上限がある。前からの入切を引きつぐ。行動を選ぶ間も曲はこもらず、画面を隠すと止まる"""
     s = {**robo([4, 9, 3, 15, 27], cleared=20), **CLR, 'rl': 99, 'opt': {'bgm': True, 'se': True}}; g = Game(b, s, open=ALL); g.home(); assert g.ev("volOf('bgm')") == 4 and g.ev("volOf('se')") == 4; g.wait(300); assert g.ev('AC.state') == 'running'
     g.p.evaluate("()=>{const E=window.__ev;window.__max=0;for(const k of E('Object.keys(SE)'))for(const m of ['iron','ice','wood','stone','cloth'])E(`SE['${k}'](${JSON.stringify(k==='cry'?5:k==='roll'?10:m)})`);window.__max=E('SB.n')}"); assert 0 < g.p.evaluate('window.__max') <= 60, g.p.evaluate('window.__max')
     g.wait(2600); assert g.ev('SB.n') == 0, g.ev('SB.n'); assert g.ev("Object.keys(CRY).length") == 54
@@ -271,13 +271,25 @@ def sound(b):
     assert g.p.evaluate("()=>{const E=window.__ev,b=E('SONGS');return Object.values(b).every(s=>s.lead.length===8&&s.lead.every(x=>x.length===8&&/^[0-9a-e.-]+$/.test(x))&&s.chords.length===8)}")
     for st, song in ((3, 'boss'), (8, 'boss2'), (12, 'boss3'), (18, 'boss4'), (20, 'final'), (22, 'boss5')):
         g.ev(f"enter({{stage:{st},direct:true,def:areaDef({{st:{st},hard:false,a:areasOf({st})}})}})"); g.wait(120); assert g.ev('BGM.want') == song, (st, g.ev('BGM.want'))
-    g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0')"); g.wait(700); assert g.ev('BGM.low.frequency.value') < 1500 and g.ev('BGM.hot') == 0; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.4'); g.wait(300); assert g.ev('BGM.hot') == 1; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.2'); g.wait(300); assert g.ev('BGM.hot') == 2; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.1'); g.wait(300); assert g.ev('BGM.hot') == 3
+    g.p.wait_for_function("()=>window.__ev('B.state===\"command\"&&V.hold<=0')"); g.wait(700); assert g.ev('BGM.low.frequency.value') > 8000 and g.ev('BGM.hot') == 0; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.4'); g.wait(300); assert g.ev('BGM.hot') == 1; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.2'); g.wait(300); assert g.ev('BGM.hot') == 2; g.ev('B.foes[0].hp.body=B.foes[0].max.body*.1'); g.wait(300); assert g.ev('BGM.hot') == 3
     g.ev("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'suspended'; g.ev('SE.hit()'); g.ev("Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); g.wait(300); assert g.ev('AC.state') == 'running'
     g.close()
     for tall in (False, True):
         g = Game(b, {**s, 'opt': {'bgm': False, 'se': True}}, tall=tall, open=ALL); assert g.ev("volOf('bgm')") == 0; n = 'tall' if tall else 'wide'; g.tap('#t-opt'); g.shot('w5_opt_' + n); assert g.p.evaluate("(()=>{const b=document.querySelector('#mbox').getBoundingClientRect(),q=document.querySelector('#game').getBoundingClientRect();return b.bottom<=q.bottom&&[...document.querySelectorAll('.vol button')].every(e=>e.offsetWidth>=36)})()")
         g.tap('#vol-se-2'); assert g.saved()['opt']['se'] == 2; g.close()
 
+
+@test
+def port_fit(b):
+    """ステージ選択のボス：25体とも、ふだんの姿勢で武器の先から体の右はしまでがカードに入る。大きさは、ほとんど変わらない。ハードも同じ"""
+    for tall in (True, False):
+        s = {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99, 'goldGot': {**CLR['goldGot'], 'st': 25}}; g = Game(b, s, tall=tall, open=ALL); g.home(); n = g.ev('Object.keys(STAGES).length'); assert g.ev('PORT_BOX.length') == n == 25
+        for hard, sets in (('false', 0), ('true', 0), ('false', 1)):
+            if sets: g.ev("S.sets[1]=JSON.parse(JSON.stringify(S.eq||{}));1"); assert g.ev('S.sets.some(e=>e)')
+            for i in range(1, n + 1):
+                g.ev(f'stHard={hard};openStages({i})')
+                if sets and i in (1, 3, 9, 24): g.wait(250); g.shot(f'fit_{tall}_{i}'); q = g.ev('({x:port.x,s:port.s,w:port.w,b:PORT_BOX[stSel-1]})'); old = g.ev('(1+cardEx()/500)*1.14'); assert q['x'] + q['b'][1] * q['s'] >= 1 and q['x'] + q['b'][2] * q['s'] <= q['w'] - 1 and q['s'] > old * .95, (tall, hard, i, q)
+        g.close()
 
 @test
 def swipe(b):
