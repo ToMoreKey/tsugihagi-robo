@@ -548,6 +548,21 @@ def stack(b):
         assert p.evaluate("(()=>{const r=document.querySelector('#resbox');return r.scrollHeight<=r.clientHeight+1&&[...r.querySelectorAll('.prize *')].every(e=>e.tagName==='CANVAS'||e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')})()")
         g.ev("S.items=S.items.filter(x=>x.u<6);openHut('gold')"); g.wait(200); g.ev("(()=>{const r=[{rank:'normal',...gainPart(S,'legs_02')}];autoStack(r);save();play(r,'gold')})()"); p.wait_for_selector('#g-next', timeout=9000); g.wait(200); assert '自動で重ねた' in p.inner_text('#gshow') and not p.locator('#g-equip').count() and len(g.saved()['items']) == 5; g.shot(f'stack_g_{tall}'); g.close()
 
+@test
+def stack_part(b):
+    """ガレージの自動重ね：全体とパーツごと。ボタンが何とも重ならず、窓がはみ出さない。印が出て、保存・書き出し・ボス戦に効く"""
+    for w, h in ((390, 844), (360, 640), (390, 740), (844, 390), (667, 375)):
+        tall = h > w; r = robo(2, cleared=6); r['items'].append(item(6, 'armR_02')); g = Game(b, {**r, **CLR, 'book': {}, 'mats': {}, 'gold': 40}, tall=tall, open=ALL); p = g.p; p.set_viewport_size({'width': w, 'height': h}); g.wait(200); g.home(); g.ev("for(const s of SLOTS)S.book[s+'_02']=quirksOf(s).slice();save();gSlot='armR';gSel=0;openGarage()"); g.wait(300)
+        assert p.evaluate("(()=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('#tostack')),q=R(document.querySelector('#game'));return t.left>=q.left&&t.right<=q.right&&[...document.querySelectorAll('#tolook,#setfx,#gsets button,#slots,#load,#rl,#gback,#q-garage')].every(e=>{const a=R(e);return !a.width||a.right<=t.left+1||a.left>=t.right-1||a.bottom<=t.top+1||a.top>=t.bottom-1})})()"), ('重なり', w, h); g.shot(f'stk_btn_{w}')
+        fit = "(()=>{const m=document.querySelector('#mbox'),q=document.querySelector('#game').getBoundingClientRect(),b=m.getBoundingClientRect();return b.top>=q.top-1&&b.bottom<=q.bottom+1&&[...m.querySelectorAll('button,p,h3')].every(e=>e.scrollWidth<=e.clientWidth+1)})()"
+        p.locator('#tostack').tap(); assert p.evaluate(fit), (w, h); assert '重ねずに残す' in p.inner_text('#stk-now'); p.locator('#stack-1').tap(); assert 'その場で' in p.inner_text('#stk-now'); p.locator('#stk-off').tap(); assert '重ねずに残す' in p.inner_text('#stk-now'); g.shot(f'stk_win_{w}'); p.locator('#mbox .close').tap(); g.wait(200)
+        s = g.saved(); assert s['opt']['stack'] is True and s['stk'] == {'armR_02': 0} and 'する' in p.text_content('#tostack') and p.locator('#plist .stk0').count() == 2; g.shot(f'stk_mark_{w}')
+        QA = "rollDrops=()=>['armR_02','head_02'];labAlt=()=>null;lastRun={stage:2,direct:true,hard:false};enter({stage:2,direct:true,def:areaDef({st:2,hard:false,a:areasOf(2)})});B.state='win';finish(true)"
+        g.ev(QA); g.wait(200); n = [x['p'] for x in g.saved()['items']]; assert n.count('armR_02') == 3 and n.count('head_02') == 1, n
+        assert g.ev("importSave(exportSave()).save.stk") == {'armR_02': 0}; g.ev("S.stk={armR_02:1,zzz:1,head_02:5}"); assert g.ev("importSave(exportSave()).save.stk") == {'armR_02': 1}; g.ev("S.stk={armR_02:0};S.opt.stack=false;save();openGarage()"); g.wait(200)
+        p.locator('#more').tap(); g.ev("$('stk-on').scrollIntoView()"); p.locator('#stk-on').tap(); assert p.evaluate(fit); g.shot(f'stk_more_{w}'); p.locator('#mbox .close').tap(); g.wait(150); g.ev(QA); g.wait(200); n = [x['p'] for x in g.saved()['items']]; assert n.count('armR_02') == 3 and n.count('head_02') == 2, n
+        g.ev("S.stk={armR_02:0,head_02:1};openGarage();openStack()"); p.locator('#stk-clear').scroll_into_view_if_needed(); p.locator('#stk-clear').tap(); assert g.saved()['stk'] == {} and not p.locator('#stk-clear').count(); g.close()
+
 
 def main():
     tmp = Path(tempfile.mkdtemp()) / 'i.html'; subprocess.run([sys.executable, str(R / 'tools/build.py'), str(tmp), '--variant', 'dev'], check=True, stdout=subprocess.DEVNULL)

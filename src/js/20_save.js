@@ -17,6 +17,7 @@ const DEF = {
   away: [], expAt: 0, expAsk: '', // away=閉じている機能のパーツ（消さずによけておく）、最後に書き出した時刻、書き出しをすすめた日
   seen: {}, talk: {}, // 見終わった案内、見終わった会話（15_story.js）
   mem: null, // 見た目の変更・広場・挑戦・アルバム・友だち（18_extra.js の newMem）
+  stk: {}, // 自動で重ねるかの、パーツごとの設定。{ パーツのid: 1=いつも重ねる 0=重ねない }。書いていない名前は opt.stack に合わせる
   adv: '', // 負けたときのひとことで、前に出したもの（72_advice.js）
   drill: null, // 練習場の進み具合（19_drill.js の newDrill）。null は、姿を選ぶ前
   opt: { bgm: true, se: true, vib: true, auto: false, wish: false, stack: false, speed: 1, sort: 0, view: 'auto', lulu: 1, big: false, cvd: false, light: false, hand: '' },

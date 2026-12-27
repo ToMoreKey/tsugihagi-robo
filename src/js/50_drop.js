@@ -47,12 +47,15 @@ function fusePreview(it, mats) {
 }
 function drop(save, us) { save.items = save.items.filter(x => !us.includes(x.u)); }
 function fuse(save, it, mats) { const n = fusePreview(it, mats); it.t = n.t; it.f = n.f; delete it.w; { const m = Math.max(it.m || 0, ...mats.map(x => x.m || 0)); if (m) it.m = m; } drop(save, mats.map(m => m.u)); return n; }
-// 自動で重ねる（設定でONのときだけ）。いま手に入れた物だけを材料にし、同じ名前でいちばん★の高い1個へ重ねる。前から持っている物は使わない
+// その名前のパーツを、自動で重ねるか。パーツごとの設定があればそれ、なければ全体の設定
+const stackSet = (save, id) => { const v = (save.stk || {})[id]; return v === 1 || v === 0 ? v : null; }, stackOn = (save, id) => { const v = stackSet(save, id); return v == null ? !!save.opt.stack : v === 1; };
+function setStack(save, id, v) { if (!save.stk) save.stk = {}; if (v == null) delete save.stk[id]; else save.stk[id] = v ? 1 : 0; }
+// 自動で重ねる（stackOn のパーツだけ）。いま手に入れた物だけを材料にし、同じ名前でいちばん★の高い1個へ重ねる。前から持っている物は使わない
 //   残す物：はじめてのクセ・改・研究所で新しいクセを選べる物・同じ名前の★5をもう持っている物。重ねたら o.auto に { it:重ねた先, a:前の★, t:今の★, left:次まで } を入れ、回数を返す
 function autoFuse(save, got) {
-  if (!save.opt.stack) return 0; let n = 0;
+  let n = 0;
   for (const o of got) {
-    const m = o.it, book = save.book[m.p] || []; if (o.first || o.newQ || m.k || m.l || kept(save, m.u) || (o.alt && !book.includes(o.alt.q))) continue;
+    const m = o.it, book = save.book[m.p] || []; if (!stackOn(save, m.p) || o.first || o.newQ || m.k || m.l || kept(save, m.u) || (o.alt && !book.includes(o.alt.q))) continue;
     const to = save.items.filter(x => x.p === m.p && x.u !== m.u).sort((a, b) => b.t - a.t || b.f - a.f || wearing(save, b.u) - wearing(save, a.u) || !!b.k - !!a.k || tuneLv(b) - tuneLv(a) || a.u - b.u)[0]; if (!to || to.t >= 5) continue;
     const a = to.t, w = to.w; fuse(save, to, [m]); if (w) to.w = w; o.auto = { it: to, a, t: to.t, left: to.t < 5 ? TOTSU_COST[to.t] - to.f : 0 }; o.alt = null; n++;
   } return n;

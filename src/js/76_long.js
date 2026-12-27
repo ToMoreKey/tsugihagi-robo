@@ -53,10 +53,26 @@ function longWin(first, isR, st, broken) {
 function autoStack(got) {
   const had = S.items.some(x => x.t >= 5), n = autoFuse(S, got); if (!n) return; goalNews(goalUp(S, 'fuse', n)); const o = got.find(o => o.auto && o.auto.t >= 5); if (o && !had) shotAdd(`はじめての★5「${PARTS[o.it.p].name}」`, S.cleared || 1);
 }
-function stackRows(d) {
+const STACK_NOTE = 'はじめてのクセ、「改」、★5をもう持っているパーツは、重ねずに残す。重ねたパーツのクセは消えて、元に戻せない。';
+function stackAll(d) {
   const g = el('div', 'seg duo'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', !!+b.dataset.v === !!S.opt.stack); };
-  for (const [v, t] of [[0, 'しない'], [1, 'する']]) { const b = button(t, () => { S.opt.stack = !!v; save(); put(); }); b.dataset.v = v; b.id = 'stack-' + v; g.append(b); } put();
-  d.append(el('h3', '', 'パーツを自動で重ねる'), g, el('p', 'sub', '手に入れたパーツを、同じ名前でいちばん★の高い1個に、その場で重ねる。はじめてのクセ、「改」、★5をもう持っているパーツは、重ねずに残す。重ねたパーツのクセは消えて、元に戻せない。'));
+  for (const [v, t] of [[0, 'しない'], [1, 'する']]) { const b = button(t, () => { S.opt.stack = !!v; save(); put(); d.dispatchEvent(new Event('stack')); }); b.dataset.v = v; b.id = 'stack-' + v; g.append(b); } put(); d.append(g);
+}
+function stackRows(d) { d.append(el('h3', '', 'パーツを自動で重ねる')); stackAll(d); d.append(el('p', 'sub', '手に入れたパーツを、同じ名前でいちばん★の高い1個に、その場で重ねる。' + STACK_NOTE + 'パーツごとの設定は、ガレージの「自動重ね」でできる。')); }
+// パーツごとの設定。同じ名前のパーツ全部に効く
+function stackPart(d, id) {
+  const g = el('div', 'seg stk'), now = el('p', 'sub'), put = () => { const v = stackSet(S, id); for (const b of g.children) b.setAttribute('aria-pressed', b.dataset.v === String(v)); now.textContent = `次に手に入れる「${PARTS[id].name}」は、${stackOn(S, id) ? 'その場で重ねる。' : '重ねずに残す。'}`; }; now.id = 'stk-now';
+  for (const [v, t, n] of [[null, '全体に合わせる', 'all'], [1, 'いつも重ねる', 'on'], [0, '重ねない', 'off']]) { const b = button(t, () => { setStack(S, id, v); save(); put(); }); b.dataset.v = String(v); b.id = 'stk-' + n; g.append(b); }
+  d.addEventListener('stack', put); put(); d.append(g, now);
+}
+// ガレージの「自動重ね」の窓。全体と、選んでいるパーツ
+function openStack() {
+  const id = itemOf(S, gSel).p; modal('自動重ね', d => {
+    d.append(el('h3', '', '全体')); stackAll(d); d.append(el('p', 'sub', '手に入れたパーツを、同じ名前でいちばん★の高い1個に、その場で重ねる。'));
+    const h = el('div', 'stkp'), cv = el('canvas'); partIcon(cv, id, 40); h.append(cv, el('h3', '', `${PARTS[id].name}だけの設定`)); d.append(h); stackPart(d, id);
+    const mk = el('p', 'sub stkl'); mk.append(el('u', 'stk1', '重'), 'いつも重ねる　', el('u', 'stk0', '残'), '重ねない'); d.append(mk, el('p', 'sub', STACK_NOTE));
+    const n = Object.keys(S.stk || {}).length; if (n > 1) { const b = button(`パーツごとの設定を全部もどす（${n}種類）`, () => { S.stk = {}; save(); openStack(); }, 'thin'); b.id = 'stk-clear'; d.append(b); }
+  });
 }
 // ---- 勝ち抜き戦。友だちの組み合わせを5人まで登録して、続けて戦う。耐久は持ちこす
 let GA = null;   // { i:何人目, list, keep }
