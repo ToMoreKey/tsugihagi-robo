@@ -1,15 +1,25 @@
-// 効果音（WebAudioで合成。音声ファイルは使わない）
+// 効果音。SEF にある音は、先に作っておいた音（tools/se/make_se.py）、ない音と、まだ読みこめていない音は、WebAudioで合成する
 //   1つの音を、低い打撃・材質の響き・破片に分けて重ねる。出口に音割れ止め（コンプレッサー）を置き、同時に鳴らす数に上限を付ける
 let AC = null;
-const SB = { bus: null, out: null, buf: null, n: 0, max: 40, vp: 1, vg: 1, last: {} };   // n=いま鳴っている音の数、vp・vg=続けて鳴らすときの高さと強さのゆらぎ
+const SEF = {};   // tools/build.py が assets/se.json の中身を入れる。file=音を1本につないだファイル、at=音の名前: [[はじまり, 長さ], …]
+const SB = { bus: null, out: null, buf: null, n: 0, max: 40, vp: 1, vg: 1, last: {}, pick: {}, smp: undefined };   // n=いま鳴っている音の数、vp・vg=続けて鳴らすときの高さと強さのゆらぎ
 // 音量は0〜5。前からの入切（true・false）は、4と0として読む。4が前と同じ大きさ
 const VOL = [0, .25, .5, .75, 1, 1.35], volOf = k => { const v = S.opt[k]; return v === true ? 4 : v === false || v == null ? 0 : Math.max(0, Math.min(5, v | 0)); };
-function audioOn() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 無音 */ } if (AC && AC.state === 'suspended' && !document.hidden) AC.resume().catch(() => {}); }
+function audioOn() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 無音 */ } if (AC && AC.state === 'suspended' && !document.hidden) AC.resume().catch(() => {}); seLoad(); }
 // 音楽と効果音の共通の出口
 function soundOut() {
   if (SB.out) return SB.out; const q = AC.createDynamicsCompressor(), pre = SB.out = AC.createGain(); pre.gain.value = .78; pre.connect(q);   // コンプレッサーは全体を少し持ち上げるので、入口で下げておく
   q.threshold.value = -14; q.knee.value = 10; q.ratio.value = 8; q.attack.value = .003; q.release.value = .16; q.connect(AC.destination);
   SB.bus = AC.createGain(); SB.bus.connect(pre); const n = AC.sampleRate | 0; SB.buf = AC.createBuffer(1, n, AC.sampleRate); const d = SB.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return pre;
+}
+// 先に作っておいた音。はじめて音を出せるようになったときに、1回だけ読む
+function seLoad() { if (SB.smp !== undefined || !AC || !OPEN.se || !SEF.file || location.protocol === 'file:') return; SB.smp = null; fetch(SEF.file).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { SB.smp = b; }).catch(() => { setTimeout(() => { SB.smp = undefined; }, 30000); }); }
+// 鳴らせたら true。何種類かある音は、前とちがうものを選ぶ
+const SE_AMP = .36;
+function sample(k, vol = 1) {
+  const a = SEF.at && SEF.at[k]; if (!OPEN.se || !SB.smp || !a) return false; if (!seOn()) return true;
+  soundOut(); SB.bus.gain.value = VOL[volOf('se')]; let i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === SB.pick[k]) i = (i + 1) % a.length; SB.pick[k] = i;
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SB.smp; s.playbackRate.value = SB.vp; g.gain.value = SE_AMP * vol * SB.vg; s.connect(g).connect(SB.bus); SB.n++; s.onended = () => { SB.n--; g.disconnect(); }; s.start(AC.currentTime, ...a[i]); return true;
 }
 const seOn = () => AC && AC.state === 'running' && volOf('se') > 0 && SB.n < SB.max;
 function seNode(src, last, len, vol, at, atk = 0) {
@@ -35,14 +45,14 @@ const MAT_BY = { ice: [7, 8, 9, 14, 32], wood: [3, 12, 16, 20, 29, 37, 50], ston
 function vary(k, fn, w = .1) { if (!AC) return; const t = AC.currentTime, gap = t - (SB.last[k] ?? -9); if (gap < .02) return; SB.last[k] = t; SB.vp = 1 + (Math.random() - .5) * w; SB.vg = gap < .16 ? .6 : .88 + Math.random() * .2; fn(); SB.vp = SB.vg = 1; }
 const SE = {
   ready() { tone(660, 660, .07, 'triangle', .09); tone(990, 990, .12, 'triangle', .09, .07); }, tap() { tone(420, 520, .05, 'triangle', .07); },
-  hit(mat = 'iron', big) { vary('hit', () => { const m = MAT_SE[mat] || MAT_SE.iron; thump(m.f, .15, .3); noise(m.n[0], m.n[1], .2); if (m.ring) chime(m.ring[0], m.ring[1], m.ring[2]); if (big) shards(3, m.bits, .08, .12); }); },
-  big(mat = 'iron') { vary('big', () => { const m = MAT_SE[mat] || MAT_SE.iron; thump(78, .55, .5); tone(110, 32, .42, 'sawtooth', .08); noise(.42, 800, .32); noise(.05, 6000, .16, 0, 'highpass'); chime(m.ring ? m.ring[0] * .55 : 150, .55, .05, .02); shards(6, m.bits, .09, .32); }); },
+  hit(mat = 'iron', big) { vary('hit', () => { if (sample('hit_' + (MAT_SE[mat] ? mat : 'iron'))) return; const m = MAT_SE[mat] || MAT_SE.iron; thump(m.f, .15, .3); noise(m.n[0], m.n[1], .2); if (m.ring) chime(m.ring[0], m.ring[1], m.ring[2]); if (big) shards(3, m.bits, .08, .12); }); },
+  big(mat = 'iron') { vary('big', () => { if (sample('big_' + (MAT_SE[mat] ? mat : 'iron'))) return; const m = MAT_SE[mat] || MAT_SE.iron; thump(78, .55, .5); tone(110, 32, .42, 'sawtooth', .08); noise(.42, 800, .32); noise(.05, 6000, .16, 0, 'highpass'); chime(m.ring ? m.ring[0] * .55 : 150, .55, .05, .02); shards(6, m.bits, .09, .32); }); },
   miss() { vary('miss', () => { noise(.16, 1500, .12, 0, 'bandpass', 1.4); tone(620, 300, .13, 'sine', .035); }); },
   guard() { vary('guard', () => { thump(150, .16, .28); chime(640, .5, .075, 0, [1, 1.51, 2.9, 4.2]); noise(.05, 5000, .1, 0, 'highpass'); }); },
-  just() { thump(190, .2, .34); noise(.04, 7500, .16, 0, 'highpass'); chime(1180, .9, .075, 0, [1, 1.5, 2.01, 3.02]); tone(1568, 2349, .2, 'triangle', .06, .05); },   // ぴったりガード
+  just() { if (sample('just')) return; thump(190, .2, .34); noise(.04, 7500, .16, 0, 'highpass'); chime(1180, .9, .075, 0, [1, 1.5, 2.01, 3.02]); tone(1568, 2349, .2, 'triangle', .06, .05); },   // ぴったりガード
   chain() { vary('chain', () => { for (let i = 0; i < 3; i++) noise(.025, 3800, .12, i * .05, 'bandpass', 6); chime(520, .12, .03); }); }, stomp() { vary('stomp', () => { thump(84, .32, .46); noise(.2, 700, .2); }); },
   wake() { tone(196, 392, .7, 'sine', .07, 0, .3); chime(784, .9, .04, .35); }, rage() { tone(92, 58, .55, 'sawtooth', .07); noise(.5, 900, .16, .04, 'bandpass', 1.4); thump(70, .5, .4); },
-  brk(mat = 'iron') { vary('brk', () => { const m = MAT_SE[mat] || MAT_SE.iron; noise(.05, 7000, .3, 0, 'highpass'); thump(105, .4, .46); noise(.34, m.n[1] * .8, .26, .02); tone(360, 52, .32, 'sawtooth', .06); if (m.ring) { chime(m.ring[0] * 1.5, .5, .05, .04); chime(m.ring[0] * .9, .6, .04, .15); } shards(9, m.bits, .13, .5); }); },
+  brk(mat = 'iron') { vary('brk', () => { if (sample('brk_' + (MAT_SE[mat] ? mat : 'iron'))) return; const m = MAT_SE[mat] || MAT_SE.iron; noise(.05, 7000, .3, 0, 'highpass'); thump(105, .4, .46); noise(.34, m.n[1] * .8, .26, .02); tone(360, 52, .32, 'sawtooth', .06); if (m.ring) { chime(m.ring[0] * 1.5, .5, .05, .04); chime(m.ring[0] * .9, .6, .04, .15); } shards(9, m.bits, .13, .5); }); },
   dash() { vary('dash', () => noise(.14, 1900, .1, 0, 'bandpass', .9)); }, shot() { vary('shot', () => { noise(.05, 5200, .2); thump(170, .12, .26); noise(.18, 1100, .07, .03); }); }, beam() { vary('beam', () => { tone(1500, 460, .24, 'sawtooth', .04); tone(760, 1560, .18, 'triangle', .06); tone(190, 120, .24, 'sine', .12); }); },
   zap() { vary('zap', () => { for (let i = 0; i < 4; i++) tone(900 + Math.random() * 1400, 200, .05, 'sawtooth', .045, i * .035); noise(.16, 5200, .08, 0, 'highpass'); }); }, grind() { vary('grind', () => { for (let i = 0; i < 5; i++) { tone(150 + i % 2 * 50, 130, .045, 'sawtooth', .05, i * .035); noise(.03, 3600, .07, i * .035, 'bandpass', 2); } }); },
   warn() { tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); tone(82, 82, .34, 'sine', .14); },
@@ -52,7 +62,7 @@ const SE = {
   lose() { [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
   // 必殺：息を吸うように高くなって、はじける
   cut() { noise(.36, 1800, .1, 0, 'bandpass', 1.2); tone(140, 620, .34, 'sawtooth', .045, 0, .2); thump(96, .4, .4, .34); chime(740, .6, .05, .34); },
-  grab() { vary('grab', () => { noise(.03, 4200, .18, 0, 'bandpass', 3); thump(180, .13, .34); chime(988, .4, .06, .02); tone(1318, 1318, .14, 'triangle', .06, .05); }); },   // うばってつかむ
+  grab() { vary('grab', () => { if (sample('grab')) return; noise(.03, 4200, .18, 0, 'bandpass', 3); thump(180, .13, .34); chime(988, .4, .06, .02); tone(1318, 1318, .14, 'triangle', .06, .05); }); },   // うばってつかむ
   // ぬいつける：糸がすべる音が3回、最後にきゅっと締まる
   sew() { for (let i = 0; i < 3; i++) { noise(.07, 2600 + i * 700, .07, .28 + i * .11, 'bandpass', 5); tone(880 + i * 170, 1180 + i * 170, .06, 'triangle', .035, .29 + i * .11); } thump(170, .14, .3, .68); chime(784, .4, .06, .69); noise(.04, 3200, .12, .68); },
   drop() { thump(120, .2, .34); noise(.08, 2400, .16); chime(460, .3, .05); [880, 1175, 1568].forEach((f, i) => tone(f, f, .16, 'sine', .05, .16 + i * .06)); },

@@ -1,4 +1,4 @@
-"""音楽のテスト:  python3 tools/test_bgm.py
+"""音楽と、先に作った効果音のテスト:  python3 tools/test_bgm.py
 公開と同じ形のサイトを手元のサーバーに置き、音声ファイルの曲を確かめる（つなぎ目、切りかえ、読めないとき、おそいとき、電波なし）"""
 import functools, http.server, json, shutil, sys, tempfile, threading, time
 from pathlib import Path
@@ -59,6 +59,13 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     # つなぎ目をこえても、いまの位置を正しく数える
     ev(p, "BGM.src.stop();BGM.pos.garage=BGMF.garage[2]-1;openHome()"); until(p, "BGM.now==='garage'&&!!BGM.src"); p.wait_for_timeout(1800); x = ev(p, '[BGM.at,...BGMF.garage.slice(1)]'); assert x[1] <= x[0] < x[1] + 3, x
     assert ev(p, 'Object.keys(BGM.dec).length') <= 3, ev(p, 'Object.keys(BGM.dec)')
+    # 効果音：先に作った音が読めていて、材質ごとに鳴る。同じ音は続かない。どの音も無音でなく、となりの音が混ざらない
+    until(p, '!!SB.smp'); ev(p, 'S.opt.se=4'); picks = []
+    for _ in range(12): ev(p, "SB.last={};SE.hit('iron')"); picks.append(ev(p, 'SB.pick.hit_iron')); p.wait_for_timeout(30)
+    assert all(a != b for a, b in zip(picks, picks[1:])) and len(set(picks)) > 2, picks
+    ev(p, "for(const m of ['iron','ice','wood','stone','cloth','?'])for(const k of ['hit','big','brk']){SB.last={};SE[k](m)}SE.just();SB.last={};SE.grab()"); assert set(ev(p, 'Object.keys(SB.pick)')) == set(ev(p, 'Object.keys(SEF.at)')); assert ev(p, 'SB.n') <= 40
+    r = p.evaluate("()=>{const E=window.__ev,b=E('SB.smp'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.entries(E('SEF.at')).flatMap(([k,a])=>a.map(([s,l])=>[k,pk(s,s+.03),pk(s+l+.01,s+l+.04),s+l<=b.duration]))}")
+    assert all(a > .1 and z < .01 and inside for _, a, z, inside in r), r; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
     # いそいで行き来しても、2曲いっしょに鳴らない・消えたままにならない
     for f in ('openTown()', 'openHome()', 'openTown()', 'openTitle()', 'openHome()'): ev(p, f); p.wait_for_timeout(130)
     until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45
@@ -71,6 +78,6 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     p.close(); c.set_offline(True); q = c.new_page(); q.on('pageerror', lambda e: errs.append(str(e))); q.goto(base); q.wait_for_timeout(500); q.click('#t-go'); until(q, "BGM.now==='garage'&&!!BGM.src"); q.close(); c.close(); print('電波なし OK')
 
     # 読めないときは合成で鳴り、おそいときは、合成で鳴らしておいて、そろったら入れかわる
-    c = b.new_context(viewport={'width': 844, 'height': 390}, service_workers='block'); broken.add('garage'); slow['town'] = 4.5; p = page(c); until(p, "BGM.now==='garage'&&!BGM.src&&BGM.step>4")
-    ev(p, 'openTown()'); until(p, "BGM.now==='town'&&!BGM.src&&BGM.step>4"); until(p, "BGM.now==='town'&&!!BGM.src"); p.wait_for_timeout(700); assert ev(p, 'BGM.bus.gain.value') > .45; print('読めないとき・おそいとき OK')
+    c = b.new_context(viewport={'width': 844, 'height': 390}, service_workers='block'); broken.update(('garage', 'se')); slow['town'] = 4.5; p = page(c); until(p, "BGM.now==='garage'&&!BGM.src&&BGM.step>4")
+    ev(p, 'openTown()'); until(p, "BGM.now==='town'&&!BGM.src&&BGM.step>4"); until(p, "BGM.now==='town'&&!!BGM.src"); p.wait_for_timeout(700); assert ev(p, 'BGM.bus.gain.value') > .45; assert not ev(p, 'SB.smp'); ev(p, 'S.opt.se=4'); ev(p, "SB.last={};SE.hit('ice')"); assert ev(p, 'SB.n') > 3; print('読めないとき・おそいとき OK')
     assert not errs, errs; b.close(); srv.shutdown(); print('RESULT: OK')

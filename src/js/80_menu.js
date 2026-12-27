@@ -45,7 +45,7 @@ function wishRows(d) {
   d.append(el('h3', '', 'AUTOがボスを狙う場所'), g, el('p', 'sub', '「ほしい部位」は、まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。戦闘中に自分で狙いを選んだときは、そちらを優先する。'));
 }
 // 作りかけの機能のためし見。テスト版だけ
-const OPEN_NAME = { gacha: 'ガチャ', week: '曜日のロボ', moon: '5章' };
+const OPEN_NAME = { gacha: 'ガチャ', week: '曜日のロボ', moon: '5章', se: '新しい効果音' };
 function openRows(d) {
   if (!$('devBadge')) return; const g = el('div', 'opts snd');
   for (const k in OPEN) { const b = button(`${OPEN_NAME[k]}　${OPEN[k] ? 'ON' : 'OFF'}`, () => { try { localStorage.setItem(OPEN_KEY, JSON.stringify({ ...OPEN, [k]: !OPEN[k] })); } catch (e) { return; } save(); location.reload(); }); b.setAttribute('aria-pressed', OPEN[k]); b.id = 'open-' + k; g.append(b); }

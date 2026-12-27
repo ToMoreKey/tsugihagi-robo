@@ -1,7 +1,7 @@
 // 数値・定義データ（数値の正本）
 // 開いている機能。false のものは、画面・図鑑の数・抽選のどこにも出さない（moon=5章 gacha=ガチャ week=曜日のロボ）
 // テスト版だけは、設定から一時的に切り替えられる（端末に OPEN_KEY で残し、開きなおしたときに読む）
-const OPEN = { gacha: true, week: true, moon: true }, OPEN_KEY = 'tsugihagi-dev-open';
+const OPEN = { gacha: true, week: true, moon: true, se: true }, OPEN_KEY = 'tsugihagi-dev-open';
 if (typeof document !== 'undefined' && document.getElementById('devBadge')) try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) || {}; for (const k in OPEN) if (typeof o[k] === 'boolean') OPEN[k] = o[k]; } catch (e) { /* 読めなければオフのまま */ }
 // 系列の番号が、いまの版で出てよいものか。30〜34=5章、35〜46=ガチャの限定、47〜53=曜日
 const openSer = n => n < 30 || (n < 35 ? OPEN.moon : n < 47 ? OPEN.gacha : OPEN.week);

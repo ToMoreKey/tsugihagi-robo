@@ -44,6 +44,12 @@ def build(variant):
     for v in songs.values():
         v[0] += '?v=' + hashlib.sha256((ROOT / v[0]).read_bytes()).hexdigest()[:8]
     js = js.replace('const BGMF = {};', 'const BGMF = ' + json.dumps(songs) + ';')
+    # 効果音（tools/se/make_se.py が作る）
+    if js.count('const SEF = {};') != 1:
+        sys.exit('25_audio.js の SEF が見つかりません')
+    se = json.loads((ROOT / 'assets/se.json').read_text(encoding='utf-8'))
+    se['file'] += '?v=' + hashlib.sha256((ROOT / se['file']).read_bytes()).hexdigest()[:8]
+    js = js.replace('const SEF = {};', 'const SEF = ' + json.dumps(se) + ';')
     html = (ROOT / 'src/index.template.html').read_text(encoding='utf-8').replace('{{JS}}', js)
     if html.count(PROD_KEY) != 1 or html.count('<!--BADGE-->') != 1:
         sys.exit('セーブのキーか <!--BADGE--> が見つかりません')
@@ -62,7 +68,7 @@ def pwa(site, variant):
            'background_color': '#16212b', 'theme_color': '#16212b', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
     (site / 'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False), encoding='utf-8', newline='\n')
     html = (site / 'index.html').read_text(encoding='utf-8')
-    art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()]
+    art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()] + ['assets/se.ogg']
     files, h = ['./', 'manifest.webmanifest'], hashlib.sha256(html.encode() + (site / 'manifest.webmanifest').read_bytes())
     for f in art + [f'assets/icons/icon-{s}.png' for s in (180, 192, 512)]:
         data = (site / f).read_bytes()
