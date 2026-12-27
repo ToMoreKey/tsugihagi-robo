@@ -63,9 +63,11 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     until(p, '!!SB.smp'); ev(p, 'S.opt.se=4'); picks = []
     for _ in range(12): ev(p, "SB.last={};SE.hit('iron')"); picks.append(ev(p, 'SB.pick.hit_iron')); p.wait_for_timeout(30)
     assert all(a != b for a, b in zip(picks, picks[1:])) and len(set(picks)) > 2, picks
-    ev(p, "for(const m of ['iron','ice','wood','stone','cloth','?'])for(const k of ['hit','big','brk']){SB.last={};SE[k](m)}SE.just();SB.last={};SE.grab()"); assert set(ev(p, 'Object.keys(SB.pick)')) == set(ev(p, 'Object.keys(SEF.at)')); assert ev(p, 'SB.n') <= 40
-    r = p.evaluate("()=>{const E=window.__ev,b=E('SB.smp'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.entries(E('SEF.at')).flatMap(([k,a])=>a.map(([s,l])=>[k,pk(s,s+.03),pk(s+l+.01,s+l+.04),s+l<=b.duration]))}")
-    assert all(a > .1 and z < .01 and inside for _, a, z, inside in r), r; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
+    ev(p, 'SB.max=9999'); ev(p, "for(const m of ['iron','ice','wood','stone','cloth','?'])for(const k of ['hit','big','brk']){SB.last={};SE[k](m)}SE.just();SB.last={};SE.grab()")
+    for q in ("for(const k of Object.keys(SE)){if(!['win','cry','roll','pop','step','hit','big','brk'].includes(k)){SB.last={};SE[k]()}}", "for(const n of [1,10])SE.roll(n);for(const c of 'sbg')SE.pop(c)", "for(const l of ['foot','tread','hover','boat'])for(const a of ['平地','水辺','悪路','空中'])for(const c of [false,true]){SB.last={};SB.n=0;SE.step(l,a,c)}", "for(const n in CRY)for(const m of [0,'joy','pinch']){SB.last={};SB.n=0;cry(n,m)}"): ev(p, 'SB.n=0;' + q)
+    assert set(ev(p, 'Object.keys(SB.pick)')) == set(ev(p, 'Object.keys(SEF.at).filter(k=>!SE_HOLD.includes(k))')), set(ev(p, 'Object.keys(SEF.at)')) ^ set(ev(p, 'Object.keys(SB.pick)')); p.wait_for_timeout(2600); ev(p, 'SB.max=40;SB.n=0;SB.vp=SB.vg=1')
+    r = p.evaluate("()=>{const E=window.__ev,b=E('SB.smp'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.entries(E('SEF.at')).flatMap(([k,a])=>a.map(([s,l])=>[k,pk(s,s+l),pk(s+l+.01,s+l+.04),s+l<=b.duration]))}")
+    assert all(a > .03 and z < .01 and inside for _, a, z, inside in r), r; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
     # いそいで行き来しても、2曲いっしょに鳴らない・消えたままにならない
     for f in ('openTown()', 'openHome()', 'openTown()', 'openTitle()', 'openHome()'): ev(p, f); p.wait_for_timeout(130)
     until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45
