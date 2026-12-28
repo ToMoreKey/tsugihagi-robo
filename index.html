@@ -230,6 +230,7 @@ button:not(:is(.ui,.qb,#tkbox,#hlulu,.fig,.pc,#slots button,#stlist button,#spli
 #game:not(.tall) .cap{right:auto;left:112px;width:calc(100% - 318px);top:368px;height:20px}#game:not(.tall) #stop{bottom:76px;left:112px;right:206px}#game:not(.tall) #lusay{bottom:76px}#game:not(.tall) #guide[data-at=battle]{bottom:auto;top:70px;left:206px;right:16px}
 .advice.try{grid-template-rows:auto auto}.advice.try img,.advice.try p{grid-row:1/3}.tall .advice.try :is(img,p){grid-row:auto}.advice #adv-try{font-size:13px;white-space:nowrap}#game #diary-text{height:210px;font-size:12px}#game:not(.tall) #diary-text{height:130px}
 .cbs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tall .cbs{grid-template-columns:1fr}.cbs>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;background:var(--plate);border-radius:10px;padding:5px 10px;opacity:.75}.cbs .ok{opacity:1;box-shadow:inset 0 0 0 2px var(--or)}.cbt b,.cbt small{display:block;text-align:left;line-height:1.35}.cbt b{font-size:14.5px}.cbt small{font-size:12px;color:var(--dim)}.cbs .ok .cbt small{display:none}.cbp{display:flex;flex:none}#battle.cutfull :is(#top,#targets,#bar,#mine,#wave,#land,#stop,#lusay){visibility:hidden}.cbname{font-size:21px!important;color:var(--or)}
+#game .gain .btns:has(>:nth-child(4)){gap:7px}#game .gain .btns:has(>:nth-child(4)) button{font-size:13px;padding:0!important;letter-spacing:-.3px}#game .gain .btns:has(>:nth-child(4)) button:first-child{flex:1.7}#game.tall .gain .btns:has(>:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}#game.tall .gain .btns:has(>:nth-child(4)) button{height:44px;font-size:15px}
 </style></head><body>
 <div id="safe"><main id="game">
 <section id="title" class="scr"><canvas id="ttcv"></canvas><h1 class="hid">ツギハギロボ！</h1><div id="tbox"><p id="t-note"></p><button id="t-go" class="main"></button><div id="t-sub"><button id="t-opt">オプション</button><button id="t-credit">クレジット</button></div></div></section>
@@ -5700,7 +5701,7 @@ function finish(win) {
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
-  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
+  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
   if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && S.kills[key] === 1) talkOnce(spTalk(rv, 'z'), spScene(rv), () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
 }
 // うばったパーツ。2個以上のときは、下の小さい絵を押すと、大きく見られる。はじめてのもの、クセを選べるもの、新しいクセの順に、先に見せる

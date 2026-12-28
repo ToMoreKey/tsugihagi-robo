@@ -480,7 +480,7 @@ function finish(win) {
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
-  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else bt.append(button('ガレージへ', () => openGarage())); if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
+  const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
   if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && S.kills[key] === 1) talkOnce(spTalk(rv, 'z'), spScene(rv), () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
 }
 // うばったパーツ。2個以上のときは、下の小さい絵を押すと、大きく見られる。はじめてのもの、クセを選べるもの、新しいクセの順に、先に見せる

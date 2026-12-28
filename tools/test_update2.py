@@ -371,6 +371,18 @@ def quality9(b):
     import build as bld; assert "id=\"devBadge\"" not in bld.build('prod')
 
 @test
+def result_home(b):
+    """結果の画面：勝っても負けても「ホームへ」で戻れる。ボタンの文字がはみ出さず、画面に収まる"""
+    fin = "lastRun={stage:%d,direct:%s,hard:false};S.talk.all=1;enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});rollDrops=()=>['armR_02','head_02'];openSteal=()=>false;S.kills[%d]=%d;S.cleared=%d;B.foes[0].hp.body=9;finish(%s)"
+    fit = "()=>{const G=document.querySelector('#game').getBoundingClientRect();return [...document.querySelectorAll('#resbox .btns button')].every(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const t=q.getBoundingClientRect();return t.left>=r.left+4&&t.right<=r.right-4&&r.bottom<=G.bottom+1&&r.right<=G.right+1})}"
+    for w, h in ((360, 640), (390, 844), (390, 600), (667, 375), (844, 390)):
+        g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=22), **CLR, 'rl': 70}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(250); g.home()
+        for st, direct, kills, cleared, win, n in ((2, 'true', 3, 22, 'true', 3), (7, 'false', 0, 6, 'true', 4), (20, 'false', 0, 19, 'true', 4), (2, 'true', 9, 22, 'true', 3), (7, 'false', 0, 6, 'false', 3)):
+            g.ev(fin % (st, direct, st, st, st, st, kills, cleared, win)); g.wait(150); assert g.p.locator('#resbox .btns button').count() >= n and g.p.evaluate(fit), (w, h, st, win, g.p.inner_text('#resbox .btns')); g.shot(f'res_{w}x{h}_{st}{win[0]}'); g.tap('#res-home', 200); assert g.ev('screen') == 'home' and g.p.is_visible('#togarage')
+            if g.p.is_visible('#modal'): g.ev('closeModal()')
+        g.close()
+
+@test
 def tell(b):
     """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
     for tall in (True, False):
