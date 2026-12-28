@@ -77,7 +77,7 @@ with sync_playwright() as pw:
 
     def fight(tag):
         """手で操作して、3つのエリアとボスを戦う。ボス戦に入ったら、みぎうでを狙う"""
-        n = boss = area = 0; guides = []; st = int(tag[1:]); areas = 3 if st < 6 else 4 if st < 16 else 5
+        n = boss = area = 0; guides = []; st = int(tag[1:]); areas = 2 if st == 1 else 3 if st < 6 else 4 if st < 16 else 5
         if tag != 's1': p.tap('#spd')
         while n < 420:
             if p.is_visible('#talk'): shot(tag + '_talk'); skip(); continue
