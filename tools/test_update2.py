@@ -348,6 +348,29 @@ def aim_row(b):
         g.close()
 
 @test
+def quality9(b):
+    """遊びの記録・組み合わせの発見・章の最後のボス・この装備でもう一度・必殺の全画面の絵"""
+    for tall in (True, False):
+        g = Game(b, {**robo([2, 2, 2, 2, 2], cleared=22), **CLR, 'rl': 70}, tall=tall, open=ALL); g.home(); g.ev("addItem(S,'armL_06','plain',{t:0});save();1"); g.tap('#togarage', 700); assert not g.p.is_visible('#modal')
+        g.ev("S.equip.armL=S.items.find(x=>x.p==='armL_06').u;drawGarage()"); g.wait(700); assert '港の働き者' in g.p.inner_text('#combo-name') and g.saved()['mem']['combo'] == {'0': 1}; g.shot(f"combo_{'t' if tall else 'w'}"); g.p.locator('#mbox .close').tap(); g.ev('drawGarage()'); g.wait(700); assert not g.p.is_visible('#modal')
+        g.ev("openMenu('book')"); g.wait(200); assert '1/20' in g.p.inner_text('#combos'); g.tap('#combos', 300); assert g.p.locator('.cbs>div').count() == 20 and g.p.locator('.cbs .ok').count() == 1; assert g.p.evaluate("[...document.querySelectorAll('.cbs>div')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.shot(f"combos_{'t' if tall else 'w'}"); g.p.locator('#mbox .close').tap()
+        assert g.ev("COMBOS.every(c=>c[1].length===5&&c[1].every((n,i)=>PARTS[SLOTS[i]+'_0'+n]&&n>0&&n<=20))&&new Set(COMBOS.map(c=>c[1].join())).size===20&&new Set(COMBOS.map(c=>c[0])).size===20"); assert g.ev("Object.keys(importSave(exportSave()).save.mem.combo).join()") == '0'
+        # 章の最後のボス：最初に壊した部位だけが効く。ほかのボス・ライバルでは起きない
+        go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;"
+        for part in ('head', 'armR', 'armL', 'legs'):
+            r = g.ev(go % (5, 5, 5, 5) + "(()=>{const e={t:'act',hits:[{i:0,p:'%s',d:9,broke:true}]};B.foes[0].hp.%s=0;B.ev=[];B.after(e);const a=B.ev.filter(x=>x.t==='turn').length;B.foes[0].hp.legs=0;B.after({hits:[{p:'legs',broke:true}]});return [a,B.turned,B.ev.filter(x=>x.t==='turn').length]})()" % (part, part)); assert r == [1, part, 1], r
+        assert g.ev(go % (6, 6, 6, 6) + "B.ev=[];B.foes[0].hp.head=0;B.after({hits:[{p:'head',broke:true}]});B.ev.length") == 0
+        g.ev(go % (5, 5, 5, 5) + "B.foes[0].hp.armR=1;B.setTarget(0,'armR');B.left=0;B.state='command';B.sure=9;refresh()"); g.wait(150); g.ev("doCommand('armR')"); g.p.wait_for_function("()=>window.__ev('!!V.two')", timeout=9000); g.wait(350); assert g.ev('V.two.title') == '片腕の本気'; g.shot(f"turn_{'t' if tall else 'w'}")
+        # 負けたあと、すすめられたパーツを付けて、その場で同じ戦いへ
+        g.ev("S.adv='';addItem(S,'armL_04','plain',{t:3});addItem(S,'armR_01','plain',{t:3});1"); g.ev(go % (16, 16, 16, 16) + "S.kills[16]=9;B.foes[0].d={...B.foes[0].d,armor:B.robo.armR.part.type==='格闘'?'重装':'軽装'};V.cnt.R=9;S.rl=99;finish(false)"); g.wait(400); g.shot(f"try_{'t' if tall else 'w'}")
+        if g.p.locator('#adv-try').count(): q = g.p.inner_text('#adv-try'); assert g.p.evaluate("[...document.querySelectorAll('.advice *')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.tap('#adv-try', 500); assert g.ev('screen') == 'battle' and any(x in q for x in g.ev('SLOTS.map(s=>PARTS[worn(s).p].name)'))
+        else: raise AssertionError('adv-try')
+        # 記録：時間と勝ち負けがたまり、文字で出せる
+        g.ev('diaryTouch=performance.now()'); g.wait(600); d = g.ev('DY.d'); assert d['all'] > 0 and sum(x['lose'] for x in d['st'].values()) == 1; g.ev("openMenu('set')"); g.wait(200); g.p.locator('#diary-open').tap(); g.wait(200); x = g.p.input_value('#diary-text'); assert '遊びの記録' in x and 'Lv' in x; g.shot(f"diary_{'t' if tall else 'w'}"); g.p.locator('#mbox .close').tap()
+        assert g.ev("cutArt(2,true)") is None; assert not g.errs, g.errs; g.close()
+    import build as bld; assert "id=\"devBadge\"" not in bld.build('prod')
+
+@test
 def tell(b):
     """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
     for tall in (True, False):

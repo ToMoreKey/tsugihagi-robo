@@ -2,13 +2,14 @@
 let DR = null;   // いまの課 { n, les, set:いまの手順の表, i:何番目の手順, run:時間が動いている, from:'' か 'note', log:攻撃の記録, hurt:受けたダメージ, flags:線に残す印, card:札を描く関数, bot:札の中のロボ }
 const drillLine = () => tall ? 'まん中の線' : '上の線', drillText = t => t.replace('{line}', drillLine()).replace('{sp}', Math.round(B.sp / B.spNeed * 100)).replace('{d}', DR.log.length ? DR.log[DR.log.length - 1].d : 0);
 // 課を始める。from='note' は、ノートからのやり直し（進み具合は変えない）
+const drillNo = () => DR.from ? `${DR.n}/${DRILL_N}` : `${courseAt(DR.n)}/${COURSE.length}`;   // いま何番目か。ノートからは8課、はじめての人は4課で数える
 function openDrill(n = S.drill.at || 1, from = '') {
   n = Math.max(1, Math.min(DRILL_N, n)); $('modal').hidden = true; if (!from) { S.drill.at = n; save(); } const les = DRILLS[n - 1];
   DR = { n, les, from, log: [], hurt: [], flags: [], swap: {} }; drillFight(les);
 }
 function drillFight(set) {
   Object.assign(DR, { set, i: -1, run: true, card: null, bot: null, key: '', end: '', fin: 0 }); $('dcard').hidden = true; ride = drillItems(DR.swap); lastRun = { stage: 1, direct: true, hard: false, drill: DR.n };
-  enter({ stage: 1, battle: new DrillBattle({ ...DR.les, ...set, free: set === DR.les ? DR.les.free : null }, ride) }); V.intro = 0; V.walk = .9; bgm(DR.les.free ? 'boss' : 's1'); $('skip').textContent = `練習 ${DR.n}/${DRILL_N}　とばす`; $('skip').setAttribute('aria-label', `練習場 ${DR.n}課「${DR.les.name}」をとばす`);
+  enter({ stage: 1, battle: new DrillBattle({ ...DR.les, ...set, free: set === DR.les ? DR.les.free : null }, ride) }); V.intro = 0; V.walk = .9; bgm(DR.les.free ? 'boss' : 's1'); $('skip').textContent = `練習 ${drillNo()}　とばす`; $('skip').setAttribute('aria-label', `練習場 ${DR.n}課「${DR.les.name}」をとばす`);
 }
 // 練習場から出る。貸し出しのロボを返して、自分のロボに戻す
 function drillLeave() { DR = null; ride = null; B = null; ROBO.lv = S.rl; guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
@@ -34,7 +35,7 @@ const DR_TEXT = 114, drillTop = () => !!DR && tall && TFLOOR.base > 234 && !!B &
 const DR_TITLE = 1.5;
 function drillDraw(c) {
   const top = !DR.trial && V.t < DR_TITLE; $('battle').classList.toggle('titled', top);   // 課の名前が出ているあいだは、敵の札をかくす
-  if (top) { const k = V.t; c.save(); c.globalAlpha = Math.max(0, Math.min(1, k * 5, (DR_TITLE - k) * 4)); c.fillStyle = 'rgba(26,29,36,.88)'; c.fillRect(0, 118, W, 82); c.textAlign = 'center'; c.fillStyle = '#ffcf4a'; c.font = `900 ${tall ? 26 : 32}px ${FONT}`; c.fillText(DR.les.name, W / 2, 174, W - 20); c.fillStyle = '#fff'; c.font = `900 14px ${FONT}`; c.fillText(`ルルの練習場　${DR.n}/${DRILL_N}`, W / 2, 140); c.restore(); }
+  if (top) { const k = V.t; c.save(); c.globalAlpha = Math.max(0, Math.min(1, k * 5, (DR_TITLE - k) * 4)); c.fillStyle = 'rgba(26,29,36,.88)'; c.fillRect(0, 118, W, 82); c.textAlign = 'center'; c.fillStyle = '#ffcf4a'; c.font = `900 ${tall ? 26 : 32}px ${FONT}`; c.fillText(DR.les.name, W / 2, 174, W - 20); c.fillStyle = '#fff'; c.font = `900 14px ${FONT}`; c.fillText(`ルルの練習場　${drillNo()}`, W / 2, 140); c.restore(); }
   c.save(); if (tall) { c.translate(W / 2, BAND.y); c.rotate(-BAND.tilt); c.translate(-W / 2, 0); }
   if (DR.les.line && DR.run && !DR.card && V.walk <= 0 && V.t > DR_TITLE) { const [x, y, w, h] = tall ? [4, -BAND.h - 4, W - 8, BAND.h * 2 + 8] : axisBox(); c.strokeStyle = '#fff3b0'; c.lineWidth = CALM ? 4 : 4 + 2 * Math.sin(V.rt * 6); c.beginPath(); c.roundRect(x, y, w, h, 13); c.stroke(); }
   if (tall && V.walk <= 0 && !DR.card) drillFlags(c, s => 58 + Math.min(1, s / 5) * (W - 86), 0); c.restore();
@@ -51,14 +52,14 @@ function drillEnd() {
   guideHide(); if (DR.les.trial && !DR.trial) { drillLoot(); return; } drillPass(DR.n); if (DR.les.free) { drillAll(); return; } drillCard();
 }
 // 終えた課を覚える。本編で同じ案内を二重に出さないように、見たことにする
-function drillPass(n) { const d = S.drill; d.ok[n] = 1; for (const id of DRILLS[n - 1].seen) if (!S.seen.all) S.seen[id] = 1; if (!DR.from) { if (n >= DRILL_N) { d.at = 0; d.end = 'done'; } else d.at = n + 1; } save(); }
+function drillPass(n) { const d = S.drill; d.ok[n] = 1; for (const id of DRILLS[n - 1].seen) if (!S.seen.all) S.seen[id] = 1; if (!DR.from) { d.at = courseNext(n); if (!d.at) d.end = 'done'; } save(); }
 // 札。画面を回したら、同じ中身で描き直す（DR.card）
 function drillBox(fn, last) { DR.card = () => { const d = $('dcard'), b = el('div', 'dc'); DR.bot = null; d.innerHTML = ''; d.append(b); d.hidden = false; fn(b); if (!last) { const q = button('とばす', openSkip, 'dskip'); q.id = 'dr-skip'; b.append(q); } }; guideHide(); DR.card(); $('battle').classList.add('carded'); }
 const drillBtns = (...a) => { const r = el('div', 'btns'); r.append(...a.filter(Boolean)); return r; };
 const drillBack = () => { drillLeave(); openMenu('help'); };   // ノートへもどる
 function drillCard() {
   SE.up(); const { n, les } = DR, d = [...DR.log], hurt = [...DR.hurt]; drillBox(b => {
-    b.append(el('p', 'ok', `✓ ${n}課 できました！`), el('h2', '', les.key), DRILL_FIG[les.fig](d, hurt), el('p', 'say', brk(les.end))); const nx = button(`つぎへ（${DRILLS[n].name}）`, () => openDrill(n + 1, DR.from), 'main'), re = DR.from ? button('ノートへ', drillBack) : button('もう一度', () => openDrill(n, DR.from)); nx.id = 'dr-next'; re.id = 'dr-again'; b.append(drillBtns(re, nx));
+    b.append(el('p', 'ok', `✓ ${DR.from ? n : courseAt(n)}課 できました！`), el('h2', '', les.key), DRILL_FIG[les.fig](d, hurt), el('p', 'say', brk(les.end))); const to = DR.from ? n + 1 : courseNext(n); if (!to) b.append(el('p', 'sub', 'ほかの練習は「遊び方」に、いつでもあります。')); const nx = button(to ? `つぎへ（${DRILLS[to - 1].name}）` : '旅に出る', () => to ? openDrill(to, DR.from) : drillGo(), 'main'), re = DR.from ? button('ノートへ', drillBack) : button('もう一度', () => openDrill(n, DR.from)); nx.id = 'dr-next'; re.id = 'dr-again'; b.append(drillBtns(re, nx));
   });
 }
 // 課の終わりの図。戦いの記録の数を、そのまま並べる
@@ -99,12 +100,12 @@ function drillAll() {
 function drillGo() { drillLeave(); bgm('garage'); openStages(1); tipNow(); }
 // ---- とばす
 function openSkip() {
-  if (!DR) return; const { n, les, from } = DR; modal(`練習場　${n}/${DRILL_N}　${les.name}`, d => {
+  if (!DR) return; const { n, les, from } = DR; modal(`練習場　${drillNo()}　${les.name}`, d => {
     if (from) { const q = button('ノートへもどる', () => { $('modal').hidden = true; drillBack(); }); q.id = 'skip-note'; const g = button('練習を続ける', closeModal, 'go2'); d.append(q, g); return; }
     d.append(el('p', '', 'とばしても、困ったところは、旅のとちゅうで教えます。練習場には、メニューの「遊び方」から、いつでも来られます。')); const r = el('div', 'opts'), one = button('この課をとばす', () => { $('modal').hidden = true; drillSkip(n); }), all = button('全部とばして、旅に出る', () => { $('modal').hidden = true; drillSkip(0); }), go = button('練習を続ける', closeModal, 'go2'); one.id = 'skip-one'; all.id = 'skip-all'; go.id = 'skip-no'; r.append(one, all); d.append(r, go);
   });
 }
-function drillSkip(n) { if (n && n < DRILL_N) { openDrill(n + 1); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }
+function drillSkip(n) { if (n && courseNext(n)) { openDrill(courseNext(n)); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }
 // ---- 練習場ができる前から遊んでいる人へのお知らせ。1回だけ出す
 const drillNews = () => S.drill && !S.drill.said;
 function openDrillNews() {

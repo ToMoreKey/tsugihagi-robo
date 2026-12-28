@@ -56,6 +56,7 @@ function openGarage(slot, from) {
   ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideHide(); tipNow();
 }
 function drawGarage(anim) {
+  setTimeout(() => { if (screen === 'garage' && $('modal').hidden) comboCheck(); }, 450);
   if (!itemOf(S, gSel)) gSel = S.equip[gSlot]; const its = wornAll(), slim = W < 840, w = tall ? 366 : slim ? 270 : 316, bh = tall ? Math.max(196, Math.min(262, H * .31)) : 290, back = $('gback');
   $('garage').style.setProperty('--bh', bh + 'px'); bot = { c: fitCanvas($('gcv'), w, bh), w, h: bh, x: tall ? 156 : w / 2 + (slim ? 8 : 10), y: bh - (tall ? 26 : 18), s: tall ? Math.min(1.6, (bh - 58) / 158) : slim ? 1.42 : 1.55, max: tall || slim ? 188 : 172, ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), pop: anim && anim !== 'all' && CALM ? { slot: anim, k: 0 } : null, sew: anim && anim !== 'all' && !CALM ? { slot: anim, k: 0 } : null, cheer: anim === 'all' ? .7 : 0 };
   const box = $('slots'); box.innerHTML = '';
@@ -176,7 +177,7 @@ function openStages(sel) {
   const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv);
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
-  { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
+  { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる${tall && TURN_ST.includes(st) ? '。' + TURN_NOTE : ''}`)); else if (TURN_ST.includes(st)) inf.append(el('p', 'sub mv', TURN_NOTE));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + bossSer(st), a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
   rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));

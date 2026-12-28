@@ -138,5 +138,8 @@ stage(19, '人工太陽', '空中', { name: 'ヒマワリオン', armor: '軽装
 stage(20, 'はじまりの工場', '空中', { name: 'ハジマリ', armor: '重装', type: 'ビーム', interval: 2.8, big: '総攻撃', fire: .78, move: { k: 'shift', name: 'ツギハギ装甲', need: 'head', when: [4, 1], text: '装甲のタイプが入れかわる' } }, { name: 'ナナシン' });
 // ---- 章
 const CHAPTERS = [null, { name: '地上', from: 1, to: 5, areas: 3, lv: 3 }, { name: '海と雪', from: 6, to: 10, areas: 4, lv: 4 }, { name: '地の底', from: 11, to: 15, areas: 4, lv: 4 }, { name: '天空', from: 16, to: 20, areas: 5, lv: 5, xp: 1.3 }];
-const chapterOf = st => CHAPTERS.findIndex((c, i) => i && st <= c.to), areasOf = st => CHAPTERS[chapterOf(st)].areas;
+// 章の最後のボス。最初に壊された部位で、そのあとの戦い方が変わる（1戦に1回）。i=攻撃の間 a=攻撃の強さ t=どうたいが受けるダメージ（どれも倍率）
+const TURN = { head: { name: 'やみくも', text: '攻撃が速くなり、弱くなる', i: .85, a: .84 }, armR: { name: '片腕の本気', text: '攻撃がおそくなり、強くなる', i: 1.2, a: 1.18 }, armL: { name: '捨て身', text: '攻撃が強くなり、守りが弱くなる', i: 1, a: 1.12, t: 1.16 }, legs: { name: 'ふみとどまる', text: '守りがかたくなり、攻撃が弱くなる', i: 1, a: .86, t: .9 } };
+const TURN_ST = [5, 10, 15, 20, 25], TURN_NOTE = '最初に壊した部位で、戦い方が変わる';
+const chapterOf = st => CHAPTERS.findIndex((c, i) => i && st <= c.to), areasOf = st => st === 1 ? 2 : CHAPTERS[chapterOf(st)].areas;   // 最初のボスに早く会えるように、ステージ1だけ短い
 const partIdsOf = st => SLOTS.map(s => `${s}_0${st}`);

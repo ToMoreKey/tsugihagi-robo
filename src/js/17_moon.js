@@ -19,3 +19,6 @@ const WEEK_LIST = [47, 48, 49, 50, 51, 52, 53], WEEK = { core: 1.45, part: 1.15 
 const WEEK_JOB = { 47: 'アイロンプレスの会社員', 48: '消防車の女隊長', 49: '洗濯機のラッコ', 50: '大工のおじいさん', 51: '金庫をかかえたタヌキ', 52: 'ロードローラーの力士', 53: 'キッチンカーの店員' };
 // 強さは、クリアしたいちばん先のステージをもとにする。1対1で戦う
 function weekDef(save, n) { const d = foe5(STAGES[guestStage(save)], n, WEEK.core); return { ...d, name: 'お仕事広場', scene: 'week', waves: [], screws: Math.round(d.screws * RIVAL.screws), boss: { ...BOSS_BASE, interval: 2.8, name: d.boss.name, armor: d.boss.armor, type: d.boss.type, big: d.boss.big, core: d.boss.core, part: Math.round(d.boss.part * WEEK.part), atk: d.boss.atk, move: d.boss.move } }; }
+// ---- かかる時間のむらをならす。BOTで測って、長すぎるボスは少し弱く、短すぎるボスは少し強くする（どうたい・部位・攻撃の倍率）
+const EVEN = { 3: .95, 6: .95, 8: .94, 9: .91, 10: .92, 12: .94, 13: 1.05, 14: 1.05, 15: 1.03, 17: .95, 19: .93, 20: .97, 21: 1.06, 22: 1.05, 24: 1.08 };
+for (const st in EVEN) if (STAGES[st]) { const b = STAGES[st].boss; for (const k of ['core', 'part', 'atk']) b[k] = Math.round(b[k] * EVEN[st]); }

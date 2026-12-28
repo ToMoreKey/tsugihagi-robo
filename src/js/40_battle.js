@@ -111,7 +111,7 @@ class Battle {
     if (f.boss || f.mid) {
       f.big = (f.n + 1) % f.d.bigEvery === 0;
       f.left = f.big ? f.d.bigCharge : f.mid || f.hp.legs > 0 ? f.d.interval : f.d.intervalNoLegs;
-      if (f.fire) f.left *= f.d.fire;
+      if (f.fire) f.left *= f.d.fire; if (f.turn && !f.big) f.left *= f.turn.i;
     } else f.left = f.d.interval;
     // ハードで増える動き
     const mv = f.d.move, on = mv && f.hp[mv.need] > 0, again = f.again; f.again = false;
@@ -127,7 +127,7 @@ class Battle {
       if (this.pas('legs', 'bounce')) { const c = { t: 'counter', hits: [] }; this.hit(c, i, 'body', this.fv.legs * this.G * mul(this.robo.legs.t) * this.up.atk, 1); this.ev.push(c); this.after(c); }
       if (this.pas('body', 'tail')) this.tail = Math.min(5, (this.tail || 0) + 1); if (this.pas('legs', 'dart')) this.T.dart = 4; this.T.sneak = 6; if (big) this.brave = Math.min(4, (this.brave || 0) + 1); if (this.set(22, 5)) this.T.dance = 5; if (this.set(49, 5)) { if (f.burnT > 0) { f.burn *= (f.burnT + 2) / f.burnT; f.burnT += 2; } for (const k of ['acidT', 'coldT', 'sapT']) if (f[k] > 0) f[k] += 2; } return;
     }
-    let d = f.d.atk * (1 + (AFF[f.d.type][this.robo.body.part.armor] - 1) * DEF_SOFT) * (0.9 + 0.2 * this.rng());
+    let d = f.d.atk * (f.turn ? f.turn.a : 1) * (1 + (AFF[f.d.type][this.robo.body.part.armor] - 1) * DEF_SOFT) * (0.9 + 0.2 * this.rng());
     if (f.mid && big) d *= f.d.bigMul;
     if (f.boss) {
       d *= 1 - (f.hp.armR <= 0 ? f.d.armCut.armR : 0) - (f.hp.armL <= 0 ? f.d.armCut.armL : 0);
@@ -228,6 +228,8 @@ class Battle {
     this.wait = this.left = wait; this.ev.push(e); this.after(e); return true;
   }
   after(e) {
+    // 章の最後のボス：最初に壊された部位で、戦い方が変わる
+    if (this.isBoss && !this.turned && TURN_ST.includes(this.stage) && this.def.rival == null && !this.def.mix) { const f = this.foes[0], h = (e.hits || []).find(q => q.broke && TURN[q.p]); if (f && h && f.hp.body > 0) { const q = TURN[h.p]; this.turned = h.p; f.turn = q; f.left *= q.i; this.ev.push({ t: 'turn', i: 0, p: h.p, title: q.name, text: q.text }); } }
     // 残り半分で2段階目に入るボス
     for (const f of this.foes) if (f.boss && f.d.two && !f.two && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.two = true; f.d = { ...f.d, ...f.d.two }; f.big = false; f.again = false; f.n = 0; f.left = Math.max(f.left, 1.8); this.ev.push({ t: 'two', i: this.foes.indexOf(f), title: f.d.title, name: f.d.move ? f.d.move.name : '' }); }
     for (const f of this.foes) if (f.boss && f.d.fire && !f.fire && f.hp.body > 0 && f.hp.body <= f.max.body / 2) { f.fire = true; f.left *= f.d.fire; this.ev.push({ t: 'fire', i: this.foes.indexOf(f) }); }
@@ -308,7 +310,7 @@ class Battle {
   strikeAll(e, pow) { this.foes.forEach((f, i) => { if (f.hp.body > 0) for (const p of Object.keys(f.hp).filter(q => f.hp[q] > 0)) this.hit(e, i, p, pow, 1); }); this.fixTarget(); }
   hit(e, i, p, pow, aff, crit) {
     const f = this.foes[i]; if (!(f.hp[p] > 0)) p = 'body';
-    const d = pow * (this.pas('body', 'hunter') && f.hp[p] < f.max[p] / 2 ? 1 + this.fv.body : 1) * (1 + (f.acid || 0) * (f.acidV || 0)) * (1 + this.on('vuln')) * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (p !== 'body' ? 1 + this.m3.part : 1) * (0.9 + 0.2 * this.rng());
+    const d = pow * (this.pas('body', 'hunter') && f.hp[p] < f.max[p] / 2 ? 1 + this.fv.body : 1) * (1 + (f.acid || 0) * (f.acidV || 0)) * (1 + this.on('vuln')) * (p === 'body' && f.turn && f.turn.t || 1) * (p !== 'body' && this.set(1, 3) ? 1.1 : 1) * (p !== 'body' ? 1 + this.m3.part : 1) * (0.9 + 0.2 * this.rng());
     if (f.shield > 0) { f.shield -= d; e.hits.push({ i, p, d: Math.round(d), aff, crit, shield: f.shield > 0 ? 1 : 2 }); return; }
     const over = d - f.hp[p]; f.hp[p] = Math.max(0, f.hp[p] - d); if (f.mirT > 0) { const r = Math.min(this.hp.body - 1, d * f.mirV); if (r > 0) { this.hp.body -= r; e.self = { p: 'body', d: Math.round(r + (e.self && e.self.mir || 0)), mir: r + (e.self && e.self.mir || 0) }; } }
     e.hits.push({ i, p, d: Math.round(d), aff, crit, broke: f.hp[p] <= 0, ...(over > 0 ? { over } : {}) });

@@ -67,11 +67,13 @@ const DRILLS = [
     start: { me: 2.8, run: 'ボタンの名前が「わざ」に変わりました。\n案内なしで、勝ってみましょう！' }, steps: [] },
 ];
 const DRILL_N = DRILLS.length;
+// はじめての人が通る課。早く旅に出られるように4つだけ。残りは、本編の案内（65_guide.js）で少しずつ教え、ノートからも入れる
+const COURSE = [1, 3, 4, 7], courseNext = n => COURSE.find(x => x > n) || 0, courseAt = n => COURSE.indexOf(n) + 1;
 // 練習場の進み具合。at=いまの課（1から） ok=終えた課 end=''：とちゅう、done：卒業、skip：とばした、old：練習場ができる前からの人 said=お知らせを見た
 const newDrill = () => ({ at: 1, ok: {}, end: '', said: 1 }), oldDrill = () => ({ at: 0, ok: {}, end: 'old', said: 0 });
 function cleanDrill(raw) {
   if (!raw || typeof raw !== 'object') return oldDrill(); const d = { at: Math.max(0, Math.min(DRILL_N, Math.floor(+raw.at) || 0)), ok: {}, end: ['', 'done', 'skip', 'old'].includes(raw.end) ? raw.end : 'old', said: raw.said ? 1 : 0 };
-  for (let n = 1; n <= DRILL_N; n++) if ((raw.ok || {})[n]) d.ok[n] = 1; if (!d.end && !d.at) d.at = 1; return d;
+  for (let n = 1; n <= DRILL_N; n++) if ((raw.ok || {})[n]) d.ok[n] = 1; if (!d.end && !d.at) d.at = 1; if (!d.end && !COURSE.includes(d.at)) { d.at = courseNext(d.at); if (!d.at) d.end = 'done'; } return d;
 }
 // 練習場ができる前のセーブ。1回でもボスに勝った人には、始めないし、開いたときの案内も出さない。勝つ前の人は、とばしたのと同じ
 function fixDrill(s) { const had = !!s.drill; s.drill = cleanDrill(s.drill); if (had) return; if (s.cleared > 0 || Object.keys(s.kills || {}).length) s.seen = { ...(s.seen || {}), all: 1 }; else s.drill.end = 'skip'; }

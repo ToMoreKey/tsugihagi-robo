@@ -27,6 +27,9 @@ def bubble(g, tag=''):
 def fit(g, tag=''): q = g.ev('__t.card()'); assert not q['out'] and not q['cut'] and not q['wide'], (tag, q); return q
 
 
+COURSE = (1, 3, 4, 7)   # はじめての人が通る課。残りは、ノートから入る
+
+
 def lesson(g, n, stop=None, card=None, tag='', runs=False):
     """n 課を、光っている所を押して終わりまで進める。stop・card は、止まるたび・札が出るたびに呼ぶ"""
     assert g.ev('DR&&DR.n') == n, (n, g.ev('DR&&DR.n')); k = 0
@@ -58,33 +61,36 @@ def lesson(g, n, stop=None, card=None, tag='', runs=False):
 
 @test
 def drill_all(b):
-    """8課を、縦と横で最後まで。文は2行まで、押す所を隠さない、札がはみ出さない。終わるとステージ1へ"""
+    """はじめての4課と、ノートからの8課を、縦と横で最後まで。文は2行まで、押す所を隠さない、札がはみ出さない。4課を終えるとステージ1へ"""
     for tall in (False, True):
         g = new(b, tall); t = 't' if tall else 'w'
-        for n in range(1, 9):
-            lesson(g, n, tag=t, runs=True); assert g.saved()['drill']['ok'].get(str(n)) == 1
-            g.tap('#dr-next' if n < 8 else '#dr-go', 200)
-        s = g.saved(); assert s['drill']['end'] == 'done' and g.ev('screen') == 'stage' and '出撃' in bubble(g)['text']; g.shot(f'{t}9_stage'); assert g.p.locator('#card .btns .main.hl').count() == 1; g.close()
+        for i, n in enumerate(COURSE):
+            assert f'{i + 1}/4' in g.p.inner_text('#skip'); lesson(g, n, tag=t, runs=True); assert g.saved()['drill']['ok'].get(str(n)) == 1; assert ('旅に出る' in g.p.inner_text('#dr-next')) == (n == 7); g.tap('#dr-next', 200)
+        s = g.saved(); assert s['drill']['end'] == 'done' and g.ev('screen') == 'stage' and '出撃' in bubble(g)['text']; g.shot(f'{t}9_stage'); assert g.p.locator('#card .btns .main.hl').count() == 1
+        g.ev("openDrill(1,'note')")   # ノートからは、8課をつづけて練習できる
+        for n in range(1, 9): lesson(g, n, tag=t + 'n', runs=True); g.tap('#dr-next' if n < 8 else '#dr-go', 200)
+        assert g.ev('screen') == 'menu' and len(g.saved()['drill']['ok']) == 8; g.close()
 
 
 @test
 def drill_keep(b):
     """練習場の前と後で、本編のセーブは変わらない（進み具合と、見た案内だけが変わる）"""
     g = new(b, at=1, screws=777, kills={'1': 2}, cleared=1, xp=13); g.ev('save()'); a = g.saved()
-    for n in range(1, 9): lesson(g, n); g.tap('#dr-next' if n < 8 else '#dr-go', 150)
+    for n in COURSE: lesson(g, n); g.tap('#dr-next', 150)
     z = g.saved(); assert {k for k in z if z[k] != a.get(k)} <= {'drill', 'seen'}, {k: (a.get(k), z[k]) for k in z if z[k] != a.get(k)}
-    assert g.ev("ride===null&&DR===null&&worn('armR').p") == 'armR_022'; d = g.ev('importSave(exportSave()).save'); assert d['drill']['end'] == 'done' and len(d['drill']['ok']) == 8 and d['seen'].get('big') == 1; g.close()
+    assert g.ev("ride===null&&DR===null&&worn('armR').p") == 'armR_022'; d = g.ev('importSave(exportSave()).save'); assert d['drill']['end'] == 'done' and len(d['drill']['ok']) == 4 and d['seen'].get('big') == 1; g.close()
 
 
 @test
 def drill_stop(b):
-    """とちゅうで閉じたら、その課の最初から。タイトルに、どこまで進んだかを出す"""
+    """とちゅうで閉じたら、その課の最初から。タイトルに、どこまで進んだかを出す。前の8課のとちゅうの人は、次の課へ"""
     g = new(b)
-    for n in range(1, 9):
-        g.ev(f'openDrill({n})'); g.ev('__t.fast()'); g.wait(40)
-        if n < 8: h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; h[0].tap(); g.wait(60)   # 1つ押したところで閉じる
-        assert g.saved()['drill']['at'] == n; g.reload(); g.ev(JS); assert f'{n}/8' in g.p.inner_text('#t-note'); g.home(); assert g.ev('[DR.n,DR.i,DR.log.length]') == [n, -1, 0]
-    lesson(g, 8); g.tap('#dr-go'); g.reload(); g.home(); assert g.ev('screen') == 'home'; g.close()
+    for i, n in enumerate(COURSE):
+        g.ev(f'openDrill({n})'); g.ev('__t.fast()'); g.wait(40); h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; h[0].tap(); g.wait(60)   # 1つ押したところで閉じる
+        assert g.saved()['drill']['at'] == n; g.reload(); g.ev(JS); assert f'{i + 1}/4' in g.p.inner_text('#t-note'); g.home(); assert g.ev('[DR.n,DR.i,DR.log.length]') == [n, -1, 0]
+    lesson(g, 7); g.tap('#dr-next'); g.reload(); g.home(); assert g.ev('screen') == 'home'; g.close()
+    for old, now in ((2, 3), (5, 7), (6, 7)): g = new(b, at=old); assert g.ev('DR.n') == now; g.close()
+    g = new(b, at=8); assert g.ev('screen') == 'home' and g.ev('S.drill.end') == 'done'; g.close()
 
 
 @test
@@ -92,16 +98,16 @@ def drill_skip(b):
     """1課だけとばす、全部とばす。とばした課の案内は、本編で出る"""
     for tall in (False, True):
         g = new(b, tall); lesson(g, 1); g.tap('#dr-next', 100)
-        for n in range(2, 8):
-            g.ev('__t.fast()'); g.tap('#skip', 80); assert g.p.is_visible('#skip-one'); g.shot(f"{'t' if tall else 'w'}_skip"); g.tap('#skip-no'); assert g.ev('DR.n') == n; g.tap('#skip', 60); g.tap('#skip-one', 100); assert g.ev('DR.n') == n + 1
-        g.tap('#skip', 60); g.tap('#skip-one', 200); s = g.saved(); assert s['drill']['end'] == 'skip' and s['drill']['ok'] == {'1': 1} and s['seen'] == {'arm': 1} and g.ev('screen') == 'home', s; assert '出撃' in g.p.inner_text('#guide'); g.close()
+        for n, to in ((3, 4), (4, 7), (7, 0)):
+            g.ev('__t.fast()'); g.tap('#skip', 80); assert g.p.is_visible('#skip-one'); g.shot(f"{'t' if tall else 'w'}_skip"); g.tap('#skip-no'); assert g.ev('DR.n') == n; g.tap('#skip', 60); g.tap('#skip-one', 200); assert not to or g.ev('DR.n') == to
+        s = g.saved(); assert s['drill']['end'] == 'skip' and s['drill']['ok'] == {'1': 1} and s['seen'] == {'arm': 1} and g.ev('screen') == 'home', s; assert '出撃' in g.p.inner_text('#guide'); g.close()
     # 札が出ているあいだも、とばせる
     g = new(b, True, at=7); g.p.wait_for_function("()=>window.__ev('DR&&DR.n===7')")
     for _ in range(12):
         g.ev('__t.fast()'); g.wait(40)
         if g.p.is_visible('#dr-swap'): break
         h = [e for e in g.p.locator('#battle .hl').all() if e.is_visible()]; h[0].tap()
-    g.tap('#dr-swap', 60); g.tap('#dr-skip', 60); assert g.p.is_visible('#skip-one'); g.tap('#skip-no', 60); assert g.p.is_visible('#dr-equip'); g.tap('#dr-skip', 60); g.tap('#skip-one', 100); assert g.ev('DR.n') == 8 and g.ev("ride.armR.p") == 'armR_00'; g.close()
+    g.tap('#dr-swap', 60); g.tap('#dr-skip', 60); assert g.p.is_visible('#skip-one'); g.tap('#skip-no', 60); assert g.p.is_visible('#dr-equip'); g.tap('#dr-skip', 60); g.tap('#skip-one', 100); assert g.ev('screen') == 'home' and g.ev('ride===null'); g.close()
     g = new(b); g.wait(200); g.tap('#skip', 60); g.tap('#skip-all', 200); assert g.ev('screen') == 'home' and g.saved()['drill']['end'] == 'skip' and g.ev('ride===null'); g.reload(); g.home(); assert g.ev('screen') == 'home'
     # とばした人には、いままでの戦闘の案内が出る
     g.ev("S.opt.speed=2;S.talk.a1=1;startBattle(1)"); g.p.wait_for_function("()=>window.__ev('B&&B.state===\"command\"&&V.hold<=0&&V.walk<=0')", timeout=15000); g.wait(80); assert 'みぎうで' in g.p.inner_text('#guide'); g.close()
@@ -115,7 +121,7 @@ def drill_turn(b):
         a = g.ev('__t.bub()'); g.p.set_viewport_size(size[k[0] % 2]); k[0] += 1; g.wait(180); assert g.ev('tall') == bool(k[0] % 2); z = g.ev('__t.bub()'); assert (a is None) == (z is None) and (a is None or a['hl'] == z['hl']), (a, z)
         if z: bubble(g, 'turn')
     def flip(): t = g.p.inner_text('.dc h2'); g.p.set_viewport_size(size[k[0] % 2]); k[0] += 1; g.wait(220); assert g.p.inner_text('.dc h2') == t; fit(g, 'turn')
-    for n in range(1, 9): lesson(g, n, stop=turn, card=flip); g.tap('#dr-next' if n < 8 else '#dr-go', 150)
+    for n in COURSE: lesson(g, n, stop=turn, card=flip); g.tap('#dr-next', 150)
     assert g.ev('screen') == 'stage'; g.close()
 
 
@@ -131,7 +137,7 @@ def drill_mash(b):
             for q in 'jfkl ': g.p.keyboard.press('Space' if q == ' ' else q)
             g.wait(30)
             if g.p.is_visible('#skip-no'): g.tap('#skip-no', 40)
-        for n in range(1, 9): lesson(g, n, stop=mash); assert g.ev('!DR.les.free||DR.log.length>0'); g.tap('#dr-next' if n < 8 else '#dr-go', 150)
+        for n in COURSE: lesson(g, n, stop=mash); assert g.ev('!DR.les.free||DR.log.length>0'); g.tap('#dr-next', 150)
         g.close()
     g = new(b); g.ev('__t.fast()'); g.wait(60); assert not g.p.is_visible('#hand')
     for _ in range(2): g.p.locator('#a-guard').tap(force=True); g.wait(60)
@@ -152,7 +158,7 @@ def drill_calm(b):
     """「動きをへらす」でも、最後まで進める。指の印と光は、動かずに出る"""
     g = Game(b, {**robo(22), 'seen': {}, 'talk': dict(SEEN), 'rl': 1, 'screws': 0, 'story': {}, 'drill': {'at': 1, 'ok': {}, 'end': '', 'said': 1}, **CLR}, calm=True); g.ev(JS); g.home(); assert g.ev('CALM') is True; g.ev('__t.fast()'); g.ev('CO.t=9'); g.wait(120)
     assert g.p.is_visible('#hand') and g.ev("getComputedStyle($('hand')).animationName") == 'none' and g.ev("getComputedStyle($('a-armR')).animationName") == 'none' and g.ev("getComputedStyle($('a-armR')).outlineStyle") == 'solid'
-    for n in range(1, 9): lesson(g, n); assert g.ev('figLive.length') == 0; g.tap('#dr-next' if n < 8 else '#dr-go', 120)
+    for n in COURSE: lesson(g, n); assert g.ev('figLive.length') == 0; g.tap('#dr-next', 120)
     g.close()
 
 
@@ -161,7 +167,7 @@ def drill_sizes(b):
     """ほかの大きさの画面でも、文と札が収まり、押す所を隠さない"""
     for w, h in ((667, 375), (740, 360), (932, 430), (844, 600), (360, 640), (412, 732), (390, 601)):
         g = new(b, h > w); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(250)
-        for n in range(1, 9): lesson(g, n, tag=f'z{w}_', runs=True); g.tap('#dr-next' if n < 8 else '#dr-go', 120)
+        for n in COURSE: lesson(g, n, tag=f'z{w}_', runs=True); g.tap('#dr-next', 120)
         bubble(g, (w, h)); g.close()
 
 
@@ -275,7 +281,7 @@ def first_run(b):
     """はじめから：タイトル → 姿えらび → 練習場 → ステージ1 → 付け替え → ステージ2の出撃まで、縦と横"""
     for tall in (False, True):
         t = 'ft' if tall else 'fw'; g = Game(b, tall=tall, open=('gacha', 'week', 'moon')); g.ev(JS); p = g.p; assert p.inner_text('#t-go') == 'はじめる'; g.home(); g.tap('#tkskip', 200); assert g.ev('screen') == 'start'; p.locator('.pickme').nth(1).tap(); g.wait(80); g.tap('#startgo', 200); g.tap('#tkskip', 250)
-        for n in range(1, 9): lesson(g, n); g.tap('#dr-next' if n < 8 else '#dr-go', 150)
+        for n in COURSE: lesson(g, n); g.tap('#dr-next', 150)
         assert g.ev('screen') == 'stage' and '出撃' in bubble(g)['text']; g.tap('#card .btns .main', 200); tips = []
         for _ in range(40):   # ステージ1。道の案内が1回だけ出る
             if p.is_visible('#talk'): g.tap('#tkskip', 150); continue

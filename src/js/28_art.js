@@ -7,7 +7,7 @@ const ART_BUSY = new Set(), ART_WAIT = new Map(); const ALIAS = {}; let artQ = [
 const IMG = new Proxy({}, { get: (o, k) => { let v = o[k]; if (!v && ALIAS[k]) { const [id, col] = ALIAS[k]; if (IMG[id]) v = o[k] = tinted(id, col); return v; } if (!v && artLive && ART[k]) want(k); return v; } });
 // 読む順番：0=いまの装備・次の相手・ホームの絵、1=クリアしたステージまでと街、2=残り
 function artTier(id) {
-  if (id.startsWith('fx_')) return 1; if (id === 'bg_drill' || id.endsWith('_090')) return drillDue(S) ? 0 : 2; if (id.startsWith('bg_home_')) return id.endsWith(dayPart()) ? 0 : 2;
+  if (id.startsWith('fx_')) return 1; if (id.startsWith('cut_')) return +id.slice(4) === PARTS[shownId('body')].series ? 1 : 2; if (id === 'bg_drill' || id.endsWith('_090')) return drillDue(S) ? 0 : 2; if (id.startsWith('bg_home_')) return id.endsWith(dayPart()) ? 0 : 2;
   if (id.startsWith('title_')) return id.endsWith(tall ? 'tall' : 'wide') ? 0 : 2;
   if (id.startsWith('lulu_')) return id.slice(0, -1) === luluId('') ? 0 : 2;
   const on = S.trip && S.trip.a ? S.trip.st : Math.min(LAST_STAGE, S.cleared + 1), q = +id.replace(/^spin_[a-zA-Z]+/, '').split('_')[1], n = q, at = /^(bg|mob)/.test(id) ? q : stOfSer(q), first = S.start == null;
@@ -17,7 +17,7 @@ function artTier(id) {
 }
 function loadArt(done) {
   const a = [[], [], []]; for (const id in ART) if (!ALIAS[id]) a[artTier(id)].push(id); artRedraw = done;
-  loadSome(a[0], () => { artLive = true; done(); artQ = [...a[1], ...a[2]]; for (let i = 0; i < 4; i++) artNext(); });
+  loadSome(a[0], () => { artLive = true; done(); if (window.TGApp && TGApp.ready) requestAnimationFrame(() => requestAnimationFrame(() => TGApp.ready())); artQ = [...a[1], ...a[2]]; for (let i = 0; i < 4; i++) artNext(); });
 }
 // 残りの絵は、4枚ずつ静かに読む。急ぎの絵（want）はこの列を待たない
 function artNext() { while (artQ.length) { const id = artQ.shift(); if (Reflect.has(IMG, id) || ART_BUSY.has(id)) continue; fetchArt(id, artNext); return; } }

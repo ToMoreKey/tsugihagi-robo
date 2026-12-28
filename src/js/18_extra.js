@@ -78,14 +78,14 @@ const ACHS = {
 function achCheck(save) { const a = save.ach || (save.ach = {}), out = []; for (const k in ACHS) if (!a[k] && ACHS[k].now(save) >= ACHS[k].need) { a[k] = 1; out.push(k); } return out; }
 function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } d.mem = cleanMem(raw.mem); }
 
-// ---- 長く遊ぶ楽しみ。mem = { skin:見た目だけ替えた部位, park:広場にかざったロボ, chal:挑戦の達成（ステージごとのビット）, album:旅のアルバム, pals:友だちの組み合わせ, best:勝ち抜きの記録 }
-const PARK_MAX = 3, ALBUM_MAX = 40, PAL_MAX = 5, newMem = () => ({ skin: {}, park: [], chal: {}, album: [], pals: [], best: 0 }), memOf = save => { const m = save.mem || (save.mem = {}), n = newMem(); for (const k in n) if (!(k in m)) m[k] = n[k]; return m; };
+// ---- 長く遊ぶ楽しみ。mem = { skin:見た目だけ替えた部位, park:広場にかざったロボ, chal:挑戦の達成（ステージごとのビット）, album:旅のアルバム, pals:友だちの組み合わせ, best:勝ち抜きの記録, combo:見つけた組み合わせ（77_combo.js の番号） }
+const PARK_MAX = 3, ALBUM_MAX = 40, PAL_MAX = 5, newMem = () => ({ skin: {}, park: [], chal: {}, album: [], pals: [], best: 0, combo: {} }), memOf = save => { const m = save.mem || (save.mem = {}), n = newMem(); for (const k in n) if (!(k in m)) m[k] = n[k]; return m; };
 // 見た目を写したもの q:5か所の系列 t:★の段階 c:塗装。広場とアルバムで使う
 const okLook = l => { if (!l || !Array.isArray(l.q) || l.q.length !== 5 || !SLOTS.every((s, i) => Object.prototype.hasOwnProperty.call(PARTS, `${s}_0${l.q[i]}`))) return null; return { q: l.q.map(Number), t: SLOTS.map((_, i) => Math.max(0, Math.min(5, Math.floor(+(l.t || [])[i]) || 0))), c: SLOTS.map((_, i) => /^[0-9a-f][0-2]$/.test((l.c || [])[i] || '') ? l.c[i] : ''), n: robotNameOk(l.n) }; };
 const lookItems = l => Object.fromEntries(SLOTS.map((s, i) => [s, { p: `${s}_0${l.q[i]}`, t: l.t[i], q: 'plain', n: {}, ...(l.c[i] ? { c: l.c[i] } : {}) }])), lookFrom = (its, skin = {}, name = '') => ({ q: SLOTS.map(s => PARTS[skin[s] || its[s].p].series), t: SLOTS.map(s => its[s].t || 0), c: SLOTS.map(s => its[s].c || ''), n: name });
 function cleanMem(raw) {
   const o = newMem(), r = raw && typeof raw === 'object' ? raw : {}; for (const s of SLOTS) { const id = (r.skin || {})[s]; if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(PARTS, id) && PARTS[id].slot === s) o.skin[s] = id; }
-  o.park = (Array.isArray(r.park) ? r.park : []).map(okLook).filter(Boolean).slice(0, PARK_MAX); for (const st in STAGES) { const v = Math.max(0, Math.min(7, Math.floor(+(r.chal || {})[st]) || 0)); if (v) o.chal[st] = v; }
+  o.park = (Array.isArray(r.park) ? r.park : []).map(okLook).filter(Boolean).slice(0, PARK_MAX); for (const st in STAGES) { const v = Math.max(0, Math.min(7, Math.floor(+(r.chal || {})[st]) || 0)); if (v) o.chal[st] = v; } for (let i = 0; i < COMBOS.length; i++) if ((r.combo || {})[i]) o.combo[i] = 1;
   o.album = (Array.isArray(r.album) ? r.album : []).slice(-ALBUM_MAX).map(a => { const l = okLook(a); return l && /^\d{4}-\d\d-\d\d$/.test(a.d || '') ? { ...l, d: a.d, s: robotTextOk(a.s), st: STAGES[a.st] ? +a.st : 1 } : null; }).filter(Boolean); o.pals = (Array.isArray(r.pals) ? r.pals : []).filter(t => typeof t === 'string' && readShare(t)).slice(0, PAL_MAX); o.best = Math.max(0, Math.min(PAL_MAX, Math.floor(+r.best) || 0)); return o;
 }
 const robotTextOk = t => [...String(t == null ? '' : t).replace(/[\u0000-\u001f<>]/g, '')].slice(0, 30).join('');

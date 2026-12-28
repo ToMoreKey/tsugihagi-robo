@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +24,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -35,6 +38,7 @@ public class MainActivity extends Activity {
     // 実在しない住所。アプリの中のファイルを、この住所のページとして読ませる（.invalid は、だれも使えない決まりの名前）
     private static final String HOST = "tsugihagi.invalid";
     private WebView web;
+    private ImageView logo;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,9 +56,27 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         web.setWebViewClient(new Files());
         web.addJavascriptInterface(new Bridge(), "TGApp");
-        setContentView(web);
+        FrameLayout box = new FrameLayout(this);
+        box.addView(web);
+        // 起動画面：ゲームの絵がそろうまで、ロゴを出しておく（ゲームが ready を呼ぶか、8秒たつと消える）
+        logo = new ImageView(this);
+        logo.setBackgroundColor(0xff16212b);
+        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = (int) (28 * getResources().getDisplayMetrics().density);
+        logo.setPadding(pad, pad, pad, pad);
+        try { InputStream in = getAssets().open("www/assets/title/logo_tall.webp"); logo.setImageBitmap(BitmapFactory.decodeStream(in)); in.close(); } catch (IOException e) { /* 色だけの画面 */ }
+        box.addView(logo);
+        box.postDelayed(new Runnable() { @Override public void run() { logoOff(); } }, 8000);
+        setContentView(box);
         full();
         web.loadUrl("https://" + HOST + "/");
+    }
+
+    private void logoOff() {
+        if (logo == null) return;
+        final ImageView v = logo;
+        logo = null;
+        v.animate().alpha(0).setDuration(260).withEndAction(new Runnable() { @Override public void run() { ((FrameLayout) v.getParent()).removeView(v); } });
     }
 
     private void full() {
@@ -108,6 +130,8 @@ public class MainActivity extends Activity {
     /** ゲームから呼ぶ機能。src/js/85_app.js の NATIVE が使う */
     private class Bridge {
         @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
+
+        @JavascriptInterface public void ready() { runOnUiThread(new Runnable() { @Override public void run() { logoOff(); } }); }
 
         @JavascriptInterface public void copy(final String text) {
             runOnUiThread(new Runnable() { @Override public void run() { ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ツギハギロボ！", text)); } });
