@@ -92,7 +92,7 @@ function drawList() {
   const list = $('plist'), mode = S.opt.sort || 0, all = S.items.filter(x => PARTS[x.p].slot === gSlot), some = filOn() > 0, its = some ? all.filter(filHit) : all, ser = x => PARTS[x.p].series + (x.k ? .5 : 0), h = $('slotname'); list.innerHTML = ''; h.replaceChildren(el('span', '', SLOT_NAME[gSlot] + ' ')); h.append(el('small', '', some ? `${its.length}/${all.length}個` : `${its.length}個`)); if (icoEye) icoEye.disconnect();
   its.sort((a, b) => mode === 1 ? b.u - a.u : mode === 2 ? grown(b) - grown(a) || ser(b) - ser(a) || b.u - a.u : ser(b) - ser(a) || grown(b) - grown(a) || a.u - b.u); for (const x of its) list.append(card(x));
   if (some) { if (!its.length) list.append(el('p', 'grp', 'あてはまるパーツがない')); } else for (let i = 1; i <= Math.min(LAST_STAGE, S.cleared + 2); i++) if (!its.some(x => PARTS[x.p].series === bossSer(i))) list.append(el('p', 'grp', `？ ${srcName(bossSer(i))}が落とす`)); if (!some) for (const n of spSeen()) if (!its.some(x => PARTS[x.p].series === n)) list.append(el('p', 'grp', `？ ${srcName(n)}が落とす`));
-  if (seen('equip') && !S.seen.hold && its.length) list.prepend(el('p', 'grp hold', 'パーツを長押しすると、くわしく見られる'));
+  if (seen('equip') && !S.seen.hold && its.length) list.prepend(el('p', 'grp hold', !tall && W < 840 ? '長押しで、くわしく' : 'パーツを長押しすると、くわしく見られる'));
   if (LP.top != null) { list.scrollTop = LP.top; LP.top = null; return; }   // 長押しで見たあとは、見ていた所のまま
   const on = list.querySelector('.sel'); if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - Math.min(60, Math.max(4, (list.clientHeight - 100) / 2)));
 }
