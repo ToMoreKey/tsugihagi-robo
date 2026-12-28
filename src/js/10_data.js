@@ -14,6 +14,7 @@ const PICK_EVERY = 10;                  // 何回倒すごとに好きなパー�
 const DIRECT_AFTER = 3;                 // 何回倒すとボス直行できるか
 const BREAK_WEIGHT = 3;                 // 壊した部位の選ばれやすさ
 const EXTRA_DROP = .5;                  // 必ずの1個のほかに、壊した部位ごとに、もう1個落ちる確率
+const BODY_DROP = .2;                   // 1〜3か所を壊して倒したとき、どうたいが、追加でもう1個落ちる確率
 const TUNE_BASE = 5;                    // チューニングの上限は、これ＋★の数
 const tuneCost = lv => Math.round(20 * 1.35 ** lv);  // どのパーツも同じ
 const SCRAP = 12;                       // 分解1個でもらえるネジ

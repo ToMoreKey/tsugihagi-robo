@@ -6,13 +6,15 @@ function dropRates(broken) {
   const w = dropWeights(broken), sum = SLOTS.reduce((a, s) => a + w[s], 0), r = {};
   for (const s of SLOTS) r[s] = w[s] / sum; return r;
 }
+// 追加で、もう1個落ちる確率。壊していない部位は0。どうたいは、壊した部位に数えないときも少しだけ落ちる
+const extraDrop = broken => { const l = lootSlots(broken); return s => l.includes(s) ? EXTRA_DROP : s === 'body' ? BODY_DROP : 0; };
 // 画面に出す確率：必ずの1個と、追加を合わせたもの
-function dropChance(broken) { const r = dropRates(broken); for (const s of lootSlots(broken)) r[s] += (1 - r[s]) * EXTRA_DROP; return r; }
+function dropChance(broken) { const r = dropRates(broken), x = extraDrop(broken); for (const s of SLOTS) r[s] += (1 - r[s]) * x(s); return r; }
 // 落ちるパーツ。はじめが必ずの1個で、うしろが追加。同じ部位は重ならない
 function rollDrops(broken, series, rng = Math.random) {
-  const r = dropRates(broken); let x = rng(), first = 'legs';
+  const r = dropRates(broken), more = extraDrop(broken); let x = rng(), first = 'legs';
   for (const s of SLOTS) { x -= r[s]; if (x < 0) { first = s; break; } }
-  return [first, ...lootSlots(broken).filter(s => s !== first && rng() < EXTRA_DROP)].map(s => s + '_0' + series);
+  return [first, ...SLOTS.filter(s => s !== first && more(s) && rng() < more(s))].map(s => s + '_0' + series);
 }
 // ---- 手持ちのパーツ（1個ずつ別もの）
 const itemOf = (save, u) => save.items.find(x => x.u === u);
@@ -50,13 +52,13 @@ function fuse(save, it, mats) { const n = fusePreview(it, mats); it.t = n.t; it.
 // その名前のパーツを、自動で重ねるか。パーツごとの設定があればそれ、なければ全体の設定
 const stackSet = (save, id) => { const v = (save.stk || {})[id]; return v === 1 || v === 0 ? v : null; }, stackOn = (save, id) => { const v = stackSet(save, id); return v == null ? !!save.opt.stack : v === 1; };
 function setStack(save, id, v) { if (!save.stk) save.stk = {}; if (v == null) delete save.stk[id]; else save.stk[id] = v ? 1 : 0; }
-// 自動で重ねる（stackOn のパーツだけ）。いま手に入れた物だけを材料にし、同じ名前でいちばん★の高い1個へ重ねる。前から持っている物は使わない
-//   残す物：はじめてのクセ・改・研究所で新しいクセを選べる物・同じ名前の★5をもう持っている物。重ねたら o.auto に { it:重ねた先, a:前の★, t:今の★, left:次まで } を入れ、回数を返す
+// 自動で重ねる（stackOn のパーツだけ）。いま手に入れた物だけを材料にし、同じ名前でいちばん★の高い1個（★5は除く。同じ★なら、いちばん古い物）へ重ねる
+//   残す物は「改」と、重ねる先がないときだけ。前から持っている物は、材料にしない。重ねたら o.auto に { it:重ねた先, a:前の★, t:今の★, left:次まで } を入れ、回数を返す
 function autoFuse(save, got) {
   let n = 0;
   for (const o of got) {
-    const m = o.it, book = save.book[m.p] || []; if (!stackOn(save, m.p) || o.first || o.newQ || m.k || m.l || kept(save, m.u) || (o.alt && !book.includes(o.alt.q))) continue;
-    const to = save.items.filter(x => x.p === m.p && x.u !== m.u).sort((a, b) => b.t - a.t || b.f - a.f || wearing(save, b.u) - wearing(save, a.u) || !!b.k - !!a.k || tuneLv(b) - tuneLv(a) || a.u - b.u)[0]; if (!to || to.t >= 5) continue;
+    const m = o.it; if (!stackOn(save, m.p) || m.k || m.l || kept(save, m.u)) continue;
+    const to = save.items.filter(x => x.p === m.p && x.u < m.u && x.t < 5).sort((a, b) => b.t - a.t || a.u - b.u)[0]; if (!to) continue;
     const a = to.t, w = to.w; fuse(save, to, [m]); if (w) to.w = w; o.auto = { it: to, a, t: to.t, left: to.t < 5 ? TOTSU_COST[to.t] - to.f : 0 }; o.alt = null; n++;
   } return n;
 }
