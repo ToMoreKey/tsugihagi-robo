@@ -3483,5 +3483,47 @@
  "bg_home_night": [
   "assets/bg/bg_home_night.webp",
   1
+ ],
+ "cut_0": [
+  "assets/cut/cut_0.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_21": [
+  "assets/cut/cut_21.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_22": [
+  "assets/cut/cut_22.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_14": [
+  "assets/cut/cut_14.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_20": [
+  "assets/cut/cut_20.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_23": [
+  "assets/cut/cut_23.webp",
+  0,
+  0,
+  1400,
+  1400
  ]
 }
