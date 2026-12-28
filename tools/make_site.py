@@ -39,6 +39,11 @@ def main():
     for src, dst, variant in ((a.main, out, 'prod'), (a.dev, out / 'dev', 'dev')):
         if (Path(src) / 'src/sw.js').exists():
             subprocess.check_call([sys.executable, str(Path(src) / 'tools/build.py'), '--pwa', str(dst), '--variant', variant])
+    # 試し用のAndroidアプリの自動更新が見る一覧（TEST版だけ）
+    if (Path(a.dev) / 'tools/app_files.py').exists():
+        sys.path.insert(0, str(Path(a.dev) / 'tools'))
+        from app_files import listing, used
+        listing(out / 'dev', used(out / 'dev', page.read_text(encoding='utf-8')), a.dev, version(a.dev))
     print('site built:', out)
 
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- package・versionCode・versionName・SDKの版・名前は tools/build_apk.py が入れる -->
+<!-- package・versionCode・versionName・SDKの版・名前・通信の許可（TEST版の自動更新だけに使う）は tools/build_apk.py が入れる -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="__ID__">
+    __NET__
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <application android:label="__NAME__" android:icon="@mipmap/icon" android:allowBackup="true" android:hardwareAccelerated="true" android:theme="@style/Game">

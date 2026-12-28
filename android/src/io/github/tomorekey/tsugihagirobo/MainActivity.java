@@ -28,22 +28,34 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** ゲーム（assets/www）を、画面いっぱいに出すだけのアプリ。通信はしない */
+/** ゲーム（assets/www）を、画面いっぱいに出すだけのアプリ。通信は、TEST版の自動更新（Updater）だけ。ゲームのページからは、通信できない */
 public class MainActivity extends Activity {
     // 実在しない住所。アプリの中のファイルを、この住所のページとして読ませる（.invalid は、だれも使えない決まりの名前）
     private static final String HOST = "tsugihagi.invalid";
     private WebView web;
     private ImageView logo;
+    private Updater up;
+    private boolean busy;       // 更新を調べているところ
+    private long looked;        // 前に調べた時こく
+    private static final long EVERY = 5 * 60000;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        try {
+            String from = "";
+            try { InputStream in = getAssets().open("update.txt"); byte[] b = new byte[200]; int n = in.read(b); in.close(); from = n > 0 ? new String(b, 0, n, "UTF-8").trim() : ""; } catch (IOException e) { /* 正式版。自動更新はしない */ }
+            if (!from.startsWith("https://tomorekey.github.io/")) from = "";
+            up = new Updater(new File(getNoBackupFilesDir(), "web"), new Updater.Apk() { @Override public InputStream open(String name) throws IOException { return getAssets().open("www/" + name); } }, from);
+            up.clean();
+        } catch (IOException e) { throw new RuntimeException(e); }
         web = new WebView(this);
         web.setBackgroundColor(0xff16212b);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -72,6 +84,20 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/");
     }
 
+    /** 新しい版があれば、裏で取っておく。そろったら、ゲームに知らせる（ホームで読み込み直す）。ゲームが起動しきってから呼ぶ */
+    private void look() {
+        if (busy || System.currentTimeMillis() - looked < EVERY && looked > 0) return;
+        busy = true; looked = System.currentTimeMillis();
+        new Thread(new Runnable() { @Override public void run() {
+            final int r = up.check();
+            runOnUiThread(new Runnable() { @Override public void run() {
+                busy = false;
+                if (isDestroyed()) return;
+                if (r == Updater.READY || r == Updater.OLD_SHELL) web.evaluateJavascript("window.appNews&&window.appNews(" + (r == Updater.READY) + ")", null);
+            } });
+        } }).start();
+    }
+
     private void logoOff() {
         if (logo == null) return;
         final ImageView v = logo;
@@ -86,7 +112,7 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); if (on) full(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); full(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); full(); if (logo == null) look(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     /** 戻る：ゲームの中で1つ戻る。戻る先がなければ、アプリを後ろへ下げる */
@@ -110,7 +136,8 @@ public class MainActivity extends Activity {
             if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) return null;
             String p = u.getPath() == null || u.getPath().equals("/") ? "/index.html" : u.getPath(), ext = p.substring(p.lastIndexOf('.') + 1), type = types.get(ext);
             if (HOST.equals(u.getHost()) && type != null) try {
-                InputStream in = getAssets().open("www" + p);
+                if (q.isForMainFrame()) up.pick();   // 版を替えるのは、ページを読みこむときだけ。とちゅうで混ざらないように
+                InputStream in = up.open(p.substring(1));
                 Map<String, String> head = new HashMap<String, String>();
                 head.put("Cache-Control", "no-cache");
                 return new WebResourceResponse(type, type.startsWith("text") || type.endsWith("json") ? "utf-8" : null, 200, "OK", head, in);
@@ -131,7 +158,7 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
 
-        @JavascriptInterface public void ready() { runOnUiThread(new Runnable() { @Override public void run() { logoOff(); } }); }
+        @JavascriptInterface public void ready() { up.ok(); runOnUiThread(new Runnable() { @Override public void run() { logoOff(); look(); } }); }
 
         @JavascriptInterface public void copy(final String text) {
             runOnUiThread(new Runnable() { @Override public void run() { ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("ツギハギロボ！", text)); } });

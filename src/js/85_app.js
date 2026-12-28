@@ -17,6 +17,8 @@ if (NATIVE) {
     tap({ garage: '#gback', stage: '#back', special: '#rback', town: '#fromtown', gacha: '#fromhut', menu: '#mback', ending: '#endback', talk: '#tkskip' }[screen] || '#none'); return true;
   };
 }
+// アプリの自動更新（TEST版だけ）。新しい版がそろったら、Web版と同じように、ホームで読み込み直す。ok=false は、アプリそのものを入れ直さないと使えない版
+if (NATIVE) window.appNews = ok => { if (!ok) { if (!NEWS.old) toast('新しい版は、アプリの入れ直しが必要です'); NEWS.old = true; return; } NEWS.ready = true; if (screen === 'home' && $('modal').hidden && !CO) newsGo(); };
 // 写真を残す・送る。むずかしいときは理由を出す
 function nativePhoto(f, send) { const r = new FileReader(); r.onload = () => { const a = NATIVE.photo(r.result.split(',')[1], send); toast(a === 'ok' ? '画像を保存した' : a === 'ask' ? '許可したあと、もう一度押してください' : '画像を保存できませんでした'); }; r.readAsDataURL(f); }
 // 新しい版への切り替え。ページにもどったときと、ホームを開いたときに調べ、とっておく分がそろったら、ホームで読み込み直す（戦闘や会話のとちゅうでは切り替えない）
@@ -35,7 +37,7 @@ if (location.protocol.startsWith('http') && !NATIVE) {
   if (APP.on() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* 端末に任せる */ });
 }
 function appPane(d) {
-    if (NATIVE) { d.append(el('h3', '', 'Android用のアプリ'), el('p', '', `版 ${NATIVE.version()}。電波がなくても遊べます。`), el('p', '', 'Web版とは、セーブが別です。「セーブ」のタブで書き出した文字を読み込むと、引きつげます。'), el('p', '', 'アプリを消すと、セーブも消えます。ときどき書き出しておくと安心です。')); return; }
+    if (NATIVE) { d.append(el('h3', '', 'Android用のアプリ'), el('p', '', `版 ${NATIVE.version()}。電波がなくても遊べます。`), ...($('devBadge') ? [el('p', '', '新しい版が出ると、電波のあるところで自動で取り、ホームにもどったときに切り替わります。')] : []), el('p', '', 'Web版とは、セーブが別です。「セーブ」のタブで書き出した文字を読み込むと、引きつげます。'), el('p', '', 'アプリを消すと、セーブも消えます。ときどき書き出しておくと安心です。')); return; }
     d.append(el('h3', '', 'ホーム画面に追加'));
     const p = t => d.append(el('p', '', t));
     if (APP.on()) { p('ホーム画面のアプリとして起動しています。電波がなくても遊べます。'); p('新しい版が出たときは、電波のあるところでホームにもどると、自動で切り替わります。'); return; }

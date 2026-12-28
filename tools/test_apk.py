@@ -1,12 +1,17 @@
 """Android用のアプリのテスト:  python3 tools/test_apk.py できた.apk
 APKの中のページを、アプリと同じ住所・通信なしでブラウザに読ませる。アプリの機能（TGApp）は、まねたものを使う。Java の側は実機で確かめる"""
-import json, shutil, subprocess, sys, zipfile
+import hashlib, json, shutil, subprocess, sys, zipfile
 from playwright.sync_api import sync_playwright
 from test_update2 import robo, CLR
 z = zipfile.ZipFile(sys.argv[1]); names = set(z.namelist()); HOST = 'https://tsugihagi.invalid'
 types = {'html': 'text/html', 'webp': 'image/webp', 'png': 'image/png', 'ogg': 'audio/ogg'}
 info = subprocess.run(['aapt', 'dump', 'badging', sys.argv[1]], capture_output=True, text=True).stdout
-assert 'INTERNET' not in info and 'io.github.tomorekey.tsugihagirobo' in info and "sdkVersion:'26'" in info
+lst = z.read('assets/www/app.txt').decode().splitlines(); dev = '.tsugihagirobo.test' in info
+# 通信の許可と、取りに行く所は、TEST版だけ。一覧は、中のファイルとぴったり同じ
+assert ('INTERNET' in info) == dev == ('assets/update.txt' in names) and int(lst[0][3:]) > 1e9 and lst[2] == 'shell 1'
+assert {n for n in names if n.startswith('assets/www/')} == {'assets/www/app.txt'} | {'assets/www/' + x.split(' ', 3)[3] for x in lst[3:]}
+for x in lst[3:]: _, h, n, f = x.split(' ', 3); q = z.read('assets/www/' + f); assert len(q) == int(n) and hashlib.sha256(q).hexdigest() == h, f
+assert 'io.github.tomorekey.tsugihagirobo' in info and "sdkVersion:'26'" in info
 assert z.getinfo('resources.arsc').compress_type == 0 and not [n for n in names if n.endswith(('.keystore', '.jks', '.pem'))]
 MOCK = "window.__n=[];window.TGApp={version:()=>'0.0',copy:t=>__n.push(['copy',t]),view:v=>__n.push(['view',v]),photo:(b,s)=>{__n.push(['photo',b.slice(0,8),s]);return 'ok'}};"
 with sync_playwright() as pw:
@@ -37,6 +42,11 @@ with sync_playwright() as pw:
         # コピー・アプリの説明・画面の向き
         p.reload(); p.wait_for_timeout(1500); p.tap('#t-opt'); p.wait_for_timeout(200); p.tap('#view-tall' if tall else '#view-wide'); assert ['view', 'tall' if tall else 'wide'] in p.evaluate('__n'); p.tap('#mbox .close'); p.tap('#t-go'); p.wait_for_timeout(300)
         p.tap('#cfg'); p.wait_for_timeout(200); p.locator('#mtabs button', has_text='アプリ').tap(); p.wait_for_timeout(200); assert '0.9' in p.inner_text('#mpane'); p.locator('#mtabs button', has_text='セーブ').tap(); p.locator('#mpane button', has_text='コピー').tap(); p.wait_for_timeout(200); assert any(x[0] == 'copy' and len(x[1]) > 50 for x in p.evaluate('__n')); back(); p.wait_for_timeout(300)
+        # 自動更新の知らせ：ホームでは読み込み直し、ほかの画面では、ホームにもどるまで待つ。セーブは残る
+        old = p.evaluate("[...Array(localStorage.length).keys()].map(i=>localStorage.key(i)).filter(k=>/^tsugihagi-(dev-)?v1$/.test(k)).map(k=>JSON.parse(localStorage[k]).cleared).join()")
+        p.evaluate('window.__same=1;appNews(false)'); p.wait_for_timeout(200); assert p.evaluate('window.__same') == 1; p.tap('#togarage'); p.wait_for_timeout(300); p.evaluate('appNews(true)'); p.wait_for_timeout(500); assert p.evaluate('window.__same') == 1 and p.is_visible('#garage')
+        back(); p.wait_for_function('()=>!window.__same', timeout=6000); p.wait_for_timeout(1500); assert p.is_visible('#home'); assert old == p.evaluate("[...Array(localStorage.length).keys()].map(i=>localStorage.key(i)).filter(k=>/^tsugihagi-(dev-)?v1$/.test(k)).map(k=>JSON.parse(localStorage[k]).cleared).join()")
+        p.evaluate('window.__same=1;appNews(true)'); p.wait_for_function('()=>!window.__same', timeout=6000); p.wait_for_timeout(1500); assert p.is_visible('#home')
         # 写真
         p.tap('#togarage'); p.wait_for_timeout(300); p.tap('#tolook'); p.wait_for_timeout(300); p.locator('.lktabs button', has_text='撮影').tap(); p.wait_for_timeout(600)
         for q, send in (('#photo-save', False), ('#photo-share', True)): p.tap(q); p.wait_for_timeout(900); assert p.evaluate('__n.filter(x=>x[0]==="photo").pop()') == ['photo', 'iVBORw0K', send]
