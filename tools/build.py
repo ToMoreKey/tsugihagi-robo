@@ -67,6 +67,9 @@ def build(variant):
         sys.exit('25_audio.js の SEF が見つかりません')
     se = json.loads((ROOT / 'assets/se.json').read_text(encoding='utf-8'))
     se['file'] += '?v=' + hashlib.sha256((ROOT / se['file']).read_bytes()).hexdigest()[:8]
+    # 必殺の専用音（tools/se/make_special.py が作る）
+    se['cut'] = json.loads((ROOT / 'assets/se_cut.json').read_text(encoding='utf-8'))
+    se['cut']['file'] += '?v=' + hashlib.sha256((ROOT / se['cut']['file']).read_bytes()).hexdigest()[:8]
     js = js.replace('const SEF = {};', 'const SEF = ' + json.dumps(se) + ';')
     # ボタンと枠の絵（tools/art/make_ui.py が作る）。小さいので、ページに埋めこむ
     ui = ''.join(f'--u-{f.stem}:url(data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()});' for f in sorted((ROOT / 'assets/ui').glob('*.webp')))
@@ -88,7 +91,7 @@ def pwa(site, variant):
            'background_color': '#16212b', 'theme_color': '#16212b', 'icons': [icon(192), icon(512), icon(512, 'maskable')]}
     (site / 'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False), encoding='utf-8', newline='\n')
     html = (site / 'index.html').read_text(encoding='utf-8')
-    art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()] + ['assets/se.ogg']
+    art = [v[0] for v in json.loads((ROOT / 'assets/art.json').read_text(encoding='utf-8')).values()] + ['assets/se.ogg', 'assets/se_cut.ogg']
     files, h = ['./', 'manifest.webmanifest'], hashlib.sha256(html.encode() + (site / 'manifest.webmanifest').read_bytes())
     for f in art + [f'assets/icons/icon-{s}.png' for s in (180, 192, 512)]:
         data = (site / f).read_bytes()

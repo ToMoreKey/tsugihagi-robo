@@ -264,7 +264,7 @@ const punchIn = (x, y, z) => { if (!CALM && z > (V.z || 0)) { V.z = z; V.zx = x;
 const CUT = CALM ? .4 : .62;
 // 専用の絵（assets/cut/。cut_系列）がある必殺は、画面いっぱいの絵で見せる。自分のときは、あたまとどうたいが同じ系列で、塗装していないときだけ（絵と姿がちがってしまうため）
 const cutArt = (ser, mine) => { const id = 'cut_' + ser; if (!ART[id]) return null; if (mine) { const q = seriesOf(); if (q.head !== q.body || q.body !== ser || ['head', 'body'].some(s => paintOf(worn(s)))) return null; } else if (B.def.mix || B.def.rage) return null; return IMG[id] || null; };
-const cutIn = (ser, name, mine) => { const im = cutArt(mine ? seriesOf().body : ser, mine); V.cut = { t: 0, ser, name, mine, im, dur: im && !CALM ? 1.05 : CUT }; $('battle').classList.toggle('cutfull', !!im); SE.cut(); later(.12, () => SE.cry(mine ? seriesOf().head : ser)); };
+const cutIn = (ser, name, mine) => { const im = cutArt(mine ? seriesOf().body : ser, mine); V.cut = { t: 0, ser, name, mine, im, dur: im && !CALM ? 1.05 : CUT }; $('battle').classList.toggle('cutfull', !!im); if (im && SE.special(mine ? seriesOf().body : ser)) return; SE.cut(); later(.12, () => SE.cry(mine ? seriesOf().head : ser)); };
 const THEME = { 0: '#3f86c9', 1: '#d9822b', 2: '#c8412f', 3: '#4c8a45', 4: '#d9a520', 5: '#3d5fae', 6: '#1f7f86', 7: '#3a76b8', 8: '#8fa52c', 9: '#5ab4dc', 10: '#6a4bb0', 11: '#9a6a3a', 12: '#d0566e', 13: '#c8501e', 14: '#8a58cc', 15: '#a08050', 16: '#46a88c', 17: '#8a44a8', 18: '#2f7a55', 19: '#e0a020', 20: '#c8454f', 21: '#2f9a94', 22: '#2f4f94', 23: '#a03038' };
 // 画面いっぱいの絵。画面に合わせて切りぬくと頭や手がはみ出すので、絵は「全体が入る大きさ」の1.36倍までにして、ななめの枠に出し、まわりは同じ絵を暗くして敷く。技の名前は下に出す
 function drawCutArt(c) {
