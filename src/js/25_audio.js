@@ -58,7 +58,7 @@ const SE = {
   warn() { if (sample('warn')) return; tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); tone(82, 82, .34, 'sine', .14); },
   // 装着：ラチェットが回って、がちっとはまる
   equip() { if (sample('equip')) return; for (let i = 0; i < 3; i++) noise(.02, 3600, .13, i * .045, 'bandpass', 4); thump(170, .14, .3, .15); chime(520, .3, .05, .15); noise(.05, 3000, .14, .15); },
-  up() { if (sample('up')) return; [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win(ch) { fanfare(FANFARE[ch] || FANFARE[1]); },
+  up() { if (sample('up')) return; [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win(ch, boss) { if (boss && winPlay(ch)) return; fanfare(FANFARE[ch] || FANFARE[1]); },
   lose() { if (sample('lose')) return; [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
   // 必殺：息を吸うように高くなって、はじける
   cut() { if (sample('cut')) return; noise(.36, 1800, .1, 0, 'bandpass', 1.2); tone(140, 620, .34, 'sawtooth', .045, 0, .2); thump(96, .4, .4, .34); chime(740, .6, .05, .34); },

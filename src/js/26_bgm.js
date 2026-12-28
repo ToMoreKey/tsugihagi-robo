@@ -91,10 +91,21 @@ function bgmPlay(n, now) {
   BGM.at = bgmResume(n) && BGM.pos[n] || 0; BGM.seen = now; s.connect(BGM.amp).connect(BGM.bus); s.start(now + .03, BGM.at);
 }
 function bgmStop() { const s = BGM.src; if (!s) return; BGM.pos[BGM.now] = BGM.at; BGM.src = null; s.stop(); s.disconnect(); }
+// ---- ボスに勝ったときの曲。章ごとに1つ。音量は効果音に合わせる。鳴っているあいだは音楽を休ませ、終わったら、または次の画面へ進んだら、音楽にもどす
+const WINF = {};   // tools/build.py が入れる。章の番号: ファイル
+const WT = { buf: {}, src: null, g: null, end: 0 }, WIN_AMP = .6;
+function winLoad(ch) { if (!AC || !WINF[ch] || WT.buf[ch] !== undefined || location.protocol === 'file:') return; WT.buf[ch] = null; fetch(WINF[ch]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { WT.buf[ch] = b; }).catch(() => { setTimeout(() => { delete WT.buf[ch]; }, 30000); }); }
+// 鳴らせたら true。読めていないときは、合成の短い曲にまかせる
+function winPlay(ch) {
+  const b = WT.buf[ch]; if (!b || !seOn()) return false; winStop(); soundOut(); SB.bus.gain.value = VOL[volOf('se')]; const s = WT.src = AC.createBufferSource(), g = WT.g = AC.createGain(); s.buffer = b; g.gain.value = WIN_AMP; s.connect(g).connect(SB.bus);
+  s.onended = () => { g.disconnect(); if (WT.src === s) WT.src = null; }; s.start(); WT.end = AC.currentTime + b.duration; return true;
+}
+function winStop() { const s = WT.src; if (!s) return; WT.src = null; WT.g.gain.setTargetAtTime(0, AC.currentTime, .08); s.stop(AC.currentTime + .5); }
+const winOver = () => !(screen === 'result' || (screen === 'battle' && B && B.state === 'win'));   // 勝った場面を離れたか
 function bgmTick() {
   if (!AC && screen === 'title' && performance.now() > 5000 && volOf('bgm')) bgmRaw('garage');   // タイトルのあいだに、ホームの曲を取っておく
-  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
-  if (want && bgmFile(want)) bgmLoad(want); const d = want && BGM.dec[want], ready = !!(d && d.buf);
+  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime; if (B && B.isBoss && screen === 'battle' && !DR) winLoad(chapterOf(B.stage)); if (WT.src && winOver()) winStop(); const next = volOf('bgm') ? BGM.want : null, want = WT.src && now < WT.end - .4 ? null : next; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
+  if (next && bgmFile(next)) bgmLoad(next); const d = want && BGM.dec[want], ready = !!(d && d.buf);
   // 曲が変わったとき、または、合成の曲を鳴らしているあいだに音声ファイルがそろったとき
   if (BGM.now !== want || (want && ready && !BGM.src && !BGM.wait)) {
     BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;

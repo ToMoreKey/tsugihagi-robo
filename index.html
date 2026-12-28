@@ -1507,7 +1507,7 @@ const SE = {
   warn() { if (sample('warn')) return; tone(330, 330, .12, 'square', .05); tone(330, 330, .12, 'square', .05, .2); tone(82, 82, .34, 'sine', .14); },
   // 装着：ラチェットが回って、がちっとはまる
   equip() { if (sample('equip')) return; for (let i = 0; i < 3; i++) noise(.02, 3600, .13, i * .045, 'bandpass', 4); thump(170, .14, .3, .15); chime(520, .3, .05, .15); noise(.05, 3000, .14, .15); },
-  up() { if (sample('up')) return; [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win(ch) { fanfare(FANFARE[ch] || FANFARE[1]); },
+  up() { if (sample('up')) return; [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, .16, 'triangle', .085, i * .07); tone(f * 2, f * 2, .1, 'sine', .025, i * .07); }); }, win(ch, boss) { if (boss && winPlay(ch)) return; fanfare(FANFARE[ch] || FANFARE[1]); },
   lose() { if (sample('lose')) return; [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
   // 必殺：息を吸うように高くなって、はじける
   cut() { if (sample('cut')) return; noise(.36, 1800, .1, 0, 'bandpass', 1.2); tone(140, 620, .34, 'sawtooth', .045, 0, .2); thump(96, .4, .4, .34); chime(740, .6, .05, .34); },
@@ -1646,10 +1646,21 @@ function bgmPlay(n, now) {
   BGM.at = bgmResume(n) && BGM.pos[n] || 0; BGM.seen = now; s.connect(BGM.amp).connect(BGM.bus); s.start(now + .03, BGM.at);
 }
 function bgmStop() { const s = BGM.src; if (!s) return; BGM.pos[BGM.now] = BGM.at; BGM.src = null; s.stop(); s.disconnect(); }
+// ---- ボスに勝ったときの曲。章ごとに1つ。音量は効果音に合わせる。鳴っているあいだは音楽を休ませ、終わったら、または次の画面へ進んだら、音楽にもどす
+const WINF = {"1": "assets/bgm/win1.ogg?v=1435b773", "2": "assets/bgm/win2.ogg?v=342fd464", "3": "assets/bgm/win3.ogg?v=b3b576f7", "4": "assets/bgm/win4.ogg?v=1f87f62b", "5": "assets/bgm/win5.ogg?v=9a504521"};   // tools/build.py が入れる。章の番号: ファイル
+const WT = { buf: {}, src: null, g: null, end: 0 }, WIN_AMP = .6;
+function winLoad(ch) { if (!AC || !WINF[ch] || WT.buf[ch] !== undefined || location.protocol === 'file:') return; WT.buf[ch] = null; fetch(WINF[ch]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { WT.buf[ch] = b; }).catch(() => { setTimeout(() => { delete WT.buf[ch]; }, 30000); }); }
+// 鳴らせたら true。読めていないときは、合成の短い曲にまかせる
+function winPlay(ch) {
+  const b = WT.buf[ch]; if (!b || !seOn()) return false; winStop(); soundOut(); SB.bus.gain.value = VOL[volOf('se')]; const s = WT.src = AC.createBufferSource(), g = WT.g = AC.createGain(); s.buffer = b; g.gain.value = WIN_AMP; s.connect(g).connect(SB.bus);
+  s.onended = () => { g.disconnect(); if (WT.src === s) WT.src = null; }; s.start(); WT.end = AC.currentTime + b.duration; return true;
+}
+function winStop() { const s = WT.src; if (!s) return; WT.src = null; WT.g.gain.setTargetAtTime(0, AC.currentTime, .08); s.stop(AC.currentTime + .5); }
+const winOver = () => !(screen === 'result' || (screen === 'battle' && B && B.state === 'win'));   // 勝った場面を離れたか
 function bgmTick() {
   if (!AC && screen === 'title' && performance.now() > 5000 && volOf('bgm')) bgmRaw('garage');   // タイトルのあいだに、ホームの曲を取っておく
-  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime, want = volOf('bgm') ? BGM.want : null; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
-  if (want && bgmFile(want)) bgmLoad(want); const d = want && BGM.dec[want], ready = !!(d && d.buf);
+  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime; if (B && B.isBoss && screen === 'battle' && !DR) winLoad(chapterOf(B.stage)); if (WT.src && winOver()) winStop(); const next = volOf('bgm') ? BGM.want : null, want = WT.src && now < WT.end - .4 ? null : next; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
+  if (next && bgmFile(next)) bgmLoad(next); const d = want && BGM.dec[want], ready = !!(d && d.buf);
   // 曲が変わったとき、または、合成の曲を鳴らしているあいだに音声ファイルがそろったとき
   if (BGM.now !== want || (want && ready && !BGM.src && !BGM.wait)) {
     BGM.bus.gain.cancelScheduledValues(now); BGM.bus.gain.setTargetAtTime(0, now, .12); if (!BGM.fade) BGM.fade = now + .45;
@@ -5251,7 +5262,7 @@ function consume() {
       end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0, e.miss ? at + .46 : 0); later(at, () => hurtFx(e, kind));
     }
     if (e.t === 'clear') V.next = .7;
-    if (e.t === 'win') { V.end = 2.1; V.res = true; later(end + .9, () => { SE.win(chapterOf(B.stage)); V.me.joy = V.t; if (B.isBoss) luluCall('win'); later(.75, () => voiceOf(seriesOf().head, 'joy')); }); }
+    if (e.t === 'win') { V.end = 2.1; V.res = true; later(end + .9, () => { SE.win(chapterOf(B.stage), B.isBoss && !DR); V.me.joy = V.t; if (B.isBoss) luluCall('win'); later(.75, () => voiceOf(seriesOf().head, 'joy')); }); }
     if (e.t === 'lose') { V.end = 1.7; V.res = false; later(end + .1, () => { SE.lose(); V.me.down = V.t; const [x, y] = meZone('body'); FX.boom(x, y, 70); FX.boom(x - 30, y + 30, 40, .18); FX.boom(x + 34, y - 24, 44, .32); }); }
   }
 }

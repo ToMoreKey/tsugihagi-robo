@@ -44,6 +44,11 @@ def build(variant):
     for v in songs.values():
         v[0] += '?v=' + hashlib.sha256((ROOT / v[0]).read_bytes()).hexdigest()[:8]
     js = js.replace('const BGMF = {};', 'const BGMF = ' + json.dumps(songs) + ';')
+    # ボスに勝ったときの曲（tools/bgm/make_win.py が作る）。章の番号ごとに1つ
+    if js.count('const WINF = {};') != 1:
+        sys.exit('26_bgm.js の WINF が見つかりません')
+    wins = {f.stem[3:]: f'assets/bgm/{f.name}?v=' + hashlib.sha256(f.read_bytes()).hexdigest()[:8] for f in sorted((ROOT / 'assets/bgm').glob('win*.ogg'))}
+    js = js.replace('const WINF = {};', 'const WINF = ' + json.dumps(wins) + ';')
     # 効果音（tools/se/make_se.py が作る）
     if js.count('const SEF = {};') != 1:
         sys.exit('25_audio.js の SEF が見つかりません')

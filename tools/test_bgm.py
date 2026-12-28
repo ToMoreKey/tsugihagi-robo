@@ -68,6 +68,14 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     assert set(ev(p, 'Object.keys(SB.pick)')) == set(ev(p, 'Object.keys(SEF.at)')), set(ev(p, 'Object.keys(SEF.at)')) ^ set(ev(p, 'Object.keys(SB.pick)')); p.wait_for_timeout(2600); ev(p, 'SB.max=40;SB.n=0;SB.vp=SB.vg=1')
     r = p.evaluate("()=>{const E=window.__ev,b=E('SB.smp'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.entries(E('SEF.at')).flatMap(([k,a])=>a.map(([s,l])=>[k,pk(s,s+l),pk(s+l+.01,s+l+.04),s+l<=b.duration]))}")
     assert all(a > .03 and z < .01 and inside for _, a, z, inside in r), r; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
+    # ボスに勝ったときの曲：章ごとに読めて、鳴るあいだ音楽が休み、終わるともどる。先へ進むと止まる。ザコ戦では鳴らない
+    ev(p, 'S.opt.se=4'); assert ev(p, 'Object.keys(WINF).join()') == '1,2,3,4,5'
+    for ch, st in ((1, 1), (2, 6), (3, 11), (4, 16), (5, 21)):
+        assert ev(p, f'chapterOf({st})') == ch; go(st, 1); until(p, f"B.isBoss&&!!WT.buf[{ch}]"); assert 4.5 < ev(p, f'WT.buf[{ch}].duration') < 7.5
+        assert p.evaluate("ch=>{const b=window.__ev('WT.buf['+ch+']'),x=b.getChannelData(0),n=x.length,m=a=>a.reduce((q,v)=>Math.max(q,Math.abs(v)),0);return m(x.slice(0,b.sampleRate*.3|0))>.08&&m(x.slice(-200))<.01}", ch), ch
+    ev(p, "B.state='win';SE.win(5,true)"); assert ev(p, '!!WT.src'); ev(p, 'finish(true)'); assert ev(p, 'screen') == 'result'; p.wait_for_timeout(1500); assert ev(p, 'BGM.now===null&&!!WT.src'); until(p, "!WT.src&&BGM.now==='garage'&&!!BGM.src", 9000)
+    go(1, 1); until(p, '!!WT.buf[1]'); ev(p, "B.state='win';SE.win(1,true)"); p.wait_for_timeout(300); ev(p, 'openHome()'); until(p, "!WT.src&&BGM.now==='garage'&&!!BGM.src", 3000)
+    ev(p, 'SE.win(1)'); assert not ev(p, 'WT.src'); ev(p, 'S.opt.se=0;SE.win(1,true)'); assert not ev(p, 'WT.src'); print('勝利の曲 OK')
     # いそいで行き来しても、2曲いっしょに鳴らない・消えたままにならない
     for f in ('openTown()', 'openHome()', 'openTown()', 'openTitle()', 'openHome()'): ev(p, f); p.wait_for_timeout(130)
     until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45

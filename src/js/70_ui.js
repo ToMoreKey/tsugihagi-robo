@@ -189,7 +189,7 @@ function consume() {
       end = Math.max(end, at); V.hold = Math.max(V.hold, act.dur, e.broke ? at + .4 : 0, e.miss ? at + .46 : 0); later(at, () => hurtFx(e, kind));
     }
     if (e.t === 'clear') V.next = .7;
-    if (e.t === 'win') { V.end = 2.1; V.res = true; later(end + .9, () => { SE.win(chapterOf(B.stage)); V.me.joy = V.t; if (B.isBoss) luluCall('win'); later(.75, () => voiceOf(seriesOf().head, 'joy')); }); }
+    if (e.t === 'win') { V.end = 2.1; V.res = true; later(end + .9, () => { SE.win(chapterOf(B.stage), B.isBoss && !DR); V.me.joy = V.t; if (B.isBoss) luluCall('win'); later(.75, () => voiceOf(seriesOf().head, 'joy')); }); }
     if (e.t === 'lose') { V.end = 1.7; V.res = false; later(end + .1, () => { SE.lose(); V.me.down = V.t; const [x, y] = meZone('body'); FX.boom(x, y, 70); FX.boom(x - 30, y + 30, 40, .18); FX.boom(x + 34, y - 24, 44, .32); }); }
   }
 }
