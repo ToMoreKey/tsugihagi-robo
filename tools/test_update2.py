@@ -387,6 +387,33 @@ def result_home(b):
         g.close()
 
 @test
+def hold(b):
+    """ガレージの長押し：くわしくの窓が開き、選んでいるパーツは変わらない。短く押すと選ぶだけ。動かしたら開かない。窓からそのまま付け替えられる"""
+    fit = "()=>{const m=document.querySelector('#mbox').getBoundingClientRect(),G=document.querySelector('#game').getBoundingClientRect();return m.top>=G.top-1&&m.bottom<=G.bottom+1&&m.right<=G.right+1&&[...document.querySelectorAll('#mbox .stats div,#mbox .ptop,#mbox .ptop p,#mbox .mbody')].every(e=>e.scrollWidth<=e.clientWidth+1)}"
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=22), **CLR, 'rl': 70}, tall=h > w, open=ALL); p = g.p; p.set_viewport_size({'width': w, 'height': h}); g.wait(250); g.home()
+        g.ev("for(let r=0;r<4;r++)for(const n of ['04','05','06','07','012','03'])addItem(S,'armR_'+n,'plain',{t:r});save();openGarage('armR')"); g.wait(500); mid = lambda q, i=0: (lambda r: (r['x'] + r['width'] / 2, r['y'] + r['height'] / 2))(p.locator(q).nth(i).bounding_box())
+        if p.is_visible('#modal'): g.ev('closeModal()')
+        assert p.locator('.grp.hold').count() == 1; g.shot(f'hold_list_{w}'); sel = g.ev('gSel'); i = 9; p.evaluate("i=>document.querySelectorAll('.pc')[i].scrollIntoView({block:'center'})", i); g.wait(150); top = g.ev("$('plist').scrollTop"); assert top > 40
+        u = int(p.locator('.pc').nth(i).get_attribute('data-u')); m = mid('.pc', i)
+        p.mouse.move(*m); p.mouse.down(); assert p.locator('.held').count() == 1; g.wait(600); assert p.is_visible('#modal'); p.mouse.up(); g.wait(150); assert p.is_visible('#modal') and p.locator('.held').count() == 0 and g.ev('gSel') == sel
+        assert p.evaluate(fit), (w, h); assert '系をそろえると（付けると' in p.inner_text('#mbox') and p.locator('#mbox .stats :is(.up,.down)').count() and p.locator('#mbox .stats small').count(); g.shot(f'hold_part_{w}'); g.ev("document.querySelector('#mbox .mbody').scrollTop=9999"); g.shot(f'hold_part2_{w}')
+        p.locator('#mbox .close').click(); g.wait(200); assert not p.is_visible('#modal') and abs(g.ev("$('plist').scrollTop") - top) <= 24 and g.ev('gSel') == sel and p.locator('.grp.hold').count() == 0 and g.saved()['seen']['hold'] == 1
+        # 動かしたら開かない。短く押すと、選ぶだけ
+        p.evaluate("i=>document.querySelectorAll('.pc')[i].scrollIntoView({block:'center'})", i); g.wait(100); m = mid('.pc', i); p.mouse.move(*m); p.mouse.down(); p.mouse.move(m[0], m[1] + 14); g.wait(600); assert not p.is_visible('#modal'); p.mouse.up(); g.wait(100)
+        g.ev('gSel=%d;drawGarage()' % sel); g.wait(100); j = p.evaluate("u=>{const e=[...document.querySelectorAll('.pc')].findIndex(e=>+e.dataset.u===u);document.querySelectorAll('.pc')[e].scrollIntoView({block:'center'});return e}", u); g.wait(150); p.mouse.click(*mid('.pc', j)); g.wait(150); assert g.ev('gSel') == u and not p.is_visible('#modal')
+        # 指のスクロール中に、開かない
+        c = p.context.new_cdp_session(p); m = mid('.pc', g.ev("[...document.querySelectorAll('.pc')].findIndex(e=>+e.dataset.u===gSel)")); pt = lambda y: [{'x': m[0], 'y': m[1] + y}]; c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt(0)})
+        for y in range(0, -60, -6): c.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': pt(y)}); g.wait(30)
+        g.wait(400); assert not p.is_visible('#modal'); c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(300)
+        # 指で長押し → 付け替える
+        g.ev('gSel=%d;drawGarage()' % sel); g.wait(100); p.evaluate("u=>[...document.querySelectorAll('.pc')].find(e=>+e.dataset.u===u).scrollIntoView({block:'center'})", u); g.wait(150); m = mid(f'.pc[data-u="{u}"]'); c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt(0)}); g.wait(600); assert p.is_visible('#modal'); c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait(200); assert p.is_visible('#modal')
+        g.tap('#part-wear', 300); assert not p.is_visible('#modal') and g.saved()['equip']['armR'] == u and g.ev('gSel') == u; g.wait(900)
+        if p.is_visible('#modal'): g.ev('closeModal()')
+        # 部位の長押し：付けているものが開き、付け替えは押せない
+        m = mid('#slots button', 0); p.mouse.move(*m); p.mouse.down(); g.wait(600); p.mouse.up(); g.wait(150); assert p.is_visible('#modal') and p.is_disabled('#part-wear') and 'いま付けている' in p.inner_text('#mbox') and g.ev('gSlot') == 'armR'; g.shot(f'hold_slot_{w}'); assert p.evaluate(fit); g.close()
+
+@test
 def tell(b):
     """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
     for tall in (True, False):
