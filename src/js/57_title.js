@@ -69,4 +69,5 @@ const CREDITS = [
   ['プログラム・制作補助', 'Claude（Anthropic）'],
   ['コラボ', '「鐘鳴りのダンジョン」（ToMoreKey）'],
 ];
-function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
+const CONTACT = 'tomorekey1111@gmail.com';   // 押すとメールアプリが開く。長押しでコピーもできる
+function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); const m = el('a', 'mail', CONTACT); m.href = 'mailto:' + CONTACT; d.append(el('h3', '', 'お問い合わせ'), m); d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
