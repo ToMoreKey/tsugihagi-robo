@@ -313,7 +313,7 @@ def toast_place(b):
 
 @test
 def aim_row(b):
-    """縦画面のボス戦：狙う部位の札は、帯（行動順のゲージ）のすぐ上に横1列。帯にも、ほかのボタンにも重ならず、すべて押せる。横画面は上のまま。塔でザコのあとにボスが来ても並ぶ"""
+    """縦画面の戦闘：狙う札（ボスの部位・ザコ）は、帯（行動順のゲージ）のすぐ上に横1列。帯にも、ほかのボタンにも重ならず、すべて押せる。横画面は上のまま。塔でザコのあとにボスが来ても並ぶ"""
     go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;refresh();"
     look = """()=>{const G=document.querySelector('#game').getBoundingClientRect(),k=G.width/document.querySelector('#game').offsetWidth,R=e=>{const r=e.getBoundingClientRect();return [(r.left-G.left)/k,(r.top-G.top)/k,(r.right-G.left)/k,(r.bottom-G.top)/k]},t=[...document.querySelectorAll('.tg')],
       hit=t.map(e=>{const r=e.getBoundingClientRect();return [[.08,.1],[.92,.1],[.5,.5],[.08,.9],[.92,.9]].every(([x,y])=>{const q=document.elementFromPoint(r.x+r.width*x,r.y+r.height*y);return q&&e.contains(q)})}),c=document.querySelector('.cap');return {t:t.map(R),em:[...document.querySelectorAll('.tg em')].map(R),hit,cap:c&&R(c),top:[...document.querySelectorAll('#top button')].filter(e=>e.offsetWidth).map(R)}}"""
@@ -327,8 +327,15 @@ def aim_row(b):
             if st in (1, 14, 21): g.wait(120); g.shot(f'aim_{w}x{h}_{st}')
         g.ev(go % ((1,) * 4))
         for n in SLOTS: g.p.locator(f'.tg[data-p={n}]').tap(); assert g.ev('B.target.p') == n
-        # ザコのあとのボス（塔と同じ流れ）。地面がなめらかに上がり、札は帯の上にならぶ
-        a = g.ev("(()=>{lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[1]}});V.walk=0;const f0=floorNow();B.wave=0;B.nextWave();V.walk=1.3;V.slide=B.isBoss;newFoes();refresh();const f1=floorNow();V.walk=.65;const f2=floorNow();V.walk=0;return [f0,f1,f2,floorNow(),B.isBoss]})()"); assert a[4] and a[0] == a[1] > a[2] > a[3] == a[0] - 46, a
+        # ザコも同じ並び（1〜3体と中ボス）。札は、それぞれの敵の下。押すと狙いが変わる
+        for n, mids in ((1, 0), (2, 0), (3, 0), (1, 1)):
+            g.ev("lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[%d],mid:%d?{...STAGES[3].mob,...MID,name:'親分'+STAGES[3].mob.name,hp:900,atk:9}:null}});V.walk=0;V.intro=0;V.hold=0;refresh()" % (n, mids)); q = g.p.evaluate(look); by = g.ev('BAND.y'); assert len(q['t']) == n and all(q['hit']), (w, h, n, mids, q)
+            for i, (l, t, r, d) in enumerate(q['t']): edge = by - 23 - (r - 195) * .038; assert l >= 4 and r <= 388 and edge - 12 < d < edge - 3 and l - 1 <= g.ev(f'foePos({i})[0]') <= r and g.ev(f'foePos({i})[1]') < t + 4 and (i == 0 or l >= q['t'][i - 1][2] + 3), (w, h, n, i, q['t'])
+            for i in range(n): g.p.locator(f'.tg[data-i="{i}"]').tap(); assert g.ev('B.target.e') == i
+            k = g.ev('foePos(0)[2]/TFLOOR.k'); assert abs(k - (1.62 if mids else 1)) < .01, k   # 中ボスは大きい
+            g.wait(120); g.shot(f'aim_mob_{w}x{h}_{n}{mids}')
+        # ザコのあとのボス（塔と同じ流れ）。札は帯の上にならぶ
+        a = g.ev("(()=>{lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[1]}});V.walk=0;const f0=TFLOOR.foe;B.wave=0;B.nextWave();V.walk=1.3;newFoes();refresh();V.walk=0;return [f0,TFLOOR.foe,B.isBoss]})()"); assert a[2] and a[0] == a[1], a
         q = g.p.evaluate(look); assert len(q['t']) == 5 and all(q['hit']); g.close()
     g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, open=ALL); g.home(); g.ev(go % ((3,) * 4)); q = g.p.evaluate(look); assert all(abs(x[1] - 60) < 1 for x in q['t']) and all(q['hit']); g.close()
 

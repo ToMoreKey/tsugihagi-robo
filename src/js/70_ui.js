@@ -63,16 +63,17 @@ const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.t
 const BOSS_HUSH = 1.5;   // ボスの曲が始まるまでの静けさ（秒）
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
-// ボスの部位の札は、親指が届くように帯のすぐ上へ横に並べる（CHIP。帯の傾きに合わせて少しずつ上げる）。そのぶん、ボスの足もとを上げる（lift）
-const BAND = { y: 320, h: 23, tilt: .038 }, CHIP = { h: 42, w: 72, x: n => 7 + n * 76, y: n => BAND.y - BAND.h - CHIP.h - 6 - (CHIP.x(n) + CHIP.w - W / 2) * Math.tan(BAND.tilt) };
-const TFLOOR = { base: 288, get lift() { return B && B.isBoss ? CHIP.h + 4 : 0; }, get foe() { return this.base - this.lift; }, get k() { return Math.max(this.lift ? .8 : .96, Math.min(1.42, (this.foe - (this.lift ? 60 : 88)) / 156)); } };
-const floorNow = () => TFLOOR.foe + (V.slide ? TFLOOR.lift * Math.max(0, Math.min(1, V.walk / 1.3)) : 0);   // ザコ戦からボスへ続くときは、地面をなめらかに上げる
+// 狙う札（ボスの部位・ザコ）は、親指が届くように帯のすぐ上へ横に並べる（CHIP。帯の傾きに合わせて少しずつ上げる）。そのぶん、敵の足もとを上げる（lift）
+//   up=練習場で、帯の上に「みぎうで」などの印を出す課だけ、印のぶん上げる
+const BAND = { y: 320, h: 23, tilt: .038 }, CHIP = { h: 42, w: 72, x: n => 7 + n * 76, get up() { return DR && DR.les.tallLine ? 22 : 0; }, y: (x, w) => BAND.y - BAND.h - CHIP.h - 6 - CHIP.up - (x + w - W / 2) * Math.tan(BAND.tilt) };
+const TFLOOR = { base: 288, get foe() { return this.base - CHIP.h - 4 - CHIP.up; }, get k() { return Math.max(B && B.isBoss ? .8 : .96, Math.min(1.42, (this.foe - 60) / 156)); } };
 function placeTall() {
   BAND.y = Math.round(H * (H < 660 ? .42 : .445)); $('battle').style.setProperty('--by', BAND.y + 'px'); TFLOOR.base = BAND.y - 32;
   MEPOS[0] = S.opt.hand === 'l' && !DR ? 282 : 100; MEPOS[1] = H - 164; MEPOS[2] = Math.max(.92, Math.min(1.34, (MEPOS[1] - BAND.y - 34) / 168));
 }
 function foeTall(i) {
-  const n = B.foes.length, y = TFLOOR.foe; if (B.isBoss) return [252, y, Math.max(.72, Math.min(TFLOOR.k * (isGuest(foeSer()) ? 1.08 : 1), (y - 76) / (GROUND - zoneOf(foeBody(), 'head')[1])))];   // 頭が、上のボタンにかくれない大きさ if (B.foes[0].mid) return [246, y, TFLOOR.k * 1.62];
+  const n = B.foes.length, y = TFLOOR.foe; if (B.isBoss) return [252, y, Math.max(.72, Math.min(TFLOOR.k * (isGuest(foeSer()) ? 1.08 : 1), (y - 76) / (GROUND - zoneOf(foeBody(), 'head')[1])))];   // 頭が、上のボタンにかくれない大きさ
+  if (B.foes[0].mid) return [246, y, TFLOOR.k * 1.62];
   return [n < 2 ? 236 : n < 3 ? 150 + i * 148 : W - 58 - (n - 1 - i) * (n < 4 ? 108 : 84), y - (i % 2) * 8, TFLOOR.k];
 }
 const foePos = i => { const q = foeAt(i); if (B.def.size) q[2] *= B.def.size; return drillTop() ? drillFoe(q) : q; }, foeAt = i => tall ? foeTall(i) : B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
@@ -99,7 +100,7 @@ function buildTargets() {
 }
 function placeTargets() {
   document.querySelectorAll('.hot').forEach(h => { const [x, y] = zone(+h.dataset.i, h.dataset.p); h.style.left = x - 24 + 'px'; h.style.top = y - 24 + 'px'; });
-  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? CHIP.x(n) : W - 480 + n * 94) + 'px'; b.style.top = tall ? CHIP.y(n) + 'px' : '60px'; } else { const [x, y, k] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57; b.style.left = Math.min(W - w * 2 - 4, x - w) + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? B.foes[0].mid ? 54 : y - 116 * k : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
+  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? CHIP.x(n) : W - 480 + n * 94) + 'px'; b.style.top = tall ? CHIP.y(CHIP.x(n), CHIP.w) + 'px' : '60px'; } else { const [x] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57, l = Math.min(W - w * 2 - 4, x - w); b.style.left = l + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? CHIP.y(l, w * 2) : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
 }
 const ACTS = ['armR', 'armL', 'head', 'body', 'guard'];
 // 行動ボタンの中心と半径。攻撃は右下に扇形、ガードは左下。xがマイナスなら右端から
@@ -278,7 +279,7 @@ function tick(dt) {
   if (DR && DR.card) return; if (V.hold > 0) { V.hold -= dt; if (V.hold <= 0) refresh(); return; }
   if (DR && DR.fin > 0) { if ((DR.fin -= dt) <= 0) drillEnd(); return; }
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
-  if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; V.slide = B.isBoss; newFoes(); refresh(); } return; }
+  if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.foot = (V.foot || 0) - dt) <= 0) { V.foot = .27; stepNow(); } if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
   if (B.state === 'command') { if (isAuto()) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
@@ -412,7 +413,7 @@ function foreground(c, st, base, max) {
 function paneBg(c, t, front) {
   const e = Math.tan(BAND.tilt) * W / 2, s0 = V.scroll;
   for (const up of [true, false]) {
-    const fl = up ? floorNow() - 4 : MEPOS[1] - 4, top = up ? 0 : BAND.y, z = Math.max(1, (fl - top + 12) / FLOOR); c.save(); c.beginPath();
+    const fl = up ? TFLOOR.foe - 4 : MEPOS[1] - 4, top = up ? 0 : BAND.y, z = Math.max(1, (fl - top + 12) / FLOOR); c.save(); c.beginPath();
     if (up) { c.moveTo(-20, -20); c.lineTo(W + 20, -20); c.lineTo(W, BAND.y - e); c.lineTo(0, BAND.y + e); } else { c.moveTo(0, BAND.y + e); c.lineTo(W, BAND.y - e); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); } c.clip();
     c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); V.scroll = s0 + (up ? 300 : 0); if (!front) scene(c, scn(), t); ambient(c, scn(), t, front); c.restore(); if (!up && front) foreground(c, scn(), MEPOS[1] + 84, 68);
     if (!up && !front) { const g = c.createLinearGradient(0, fl + 6, 0, fl + 108); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(.6, 'rgba(15,23,30,.72)'); g.addColorStop(1, 'rgba(15,23,30,1)'); c.fillStyle = g; c.fillRect(-20, fl + 6, W + 40, H); } c.restore();
