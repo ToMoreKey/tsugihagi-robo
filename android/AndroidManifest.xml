@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- package・versionCode・versionName・SDKの版・名前は tools/build_apk.py が入れる -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="__ID__">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <application android:label="__NAME__" android:icon="@mipmap/icon" android:allowBackup="true" android:hardwareAccelerated="true" android:theme="@style/Game">
+        <activity android:name="io.github.tomorekey.tsugihagirobo.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

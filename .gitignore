@@ -26,3 +26,9 @@ _site/
 tools/art_kit/refs/
 tools/art_kit/output/
 tools/art_kit/painted/
+
+# Android用のアプリの出力と鍵
+*.apk
+*.aab
+*.keystore
+*.jks

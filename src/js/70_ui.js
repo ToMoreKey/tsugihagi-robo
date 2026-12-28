@@ -6,7 +6,7 @@ let W = 844, H = 390, tall = false; const FLOOR = 304;   // tall は縦画面。
 let ctx = null, ready = false, stale = false;
 const screen0 = () => { const o = window.screen && window.screen.orientation; return o ? o.type === 'landscape-secondary' : window.orientation === -90; };   // 右に倒して持っているか
 // 「縦」「横」に決めたら、スマホの向きそのものを固定する。できるのは Android のアプリ（ホーム画面から開いたとき）だけで、できないときは layout が画面を回して合わせる
-function holdView() { const o = window.screen && window.screen.orientation, v = S.opt.view; if (!o || !o.lock) return; try { if (v === 'tall' || v === 'wide') { const p = o.lock(v === 'tall' ? 'portrait' : 'landscape'); if (p) p.catch(() => {}); } else o.unlock(); } catch (e) { /* 固定できない環境 */ } }
+function holdView() { if (NATIVE) { NATIVE.view(S.opt.view); return; } const o = window.screen && window.screen.orientation, v = S.opt.view; if (!o || !o.lock) return; try { if (v === 'tall' || v === 'wide') { const p = o.lock(v === 'tall' ? 'portrait' : 'landscape'); if (p) p.catch(() => {}); } else o.unlock(); } catch (e) { /* 固定できない環境 */ } }
 let sized = '';
 const sizeNow = () => `${innerWidth}x${innerHeight}${screen0()}`;
 // 回した直後は、古い画面の大きさが返ることがある。落ち着くまで確かめて、ちがっていたら並べ直す

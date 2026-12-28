@@ -4,6 +4,21 @@ const APP = {
   on: () => matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
   ios: () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
 };
+// Android用のアプリ（android/）の中で動いているとき。ブラウザではないので、コピー・写真・画面の向きは、アプリの機能（TGApp）を使う
+const NATIVE = window.TGApp || null;
+if (NATIVE) {
+  try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => NATIVE.copy(t) } }); } catch (e) { /* もとのコピーを使う */ }
+  // 「戻る」：開いている窓を閉じるか、画面の「もどる」を押したことにする。戻る先がなければ false（アプリが後ろへ下がる）
+  window.appBack = () => {
+    const tap = q => { const e = [...document.querySelectorAll(q)].find(x => x.offsetParent !== null && !x.disabled && getComputedStyle(x).visibility !== 'hidden'); if (e) e.click(); return !!e; };
+    if (!$('modal').hidden) { tap('#mbox .close'); return true; }
+    if (['title', 'home', 'start'].includes(screen)) return false;
+    if (screen === 'battle') { tap('#quit,#skip,#dr-skip'); return true; }
+    tap({ garage: '#gback', stage: '#back', special: '#rback', town: '#fromtown', gacha: '#fromhut', menu: '#mback', ending: '#endback', talk: '#tkskip' }[screen] || '#none'); return true;
+  };
+}
+// 写真を残す・送る。むずかしいときは理由を出す
+function nativePhoto(f, send) { const r = new FileReader(); r.onload = () => { const a = NATIVE.photo(r.result.split(',')[1], send); toast(a === 'ok' ? '画像を保存した' : a === 'ask' ? '許可したあと、もう一度押してください' : '画像を保存できませんでした'); }; r.readAsDataURL(f); }
 // 新しい版への切り替え。ページにもどったときと、ホームを開いたときに調べ、とっておく分がそろったら、ホームで読み込み直す（戦闘や会話のとちゅうでは切り替えない）
 const NEWS = { ready: false, at: 0, every: 60e3, key: 'tsugihagi-renew', sw: () => navigator.serviceWorker };
 const newsBox = f => { try { return f(sessionStorage); } catch (e) { return null; } };   // 使えないときは、タイトルから始まるだけ
@@ -13,13 +28,14 @@ async function newsCheck() { try { const t = await (await fetch('./')).text(); i
 function newsGo() { if (!NEWS.ready) return false; NEWS.ready = false; if (S.start != null) { save(); newsBox(b => b.setItem(NEWS.key, '1')); } location.reload(); return true; }
 // 読み込み直したあとは、タイトルをとばしてホームへ
 function newsBack() { if (!newsBox(b => b.getItem(NEWS.key))) return; newsBox(b => b.removeItem(NEWS.key)); if (S.start == null) return; openHome(); toast('新しい版に切り替わりました'); }
-if (location.protocol.startsWith('http')) {
+if (location.protocol.startsWith('http') && !NATIVE) {
   if (NEWS.sw()) NEWS.sw().addEventListener('controllerchange', newsCheck); document.addEventListener('visibilitychange', () => { if (!document.hidden) newsLook(); });
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.ask = e; });
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* オフライン対応なしで続ける */ }));
   if (APP.on() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* 端末に任せる */ });
 }
 function appPane(d) {
+    if (NATIVE) { d.append(el('h3', '', 'Android用のアプリ'), el('p', '', `版 ${NATIVE.version()}。電波がなくても遊べます。`), el('p', '', 'Web版とは、セーブが別です。「セーブ」のタブで書き出した文字を読み込むと、引きつげます。'), el('p', '', 'アプリを消すと、セーブも消えます。ときどき書き出しておくと安心です。')); return; }
     d.append(el('h3', '', 'ホーム画面に追加'));
     const p = t => d.append(el('p', '', t));
     if (APP.on()) { p('ホーム画面のアプリとして起動しています。電波がなくても遊べます。'); p('新しい版が出たときは、電波のあるところでホームにもどると、自動で切り替わります。'); return; }
