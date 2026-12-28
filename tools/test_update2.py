@@ -328,6 +328,7 @@ def swipe(b):
 @test
 def credits(b):
     """クレジット：タイトルと設定から開ける。絵と音楽をGeminiで作ったことが書いてあり、どの大きさの画面でもはみ出さない"""
+    import build as bld; assert bld.CONTACT in bld.build('dev') and (bld.CONTACT in bld.build('prod')) == ('prod' in bld.CONTACT_IN)
     s = {**robo([3, 20, 37, 36, 21], cleared=20), **CLR, 'rl': 70}
     fit = "(()=>{const q=document.querySelector('#game').getBoundingClientRect(),b=document.querySelector('#mbox').getBoundingClientRect(),m=document.querySelector('.mbody');return b.top>=q.top-1&&b.bottom<=q.bottom+1&&m.scrollWidth<=m.clientWidth+1})()"
     for tall in (False, True):

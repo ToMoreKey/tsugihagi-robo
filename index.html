@@ -4072,8 +4072,8 @@ const CREDITS = [
   ['プログラム・制作補助', 'Claude（Anthropic）'],
   ['コラボ', '「鐘鳴りのダンジョン」（ToMoreKey）'],
 ];
-const CONTACT = 'tomorekey1111@gmail.com';   // 押すとメールアプリが開く。長押しでコピーもできる
-function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); const m = el('a', 'mail', CONTACT); m.href = 'mailto:' + CONTACT; d.append(el('h3', '', 'お問い合わせ'), m); d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
+const CONTACT = '';   // お問い合わせ先。tools/build.py が入れる。空なら欄ごと出さない。押すとメールアプリが開き、長押しでコピーもできる
+function openCredits() { modal('クレジット', d => { d.classList.add('credit'); for (const [h, t] of CREDITS) d.append(el('h3', '', h), el('p', '', t)); if (CONTACT) { const m = el('a', 'mail', CONTACT); m.href = 'mailto:' + CONTACT; d.append(el('h3', '', 'お問い合わせ'), m); } d.append(el('p', 'sub', 'この作品はフィクションです。登場する人物・団体・出来事は架空のものです。'), el('p', 'sub', '© 2026 ToMoreKey')); }); }
 
 // ホーム。ロボを大きく見せて、出撃・ガレージ・街・塔・図鑑への入口をまとめる
 let hbot = null, hport = null;

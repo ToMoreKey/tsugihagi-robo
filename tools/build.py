@@ -16,6 +16,10 @@ BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:t
          'font-size:10px;line-height:14px;padding:0 8px;border-radius:0 0 7px 7px;pointer-events:none;white-space:nowrap">TEST版 __BUILD_VER__</div>')
 
 
+# クレジットのお問い合わせ先。いまはTEST版だけに出す。本番にも出すときは、CONTACT_IN に 'prod' を足す
+CONTACT, CONTACT_IN = 'tomorekey1111@gmail.com', ('dev',)
+
+
 def build(variant):
     found = {p.stem for p in (ROOT / 'src/js').glob('*.js')}
     if found != set(JS_ORDER):
@@ -49,6 +53,10 @@ def build(variant):
         sys.exit('26_bgm.js の WINF が見つかりません')
     wins = {f.stem[3:]: f'assets/bgm/{f.name}?v=' + hashlib.sha256(f.read_bytes()).hexdigest()[:8] for f in sorted((ROOT / 'assets/bgm').glob('win*.ogg'))}
     js = js.replace('const WINF = {};', 'const WINF = ' + json.dumps(wins) + ';')
+    if js.count("const CONTACT = '';") != 1:
+        sys.exit('57_title.js の CONTACT が見つかりません')
+    if variant in CONTACT_IN:
+        js = js.replace("const CONTACT = '';", f"const CONTACT = '{CONTACT}';")
     # 効果音（tools/se/make_se.py が作る）
     if js.count('const SEF = {};') != 1:
         sys.exit('25_audio.js の SEF が見つかりません')
