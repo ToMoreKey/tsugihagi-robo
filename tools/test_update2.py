@@ -313,7 +313,7 @@ def toast_place(b):
 
 @test
 def aim_row(b):
-    """縦画面の戦闘：狙う札（ボスの部位・ザコ）は、帯（行動順のゲージ）のすぐ上に横1列。帯にも、ほかのボタンにも重ならず、すべて押せる。横画面は上のまま。塔でザコのあとにボスが来ても並ぶ"""
+    """縦画面の戦闘：狙う札（ボスの部位・ザコ）は、帯（行動順のゲージ）のすぐ上に横1列。帯にも、ほかのボタンにも重ならず、すべて押せる。横画面は下の中央。塔でザコのあとにボスが来ても並ぶ"""
     go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;refresh();"
     look = """()=>{const G=document.querySelector('#game').getBoundingClientRect(),k=G.width/document.querySelector('#game').offsetWidth,R=e=>{const r=e.getBoundingClientRect();return [(r.left-G.left)/k,(r.top-G.top)/k,(r.right-G.left)/k,(r.bottom-G.top)/k]},t=[...document.querySelectorAll('.tg')],
       hit=t.map(e=>{const r=e.getBoundingClientRect();return [[.08,.1],[.92,.1],[.5,.5],[.08,.9],[.92,.9]].every(([x,y])=>{const q=document.elementFromPoint(r.x+r.width*x,r.y+r.height*y);return q&&e.contains(q)})}),c=document.querySelector('.cap');return {t:t.map(R),em:[...document.querySelectorAll('.tg em')].map(R),hit,cap:c&&R(c),top:[...document.querySelectorAll('#top button')].filter(e=>e.offsetWidth).map(R)}}"""
@@ -337,7 +337,15 @@ def aim_row(b):
         # ザコのあとのボス（塔と同じ流れ）。札は帯の上にならぶ
         a = g.ev("(()=>{lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[1]}});V.walk=0;const f0=TFLOOR.foe;B.wave=0;B.nextWave();V.walk=1.3;newFoes();refresh();V.walk=0;return [f0,TFLOOR.foe,B.isBoss]})()"); assert a[2] and a[0] == a[1], a
         q = g.p.evaluate(look); assert len(q['t']) == 5 and all(q['hit']); g.close()
-    g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, open=ALL); g.home(); g.ev(go % ((3,) * 4)); q = g.p.evaluate(look); assert all(abs(x[1] - 60) < 1 for x in q['t']) and all(q['hit']); g.close()
+    # 横画面：下の中央に横1列。ガードと攻撃ボタンに重ならない
+    for w, h in ((844, 390), (667, 375), (932, 430)):
+        g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); acts = "[...document.querySelectorAll('#bar .act')].map(e=>[e.offsetLeft,e.offsetTop,e.offsetLeft+e.offsetWidth,e.offsetTop+e.offsetHeight])"
+        for k in (*range(1, 26), 'm1', 'm2', 'm3'):
+            mob = isinstance(k, str); g.ev(go % ((k,) * 4) if not mob else "lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[%s],mid:null}});V.walk=0;V.intro=0;V.hold=0;refresh()" % k[1]); q = g.p.evaluate(look); assert len(q['t']) == (int(k[1]) if mob else 5) and all(q['hit']), (w, h, k, q['hit'])
+            for i, (l, t, r, d) in enumerate(q['t']): assert l >= 108 and r <= g.ev('W') - 202 and abs(t - 326) < 1 and d < 372 and r - l >= 70 and (i == 0 or l >= q['t'][i - 1][2] + 3), (w, h, k, q['t'])
+            for i in range(len(q['t'])): g.p.locator('.tg').nth(i).tap(); assert g.ev('B.target.e' if mob else 'SLOTS.indexOf(B.target.p)') == i
+            if k in (1, 14, 'm2'): g.wait(120); g.shot(f'aim_{w}x{h}_{k}')
+        g.close()
 
 @test
 def tell(b):

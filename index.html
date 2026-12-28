@@ -227,6 +227,7 @@ button:not(:is(.ui,.qb,#tkbox,#hlulu,.fig,.pc,#slots button,#stlist button,#spli
 :is(#card,#spcard,#goal){border-radius:0;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}:is(#card,#spcard).hard{box-shadow:none}:is(#card,#spcard,#goal)::after{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:var(--u-steel) 26/9px stretch;pointer-events:none}:is(#card,#spcard).hard::after{border-image-source:var(--u-violet)}
 .hero>.shade{background:linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,0) 74px,rgba(15,23,30,0) calc(var(--hh) - 46px),#131c26 calc(var(--hh) + 6px))!important}.hero>.inf{left:15px!important;right:auto!important;max-width:200px;top:13px!important;gap:1px!important;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.8);pointer-events:none}#game .hero h3{font-size:23px}.hero .col{position:absolute;left:14px;right:14px;bottom:15px;display:flex;flex-direction:column;gap:8px}.hero .say{font-size:13px;line-height:1.45;color:var(--cream);text-align:center;word-break:auto-phrase;text-wrap:balance}#game .hero dl{grid-template-columns:1fr 1fr;gap:5px 6px;font-size:12px}#game .hero dt{letter-spacing:-.3px}#game .hero dl div{padding:4px 7px;gap:4px}.hero .mv{text-align:center;text-wrap:balance}#game .hero .recb{height:36px;min-height:36px;font-size:13.5px}#game .hero .btns{margin-top:2px}.hero .sets{left:auto!important;right:13px}.hero .cnt{text-align:center}
 .act.just:not(:disabled){border-color:#fff3b0;background:#1d4a6b;box-shadow:0 0 0 4px rgba(255,243,176,.55),0 0 22px rgba(120,205,255,.8)}.act.just:not(:disabled) span{color:#ffe27a}
+#game:not(.tall) .cap{right:auto;left:112px;width:calc(100% - 318px);top:368px;height:20px}#game:not(.tall) #stop{bottom:76px;left:112px;right:206px}#game:not(.tall) #lusay{bottom:76px}#game:not(.tall) #guide[data-at=battle]{bottom:auto;top:70px;left:206px;right:16px}
 </style></head><body>
 <div id="safe"><main id="game">
 <section id="title" class="scr"><canvas id="ttcv"></canvas><h1 class="hid">ツギハギロボ！</h1><div id="tbox"><p id="t-note"></p><button id="t-go" class="main"></button><div id="t-sub"><button id="t-opt">オプション</button><button id="t-credit">クレジット</button></div></div></section>
@@ -5284,7 +5285,12 @@ function buildTargets() {
 }
 function placeTargets() {
   document.querySelectorAll('.hot').forEach(h => { const [x, y] = zone(+h.dataset.i, h.dataset.p); h.style.left = x - 24 + 'px'; h.style.top = y - 24 + 'px'; });
-  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? CHIP.x(n) : W - 480 + n * 94) + 'px'; b.style.top = tall ? CHIP.y(CHIP.x(n), CHIP.w) + 'px' : '60px'; } else { const [x] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57, l = Math.min(W - w * 2 - 4, x - w); b.style.left = l + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? CHIP.y(l, w * 2) : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
+  // 横画面は、ガードと攻撃ボタンの間（下の中央）に横1列。縦画面は、帯のすぐ上
+  const a = [...document.querySelectorAll('.tg')], L = 112, R = W - 206, step = Math.min(B.isBoss ? 96 : 126, (R - L + 4) / a.length);
+  a.forEach((b, n) => {
+    b.classList.toggle('sm', B.isBoss); let l, w; if (!tall) { w = step - 4; l = (L + R) / 2 - step * a.length / 2 + 2 + n * step; } else if (B.isBoss) { w = CHIP.w; l = CHIP.x(n); } else { w = B.foes.length > 2 ? 104 : 114; l = Math.min(W - w - 4, foePos(+b.dataset.i)[0] - w / 2); }
+    b.style.left = l + 'px'; b.style.width = w + 'px'; b.style.top = (tall ? CHIP.y(l, w) : 326) + 'px';
+  });
 }
 const ACTS = ['armR', 'armL', 'head', 'body', 'guard'];
 // 行動ボタンの中心と半径。攻撃は右下に扇形、ガードは左下。xがマイナスなら右端から
@@ -5611,7 +5617,7 @@ function band(c) {
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
 const axisW = () => { const L = 212, R = W - (DR ? 180 : 232), w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
-  const [x0, w] = axisW(), by = drillTop() ? DR_TEXT + 8 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
+  const [x0, w] = axisW(), by = drillTop() ? DR_TEXT + 8 : !tall && CO ? 136 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
   const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }
 }
 function timeAxis(c, x0, w, y) {

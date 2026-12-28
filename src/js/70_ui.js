@@ -100,7 +100,12 @@ function buildTargets() {
 }
 function placeTargets() {
   document.querySelectorAll('.hot').forEach(h => { const [x, y] = zone(+h.dataset.i, h.dataset.p); h.style.left = x - 24 + 'px'; h.style.top = y - 24 + 'px'; });
-  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? CHIP.x(n) : W - 480 + n * 94) + 'px'; b.style.top = tall ? CHIP.y(CHIP.x(n), CHIP.w) + 'px' : '60px'; } else { const [x] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57, l = Math.min(W - w * 2 - 4, x - w); b.style.left = l + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? CHIP.y(l, w * 2) : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
+  // 横画面は、ガードと攻撃ボタンの間（下の中央）に横1列。縦画面は、帯のすぐ上
+  const a = [...document.querySelectorAll('.tg')], L = 112, R = W - 206, step = Math.min(B.isBoss ? 96 : 126, (R - L + 4) / a.length);
+  a.forEach((b, n) => {
+    b.classList.toggle('sm', B.isBoss); let l, w; if (!tall) { w = step - 4; l = (L + R) / 2 - step * a.length / 2 + 2 + n * step; } else if (B.isBoss) { w = CHIP.w; l = CHIP.x(n); } else { w = B.foes.length > 2 ? 104 : 114; l = Math.min(W - w - 4, foePos(+b.dataset.i)[0] - w / 2); }
+    b.style.left = l + 'px'; b.style.width = w + 'px'; b.style.top = (tall ? CHIP.y(l, w) : 326) + 'px';
+  });
 }
 const ACTS = ['armR', 'armL', 'head', 'body', 'guard'];
 // 行動ボタンの中心と半径。攻撃は右下に扇形、ガードは左下。xがマイナスなら右端から
@@ -427,7 +432,7 @@ function band(c) {
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
 const axisW = () => { const L = 212, R = W - (DR ? 180 : 232), w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
-  const [x0, w] = axisW(), by = drillTop() ? DR_TEXT + 8 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
+  const [x0, w] = axisW(), by = drillTop() ? DR_TEXT + 8 : !tall && CO ? 136 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
   const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }
 }
 function timeAxis(c, x0, w, y) {
