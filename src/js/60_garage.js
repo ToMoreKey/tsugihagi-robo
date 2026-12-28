@@ -12,8 +12,29 @@ let gFrom = '';
 let toastT = 0;
 // 下のお知らせ。続けて来たら、順番に出す（同じ文は重ねない）
 const toastQ = [];
-function toast(t) { if (toastQ.includes(t)) return; toastQ.push(t); if (toastQ.length > 5) toastQ.splice(1, 1); if (toastQ.length === 1) toastShow(); }
-function toastShow() { const e = $('toast'); if (!toastQ.length) { e.hidden = true; return; } e.textContent = toastQ[0]; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastQ.shift(); toastShow(); }, toastQ.length > 1 ? 1500 : 2200); }
+const toastLate = new Set();   // 窓が閉じるまで待つお知らせ（実績・依頼・目標）
+function toast(t, late) { if (toastQ.includes(t)) return; if (late) toastLate.add(t); toastQ.push(t); if (toastQ.length > 5) toastQ.splice(1, 1); if (toastQ.length === 1) toastShow(); }
+function toastShow() {
+  const e = $('toast'); clearTimeout(toastT); if (!toastQ.length) { e.hidden = true; return; }
+  if (['battle', 'talk', 'start'].includes(screen) || $('steal') || (!$('modal').hidden && toastLate.has(toastQ[0]))) { e.hidden = true; toastT = setTimeout(toastShow, 400); return; }   // 戦闘・会話・うばう演出のあいだと、窓が開いているあいだは待つ
+  e.textContent = toastQ[0]; e.hidden = false; toastPlace(e); toastT = setTimeout(() => { toastLate.delete(toastQ.shift()); toastShow(); }, toastQ.length > 1 ? 1500 : 2200);
+}
+// 画面の中の場所（回して見せているときも、ゲームの座標で返す）
+function gameRect(e) {
+  const g = $('game').getBoundingClientRect(), r = e.getBoundingClientRect(), k = (spin ? g.width / H : g.width / W) || 1;
+  return spin > 0 ? { x: (r.top - g.top) / k, y: (g.right - r.right) / k, w: r.height / k, h: r.width / k } : spin < 0 ? { x: (g.bottom - r.bottom) / k, y: (r.left - g.left) / k, w: r.height / k, h: r.width / k } : { x: (r.left - g.left) / k, y: (r.top - g.top) / k, w: r.width / k, h: r.height / k };
+}
+// いま出ているロボの、顔のあたり
+function faces() {
+  if (!$('modal').hidden) return []; const a = screen === 'home' ? [hbot, hport] : screen === 'garage' ? [bot] : screen === 'stage' ? [port] : screen === 'special' ? figs : [];
+  return a.filter(q => q && q.c && q.c.canvas.isConnected).map(q => { const g = gameRect(q.c.canvas), k = q.s * fitS(q.ser, q.max); return { x: g.x + q.x - 34 * k, y: g.y + q.y - 168 * k, w: 68 * k, h: 82 * k, v: 2 }; });
+}
+// お知らせは、ボタンや文字、ロボの顔となるべく重ならない場所に出す。上のまん中を優先する
+function toastPlace(e) {
+  const root = $('modal').hidden ? $(screen) : $('mbox'), hit = [...root.querySelectorAll('button:not(.lot,.hot),.lot div,.back,h1,h2,h3,dl div,.stats div,p,.nj,li,small,textarea,input'), $('guide')].filter(q => q.offsetWidth && !q.closest('[hidden]')).map(q => ({ ...gameRect(q), v: /^(BUTTON|INPUT|TEXTAREA|H1|H2|H3)$/.test(q.tagName) || q.id === 'guide' || q.parentNode.classList.contains('lot') ? 5 : 1 })), w = e.offsetWidth, h = e.offsetHeight; hit.push(...faces()); let best = 1e9, bx = 0, by = 0;
+  for (let y = 8; y <= H - h - 8; y += 7) for (const u of [.5, 0, 1, .25, .75, .12, .38, .62, .88]) { const x = 10 + (W - w - 20) * u; let s = y * 4 + (u === .5 ? 0 : u % 1 ? 320 : 160); for (const q of hit) { const a = Math.min(x + w, q.x + q.w) - Math.max(x, q.x), b = Math.min(y + h, q.y + q.h) - Math.max(y, q.y); if (a > 0 && b > 0) s += a * b * q.v; } if (s < best) { best = s; bx = x; by = y; } }
+  e.style.left = Math.round(bx) + 'px'; e.style.top = Math.round(by) + 'px';
+}
 const setName = i => (S.names || [])[i] || `セット${i + 1}`;
 function setBar(done, all) {
   const box = el('div', 'sets'), use = S.sets.map((_, i) => i).filter(i => all || setHas(S, i)); if (!all && use.length < 2) { box.hidden = true; return box; } box.append(el('span', '', '装備'));
@@ -126,21 +147,33 @@ function drawDetail() {
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
 let stSel = 0, stHard = false, stCh = 0;
-// カードのボスのはし（足もとの中心から。画面に出す前の長さ）。[動いたときの左はし, ふだんの左はし, ふだんの右はし]。ステージ1から順
-const PORT_BOX = [[-90,-76,41],[-90,-78,44],[-83,-80,24],[-82,-66,38],[-82,-76,38],[-68,-63,29],[-69,-56,33],[-88,-70,41],[-90,-85,40],[-61,-56,64],[-84,-65,41],[-60,-56,37],[-74,-56,42],[-74,-69,41],[-79,-69,34],[-52,-48,29],[-74,-66,32],[-66,-59,23],[-65,-60,36],[-55,-53,25],[-65,-59,37],[-78,-69,42],[-83,-65,39],[-97,-89,23],[-51,-48,46]];
-// 全員を右へ寄せて、武器の先から体の右はしまでを、カードのまん中に置く。入りきらないときは、体の右はしをカードの右に合わせる
-function portFit(q, st) { const b = PORT_BOX[st - 1]; if (!b) return q; q.s = Math.min(q.s, (q.w - 8) / (b[2] - b[1])); q.x = Math.min(q.x - (b[0] + b[2]) / 2 * q.s, q.w - 3 - b[2] * q.s); return q; }
+// 相手のロボのはし（足もとの中心から、倍率1のとき）。系列: [動いたときの左, ふだんの左, ふだんの右, 動いたときの右, ふだんの上, 動いたときの上]
+const PORT_BOX = {1:[-95,-75,42,45,-169,-177],2:[-91,-78,45,46,-158,-160],3:[-83,-80,24,27,-160,-192],4:[-78,-66,38,47,-160,-168],5:[-82,-75,38,41,-162,-183],6:[-68,-63,29,37,-151,-155],7:[-66,-55,33,35,-135,-139],8:[-89,-70,41,46,-142,-145],9:[-90,-85,42,63,-160,-205],10:[-61,-55,64,67,-124,-129],11:[-86,-64,41,43,-136,-143],12:[-61,-55,37,40,-160,-168],13:[-65,-56,42,43,-133,-141],14:[-73,-69,41,45,-161,-163],15:[-78,-68,34,37,-166,-173],16:[-53,-48,30,41,-137,-143],17:[-74,-65,33,37,-151,-158],18:[-65,-59,23,29,-167,-167],19:[-65,-59,36,38,-160,-166],20:[-55,-53,25,29,-142,-145],30:[-65,-59,37,38,-170,-181],31:[-78,-69,42,46,-133,-135],32:[-84,-66,40,44,-161,-163],33:[-97,-89,23,23,-171,-173],34:[-51,-48,46,49,-151,-158],0:[-65,-61,29,29,-147,-149],21:[-75,-60,53,71,-163,-169],22:[-86,-81,37,40,-158,-168],23:[-102,-97,46,49,-169,-170],24:[-60,-57,63,67,-149,-156],25:[-75,-37,65,73,-148,-150],26:[-69,-53,54,57,-146,-149],27:[-72,-54,51,55,-150,-156],28:[-82,-77,69,79,-148,-151],29:[-60,-54,49,57,-147,-147],47:[-71,-63,38,45,-161,-174],48:[-67,-61,28,32,-163,-165],49:[-79,-67,31,34,-139,-149],50:[-60,-57,43,48,-144,-147],51:[-85,-71,50,53,-141,-142],52:[-87,-70,40,43,-149,-157],53:[-57,-55,30,35,-159,-161]};
+// 絵の枠に、武器の先から体の右はしまでと、頭の上がおさまるように、大きさと場所を決める。全員、少し右へ寄せる。入りきらないときは、体の右はしを枠の右に合わせる
+function portFit(q, n) {
+  const b = PORT_BOX[n]; if (!b) return q; const f = fitS(q.ser, q.max); q.s = Math.min(q.s, (q.w - 8) / (b[2] - b[1]) / f, (q.y - 5) / -b[5] / f); const e = q.s * f; q.x = Math.min(q.x - (b[0] + b[2]) / 2 * e, q.w - 3 - b[2] * e); return q;
+}
+// 相手のカード（ステージ・スペシャル）。背の高い縦画面では、上に相手を大きく、下に情報をならべる。返すのは、動く絵の置き場所
+const heroOn = () => tall && H >= 720;
+function cardPort(card, cv, bg, inf, rt, o) {
+  const slim = W < 840, cw = W - 24, set = S.sets.filter(e => e).length > 0, hero = heroOn(); card.classList.toggle('hero', hero);
+  if (!hero) { const pw = cw * (tall ? .46 : .3), h = 234 + cardEx(); thumbBg(bg, cw, o.h, o.scene, o.al); return portFit({ c: fitCanvas(cv, pw, h), w: pw, h, x: pw / 2 + (set ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (o.big || (slim ? 1.14 : 1.27)), ser: serAll(o.n), flip: true, ...o.q }, o.n); }
+  const col = el('div', 'col'), pick = q => [...inf.querySelectorAll(':scope>' + q)]; if (o.say) col.append(el('p', 'say', o.say)); col.append(...pick('dl'), ...pick('.mv'), ...pick('.rec2'), ...rt.children); rt.remove(); card.append(col);
+  const h = Math.max(170, Math.min(330, o.h - col.offsetHeight - 20)), b = PORT_BOX[o.n], ser = serAll(o.n), f = fitS(ser, (o.q || {}).max), right = cw - (setsHas() ? 58 : 10); card.style.setProperty('--hh', h + 'px'); thumbBg(bg, cw, h + 24, o.scene, 1);
+  if (!b) return { c: fitCanvas(cv, cw, h + 8), w: cw, h: h + 8, x: cw / 2, y: h - 12, s: 1.4, ser, flip: true, ...o.q }; const e = Math.min((h - 20) / -b[5], (right - 14) / (b[2] - b[0]), 1.9), mid = Math.max((right + 10) / 2 + 16, 12 + (b[2] - b[0]) / 2 * e);
+  return { c: fitCanvas(cv, cw, h + 8), w: cw, h: h + 8, x: Math.min(mid - (b[0] + b[2]) / 2 * e, right - b[2] * e), y: h - 12, s: e / f, ser, flip: true, ...o.q };
+}
+const setsHas = () => S.sets.filter((_, i) => setHas(S, i)).length > 1;
 function openStages(sel) {
   const top = Math.min(LAST_STAGE, S.cleared + 1); stSel = typeof sel === 'number' ? Math.min(sel, top) : S.trip && S.trip.a ? S.trip.st : stSel && stSel <= S.cleared ? stSel : top; if (typeof sel !== 'number' && S.trip && S.trip.a) stHard = S.trip.hard;
   const more = hardOpen(S, stSel); if (!more) stHard = false; stCh = chapterOf(stSel); const ch = CHAPTERS[stCh], slim = W < 840; show('stage'); drawChapters();
   $('hard').hidden = !more; $('again').hidden = !S.cleared; $('again').textContent = 'お話'; { if (storyNew()) $('again').append(el('i', 'dot')); } $('hard').textContent = stHard ? 'ハード' : 'ふつう'; $('hard').setAttribute('aria-pressed', stHard);
-  const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5, ch2 = tall ? H - 210 : 234, pw = (W - 24) * (tall ? .46 : .3); list.innerHTML = '';
+  const list = $('stlist'), tw = (W - 24 - (slim ? 24 : 32)) / 5, ch2 = tall ? H - 202 : 234; list.innerHTML = '';
   for (let st = ch.from; st <= ch.to; st++) {
     const open = unlocked(S, st), key = keyOf(st, stHard), n = killsOf(S, key), owe = picksOwed(S, key) > 0, b = el('button', (st === stSel ? 'sel' : '') + (open ? '' : ' lock') + (n ? ' got' : '') + (owe ? ' owe' : '')), cv = el('canvas'); b.dataset.st = st;
     b.append(cv, el('b', '', tall ? `${st}` : `${st} ${open ? STAGES[st].name : '？？？'}`), el('small', '', owe ? 'ごほうび' : n ? `撃破 ${n}` : open ? 'これから' : `${st - 1}クリアで`)); thumbBg(cv, tw - 6, 70, st); b.disabled = !open; b.onclick = () => { audioOn(); SE.tap(); openStages(st); }; list.append(b);
   }
-  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move, cw = W - 24; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv); thumbBg(bg, cw, ch2, st, .8);
-  port = { c: fitCanvas(cv, pw, 234 + cardEx()), w: pw, h: 234 + cardEx(), x: pw / 2 + (S.sets.some(e => e) ? 18 : 0), y: 222 + cardEx(), s: (1 + cardEx() / 500) * (slim ? 1.14 : 1.27), ser: serAll(bossSer(st)), flip: true, tint: stHard ? HARD_TINT : null }; portFit(port, st);
+  const st = stSel, d = stHard ? hardDef(st) : STAGES[st], k = killsOf(S, keyOf(st, stHard)), card = $('card'), bg = el('canvas'), cv = el('canvas'), mv = d.boss.move; card.innerHTML = ''; card.dataset.st = st; card.classList.toggle('hard', stHard); card.append(bg, el('div', 'shade'), cv);
   const inf = el('div', 'inf'), rt = el('div', 'rt'), aim = lvAim(st, stHard);
   inf.append(el('h3', '', d.boss.name), el('p', 'sub hi', `${tall ? STAGES[st].name + '・' : ''}${d.boss.armor}・${d.land}${aim > S.rl ? `　目安 Lv${aim - 2}〜` : ''}`));
   { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる`));
@@ -149,6 +182,7 @@ function openStages(sel) {
   rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
   if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
   if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt, setBar(() => openStages(stSel)));
+  port = cardPort(card, cv, bg, inf, rt, { n: bossSer(st), scene: st, al: .8, h: ch2, say: INTRO[st], q: { tint: stHard ? HARD_TINT : null } });
 }
 // いまの装備と、相手との相性
 function fitRows(d) {

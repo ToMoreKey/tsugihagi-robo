@@ -107,7 +107,7 @@ function endRide(win) {
   const n = lastRun.ride; ride = null; B = null; const box = resBox('gacha'), bt = el('div', 'btns'); box.append(el('h2', '', win ? 'ためし乗り、大成功！' : 'ためし乗り、おしまい'), el('p', 'big', `${ROBO5[n - 30]}に乗ってみた`), el('p', '', '気に入ったら、「' + BOXES[boxKey(n)].name + '」の箱で探してみよう。設計図30枚なら、好きなパーツを選べる。')); bt.append(button('ガチャ小屋へ', () => openHut('gold'), 'main'), button('もう一度乗る', () => startRide(n))); box.append(bt);
 }
 // ---- きょうの目標とログインボーナス
-const goalNews = a => { for (const g of a) toast(`きょうの目標「${GOALS[g.k].text}」　金のネジ ＋1`); };
+const goalNews = a => { for (const g of a) toast(`きょうの目標「${GOALS[g.k].text}」　金のネジ ＋1`, true); };
 const dayLeft = () => dailyOf(S).goals.filter(g => !goalDone(g)).length;
 function putDaily() { const b = $('daily'), on = hutOpen(S); b.hidden = !on; if (!on) return; ensureDay(S); const n = 3 - dayLeft(); b.innerHTML = ''; b.append(gcImg('gold', 20), el('b', '', String(S.gold || 0)), el('span', '', n >= 3 ? 'きょう 達成！' : `きょう ${n}/3`)); }
 function week7(now) { const g = el('div', 'week7'); LOGIN.gold.forEach((v, i) => { const x = el('div', i + 1 < now ? 'done' : i + 1 === now ? 'now' : ''); x.append(el('small', '', `${i + 1}日目`), gcImg('gold', 24), el('b', '', `×${v}`), el('span', '', { screws: 'ネジ', mats: '資材', part: 'パーツ' }[LOGIN.extra[i]])); g.append(x); }); return g; }

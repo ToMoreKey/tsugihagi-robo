@@ -54,7 +54,7 @@ function endShade(win) {
   const text = lastRun.shade, name = B.def.boss.name; B = null; if (win) { cntUp(S, 'shade'); save(); achNews(); } const box = resBox('week'), bt = el('div', 'btns'); box.append(el('h2', '', win ? '影に勝った！' : '影は強かった…'), el('p', 'big', name), el('p', '', win ? 'こんどは、自分の組み合わせを送ってみよう。' : '装備を変えて、もう一度ためしてみよう。')); bt.append(button('もう一度', () => startShade(text), 'main'), button('組み合わせへ', () => openLook('share')), button('ガレージへ', () => openGarage())); box.append(bt);
 }
 // ---- 住民の依頼
-const reqCtx = (k, o) => ({ k, its: wornAll(), B, n: V.cnt, broke: [], ...o }), reqNews = a => { for (const i of a) { const p = reqPay(S); toast(`依頼をかなえた！　ネジ ＋${p.screws}・資材 ＋${p.mats}`); } const n = reqDone(S), was = n - a.length, q = PAINTS.find(p => p.need && was < p.need && n >= p.need); if (q) toast(`新しい塗装の色「${q.name}」が使える！`); };
+const reqCtx = (k, o) => ({ k, its: wornAll(), B, n: V.cnt, broke: [], ...o }), reqNews = a => { for (const i of a) { const p = reqPay(S); toast(`依頼をかなえた！　ネジ ＋${p.screws}・資材 ＋${p.mats}`, true); } const n = reqDone(S), was = n - a.length, q = PAINTS.find(p => p.need && was < p.need && n >= p.need); if (q) toast(`新しい塗装の色「${q.name}」が使える！`, true); };
 function putReqBtn() { $('toreq').textContent = reqDone(S) >= REQS.length ? '依頼 完了' : `依頼 ${reqDone(S)}/${REQS.length}`; }
 function openReqs() {
   modal('住民の依頼', d => {
@@ -64,7 +64,7 @@ function openReqs() {
   });
 }
 // ---- 実績と称号
-function achNews() { const a = achCheck(S); if (!a.length) return; save(); setTimeout(() => toast(a.length > 1 ? `実績を${a.length}こ達成！　称号が選べる` : `実績「${ACHS[a[0]].name}」　称号「${ACHS[a[0]].title}」`), 900); }
+function achNews() { const a = achCheck(S); if (!a.length) return; save(); setTimeout(() => toast(a.length > 1 ? `実績を${a.length}こ達成！　称号が選べる` : `実績「${ACHS[a[0]].name}」　称号「${ACHS[a[0]].title}」`, true), 900); }
 function achPane(d) {
   achCheck(S); save(); const n = Object.keys(S.ach).filter(k => ACHS[k]).length, g = el('div', 'achs'), keys = Object.keys(ACHS).filter(k => (OPEN.moon || k !== 'c25') && (OPEN.week || !/^d/.test(k)) && (OPEN.gacha || k !== 'l5')); d.append(el('p', '', `達成 ${n}/${keys.length}　　いまの称号：${S.title && ACHS[S.title] ? ACHS[S.title].title : 'なし'}`), el('p', 'sub', '達成した実績を押すと、その称号を名のれる。もう一度押すと外す。'));
   for (const k of keys) { const a = ACHS[k], ok = !!S.ach[k], b = button(ok ? a.title : '？？？', () => { S.title = S.title === k ? '' : k; save(); openMenu('ach'); }); b.disabled = !ok; b.dataset.k = k; b.setAttribute('aria-pressed', S.title === k); b.append(el('small', '', ok ? a.name : `${a.name}（${Math.min(a.need, a.now(S))}/${a.need}）`)); g.append(b); } d.append(g);

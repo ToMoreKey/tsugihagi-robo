@@ -76,6 +76,12 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     ev(p, "B.state='win';SE.win(5,true)"); assert ev(p, '!!WT.src'); ev(p, 'finish(true)'); assert ev(p, 'screen') == 'result'; p.wait_for_timeout(1500); assert ev(p, 'BGM.now===null&&!!WT.src'); until(p, "!WT.src&&BGM.now==='garage'&&!!BGM.src", 9000)
     go(1, 1); until(p, '!!WT.buf[1]'); ev(p, "B.state='win';SE.win(1,true)"); p.wait_for_timeout(300); ev(p, 'openHome()'); until(p, "!WT.src&&BGM.now==='garage'&&!!BGM.src", 3000)
     ev(p, 'SE.win(1)'); assert not ev(p, 'WT.src'); ev(p, 'S.opt.se=0;SE.win(1,true)'); assert not ev(p, 'WT.src'); print('勝利の曲 OK')
+    # 環境音：全部が読めて、つなぎ目で段差がない。場所に合った音が鳴り、街と戦いの外では止まる。切にすると止まる。ボスの前は、音楽だけが休む
+    ks = ev(p, 'Object.keys(AMBF)'); assert len(ks) == 20 and set(ev(p, 'Object.values(AMB_OF)')) <= set(ks) and all(ev(p, f"!!AMB_OF['{x}']") for x in [*range(1, 26), *(f'c{i}' for i in range(24, 30)), 'week', 'drill'])
+    for n in ks:
+        r = p.evaluate("""async n=>{const c=new OfflineAudioContext(1,48000*2,48000),d=await c.decodeAudioData(await (await fetch(window.__ev('AMBF')[n],{cache:'no-store'})).arrayBuffer()),s=c.createBufferSource(),L=window.__ev('AMB_SEC');s.buffer=d;s.loop=true;s.loopStart=.05;s.loopEnd=.05+L;s.connect(c.destination);s.start(0,.05+L-1);const x=(await c.startRendering()).getChannelData(0),S=48000;let m=0,e=0,q=[];for(let i=S*.9|0;i<S*1.1;i++){const g=Math.abs(x[i]-x[i-1]);if(Math.abs(i-S)<4)m=Math.max(m,g);else q.push(g)}for(const v of x)e+=v*v;q.sort((a,b)=>a-b);return {len:d.duration,jump:m/q[q.length*.998|0],db:10*Math.log10(e/x.length+1e-12)}}""", n)
+        assert r['len'] > 20.1 and r['jump'] < 2.5 and -45 < r['db'] < -14, (n, r)
+    ev(p, 'S.opt.bgm=4;S.opt.amb=4;S.kills[2]=9;1'); go(2, 0); until(p, "AMB.now==='sea'&&BGM.now==='s2'"); go(2, 1); assert ev(p, 'B.isBoss'); until(p, 'BGM.now===null', 1200); assert ev(p, "AMB.now") == 'sea'; until(p, "BGM.now==='boss'", 4000); ev(p, 'openTown()'); until(p, "AMB.now==='town'"); ev(p, 'openHome()'); until(p, 'AMB.now===null'); ev(p, 'openTown()'); until(p, "AMB.now==='town'"); ev(p, 'S.opt.amb=0'); until(p, 'AMB.now===null'); ev(p, 'openHome()'); print('環境音 OK', len(ks), '個')
     # いそいで行き来しても、2曲いっしょに鳴らない・消えたままにならない
     for f in ('openTown()', 'openHome()', 'openTown()', 'openTitle()', 'openHome()'): ev(p, f); p.wait_for_timeout(130)
     until(p, "BGM.now==='garage'&&!!BGM.src&&!BGM.fade"); p.wait_for_timeout(500); assert ev(p, 'BGM.bus.gain.value') > .45

@@ -41,10 +41,12 @@ const SONGS = {
   last: { bpm: 164, root: 59, scale: 'min', chords: '05360536', lead: ['b---9-7-', '9-a-9-5-', '7---a-9-', '8-6-8-a-', 'b-9-b-d-', 'c---9-7-', 'a-c-a-7-', 'd---a-8-'], wave: 'sawtooth', drum: 3, bass: 'drive' },
   end: { bpm: 80, root: 60, scale: 'maj', chords: '04532013', lead: ['4---2-4-', '6---4---', '7---5-7-', '5---3---', '4-6-9---', '9-8-7-4-', '8---5-8-', '7-5-3-5-'], wave: 'triangle', drum: 0, bass: 'slow' },
 };
-const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0, src: null, amp: null, at: 0, seen: 0, wait: 0, pos: {}, raw: {}, dec: {}, bad: {} };
+const BGM = { want: null, now: null, step: 0, next: 0, bus: null, low: null, buf: null, vol: null, hot: 0, src: null, amp: null, at: 0, seen: 0, wait: 0, pos: {}, raw: {}, dec: {}, bad: {}, hush: 0 };
 const degMidi = (s, d) => { const sc = SCALES[s.scale], n = sc.length; return s.root + sc[(d % n + n) % n] + 12 * Math.floor(d / n); };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 function bgm(name) { BGM.want = name; }
+// ボスの前の静けさ：音楽を sec 秒だけ休ませてから、次の曲を始める。環境音は続く
+function bgmHush(sec) { if (AC) BGM.hush = AC.currentTime + sec; }
 function bgmSetup(ctx) {
   BGM.bus = ctx.createGain(); BGM.bus.gain.value = 0; BGM.low = ctx.createBiquadFilter(); BGM.low.type = 'lowpass'; BGM.low.frequency.value = 9000; BGM.vol = ctx.createGain(); BGM.vol.gain.value = VOL[volOf('bgm')]; BGM.bus.connect(BGM.low).connect(BGM.vol).connect(soundOut());
   const n = ctx.sampleRate * .3 | 0; BGM.buf = ctx.createBuffer(1, n, ctx.sampleRate); const d = BGM.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -104,7 +106,7 @@ function winStop() { const s = WT.src; if (!s) return; WT.src = null; WT.g.gain.
 const winOver = () => !(screen === 'result' || (screen === 'battle' && B && B.state === 'win'));   // 勝った場面を離れたか
 function bgmTick() {
   if (!AC && screen === 'title' && performance.now() > 5000 && volOf('bgm')) bgmRaw('garage');   // タイトルのあいだに、ホームの曲を取っておく
-  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime; if (B && B.isBoss && screen === 'battle' && !DR) winLoad(chapterOf(B.stage)); if (WT.src && winOver()) winStop(); const next = volOf('bgm') ? BGM.want : null, want = WT.src && now < WT.end - .4 ? null : next; BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
+  if (!AC || AC.state !== 'running') return; if (!BGM.bus) bgmSetup(AC); const now = AC.currentTime; if (B && B.isBoss && screen === 'battle' && !DR) winLoad(chapterOf(B.stage)); if (WT.src && winOver()) winStop(); const next = volOf('bgm') ? BGM.want : null, want = (WT.src && now < WT.end - .4) || now < BGM.hush ? null : next; ambTick(now); BGM.vol.gain.setTargetAtTime(VOL[volOf('bgm')], now, .05); { const f = screen === 'battle' && B && B.isBoss && B.foes[0], r = f ? f.hp.body / f.max.body : 1; BGM.hot = r <= 0 ? 0 : r <= .12 ? 3 : r <= RAGE_AT ? 2 : r <= .5 ? 1 : 0; }
   if (next && bgmFile(next)) bgmLoad(next); const d = want && BGM.dec[want], ready = !!(d && d.buf);
   // 曲が変わったとき、または、合成の曲を鳴らしているあいだに音声ファイルがそろったとき
   if (BGM.now !== want || (want && ready && !BGM.src && !BGM.wait)) {

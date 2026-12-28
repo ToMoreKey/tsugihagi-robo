@@ -42,13 +42,13 @@ function artFrame(a, t, w) {
   return Math.floor(u * n);
 }
 // 絵の仕上げを変えて、使い回す。col は「塗装」か「塗装@★の段階」（つやと金のふち。36_shine.js）。色だけのときは、陰影を残して塗る（ハードのボスなど）。顔が見えるように、あたまはうすく
-const TINTED = new Map();
+const TINTED = new Map(), TINT_MAX = 200;
 function tinted(id, col) {
-  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), [paint, lv] = base.split('@'), im = lk ? mid ? tinted(id, mid) : IMG[id] : dm ? base ? tinted(id, base) : IMG[id] : lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
-  if (lk || dm || lv) { g.drawImage(im, 0, 0); if (lk) relight(g, im, id, lk); else if (dm) { if (!/^(hair|look|back|spin)/.test(id)) wound(g, im, id, +dm); } else polish(g, im, id, +lv); if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
-  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
+  const key = id + col; let cv = TINTED.get(key); if (cv) return cv; warmLater(id, col); const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), [paint, lv] = base.split('@'), im = lk ? mid ? tinted(id, mid) : IMG[id] : dm ? base ? tinted(id, base) : IMG[id] : lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
+  if (lk || dm || lv) { g.drawImage(im, 0, 0); if (lk) relight(g, im, id, lk); else if (dm) { if (!/^(hair|look|back|spin)/.test(id)) wound(g, im, id, +dm); } else polish(g, im, id, +lv); if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
+  if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
-  if (TINTED.size > 120) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
+  if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
 }
 // 塗装。陰影を残して色を変え、質感を重ねる。顔（29_face.js のだ円）には塗らない。col は「色|質感|明るさ」
 function painted(g, im, id, col) {

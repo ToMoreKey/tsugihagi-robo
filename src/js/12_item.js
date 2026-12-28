@@ -2,7 +2,7 @@
 const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
 const lvAim = (st, hard) => { if (hard) return st <= CHAPTER1 ? 3 * (CHAPTER1 + 1 + st) + 1 : lvAim(CHAPTERS[chapterOf(st)].to) + 3 * ((st - 1) % 5 + 1); let n = 1; for (let i = 1; i <= st; i++) n += CHAPTERS[chapterOf(i)].lv; return n; };  // そのステージを終えるころのLvの目安
 // 目安より上がりすぎると、もらえる経験値が減る。戻り値は上がったLvの数
-function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
+function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (hard ? 1 : CHAPTERS[chapterOf(st)].xp || 1) * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
 const stars = t => '★'.repeat(t) + '☆'.repeat(5 - t);   // 重ねた段階（0〜5）の表示
 // パーツ1個ずつの計算。個体 = { u:番号, p:パーツID, q:クセ, k:改なら1, r:改の2つめのクセ, t:★, f:次の★までに重ねた数, n:{ 項目:伸ばした回数 }, l:鍵, w:新しい }
 const mul = t => 1 + TOTSU_UP * t;

@@ -222,4 +222,4 @@ function partIcon(cv, id, size = 64, col = null) {
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), q = Math.min(62 / (x1 - x0), (r ? 52 : 58) / (y1 - y0), .95); o[0] = 32 - (x0 + x1) / 2 * q; o[1] = (r ? 28 : 32) - (y0 + y1) / 2 * q; o[2] = q; }
   c.translate(o[0] * k, o[1] * k); c.scale(o[2] * k, o[2] * k); c.rotate(r); drawPart(c, p.slot, p.series, 0, 0, col);
 }
-function fitCanvas(cv, w, h) { const d = Math.min(S && S.opt.light && cv.id === 'cv' ? 1.5 : 3, (window.devicePixelRatio || 1) * 1.25); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }
+function fitCanvas(cv, w, h) { const big = cv.id === 'cv', d = Math.min(S && S.opt.light && big ? 1.5 : 3, (window.devicePixelRatio || 1) * 1.25) * (big ? FINE.k : 1); cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d); return c; }

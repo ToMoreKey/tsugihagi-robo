@@ -5,11 +5,11 @@
   --pwa <フォルダ>  index.html と assets を置いたフォルダに、アプリ用の manifest.webmanifest と sw.js を書き出す
   dev: テスト版。セーブを本番と分け、「TEST版」と更新日時を表示する
 """
-import argparse, hashlib, json, re, sys
+import argparse, base64, hashlib, json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # 20_save は読み込んだときにセーブを開くので、計算のファイルより後に置く
-JS_ORDER = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '17_moon', '18_extra', '19_drill', '22_tips', '15_story', '12_item', '25_audio', '26_bgm', '28_art', '29_face', '30_robot', '31_robot2', '32_town_art', '33_robot3', '34_collab', '35_limb', '36_shine', '37_feel', '38_steal', '40_battle', '41_drill', '42_modes', '44_fxtex', '45_fx', '43_fxart', '46_scene2', '39_show', '47_idle', '50_drop', '52_town', '54_gacha', '55_daily', '53_npc', '20_save', '24_note', '56_talk', '57_title', '58_home', '59_figure', '60_garage', '61_figs', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '68_look_ui', '67_gacha_ui', '69_drill_ui', '70_ui', '72_advice', '73_life', '74_ease', '76_long', '48_borrow', '80_menu', '82_note', '85_app', '99_main']
+JS_ORDER = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '17_moon', '18_extra', '19_drill', '22_tips', '15_story', '12_item', '25_audio', '26_bgm', '27_amb', '28_art', '29_face', '30_robot', '31_robot2', '32_town_art', '33_robot3', '34_collab', '35_limb', '36_shine', '37_feel', '38_steal', '40_battle', '41_drill', '42_modes', '44_fxtex', '45_fx', '43_fxart', '46_scene2', '39_show', '49_tell', '47_idle', '50_drop', '52_town', '54_gacha', '55_daily', '53_npc', '20_save', '24_note', '56_talk', '57_title', '58_home', '59_figure', '60_garage', '61_figs', '62_workshop', '63_trip', '64_tower', '65_guide', '66_town', '68_look_ui', '67_gacha_ui', '69_drill_ui', '70_ui', '72_advice', '73_life', '74_ease', '76_long', '48_borrow', '80_menu', '82_note', '85_app', '86_perf', '99_main']
 PROD_KEY, DEV_KEY = "'tsugihagi-v1'", "'tsugihagi-dev-v1'"
 # __BUILD_VER__ は公開時に tools/make_site.py が「コミットID・日時」に置き換える
 BADGE = ('<div id="devBadge" style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;background:#ff5c8a;color:#fff;'
@@ -57,13 +57,20 @@ def build(variant):
         sys.exit('57_title.js の CONTACT が見つかりません')
     if variant in CONTACT_IN:
         js = js.replace("const CONTACT = '';", f"const CONTACT = '{CONTACT}';")
+    # 環境音（tools/se/make_amb.py が作る）
+    if js.count('const AMBF = {};') != 1:
+        sys.exit('27_amb.js の AMBF が見つかりません')
+    ambs = {f.stem: f'assets/amb/{f.name}?v=' + hashlib.sha256(f.read_bytes()).hexdigest()[:8] for f in sorted((ROOT / 'assets/amb').glob('*.ogg'))}
+    js = js.replace('const AMBF = {};', 'const AMBF = ' + json.dumps(ambs) + ';')
     # 効果音（tools/se/make_se.py が作る）
     if js.count('const SEF = {};') != 1:
         sys.exit('25_audio.js の SEF が見つかりません')
     se = json.loads((ROOT / 'assets/se.json').read_text(encoding='utf-8'))
     se['file'] += '?v=' + hashlib.sha256((ROOT / se['file']).read_bytes()).hexdigest()[:8]
     js = js.replace('const SEF = {};', 'const SEF = ' + json.dumps(se) + ';')
-    html = (ROOT / 'src/index.template.html').read_text(encoding='utf-8').replace('{{JS}}', js)
+    # ボタンと枠の絵（tools/art/make_ui.py が作る）。小さいので、ページに埋めこむ
+    ui = ''.join(f'--u-{f.stem}:url(data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()});' for f in sorted((ROOT / 'assets/ui').glob('*.webp')))
+    html = (ROOT / 'src/index.template.html').read_text(encoding='utf-8').replace('{{UI}}', ':root{' + ui + '}').replace('{{JS}}', js)
     if html.count(PROD_KEY) != 1 or html.count('<!--BADGE-->') != 1:
         sys.exit('セーブのキーか <!--BADGE--> が見つかりません')
     if variant == 'dev':

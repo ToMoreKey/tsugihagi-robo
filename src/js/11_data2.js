@@ -137,6 +137,6 @@ stage(18, '大時計塔', '平地', { name: 'ハトドケイザー', armor: '重
 stage(19, '人工太陽', '空中', { name: 'ヒマワリオン', armor: '軽装', type: 'ビーム', interval: 2.8, big: '太陽フレア', move: { k: 'repair', name: '日光浴', need: 'armL', when: [5, 1], rate: .04, text: 'コアを4%直す' } }, { name: 'ヒヨリン' });
 stage(20, 'はじまりの工場', '空中', { name: 'ハジマリ', armor: '重装', type: 'ビーム', interval: 2.8, big: '総攻撃', fire: .78, move: { k: 'shift', name: 'ツギハギ装甲', need: 'head', when: [4, 1], text: '装甲のタイプが入れかわる' } }, { name: 'ナナシン' });
 // ---- 章
-const CHAPTERS = [null, { name: '地上', from: 1, to: 5, areas: 3, lv: 3 }, { name: '海と雪', from: 6, to: 10, areas: 4, lv: 4 }, { name: '地の底', from: 11, to: 15, areas: 4, lv: 4 }, { name: '天空', from: 16, to: 20, areas: 5, lv: 5 }];
+const CHAPTERS = [null, { name: '地上', from: 1, to: 5, areas: 3, lv: 3 }, { name: '海と雪', from: 6, to: 10, areas: 4, lv: 4 }, { name: '地の底', from: 11, to: 15, areas: 4, lv: 4 }, { name: '天空', from: 16, to: 20, areas: 5, lv: 5, xp: 1.3 }];
 const chapterOf = st => CHAPTERS.findIndex((c, i) => i && st <= c.to), areasOf = st => CHAPTERS[chapterOf(st)].areas;
 const partIdsOf = st => SLOTS.map(s => `${s}_0${st}`);

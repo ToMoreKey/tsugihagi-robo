@@ -50,7 +50,7 @@ class Game:
 @test
 def base_open(b):
     """作りかけの機能は、オフのとき出ない。テスト版の設定で切り替わる"""
-    g = Game(b, robo(3, cleared=20)); assert g.ev("Object.values(OPEN).some(v=>v)") is False; assert g.ev('bookAll') == 1050 and g.ev('serOn.length') == 30; g.home()
+    g = Game(b, robo(3, cleared=20)); assert g.ev("['gacha','week','moon'].some(k=>OPEN[k])") is False; assert g.ev('bookAll') == 1050 and g.ev('serOn.length') == 30; g.home()
     g.ev("openMenu('set')"); g.shot('w1_set'); g.p.tap('#open-gacha'); g.p.wait_for_timeout(700); assert g.ev('OPEN.gacha') is True and g.ev('OPEN.moon') is False; g.close()
 
 
@@ -281,15 +281,52 @@ def sound(b):
 
 @test
 def port_fit(b):
-    """ステージ選択のボス：25体とも、ふだんの姿勢で武器の先から体の右はしまでがカードに入る。大きさは、ほとんど変わらない。ハードも同じ"""
-    for tall in (True, False):
-        s = {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99, 'goldGot': {**CLR['goldGot'], 'st': 25}}; g = Game(b, s, tall=tall, open=ALL); g.home(); n = g.ev('Object.keys(STAGES).length'); assert g.ev('PORT_BOX.length') == n == 25
+    """相手のカード：ステージ25体・ライバル・コラボ・曜日の全員が、動いても頭の上まで枠に入り、ふだんの姿勢で武器の先まで入る。背の高い縦画面では大きく出て、中身がはみ出さない"""
+    ok = "(q=>{const b=PORT_BOX[%s],e=q.s*fitS(q.ser,q.max);return {l:q.x+b[1]*e,r:q.x+b[2]*e,t:q.y+b[5]*e,w:q.w,e,h:-b[5]*e}})(%s)"
+    fit = """id=>{const c=document.querySelector(id),R=e=>e.getBoundingClientRect(),q=R(c),z=[...c.querySelectorAll('button,p,h3,dl div,.own')].filter(e=>e.offsetWidth);const col=c.querySelector('.col'),k=q.width/c.offsetWidth;return z.every(e=>{const r=R(e);return r.left>=q.left-1&&r.right<=q.right+1&&r.top>=q.top-1&&r.bottom<=q.bottom+1&&e.scrollWidth<=e.clientWidth+1})&&(!col||[...col.children].every((e,i,a)=>!i||R(e).top>=R(a[i-1]).bottom-1))}"""
+    for w, h in ((390, 844), (390, 740), (360, 640), (844, 390), (667, 375)):
+        tall = h > w; s = {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99, 'goldGot': {**CLR['goldGot'], 'st': 25}, 'kills': {**{str(i): 1 for i in range(1, 26)}, **{f'w{n}': 1 for n in range(47, 54)}}}
+        g = Game(b, s, tall=tall, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(250); g.home(); n = g.ev('Object.keys(STAGES).length'); assert n == 25 and g.ev("[...Object.keys(STAGES).map(i=>bossSer(+i)),...FIG,...GUEST,...WEEK_LIST].every(n=>PORT_BOX[n]&&PORT_BOX[n].length===6)")
+        assert g.ev("Object.keys(STAGES).every(i=>INTRO[i])&&[...FIG,...WEEK_LIST].every(n=>INTRO_SP[n])")
         for hard, sets in (('false', 0), ('true', 0), ('false', 1)):
-            if sets: g.ev("S.sets[1]=JSON.parse(JSON.stringify(S.eq||{}));1"); assert g.ev('S.sets.some(e=>e)')
+            if sets: g.ev("S.sets[1]=JSON.parse(JSON.stringify(S.equip));S.sets[2]=S.sets[1];1"); assert g.ev('setsHas()')
             for i in range(1, n + 1):
-                g.ev(f'stHard={hard};openStages({i})')
-                if sets and i in (1, 3, 9, 24): g.wait(250); g.shot(f'fit_{tall}_{i}'); q = g.ev('({x:port.x,s:port.s,w:port.w,b:PORT_BOX[stSel-1]})'); old = g.ev('(1+cardEx()/500)*1.14'); assert q['x'] + q['b'][1] * q['s'] >= 1 and q['x'] + q['b'][2] * q['s'] <= q['w'] - 1 and q['s'] > old * .95, (tall, hard, i, q)
+                g.ev(f'stHard={hard};openStages({i})'); q = g.ev(ok % ('bossSer(stSel)', 'port')); assert q['l'] >= 0 and q['r'] <= q['w'] and q['t'] >= 2, (w, h, hard, sets, i, q); assert g.p.evaluate(fit, '#card'), (w, h, hard, sets, i)
+                if tall and h >= 720: assert g.p.locator('#card.hero .say').count() == 1 and q['h'] > (190 if h > 800 else 130), (i, q)
+                if sets and i in (3, 9): g.wait(250); g.shot(f'fit_{w}_{i}')
+        for tab, ids in (('rival', '[...FIG]'), ('collab', '[...GUEST]'), ('week', '[...WEEK_LIST]')):
+            for i in g.ev(ids):
+                g.ev(f"spSel.{tab}={i};openSpecial('{tab}')")
+                if g.ev(f'!spOpen(S,{i})'): continue
+                q = g.ev(ok % (i, 'figs[0]')); assert q['l'] >= 0 and q['r'] <= q['w'] and q['t'] >= 2, (w, h, tab, i, q); assert g.p.evaluate(fit, '#spcard'), (w, h, tab, i)
         g.close()
+
+@test
+def toast_place(b):
+    """お知らせの帯：ボタンや文字に重ならない所に出る。戦闘と会話のあいだは待ち、実績などは窓が閉じるまで待つ"""
+    over = "()=>{const R=e=>e.getBoundingClientRect(),t=R(document.querySelector('#toast')),v=e=>e.offsetWidth&&!e.closest('[hidden]'),m=document.querySelector('#modal').hidden?document.querySelector('.scr:not([hidden])'):document.querySelector('#mbox');return [...m.querySelectorAll('button:not(.lot,.hot),h1,h2,h3')].filter(v).filter(e=>{const q=R(e);const w=Math.min(q.right,t.right)-Math.max(q.left,t.left),h=Math.min(q.bottom,t.bottom)-Math.max(q.top,t.top);return w>3&&h>3&&w*h>q.width*q.height*.2}).map(e=>e.id||e.innerText)}"
+    for w, h in ((390, 844), (360, 640), (844, 390), (667, 375)):
+        tall = h > w; g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=22), **CLR, 'rl': 70, 'gold': 100}, tall=tall, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(250); g.home(); g.ev("achNews=()=>{};S.town=Object.fromEntries(Object.keys(TOWN).map(k=>[k,4]));toastQ.length=0;1"); show = "toastQ.length=0;toast('実績を10こ達成！　称号が選べる',true)"
+        for k, js in (('home', 'openHome()'), ('stage', 'openStages(3)'), ('garage', 'openGarage()'), ('special', "openSpecial('rival')"), ('town', 'openTown()'), ('gacha', "openHut('gold')")):
+            g.ev(js + ";$('modal').hidden=true;1"); g.wait(150); g.ev(show); g.wait(90); assert g.p.is_visible('#toast'), (k, w); a = g.p.evaluate(over); assert not a, (k, w, h, a); g.shot(f'toast_{k}_{w}')
+        g.ev("openHome();openLook();" + show); g.wait(100); assert not g.p.is_visible('#toast'); g.p.locator('#mbox .close').tap(); g.wait(600); assert g.p.is_visible('#toast'); g.ev(show + ";lastRun={stage:3,direct:true,hard:false};enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(500); assert not g.p.is_visible('#toast'); g.close()
+
+@test
+def tell(b):
+    """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
+    for tall in (True, False):
+        g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, tall=tall, open=ALL); g.home(); assert set(g.ev("[...Object.keys(STAGES).map(i=>bossSer(+i)),...FIG,...GUEST,...WEEK_LIST].map(n=>TELL[n])")) == {'dash', 'drop', 'beam', 'storm', 'quake', 'clock'}
+        go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;"
+        for st in (1, 2, 3, 4, 15, 18): g.ev(go % ((st,) * 4) + "B.foes[0].big=true;B.foes[0].left=1.6;B.left=9"); g.wait(450); assert g.ev('tellK(B.foes[0])>.4') and g.ev("getComputedStyle($('a-guard')).display") != 'none'; g.shot(f'tell_{tall}_{st}')
+        g.ev(go % ((3,) * 4) + "B.foes[0].big=true;B.foes[0].left=.5;B.left=0;B.state='command';V.cnt.just=0;refresh()"); assert 'ぴったり' in g.p.inner_text('#a-guard') and g.p.locator('#a-guard.just').count() == 1; g.shot(f'tell_just_{tall}'); g.ev("doCommand('guard')"); g.p.wait_for_function("()=>window.__ev('V.cnt.just')===1", timeout=8000)
+        g.ev(go % ((3,) * 4) + "B.foes[0].big=true;B.foes[0].left=2.4;B.left=0;B.state='command';refresh()"); assert '70%' in g.p.inner_text('#a-guard') and not g.p.locator('#a-guard.just').count(); g.close()
+
+@test
+def perf(b):
+    """速さ：重いと絵の細かさが段階的に下がり、軽いときは下がらない。傷の絵は前もって作る。コマ数はTEST版だけに出る"""
+    import build as bld; assert 'id="devBadge"' in bld.build('dev') and 'id="devBadge"' not in bld.build('prod')
+    g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, tall=True, open=ALL); g.home(); g.wait(1500); assert 'コマ' in g.p.inner_text('#devBadge'); g.ev("window.__f=requestAnimationFrame;lastRun={stage:3,direct:true,hard:false};enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(1800); assert g.ev("[...TINTED.keys()].some(k=>k.includes('~1'))")
+    g.ev("FINE.k=1;FINE.a=[];FINE.low=0;for(let i=0;i<300;i++)fineTick(1/60);1"); assert g.ev('FINE.k') == 1; w = g.ev("$('cv').width"); g.ev("FINE.a=[];for(let i=0;i<121;i++)fineTick(1/30);1"); assert .8 < g.ev('FINE.k') < .84 and g.ev("$('cv').width") < w; g.ev("for(let i=0;i<2000;i++)fineTick(1/30);1"); assert abs(g.ev('FINE.k') - .55) < .01; g.ev("openMenu('set')"); assert '場面ごとの速さ' in g.p.inner_text('#mpane') and g.p.locator('#vol-amb-4').count() == 1; g.close()
 
 @test
 def swipe(b):

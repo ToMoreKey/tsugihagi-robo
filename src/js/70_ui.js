@@ -38,7 +38,7 @@ function bindScroll() {
 }
 // 画面の幅や絵がそろったあとの描き直し
 function redraw() { if (!$('modal').hidden) return; if (screen === 'title') putTitle(); if (screen === 'result' && S.trip && $('resbox').querySelector('.ways')) drawTrip(tripGain); if (screen === 'home') drawHome(); if (screen === 'gacha') { GS.c = null; if (!GS.play) drawHut(); } if (screen === 'start') drawStart(); if (screen === 'special') drawSpecial(); if (screen === 'battle' && DR && DR.card) DR.card(); if (screen === 'garage') { const y = $('plist').scrollTop; drawGarage(); $('plist').scrollTop = y; } if (screen === 'stage') openStages(stSel); if (screen === 'ending' && E) E.c = null; if (screen === 'menu' && $('mpane').dataset.tab === 'book') { const y = $('mpane').firstChild.scrollTop; openMenu('book'); $('mpane').firstChild.scrollTop = y; } }
-function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'gacha', 'menu']) $(s).hidden = s !== name; screen = name; }
+function show(name) { for (const s of ['talk', 'title', 'start', 'special', 'home', 'garage', 'stage', 'battle', 'result', 'ending', 'town', 'gacha', 'menu']) $(s).hidden = s !== name; screen = name; setTimeout(toastShow, 60); }
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches; // 動きを減らす設定なら画面を揺らさない
 let screen = 'home', B = null, V = null, E = null, T = null;
 
@@ -53,14 +53,15 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
 const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
-  ROBO.lv = o.battle ? 1 : S.rl;  const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  ROBO.lv = o.battle ? 1 : S.rl; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { look: DR ? null : newLook(), shine: shinesOf(wornAll(), true), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); $('lusay').hidden = true; buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
 const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
 const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.tower && !lastRun.ride && (!DR || !!DR.les.rate);   // 練習場では、AUTOと×2を使わない
-function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
+const BOSS_HUSH = 1.5;   // ボスの曲が始まるまでの静けさ（秒）
+function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 const BAND = { y: 320, h: 23, tilt: .038 }, TFLOOR = { foe: 288, k: 1.28 };
 function placeTall() {
@@ -124,7 +125,7 @@ function refresh() {
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
     b.disabled = !cmd || isAuto() || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1) * (a === 'body' && B.pas('legs', 'sunset') ? 1 - B.fv.legs : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
-    if (a === 'guard') { n = 'ガード'; d = '70%カット'; } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
+    if (a === 'guard') { const j = cmd && justNow(); n = 'ガード'; d = j ? 'ぴったり！' : '70%カット'; b.classList.toggle('just', j); } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
     else if (a === 'head') { n = part.act; if (B.cool > 0) e = `あと${Math.ceil(B.cool)}秒`; }
     else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); d = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
     else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
@@ -240,7 +241,7 @@ function hurtFx(e, kind) {
 }
 let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(.05, (now - last) / 1000 || 0); last = now; coachTick(raw); tipTick(raw); figTick(raw);
+  requestAnimationFrame(frame); const raw0 = (now - last) / 1000 || 0, raw = Math.min(.05, raw0); last = now; perfTick(raw0); fineTick(raw); warmTick(); coachTick(raw); tipTick(raw); figTick(raw);
   if (screen === 'title') { drawTitle(raw); return; } if (screen === 'talk') { drawTalk(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
@@ -374,17 +375,17 @@ function render() {
   if (tall) { paneBg(c, t, false); band(c); } else { scene(c, scn(), t); ambient(c, scn(), t, false); }
   if (V.dim > .01) { c.fillStyle = `rgba(9,12,24,${.55 * V.dim})`; c.fillRect(-60, -60, W + 120, H + 120); }
   ultDraw(c); const enter = V.walk > 0 && !en ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : foePose(v, t), pose => { const go = () => drawRobot(c, x + enter, y, k, foeBody(), { rage: !!V.rage && !v.dying, ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: woundTint(B.def.rage ? HARD_TINT : B.def.mixTint, f.hp, f.max), hurt: hurtOf(f.hp, f.max) }, true); en ? entryDraw(c, x, y, k, go) : go(); }); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); const mood = f.boss || enter ? '' : mobMood(i, t); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t) || moodPose(mood, t, i), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose, wound: wounded(null, f.hp.body / f.max.body) }, f.d.art || B.stage)); moodMark(c, mood, x, y, k * (f.mid ? 1.5 : 1), t); } c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (!enter && !en) tellDraw(c, f, x, y, k, t, false); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : tellPose(foePose(v, t), f, v, t), pose => { const go = () => drawRobot(c, x + enter, y, k, foeBody(), { rage: !!V.rage && !v.dying, ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: woundTint(B.def.rage ? HARD_TINT : B.def.mixTint, f.hp, f.max), hurt: hurtOf(f.hp, f.max) }, true); en ? entryDraw(c, x, y, k, go) : go(); }); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); const mood = f.boss || enter ? '' : mobMood(i, t); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t) || moodPose(mood, t, i), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose, wound: wounded(null, f.hp.body / f.max.body) }, f.d.art || B.stage)); moodMark(c, mood, x, y, k * (f.mid ? 1.5 : 1), t); } c.globalAlpha = 1;
     if (f.hide && !enter && !en && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter && !en) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; flameFx(c, x + (q - 2) * r * .42 + Math.sin(q * 9) * 5, y - 4, 52 + 22 * nHash(q, 1), t, q); }
     if (f.acid > 0 && f.hp.body > 0 && !enter && !en) { const yy = y - (f.boss ? 192 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
     if (f.coldT > 0 && f.hp.body > 0 && !enter && !en) for (let q = 0; q < 6; q++) { const a = (t * .5 + q / 6) % 1, r = f.boss ? 66 : f.mid ? 44 : 24; pg(c, [[x + Math.sin(q * 9) * r, y - a * r * 2 - 5], [x + Math.sin(q * 9) * r + 5, y - a * r * 2], [x + Math.sin(q * 9) * r, y - a * r * 2 + 5], [x + Math.sin(q * 9) * r - 5, y - a * r * 2]], `rgba(220,245,255,${.9 * (1 - a)})`, null); }
     if (f.mirT > 0 && !enter && !en) { c.strokeStyle = `rgba(210,180,255,${.6 + .3 * Math.sin(t * 9)})`; c.lineWidth = 6; c.setLineDash([16, 8]); c.beginPath(); c.ellipse(x, y - 108, 98, 112, 0, 0, 7); c.stroke(); c.setLineDash([]); }
     if (f.shield > 0 && !enter && !en) { shell(c, x, y - 108, 96, 112, '140,212,255', t); }
-    if (f.big && !enter && !en && f.hp.body > 0) { c.strokeStyle = `rgba(255,70,40,${.55 + .4 * Math.sin(t * 12)})`; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y - 108, 104, 116, 0, 0, 7); c.stroke(); } });
+    if (!enter && !en) tellDraw(c, f, x, y, k, t, true); });
   if (B.isBoss && !enter && !en && V.hold <= 0 && B.foes[0].hp.body > 0) { const [x, y] = zone(0, B.target.p), r = 25 + Math.sin(t * 5) * 2; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.strokeStyle = '#fff3b0'; c.lineWidth = 3; c.setLineDash([9, 6]); c.stroke(); c.setLineDash([]); }
   if (BACKLIT.has(scn())) glow(c, MEPOS[0], MEPOS[1] - 84 * MEPOS[2], 120 * MEPOS[2], '255,226,186', .3);
-  const ser = seriesOf(); actor(c, V.me, t, MEPOS[2], mePose(t), pose => drawRobot(c, ...MEPOS, ser, { ...V.me, t, walk: V.walk > 0 ? t : 0, pose, tired: B.hp.body < B.max.body * .3, shine: V.shine, tint: woundTint(V.tint, B.hp, B.max), hurt: hurtOf(B.hp, B.max), kai: V.kai }));
+  tellMe(c, t); const ser = seriesOf(); actor(c, V.me, t, MEPOS[2], mePose(t), pose => drawRobot(c, ...MEPOS, ser, { ...V.me, t, walk: V.walk > 0 ? t : 0, pose, tired: B.hp.body < B.max.body * .3, shine: V.shine, tint: woundTint(V.tint, B.hp, B.max), hurt: hurtOf(B.hp, B.max), kai: V.kai }));
   if (B.smoke > 0) for (let q = 0; q < 10; q++) { const a = (t * .5 + q / 10) % 1; cc(c, MEPOS[0] + Math.cos(q * 2.4 + t) * 62, MEPOS[1] - 30 - (q * 37 % 120) + Math.sin(t * 2 + q) * 6, 15 + a * 14, `rgba(60,70,98,${.42 * (1 - a)})`, null); }
   for (let q = 0; q < B.drones.length; q++) { const x = MEPOS[0] + 40 - q * 64 + Math.sin(t * 2 + q * 2) * 10, y = MEPOS[1] - 184 + Math.sin(t * 3 + q) * 6 + q * 14; rr(c, x - 12, y - 5, 24, 11, 5, '#eef2fb', INK, 2.5); cc(c, x + 6, y, 3, '#7cf0c0', INK, 1.5); c.fillStyle = 'rgba(199,155,255,.8)'; c.beginPath(); c.ellipse(x, y - 9, 15, 2.5, 0, 0, 7); c.fill(); }
   if (B.wall > 0) { c.globalAlpha = .82; for (let q = 0; q < 4; q++) rr(c, MEPOS[0] + 66, MEPOS[1] - 34 - q * 33, 24, 31, 4, q % 2 ? '#cbb57f' : '#b8a169', INK, 2.5); c.globalAlpha = 1; }

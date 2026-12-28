@@ -49,15 +49,15 @@ function viewRows(d) {
   const g = el('div', 'seg'), p = el('p', 'sub', ''), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', b.dataset.v === S.opt.view); p.textContent = VIEW_NOTE[S.opt.view]; };
   for (const [k, name] of VIEWS) { const b = button(name, () => { S.opt.view = k; save(); holdView(); layout(); put(); }); b.dataset.v = k; b.id = 'view-' + k; g.append(b); } put(); d.append(el('h3', '', '画面の向き'), g, p);
 }
-// 音楽と効果音は、別々に切・1〜5。4が、はじめの大きさ
+// 音楽・効果音・環境音は、別々に切・1〜5。4が、はじめの大きさ
 function soundRows(d) {
   const vols = el('div', 'vols'), g = el('div', 'opts snd');
-  for (const [k, name] of [['bgm', '音楽'], ['se', '効果音']]) {
+  for (const [k, name] of [['bgm', '音楽'], ['se', '効果音'], ['amb', '環境音']]) {
     const r = el('div', 'vol'), put = () => { const v = volOf(k); for (const b of r.querySelectorAll('button')) { b.setAttribute('aria-pressed', +b.dataset.v === v); b.classList.toggle('on', +b.dataset.v > 0 && +b.dataset.v <= v); } }; r.append(el('span', '', name));
     for (let i = 0; i <= 5; i++) { const b = button(i ? String(i) : '切', () => { S.opt[k] = i; save(); put(); if (k === 'se' && i) SE.hit('iron', true); }); b.dataset.v = i; b.id = `vol-${k}-${i}`; b.setAttribute('aria-label', `${name} ${i || '切'}`); r.append(b); } put(); vols.append(r);
   }
   const b = el('button', '', ''), put = () => { b.textContent = `振動　${S.opt.vib ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt.vib); }; put(); b.id = 'opt-vib'; b.onclick = () => { S.opt.vib = !S.opt.vib; save(); audioOn(); put(); SE.tap(); buzz(40); }; g.append(b);
-  const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, vr);
+  const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, el('p', 'sub', '環境音は、風や波など、戦う場所と街の音。'), vr);
 }
 function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }
 // ---- クレジット。タイトルとメニューの「設定」から開く（構成は「鐘鳴りのダンジョン」と同じ）。素材の作り方を変えたら、ここも直す
