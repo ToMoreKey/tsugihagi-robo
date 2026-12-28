@@ -53,7 +53,7 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
 const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
-  ROBO.lv = o.battle ? 1 : S.rl; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'low1', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  ROBO.lv = o.battle ? 1 : S.rl; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'titled'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { look: DR ? null : newLook(), shine: shinesOf(wornAll(), true), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); $('lusay').hidden = true; buildBar(); show('battle'); toggles(); refresh();
 }
@@ -63,13 +63,16 @@ const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.t
 const BOSS_HUSH = 1.5;   // ボスの曲が始まるまでの静けさ（秒）
 function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
-const BAND = { y: 320, h: 23, tilt: .038 }, TFLOOR = { foe: 288, k: 1.28 };
+// ボスの部位の札は、親指が届くように帯のすぐ上へ横に並べる（CHIP。帯の傾きに合わせて少しずつ上げる）。そのぶん、ボスの足もとを上げる（lift）
+const BAND = { y: 320, h: 23, tilt: .038 }, CHIP = { h: 42, w: 72, x: n => 7 + n * 76, y: n => BAND.y - BAND.h - CHIP.h - 6 - (CHIP.x(n) + CHIP.w - W / 2) * Math.tan(BAND.tilt) };
+const TFLOOR = { base: 288, get lift() { return B && B.isBoss ? CHIP.h + 4 : 0; }, get foe() { return this.base - this.lift; }, get k() { return Math.max(this.lift ? .8 : .96, Math.min(1.42, (this.foe - (this.lift ? 60 : 88)) / 156)); } };
+const floorNow = () => TFLOOR.foe + (V.slide ? TFLOOR.lift * Math.max(0, Math.min(1, V.walk / 1.3)) : 0);   // ザコ戦からボスへ続くときは、地面をなめらかに上げる
 function placeTall() {
-  BAND.y = Math.round(H * (H < 660 ? .42 : .445)); $('battle').style.setProperty('--by', BAND.y + 'px'); TFLOOR.foe = BAND.y - 32; TFLOOR.k = Math.max(.96, Math.min(1.42, (TFLOOR.foe - 88) / 156));
+  BAND.y = Math.round(H * (H < 660 ? .42 : .445)); $('battle').style.setProperty('--by', BAND.y + 'px'); TFLOOR.base = BAND.y - 32;
   MEPOS[0] = S.opt.hand === 'l' && !DR ? 282 : 100; MEPOS[1] = H - 164; MEPOS[2] = Math.max(.92, Math.min(1.34, (MEPOS[1] - BAND.y - 34) / 168));
 }
 function foeTall(i) {
-  const n = B.foes.length, y = TFLOOR.foe; if (B.isBoss) return [252, y, TFLOOR.k * (isGuest(foeSer()) ? 1.08 : 1)]; if (B.foes[0].mid) return [246, y, TFLOOR.k * 1.62];
+  const n = B.foes.length, y = TFLOOR.foe; if (B.isBoss) return [252, y, Math.max(.72, Math.min(TFLOOR.k * (isGuest(foeSer()) ? 1.08 : 1), (y - 76) / (GROUND - zoneOf(foeBody(), 'head')[1])))];   // 頭が、上のボタンにかくれない大きさ if (B.foes[0].mid) return [246, y, TFLOOR.k * 1.62];
   return [n < 2 ? 236 : n < 3 ? 150 + i * 148 : W - 58 - (n - 1 - i) * (n < 4 ? 108 : 84), y - (i % 2) * 8, TFLOOR.k];
 }
 const foePos = i => { const q = foeAt(i); if (B.def.size) q[2] *= B.def.size; return drillTop() ? drillFoe(q) : q; }, foeAt = i => tall ? foeTall(i) : B.isBoss ? isGuest(foeSer()) ? [W - 252, FLOOR + 4, W < 780 ? 1.3 : 1.45] : W < 780 ? [W - 246, FLOOR + 4, 1.18] : [W - 262, FLOOR + 4, 1.32] : B.foes[0].mid ? [W - 270, FLOOR + 2, 2.2] : [W - 372 + i * 118 + [0, 90, 34, 0][Math.min(3, B.foes.length)], FLOOR - (i % 2) * 8, 1.2];
@@ -95,9 +98,8 @@ function buildTargets() {
   placeTargets();
 }
 function placeTargets() {
-  $('battle').classList.toggle('low1', drillTop());
   document.querySelectorAll('.hot').forEach(h => { const [x, y] = zone(+h.dataset.i, h.dataset.p); h.style.left = x - 24 + 'px'; h.style.top = y - 24 + 'px'; });
-  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? 7 + n * 76 : W - 480 + n * 94) + 'px'; b.style.top = tall ? (drillTop() ? DR_CHIP : 54) + 'px' : '60px'; } else { const [x, y, k] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57; b.style.left = Math.min(W - w * 2 - 4, x - w) + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? B.foes[0].mid ? 54 : y - 116 * k : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
+  document.querySelectorAll('.tg').forEach((b, n) => { if (B.isBoss) { b.classList.add('sm'); b.style.left = (tall ? CHIP.x(n) : W - 480 + n * 94) + 'px'; b.style.top = tall ? CHIP.y(n) + 'px' : '60px'; } else { const [x, y, k] = foePos(+b.dataset.i), w = tall && B.foes.length > 2 ? 52 : 57; b.style.left = Math.min(W - w * 2 - 4, x - w) + 'px'; b.style.width = w * 2 + 'px'; b.style.top = (tall ? B.foes[0].mid ? 54 : y - 116 * k : B.foes[0].mid ? FLOOR - 218 : FLOOR - 146) + 'px'; } });
 }
 const ACTS = ['armR', 'armL', 'head', 'body', 'guard'];
 // 行動ボタンの中心と半径。攻撃は右下に扇形、ガードは左下。xがマイナスなら右端から
@@ -276,7 +278,7 @@ function tick(dt) {
   if (DR && DR.card) return; if (V.hold > 0) { V.hold -= dt; if (V.hold <= 0) refresh(); return; }
   if (DR && DR.fin > 0) { if ((DR.fin -= dt) <= 0) drillEnd(); return; }
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
-  if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
+  if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; V.slide = B.isBoss; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.foot = (V.foot || 0) - dt) <= 0) { V.foot = .27; stepNow(); } if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
   if (B.state === 'command') { if (isAuto()) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
@@ -396,7 +398,7 @@ function render() {
   if (tall) paneBg(c, t, true); else { ambient(c, scn(), t, true); foreground(c, scn(), H + 12, 78); }
   for (const f of V.flies) { c.save(); c.globalAlpha = Math.min(1, f.l * 3); c.translate(f.x, f.y); c.rotate(f.r); c.scale(-f.k, f.k); drawPart(c, f.slot, foeBody()[f.slot], V.t, 0, B.def.rage && HARD_TINT ? HARD_TINT[f.slot] : B.def.mixTint ? B.def.mixTint[f.slot] : null); c.restore(); }
   { const m = S.opt.light ? 50 : 170; if (V.parts.length > m) V.parts.splice(0, V.parts.length - m); } for (const p of V.parts) drawBit(c, p); c.globalAlpha = 1;
-  c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * (S.opt.big && !p.num ? 1.18 : 1) * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, p.y); if (p.num) { const g = c.createLinearGradient(0, p.y - p.z, 0, p.y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, p.y); } c.globalAlpha = 1; c.restore(); focusBars(c, fk);
+  c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of V.txt) { const age = .95 - p.l, pop = CALM ? 1 : p.num ? 1 + 1.1 * Math.exp(-age * 17) * Math.cos(age * 24) : Math.min(1, .5 + age * 6); c.globalAlpha = Math.min(1, p.l * 3); c.font = `900 ${Math.round(p.z * (S.opt.big && !p.num ? 1.18 : 1) * pop * (p.num ? 1.12 : 1))}px ${FONT}`; let x = p.x; const y = tall ? Math.max(52 + p.z, p.y) : p.y; if (tall) { const m = c.measureText(p.s).width / 2 + 6; x = Math.max(m, Math.min(W - m, x)); } c.strokeStyle = INK; c.lineWidth = p.num ? 6 : 5; c.strokeText(p.s, x, y); if (p.num) { const g = c.createLinearGradient(0, y - p.z, 0, y); g.addColorStop(0, '#fff'); g.addColorStop(.75, p.col); c.fillStyle = g; } else c.fillStyle = p.col; c.fillText(p.s, x, y); } c.globalAlpha = 1; c.restore(); focusBars(c, fk);
   if (V.cut) { drawCut(c); return; } if (V.walk <= 0) timeline(c); if (DR) drillDraw(c);
   if (V.two && V.rt - V.two.at < 1.6) { const k = V.rt - V.two.at; c.globalAlpha = Math.min(1, k * 6, (1.6 - k) * 4); c.fillStyle = 'rgba(40,24,66,.9)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffd98a'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(V.two.title, W / 2, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(`曲と動きが変わる。「${V.two.name}」に注意`, W / 2, 182); c.globalAlpha = 1; }
   if (V.intro > 0 && B.isBoss && !(en && V.walk >= .35)) { const ix = W / 2; c.globalAlpha = Math.min(1, V.intro * 2); c.fillStyle = 'rgba(26,29,36,.86)'; c.fillRect(0, 120, W, 74); c.fillStyle = '#ffb347'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText(B.def.boss.name, ix, 158); c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.fillText(B.def.boss.move && !isGuest(foeSer()) ? `${B.def.boss.move.name}に注意。${SLOT_NAME[B.def.boss.move.need]}を壊すと止まる` : lastRun.tower ? `${floorsOf(S.run) + TOWER.step}階のボス` : isGuest(foeSer()) ? `「${GUESTS[foeSer()].say}」` : '欲しいパーツを狙って壊そう', ix, 181, W - 20); c.globalAlpha = 1; }
@@ -410,7 +412,7 @@ function foreground(c, st, base, max) {
 function paneBg(c, t, front) {
   const e = Math.tan(BAND.tilt) * W / 2, s0 = V.scroll;
   for (const up of [true, false]) {
-    const fl = up ? TFLOOR.foe - 4 : MEPOS[1] - 4, top = up ? 0 : BAND.y, z = Math.max(1, (fl - top + 12) / FLOOR); c.save(); c.beginPath();
+    const fl = up ? floorNow() - 4 : MEPOS[1] - 4, top = up ? 0 : BAND.y, z = Math.max(1, (fl - top + 12) / FLOOR); c.save(); c.beginPath();
     if (up) { c.moveTo(-20, -20); c.lineTo(W + 20, -20); c.lineTo(W, BAND.y - e); c.lineTo(0, BAND.y + e); } else { c.moveTo(0, BAND.y + e); c.lineTo(W, BAND.y - e); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); } c.clip();
     c.save(); c.translate(-(z - 1) * W / 2, fl - FLOOR * z); c.scale(z, z); V.scroll = s0 + (up ? 300 : 0); if (!front) scene(c, scn(), t); ambient(c, scn(), t, front); c.restore(); if (!up && front) foreground(c, scn(), MEPOS[1] + 84, 68);
     if (!up && !front) { const g = c.createLinearGradient(0, fl + 6, 0, fl + 108); g.addColorStop(0, 'rgba(15,23,30,0)'); g.addColorStop(.6, 'rgba(15,23,30,.72)'); g.addColorStop(1, 'rgba(15,23,30,1)'); c.fillStyle = g; c.fillRect(-20, fl + 6, W + 40, H); } c.restore();
@@ -424,7 +426,7 @@ function band(c) {
 // 行動順の表示。左端が「いま」、右へ5秒ぶん
 const axisW = () => { const L = 212, R = W - (DR ? 180 : 232), w = Math.min(270, R - L - 72); return [tall ? 40 : (L + R) / 2 - w / 2 + 10, w]; }, axisBox = () => { const [x0, w] = axisW(); return [x0 - 48, 8, w + 76, axisH() + 4]; }, axisH = () => DR && DR.les.tallLine ? 60 : 46;   // 線の上に印を残す課では、箱を高くする
 function timeline(c) {
-  const [x0, w] = axisW(), by = drillTop() ? DR_CHIP + 38 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
+  const [x0, w] = axisW(), by = drillTop() ? DR_TEXT + 8 : 108; if (!tall) { c.fillStyle = 'rgba(26,29,36,.82)'; c.beginPath(); c.roundRect(x0 - 46, 10, w + 72, axisH(), 12); c.fill(); timeAxis(c, x0, w, axisH() - 12); }
   const f = B.foes[0]; if (f.big) { c.fillStyle = '#c42616'; c.beginPath(); c.roundRect(x0 - 30, by, 160, 24, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `900 14px ${FONT}`; c.fillText(`${f.d.big.length > 5 ? '大技' : f.d.big}まで ${Math.max(0, f.left).toFixed(1)}秒`, x0 + 50, by + 17); }
 }
 function timeAxis(c, x0, w, y) {

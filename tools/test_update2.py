@@ -312,6 +312,27 @@ def toast_place(b):
         g.ev("openHome();openLook();" + show); g.wait(100); assert not g.p.is_visible('#toast'); g.p.locator('#mbox .close').tap(); g.wait(600); assert g.p.is_visible('#toast'); g.ev(show + ";lastRun={stage:3,direct:true,hard:false};enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(500); assert not g.p.is_visible('#toast'); g.close()
 
 @test
+def aim_row(b):
+    """縦画面のボス戦：狙う部位の札は、帯（行動順のゲージ）のすぐ上に横1列。帯にも、ほかのボタンにも重ならず、すべて押せる。横画面は上のまま。塔でザコのあとにボスが来ても並ぶ"""
+    go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;refresh();"
+    look = """()=>{const G=document.querySelector('#game').getBoundingClientRect(),k=G.width/document.querySelector('#game').offsetWidth,R=e=>{const r=e.getBoundingClientRect();return [(r.left-G.left)/k,(r.top-G.top)/k,(r.right-G.left)/k,(r.bottom-G.top)/k]},t=[...document.querySelectorAll('.tg')],
+      hit=t.map(e=>{const r=e.getBoundingClientRect();return [[.08,.1],[.92,.1],[.5,.5],[.08,.9],[.92,.9]].every(([x,y])=>{const q=document.elementFromPoint(r.x+r.width*x,r.y+r.height*y);return q&&e.contains(q)})}),c=document.querySelector('.cap');return {t:t.map(R),em:[...document.querySelectorAll('.tg em')].map(R),hit,cap:c&&R(c),top:[...document.querySelectorAll('#top button')].filter(e=>e.offsetWidth).map(R)}}"""
+    for w, h in ((390, 844), (412, 915), (360, 640), (390, 600)):
+        g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, tall=True, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home()
+        for st in range(1, 26):
+            g.ev(go % ((st,) * 4)); q = g.p.evaluate(look); by = g.ev('BAND.y'); assert len(q['t']) == 5 and all(q['hit']), (w, h, st, q['hit'])
+            for i, (l, t, r, d) in enumerate(q['t']):
+                edge = by - 23 - (r - 195) * .038; assert l >= 4 and r <= 386 and d - t >= 41 and edge - 12 < d < edge - 3, (w, h, st, i, d, edge); assert i == 0 or l >= q['t'][i - 1][2] + 3
+            assert q['cap'][3] <= min(e[1] for e in q['em'][:2] or [[0, 999]]) + 1 and q['cap'][0] >= 0, (w, h, st, q['cap'], q['em']); hy = g.ev("zone(0,'head')[1]"); assert hy > (74 if h > 640 else 56), (w, h, st, hy)
+            if st in (1, 14, 21): g.wait(120); g.shot(f'aim_{w}x{h}_{st}')
+        g.ev(go % ((1,) * 4))
+        for n in SLOTS: g.p.locator(f'.tg[data-p={n}]').tap(); assert g.ev('B.target.p') == n
+        # ザコのあとのボス（塔と同じ流れ）。地面がなめらかに上がり、札は帯の上にならぶ
+        a = g.ev("(()=>{lastRun={stage:3,direct:false,hard:false};enter({stage:3,def:{...STAGES[3],waves:[1]}});V.walk=0;const f0=floorNow();B.wave=0;B.nextWave();V.walk=1.3;V.slide=B.isBoss;newFoes();refresh();const f1=floorNow();V.walk=.65;const f2=floorNow();V.walk=0;return [f0,f1,f2,floorNow(),B.isBoss]})()"); assert a[4] and a[0] == a[1] > a[2] > a[3] == a[0] - 46, a
+        q = g.p.evaluate(look); assert len(q['t']) == 5 and all(q['hit']); g.close()
+    g = Game(b, {**robo([3, 20, 37, 36, 21], cleared=25), **CLR, 'rl': 99}, open=ALL); g.home(); g.ev(go % ((3,) * 4)); q = g.p.evaluate(look); assert all(abs(x[1] - 60) < 1 for x in q['t']) and all(q['hit']); g.close()
+
+@test
 def tell(b):
     """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
     for tall in (True, False):

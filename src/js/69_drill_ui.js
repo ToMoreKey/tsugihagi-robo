@@ -28,8 +28,8 @@ function drillLog(e) {
   if (e.t === 'act') DR.log.push({ a: e.a, d: e.hits.reduce((a, h) => a + (h.d || 0), 0), wait: B.wait }); if (e.t === 'foe') { DR.hurt.push(e.d); if (DR.end === 'hurt') DR.fin = 1.1; }
   if (e.t === 'fixed') { later(((V.foes[0].act || {}).hit || 0) + .4, () => { V.me.gone = {}; SE.up(); FX.ring(MEPOS[0], MEPOS[1] - 80, '#9fe0b4', 130); meLabel(145, 122, 'ルルが直しました！', '#9fe0b4', 22); refresh(); }); V.hold = Math.max(V.hold, 1.2); }
 }
-// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵の部位の札を下げて、敵を少し小さくする（卒業試験と、とても低い画面は、本編と同じ並び）
-const DR_CHIP = 118, drillTop = () => !!DR && tall && TFLOOR.foe > 234 && !!B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.8, (TFLOOR.foe - DR_CHIP - 34) / 146 * (B.def.size || 1))); return q; };
+// ---- 縦画面の並び。文はいつも画面の上に出し、自分のロボを隠さない。そのぶん、敵を少し小さくする（卒業試験と、とても低い画面は、本編と同じ並び）
+const DR_TEXT = 114, drillTop = () => !!DR && tall && TFLOOR.base > 234 && !!B && B.isBoss && !(DR.les.free && DR.set === DR.les), drillFoe = q => { q[2] = Math.min(q[2], Math.max(.72, (TFLOOR.foe - DR_TEXT) / 146 * (B.def.size || 1))); return q; };
 // ---- 絵。課の名前と、行動順の線の上に残す印
 const DR_TITLE = 1.5;
 function drillDraw(c) {
