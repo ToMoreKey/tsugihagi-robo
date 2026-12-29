@@ -191,6 +191,23 @@ def face(b):
 
 
 @test
+def master(b):
+    """熟練：使った分だけ伸びる・結果とガレージで見える・練習場とためし乗りでは伸びず効かない・書き出しで消えない・小さい画面でもはみ出さない"""
+    ms = {'格闘': 470, '射撃': 28, 'ビーム': 0, '必殺': 2240, 'スキル': 100, 'ガード': 200}; go = "lastRun={stage:7,direct:true,hard:false};enter({stage:7,direct:true,def:{...STAGES[7],waves:[]}});V.walk=0;1"
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, {**robo(3, cleared=12), **CLR, 'rl': 45, 'ms': ms}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev('openGarage()'); g.wait(600); g.shot(f'ms_gar_{w}')
+        r = g.ev("(()=>{const a=$('tomaster').getBoundingClientRect(),q=[...document.querySelectorAll('#bay .setbar button,#gsets button,#tolook,#tostack,#gback')].map(e=>e.getBoundingClientRect()).filter(e=>e.width);return [a.width,q.filter(e=>a.left<e.right&&a.right>e.left&&a.top<e.bottom&&a.bottom>e.top).length]})()"); assert r[0] > 30 and r[1] == 0, (w, r)
+        g.p.click('#tomaster'); g.wait(300); assert g.ev("document.querySelectorAll('.mslist>div').length") == 6; g.shot(f'ms_list_{w}'); assert g.ev("(()=>{const b=document.querySelector('.mbody');return b.scrollWidth<=b.clientWidth+1})()"); g.ev('closeModal()')
+        for win in (True, False):
+            g.ev(go); g.wait(700); g.ev(f"B.use={{格闘:30,射撃:4,必殺:12,スキル:4,ガード:6}};{'B.foes[0].hp.body=0;' if win else ''}B.state='{'win' if win else 'lose'}';finish({'true' if win else 'false'})"); g.wait(6500 if win else 900); g.shot(f'ms_{"win" if win else "lose"}_{w}')
+            q = g.ev("(()=>{const r=document.querySelector('.msrow'),a=r.getBoundingClientRect(),o=$('resbox').getBoundingClientRect(),z=[...document.querySelectorAll('#resbox .btns button')].pop().getBoundingClientRect(),f=$('game').getBoundingClientRect();return [r.querySelectorAll('em').length,a.right<=o.right+1,z.bottom<=f.bottom+1||$('resbox').scrollHeight>$('resbox').clientHeight,[...r.querySelectorAll('b')].every(e=>e.scrollWidth<=e.parentNode.clientWidth+1)]})()"); assert q == [5, True, True, True], (w, win, q)
+            if win: assert g.saved()['ms'] == {'格闘': 482, '射撃': 32, 'ビーム': 0, '必殺': 2250, 'スキル': 104, 'ガード': 206}, g.saved()['ms']; assert g.saved()['ach'].get('u3') or g.ev("achCheck(S),S.ach.u3") == 1
+        g.close()
+    g = Game(b, {**robo(3, cleared=25), **CLR, 'rl': 90}, open=ALL); g.home(); assert g.ev("MASTER.kinds.every(k=>msLv(S.ms[k])===6)") and g.ev("ROBO.ms===S.ms")
+    a = g.ev("JSON.stringify(S.ms)"); g.ev("startRide(35)"); g.wait(900); assert g.ev("ROBO.ms===null"); g.ev("B.use={格闘:9};B.state='win';finish(true)"); g.wait(500); assert g.ev("JSON.stringify(S.ms)") == a; g.ev("openHome()"); g.wait(300); assert g.ev("ROBO.ms===S.ms"); g.close()
+
+
+@test
 def gacha_raid(b):
     """塔の乱入：勝つと設計図3枚。負けても、ごほうびと記録は減らない"""
     run = {'b': 4, 'from': 0, 'top': 20, 'st': 8, 'hp': {s: 1 for s in SLOTS}, 'sp': 0, 'up': {'atk': 1, 'cut': 1, 'spd': 1}, 'screws': 1000, 'mats': {'2': 5}, 'raid': 46}

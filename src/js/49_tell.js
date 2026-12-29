@@ -5,7 +5,7 @@ const tellSer = f => f.boss ? foeSer() : { 格闘: 1, 射撃: 5, ビーム: 4 }[
 // たまり具合（0〜1）。大技をためていなければ 0
 const tellK = f => f.big && f.hp.body > 0 && V.walk <= 0 && !(V.intro > 0 && f.boss) ? Math.max(.02, Math.min(1, 1 - f.left / (f.again ? 1.9 : f.d.bigCharge || 4))) : 0;
 // いまガードすると「ぴったりガード」になるか（当たるまで0.7秒を切っている）
-const justNow = () => !!B && !DR && B.foes.some(f => f.big && f.hp.body > 0 && f.left <= FEEL.just);
+const justNow = () => !!B && !DR && B.foes.some(f => f.big && f.hp.body > 0 && f.left <= justSec());
 function tellPose(p, f, v, t) {
   const u = tellK(f); if (!u || v.act || (v.dodge && t - v.dodge < DODGE)) return p; const q = { ...(p || {}) }, m = tellOf(f), s = CALM ? 0 : Math.sin(t * (26 + 20 * u)) * u;
   q.x = (q.x || 0) + s * 1.6 + (m === 'dash' ? 16 * u : 0); q.lean = (q.lean || 0) + (m === 'dash' ? .11 * u : m === 'quake' ? -.05 * u : 0); q.y = (q.y || 0) + (m === 'beam' || m === 'storm' ? -5 * u : m === 'dash' ? 0 : -9 * Math.max(0, u - .4)); return q;
@@ -32,6 +32,6 @@ function tellMe(c, t) {
   if (m === 'dash') { const x1 = mx + 62, x0 = tall ? Math.min(W - 20, mx + 220) : foePos(0)[0] - 92; for (let i = 0; i < 4; i++) { const q = (i / 4 + tt * .9) % 1; c.fillStyle = `rgba(255,96,60,${(.25 + .6 * u) * Math.sin(3.14 * Math.min(1, q + .12))})`; arrowAt(c, x0 + (x1 - x0) * q, my + 5, 22); } }
   else if (m === 'drop' || m === 'quake') { c.fillStyle = m === 'drop' ? `rgba(10,6,14,${.16 + .36 * u})` : `rgba(${rgb},${.12 + .3 * u})`; c.beginPath(); c.ellipse(mx, my + 3, 34 + 48 * u, 8 + 9 * u, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(255,96,60,${.4 + .5 * u})`; c.lineWidth = 3; c.setLineDash([12, 8]); c.lineDashOffset = -tt * 40; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
   else { c.save(); c.translate(mx + 4, cy); c.rotate(tt * 1.2); c.strokeStyle = `rgba(${rgb},${.35 + .55 * u})`; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, 74 - 14 * u, i * 1.571 + .2, i * 1.571 + .95); c.stroke(); } c.restore(); }
-  if (f.left > 2.2 || B.guard) return; const hot = f.left <= FEEL.just, r0 = 94 * mk; c.strokeStyle = `rgba(255,243,176,${hot ? .95 : .45})`; c.lineWidth = hot ? 5 : 3; c.beginPath(); c.arc(mx + 8, cy, r0, 0, 7); c.stroke();
+  if (f.left > 2.2 || B.guard) return; const hot = f.left <= justSec(), r0 = 94 * mk; c.strokeStyle = `rgba(255,243,176,${hot ? .95 : .45})`; c.lineWidth = hot ? 5 : 3; c.beginPath(); c.arc(mx + 8, cy, r0, 0, 7); c.stroke();
   c.strokeStyle = hot ? '#ffcf4a' : 'rgba(255,90,60,.9)'; c.lineWidth = hot ? 7 : 5; c.beginPath(); c.arc(mx + 8, cy, r0 + 92 * Math.max(0, f.left) / 2.2, 0, 7); c.stroke();
 }

@@ -23,6 +23,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}h1,h2,h3,p,dl,dd{
 .nj{color:var(--or);font-size:15px;font-weight:900;white-space:nowrap}.main,.go2{background:var(--red)!important;color:#fff;box-shadow:0 4px 0 #8d260d;font-weight:900}
 .go2.alt{background:var(--plate)!important;box-shadow:none}.main:disabled,.go2:disabled{background:var(--plate)!important;color:#a9b8c0;box-shadow:none}.dot{position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--or)}
 .st{font-style:normal;letter-spacing:-.5px;color:var(--or)}.up{color:var(--good)!important}.down{color:var(--bad)!important}.sub{font-size:12px;color:var(--dim)}.hi{color:#ffd98a}.feat{color:var(--good)}[aria-pressed=true]{background:var(--or)!important;color:var(--ink)}
+.msrow{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:4px 8px!important;border:0!important;border-radius:10px;background:rgba(13,21,28,.6)!important;box-shadow:none!important;color:#fff;font-size:12px!important}.msrow span{flex:none;color:var(--sub,#b9c8d0)}.msrow em{flex:1 1 0;min-width:0;font-style:normal;white-space:nowrap}.msrow b{display:block;font-size:12px;line-height:1.3}.msrow .up b{color:var(--or)}.msrow i,.mslist i{display:block;height:6px;border-radius:4px;background:var(--deep);overflow:hidden}.msrow u,.mslist u{display:block;height:100%;background:#ffcf4a}
+.mslist{display:grid;gap:8px;margin:10px 0}.mslist>div{display:grid;grid-template-columns:58px 40px minmax(40px,1fr) auto;gap:2px 8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(13,21,28,.5);text-align:left}.mslist b{font-size:15px}.mslist .lv{color:var(--or);font-weight:900}.mslist strong{font-size:14px;white-space:nowrap}.mslist small{grid-column:1/-1;font-size:12px;opacity:.85}.mslist .top{box-shadow:inset 0 0 0 2px var(--or)}
+#rl .msbtn{position:relative;flex:none;margin-left:4px;padding:2px 9px;min-height:26px;border:1px solid var(--or);border-radius:8px;background:#2a3c4a;color:var(--or);font-size:12px;font-weight:900}#rl .dot{right:-5px;top:-5px}#rl .msbtn:after{content:"";position:absolute;inset:-8px -6px}
 .xp{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:8px;align-items:center;font-size:13px}.xp i,.lv i,#load i{height:9px;border-radius:5px;background:var(--deep);overflow:hidden}.xp u,.lv u,#load u{display:block;height:100%;background:#6fd08c}
 /* タイトル */
 .mail{display:inline-block;padding:14px 0;font-size:16px;color:var(--or);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}#title{background:#1d2b36}#ttcv{position:absolute;inset:0}.hid{position:absolute;opacity:0;pointer-events:none}#tbox{position:absolute;right:26px;bottom:34px;width:250px;display:flex;flex-direction:column;gap:11px}#t-note{text-align:center;font-size:13.5px;font-weight:900;background:rgba(22,33,43,.86);border-radius:10px;padding:4px 10px;white-space:nowrap}#t-note:empty{display:none}#t-go{height:64px;font-size:25px;border-radius:16px}#tbox .ui{border:0 solid transparent;border-image:var(--ui) 0 86 fill/0 34px stretch;background:none!important;box-shadow:none!important;text-shadow:0 2px 3px rgba(0,0,0,.6);border-radius:0!important}#t-note.ui{border-image:var(--ui) 0 60 fill/0 17px stretch}#t-sub{display:flex;gap:8px}#t-sub button{flex:1;min-width:0;height:48px;padding:0;font-size:14px;font-weight:900;white-space:nowrap;background:rgba(48,68,79,.95)}#t-sub .ui{border-image:var(--ui) 0 60 fill/0 18px stretch}.credit{text-align:center}.credit h3{margin:12px 0 2px}.credit h3:first-child{margin-top:0}.credit p{font-size:14px;line-height:1.6;margin:0;word-break:auto-phrase;text-wrap:balance}.credit .sub{font-size:12px;margin-top:12px}.credit .sub+.sub{margin-top:4px}
@@ -301,6 +304,9 @@ const terrain = (a, b, c, d) => ({ 平地: a, 水辺: b, 悪路: c, 空中: d })
 // ロボLv。ボスやエリアを越えると上がり、付けているパーツすべての威力と耐久に同じだけ効く
 //   だから、パーツの基礎の強さには上下がない（拾ったばかりのパーツも、昔のパーツも、すぐ戦える）
 const LEVEL = { up: .06, bend: 16, late: 1.028, max: OPEN.moon ? 115 : 99, need: 400, soft: .3 };  // bend のLvからは、1Lvごとに late 倍
+// 熟練。使った行動のジャンルごとに伸びる。1Lvごとに＋1%、最後の1段だけ＋2%で、Lv10は＋10%。名前は、攻撃タイプ・必殺・スキル・ガード
+//   use＝1回使うともらえる点 cap＝1戦でもらえる点の上限（ジャンルごと） need＝次のLvまでの点（first から、1Lvごとに up 倍）
+const MASTER = { kinds: ['格闘', '射撃', 'ビーム', '必殺', 'スキル', 'ガード'], max: 10, step: .01, last: .02, use: { 必殺: 3, スキル: 2, ガード: 3 }, cap: 12, first: 30, up: 1.5, cool: 1, just: .15 };
 const HP_BASE = { head: 60, armR: 60, armL: 60, body: 120, legs: 60 };
 
 // わざ。腕の攻撃に付く。v は強さ、kv は「改」のときの強さ（省くと1.35倍）。text の {v} に入る。pc は%で見せる
@@ -654,9 +660,9 @@ Object.assign(SET_TEXT, {
 });
 // ---- ステージ。強さは [コア, 部位, 攻撃, ザコの耐久, ザコの攻撃]
 const NEW_POWER = {
-  7: [3150, 530, 47, 235, 18], 8: [3450, 570, 44, 255, 21], 9: [3950, 660, 51, 290, 23], 10: [4800, 780, 68, 340, 26],
-  11: [5100, 850, 70, 380, 30], 12: [6100, 1010, 89, 460, 35], 13: [6150, 1000, 97, 470, 36], 14: [6700, 1100, 93, 510, 40], 15: [8400, 1380, 127, 600, 47],
-  16: [9400, 1580, 117, 720, 54], 17: [11600, 1950, 153, 880, 66], 18: [13450, 2250, 193, 1000, 77], 19: [16800, 2820, 219, 1250, 95], 20: [21000, 3500, 262, 1480, 110],
+  7: [3150, 530, 47, 235, 18], 8: [3450, 570, 44, 255, 21], 9: [3950, 660, 51, 290, 23], 10: [4700, 760, 67, 335, 25],
+  11: [4900, 820, 68, 365, 29], 12: [5850, 970, 85, 440, 34], 13: [5700, 930, 91, 435, 34], 14: [6700, 1100, 93, 510, 40], 15: [8250, 1350, 124, 590, 46],
+  16: [9100, 1530, 115, 700, 53], 17: [11000, 1850, 147, 835, 63], 18: [12500, 2090, 183, 930, 73], 19: [15100, 2540, 201, 1125, 87], 20: [18700, 3120, 241, 1315, 101],
 };
 const stage = (n, name, land, boss, mob) => { const [core, part, atk, hp, ma] = NEW_POWER[n]; STAGES[n] = { name, land, screws: Math.round(97 * 1.09 ** (n - 6)), boss: { ...BOSS_BASE, core, part, atk, ...boss }, mob: { armor: boss.armor, type: boss.type, interval: 3.4, hp, atk: ma, ...mob } }; };
 stage(7, '流氷の海', '水辺', { name: 'コオリワリン', armor: '重装', type: '格闘', interval: 3.0, big: '氷山くずし', move: { k: 'shield', name: '氷のかべ', need: 'armL', when: [6, 1], rate: .06, text: '攻撃を防ぐ氷の壁を張る' } }, { name: 'ペンゴロ' });
@@ -1039,6 +1045,7 @@ const ACHS = {
   b6: at('街の建物6つを、全部建てる', '町づくり', 6, s => Object.keys(TOWN).filter(k => townLv(s, k)).length), b24: at('建物Lvを合わせて24にする', '町の顔', 24, s => townSum(s)), b48: at('建物を全部Lv8にする', 'ロボの都の主', 48, s => townSum(s)), r40: at('住民を40にする', 'にぎやかな町', 40, s => residents(s).length),
   v4: at('ライバル4体に勝つ', '好敵手', 4, s => keyN(s, /^s/)), g6: at('コラボの6人に勝つ', '鐘の友だち', 6, s => keyN(s, /^c/)), d1: at('曜日のロボに勝つ', 'きょうの相手', 1, s => keyN(s, /^w/)), d7: at('曜日のロボ7体に勝つ', '一週間のともだち', 7, s => keyN(s, /^w/)),
   m5: at('思い出を5つ聞く', '聞き上手', 5, memoN), m20: at('思い出を20聞く', '思い出の番人', 20, memoN), e5: at('同じボスのパーツを5か所に付ける', 'おそろい', 5, s => Math.max(0, ...wornOf(s).map((x, i, a) => PARTS[x.p].series === s.start ? 0 : a.filter(y => PARTS[y.p].series === PARTS[x.p].series).length))), x5: at('5か所ぜんぶ、ちがうボスのパーツにする', 'ツギハギ魂', 5, s => new Set(wornOf(s).map(x => PARTS[x.p].series)).size),
+  u0: at('「格闘」の熟練をLv10にする', '格闘の達人', 10, s => msLv((s.ms || {}).格闘)), u1: at('「射撃」の熟練をLv10にする', '射撃の名手', 10, s => msLv((s.ms || {}).射撃)), u2: at('「ビーム」の熟練をLv10にする', '光の使い手', 10, s => msLv((s.ms || {}).ビーム)), u3: at('「必殺」の熟練をLv10にする', '必殺の極み', 10, s => msLv((s.ms || {}).必殺)), u4: at('「スキル」の熟練をLv10にする', '知恵ぶくろ', 10, s => msLv((s.ms || {}).スキル)), u5: at('「ガード」の熟練をLv10にする', '鉄壁のまもり手', 10, s => msLv((s.ms || {}).ガード)), u6: at('熟練を、全部Lv10にする', 'ツギハギ名人', 6, s => MASTER.kinds.filter(k => msLv((s.ms || {})[k]) >= MASTER.max).length),
   a10: at('住民の依頼を10件かなえる', '町のたすけ', 10, s => reqDone(s)), a40: at('住民の依頼を40件かなえる', '町の英雄', 40, s => reqDone(s)), z5: at('5か所ぜんぶに色をぬる', '色の魔法使い', 5, s => wornOf(s).filter(paintOf).length), l5: at('ガチャの限定ロボのパーツを5種見つける', 'カプセルの友', 5, s => Object.keys(s.book || {}).filter(id => PARTS[id] && PARTS[id].series >= 35 && PARTS[id].series < 47).length), n10: at('ボスの挑戦を10こ達成する', 'ひとひねり', 10, s => chalSum(s)), n30: at('ボスの挑戦を30こ達成する', '挑戦の達人', 30, s => chalSum(s)), o50: at('1つのパーツで、ボスを50回倒す', '相棒といっしょ', 50, s => Math.max(0, ...s.items.map(x => x.m || 0))), g3: at('勝ち抜き戦で、3人抜く', '三人抜き', 3, s => (s.mem || {}).best || 0), i1: at('写真をとる', '記念の1枚', 1, s => (s.cnt || {}).shot || 0), y3: at('影との勝負に3回勝つ', '影ふみ名人', 3, s => (s.cnt || {}).shade || 0),
 };
 // 新しく達成したものの番号を返す
@@ -1441,10 +1448,22 @@ const CHAT = [
 ];
 
 // ロボLv。UI と BOT が、いまのLvをここに入れて使う
-const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
+const ROBO = { lv: 1, ms: null }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
 const lvAim = (st, hard) => { if (hard) return st <= CHAPTER1 ? 3 * (CHAPTER1 + 1 + st) + 1 : lvAim(CHAPTERS[chapterOf(st)].to) + 3 * ((st - 1) % 5 + 1); let n = 1; for (let i = 1; i <= st; i++) n += CHAPTERS[chapterOf(i)].lv; return n; };  // そのステージを終えるころのLvの目安
 // 目安より上がりすぎると、もらえる経験値が減る。戻り値は上がったLvの数
 function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (hard ? 1 : CHAPTERS[chapterOf(st)].xp || 1) * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
+// ---- 熟練。セーブの ms は { ジャンル: たまった点 }。ROBO.ms に入れたものが、戦いとガレージの数字に効く（練習場・ためし乗りの間は null）
+const msNeed = lv => Math.round(MASTER.first * MASTER.up ** (lv - 1) / 5) * 5;   // Lv lv から次までの点
+const MS_AT = Array.from({ length: MASTER.max }, (_, i) => { let n = 0; for (let k = 1; k <= i; k++) n += msNeed(k); return n; });   // そのLvになる点
+const msLv = n => { let lv = 1; while (lv < MASTER.max && (n || 0) >= MS_AT[lv]) lv++; return lv; }, msRate = lv => (lv - 1) * MASTER.step + (lv >= MASTER.max ? MASTER.last - MASTER.step : 0);
+const msOf = k => ROBO.ms ? msRate(msLv(ROBO.ms[k])) : 0, msMax = k => !!ROBO.ms && msLv(ROBO.ms[k]) >= MASTER.max, msKey = p => p.slot === 'head' ? 'スキル' : p.slot === 'body' ? '必殺' : p.type;
+const msBar = n => { const lv = msLv(n); return lv >= MASTER.max ? 1 : (n - MS_AT[lv - 1]) / msNeed(lv); };
+// 前からのセーブは、クリアしたステージ5つごとに1Lvぶん進めておく
+function ensureMs(s) { if (!s.ms || typeof s.ms !== 'object') { const lv = Math.min(6, 1 + Math.floor((s.cleared || 0) / 5)); s.ms = Object.fromEntries(MASTER.kinds.map(k => [k, MS_AT[lv - 1]])); } for (const k of MASTER.kinds) s.ms[k] = Math.max(0, Math.min(MS_AT[MASTER.max - 1], Math.floor(+s.ms[k]) || 0)); return s; }
+// 戦いのあとに呼ぶ。勝っても負けても同じだけ伸びる。戻り値は、伸びたジャンル
+function addMs(save, B) {
+  const out = []; if (!B || !save.ms) return out; for (const k of MASTER.kinds) { const n = Math.min(MASTER.cap, B.use[k] || 0), a = save.ms[k]; if (!n) continue; const b = save.ms[k] = Math.min(MS_AT[MASTER.max - 1], a + n); out.push({ k, a, b, up: msLv(b) - msLv(a) }); } B.use = {}; return out;
+}
 const stars = t => '★'.repeat(t) + '☆'.repeat(5 - t);   // 重ねた段階（0〜5）の表示
 // パーツ1個ずつの計算。個体 = { u:番号, p:パーツID, q:クセ, k:改なら1, r:改の2つめのクセ, t:★, f:次の★までに重ねた数, n:{ 項目:伸ばした回数 }, l:鍵, w:新しい }
 const mul = t => 1 + TOTSU_UP * t;
@@ -1462,9 +1481,10 @@ function statsOf(it) {
   const p = PARTS[it.p], t = it.t || 0, m = modOf(it), n = it.n || {}, r = {};
   for (const k of SLOT_STATS[p.slot]) {
     const d = STAT[k], base = k === 'eff' || k === 'sp' ? 1 : k === 'aim' ? p.aim * 100 : p[k]; let v = base;
-    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * lvMul(); if (k === 'eff') v *= it.k ? 1.15 : 1; if (k === 'load') v *= 1 + .06 * t; }
+    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * lvMul(); if (k === 'power' || k === 'eff' || k === 'sp') v *= 1 + msOf(msKey(p)); if (k === 'eff') v *= it.k ? 1.15 : 1; if (k === 'load') v *= 1 + .06 * t; }
     else v += (m[k] || 0) + (n[k] || 0) * d.tune;
     if (t >= TRAIT_AT) { if (k === 'cool') v -= 3; if (k === 'aim' && p.slot === 'armR') v += 10; if (k === 'eva') v += 5; if (k === 'need') v *= .85; }
+    if (k === 'cool' && msMax('スキル')) v -= MASTER.cool;
     r[k] = Math.max(d.min || 0, Math.min(d.max || 1e9, v));
   }
   if (p.slot === 'head' || p.slot === 'body') r.power = p.power * mul(t) * lvMul() * (r.eff || r.sp);
@@ -2528,7 +2548,8 @@ function lastBlow(x, y) { if (CALM) return; freeze(FEEL.end); V.frzW = .17; V.sl
 const focusK = () => { const q = V.focus; if (!q) return 0; const k = q.t / q.dur; if (k >= 1.35) { V.focus = null; return 0; } return k < .25 ? ease(k / .25) : k < 1 ? 1 : 1 - ease((k - 1) / .35); };
 function focusBars(c, k) { if (k <= 0) return; const h = (tall ? 58 : 30) * k; c.fillStyle = '#0b0f16'; c.fillRect(0, 0, W, h); c.fillRect(0, H - h, W, h); }
 // ---- ぴったりガード。大技が当たる直前（0.7秒以内）にガードしたとき。音と光だけで、へらすダメージは同じ
-const isJust = e => e.big && e.guard && V.gAt != null && B.time - V.gAt <= FEEL.just;
+const justSec = () => FEEL.just + (msMax('ガード') ? MASTER.just : 0);   // ぴったりガードの間。熟練Lv10で少し長い
+const isJust = e => e.big && e.guard && V.gAt != null && B.time - V.gAt <= justSec();
 function justFx() { luluCall('just'); const x = MEPOS[0] + 46, y = MEPOS[1] - 88 * MEPOS[2]; SE.just(); buzz([20, 30, 40]); freeze(.14); rays(x, y, 'rgba(180,232,255,.9)', 84); FX.ring(x, y, '#fff3b0', 150); FX.ring(x, y, '#aee4ff', 105, .07); FX.flash(x, y, 110, '190,232,255', .3); spark(x, y, 22, '#d8f3ff', 340); meLabel(135, 116, 'ぴったり！', '#ffe27a', 27); }
 
 // うばう演出と、付け替えの演出。どちらも金の糸で見せる。もらえる物が決まって、保存したあとに出すだけで、結果は変えない
@@ -2580,6 +2601,7 @@ class Battle {
   constructor(items, { stage = 1, direct = false, rng = Math.random, def = null, keep = null, up = null } = {}) {
     this.rng = rng; this.stage = stage; this.def = def || STAGES[stage]; this.up = { atk: 1, cut: 1, spd: 1, ...up }; this.heavy = 0; this.st = {}; const robo = this.robo = {};
     for (const s of SLOTS) { const it = items[s]; this.st[s] = statsOf(it); robo[s] = { part: PARTS[it.p], t: it.t || 0, it }; }
+    this.use = {};   // 熟練の点
     this.fv = {}; for (const s of SLOTS) { const d = featDef(robo[s].part); this.fv[s] = d ? featV(d, items[s]) : 0; }  // わざと特徴の強さ
     this.load = loadOf(this.st); this.G = lvMul();
     // わざの状態：つながり・ため・照準・煙幕・飛んでいる弾 など
@@ -2608,6 +2630,8 @@ class Battle {
   setN(series) { return this.sets[series] || 0; }
   set(series, n) { return (this.sets[series] || 0) >= n; }        // シリーズ効果が付いているか
   trait(slot) { return this.robo[slot].t >= TRAIT_AT; }            // ★3の特性が付いているか
+  guardK() { return RULE.guardCut * (1 - msOf('ガード')); }
+  used(k, more) { this.use[k] = (this.use[k] || 0) + (MASTER.use[k] || 1) + (more ? 1 : 0); }
   guardWait() { return RULE.guardWait * (this.set(2, 5) ? .5 : 1); }
   aimOf(slot) { return this.sure > 0 ? 1 : Math.min(1, this.st[slot].aim / 100 + (this.pas('legs', 'steady') ? this.fv.legs : 0) + (this.set(14, 3) || this.set(29, 3) ? .08 : 0) + this.m3.aim); }
   critOf(slot) { const wet = this.robo[slot].part.art === 'drip' && this.foes[this.target.e] ? (this.foes[this.target.e].wet || 0) * this.fv[slot] : 0; return wet + this.st[slot].crit / 100 + (this.pas('body', 'fang') ? this.fv.body : 0) + (this.set(9, 3) || this.set(17, 3) || this.set(27, 3) ? .08 : 0) + this.m3.crit + (this.robo[slot].part.art === 'snipe' && this.aimed && this.aimed.p === this.target.e + this.target.p ? this.aimed.n * this.fv[slot] : 0) + this.extra; }
@@ -2716,7 +2740,7 @@ class Battle {
     let rip = 0; if (this.parry) { rip = d * this.parry; d *= .8; this.parry = 0; } if (this.ward) { d *= 1 - this.ward; this.ward = 0; } if (this.pas('body', 'lucky') && this.rng() < this.fv.body) d = 0;
     if (big && this.pas('legs', 'plant')) d *= 1 - this.fv.legs;
     if (this.pas('body', 'film') && this.film <= 0) { d *= .5; this.film = this.fv.body; }
-    if (this.guard) { d *= RULE.guardCut; if (this.pas('legs', 'dig')) { d *= 1 - this.fv.legs; this.addSp(15); } if (this.pas('body', 'brace')) this.addSp(this.fv.body); }
+    if (this.guard) { d *= this.guardK(); this.used('ガード', big); if (this.pas('legs', 'dig')) { d *= 1 - this.fv.legs; this.addSp(15); } if (this.pas('body', 'brace')) this.addSp(this.fv.body); }
     if (this.set(2, 3)) d *= .92; d *= (1 - (this.st.body.def + this.m3.def) / 100) * this.up.cut;
     const r = this.rng(); let p = r < 0.4 ? 'body' : ['head', 'armR', 'armL', 'legs'][Math.min(3, Math.floor((r - 0.4) / 0.15))];
     if (this.hp[p] <= 0) p = 'body'; if (p !== 'body' && this.pas('legs', 'root')) d *= 1 - this.fv.legs;
@@ -2795,6 +2819,7 @@ class Battle {
       this.next = 0; if (e.hits.some(h => h.d)) this.snow = Math.min(12, this.snow + 1);
       if (e.hits.some(h => h.d)) this.addSp(RULE.spHit + (a === 'armL' && this.trait('armL') ? 5 : 0) + (this.pas('body', 'flow') ? this.fv.body : 0));
     }
+    if (a !== 'guard' && a !== 'struggle' && !e.charge) this.used(msKey(part));
     this.back1 = a === 'guard' || (this.back1 && (a === 'head' || a === 'body'));
     if (this.haste && a !== 'guard' && a !== 'head') { wait *= 1 - this.haste; this.haste = 0; } if (e.hits.some(h => h.d) && part && part.art === 'express') this.haste = this.fv[a];
     if (a !== 'guard') { this.acts++; if (this.pas('legs', 'waltz') && this.acts % 3 === 0) { wait *= 1 - this.fv.legs; e.tag = e.tag || 'ワルツ！'; } if (this.quick && this.pas('legs', 'glide')) wait *= 1 - this.fv.legs; this.quick = false; if (this.acts % 5 === 0) { if (this.pas('body', 'bell')) { wait *= 1 - this.fv.body; e.tag = e.tag || '正時の鐘！'; } if (this.set(18, 5)) wait = Math.min(wait, .15); } }
@@ -3477,7 +3502,7 @@ const tellSer = f => f.boss ? foeSer() : { 格闘: 1, 射撃: 5, ビーム: 4 }[
 // たまり具合（0〜1）。大技をためていなければ 0
 const tellK = f => f.big && f.hp.body > 0 && V.walk <= 0 && !(V.intro > 0 && f.boss) ? Math.max(.02, Math.min(1, 1 - f.left / (f.again ? 1.9 : f.d.bigCharge || 4))) : 0;
 // いまガードすると「ぴったりガード」になるか（当たるまで0.7秒を切っている）
-const justNow = () => !!B && !DR && B.foes.some(f => f.big && f.hp.body > 0 && f.left <= FEEL.just);
+const justNow = () => !!B && !DR && B.foes.some(f => f.big && f.hp.body > 0 && f.left <= justSec());
 function tellPose(p, f, v, t) {
   const u = tellK(f); if (!u || v.act || (v.dodge && t - v.dodge < DODGE)) return p; const q = { ...(p || {}) }, m = tellOf(f), s = CALM ? 0 : Math.sin(t * (26 + 20 * u)) * u;
   q.x = (q.x || 0) + s * 1.6 + (m === 'dash' ? 16 * u : 0); q.lean = (q.lean || 0) + (m === 'dash' ? .11 * u : m === 'quake' ? -.05 * u : 0); q.y = (q.y || 0) + (m === 'beam' || m === 'storm' ? -5 * u : m === 'dash' ? 0 : -9 * Math.max(0, u - .4)); return q;
@@ -3504,7 +3529,7 @@ function tellMe(c, t) {
   if (m === 'dash') { const x1 = mx + 62, x0 = tall ? Math.min(W - 20, mx + 220) : foePos(0)[0] - 92; for (let i = 0; i < 4; i++) { const q = (i / 4 + tt * .9) % 1; c.fillStyle = `rgba(255,96,60,${(.25 + .6 * u) * Math.sin(3.14 * Math.min(1, q + .12))})`; arrowAt(c, x0 + (x1 - x0) * q, my + 5, 22); } }
   else if (m === 'drop' || m === 'quake') { c.fillStyle = m === 'drop' ? `rgba(10,6,14,${.16 + .36 * u})` : `rgba(${rgb},${.12 + .3 * u})`; c.beginPath(); c.ellipse(mx, my + 3, 34 + 48 * u, 8 + 9 * u, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(255,96,60,${.4 + .5 * u})`; c.lineWidth = 3; c.setLineDash([12, 8]); c.lineDashOffset = -tt * 40; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; }
   else { c.save(); c.translate(mx + 4, cy); c.rotate(tt * 1.2); c.strokeStyle = `rgba(${rgb},${.35 + .55 * u})`; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, 74 - 14 * u, i * 1.571 + .2, i * 1.571 + .95); c.stroke(); } c.restore(); }
-  if (f.left > 2.2 || B.guard) return; const hot = f.left <= FEEL.just, r0 = 94 * mk; c.strokeStyle = `rgba(255,243,176,${hot ? .95 : .45})`; c.lineWidth = hot ? 5 : 3; c.beginPath(); c.arc(mx + 8, cy, r0, 0, 7); c.stroke();
+  if (f.left > 2.2 || B.guard) return; const hot = f.left <= justSec(), r0 = 94 * mk; c.strokeStyle = `rgba(255,243,176,${hot ? .95 : .45})`; c.lineWidth = hot ? 5 : 3; c.beginPath(); c.arc(mx + 8, cy, r0, 0, 7); c.stroke();
   c.strokeStyle = hot ? '#ffcf4a' : 'rgba(255,90,60,.9)'; c.lineWidth = hot ? 7 : 5; c.beginPath(); c.arc(mx + 8, cy, r0 + 92 * Math.max(0, f.left) / 2.2, 0, 7); c.stroke();
 }
 
@@ -3846,7 +3871,7 @@ function npcCall(save, rng = Math.random) {
 const SAVE_KEY = 'tsugihagi-v1';
 const DEF = {
   start: null, // はじめに選んだ姿（13_data3.js の FIG）。null なら、選ぶ画面を出す
-  v: 3, screws: 0, nid: 5, rl: 1, xp: 0, trip: null, // rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
+  v: 3, screws: 0, nid: 5, rl: 1, xp: 0, ms: null, trip: null, // ms=熟練（12_item.js） rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
@@ -3879,10 +3904,12 @@ function load() {
       if (s.start != null || s.drill) fixDrill(s);
       return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
-  return ensureTown(d);
+  return setRobo(ensureMs(ensureTown(d)));
 }
+// いまのセーブの強さ（ロボLvと熟練）を、計算に使う
+function setRobo(s) { ROBO.lv = s.rl; ROBO.ms = s.ms; return s; }
 // ロボLvができる前のセーブに、倒した回数に応じたLvを付ける
-function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? lvAim(s.cleared) + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ROBO.lv = s.rl; const t = s.trip; if (t && (!STAGES[t.st] || (t.a < areasOf(t.st) && t.route && !ROUTES[t.route]))) s.trip = null; return s; }
+function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? lvAim(s.cleared) + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ensureMs(s); setRobo(s); const t = s.trip; if (t && (!STAGES[t.st] || (t.a < areasOf(t.st) && t.route && !ROUTES[t.route]))) s.trip = null; return s; }
 // 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {
   if (s.v >= 3) return false;
@@ -3924,7 +3951,7 @@ function backup() {
   for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
 }
 // 控えの中身を、いまの形で読む。こわれていれば null
-function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); fixDrill(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); fixDrill(s); const d = JSON.parse(JSON.stringify(DEF)), old = { ...ROBO }, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); Object.assign(ROBO, old); return r; } catch (e) { return null; } }
 // ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
 const EXP_DAYS = 7;
 function expDue(now = Date.now()) {
@@ -3991,6 +4018,8 @@ const NOTE = [
     more: () => ['残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。', `分解は、1個につきネジ${SCRAP}個。★の付いたパーツは、重ねた数だけ増える。`, '装備中のパーツと、装備セットに入っているパーツも、材料や分解に出てこない。'] },
   { id: 'sets', cat: 'grow', name: '装備セット', words: '1〜5 まとめて 切り替え 名前', lines: [`${SLOTS.length}か所の装備を、まとめて残せます。`, `「1〜${DEF.sets.length}」を押すと、切り替わります。`, '付け替えは、選んだセットに残ります。'], fig: () => figSets(),
     more: () => ['ガレージの右の「1〜5」で、5か所の装備をまとめて切り替えられる。空のセットを押すと、いまの装備を写して始まる。付け替えは、選んでいるセットに自動で残る。もう一度押すと、名前を付けたり、中身を見たり、空にしたりできる。', 'セットは、ステージや道、ライバルを選ぶ画面でも切り替えられる。'] },
+  { id: 'master', cat: 'grow', name: '熟練', words: '使うほど 強く ジャンル 格闘 射撃 ビーム 必殺 スキル ガード 威力', lines: ['使った行動のジャンルが、伸びていきます。', '腕と必殺は威力、あたまは効果が上がります。', 'パーツを付け替えても、減りません。'], fig: () => figMaster(),
+    more: () => [`ジャンルは${MASTER.kinds.length}つ。格闘・射撃・ビーム・必殺は威力、スキルは効果が上がり、ガードは受けるダメージが減る。Lv${MASTER.max}で10%。`, '負けた戦いでも、AUTOでも、同じだけ伸びる。1戦で伸びる量には、上限がある。練習場と、ためし乗りでは伸びない。', 'ガレージの「熟練」で、いまのLvを見られる。Lv10にすると、称号がもらえる。'] },
   { id: 'find', cat: 'grow', name: 'パーツをさがす', words: '絞る 並べる 系列順 お気に入り 図鑑', lines: ['「絞る」で、種類や★から探せます。', '「系列順」を押すと、並び方が変わります。', '「♡」で、お気に入りにできます。'], fig: () => figFind(),
     more: () => ['「絞る」と並び方は、ガレージの、パーツの一覧の上にある。', '「♡ お気に入り」は「くわしく」の中にある。「絞る」で、お気に入りだけを出せる。', '図鑑は、見つけたパーツとクセの一覧。まだ持っていないパーツを、だれが落とすかも分かる。'] },
   // ---- 街と毎日
@@ -4233,7 +4262,7 @@ function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_$
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
   if (newsGo()) return; newsLook(); if (S.start == null) { openStart(); return; } if (drillDue(S)) { openDrill(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); const tr = freeDue(S) && S.refund == null && !S.reborn; tipHome(); if (!tr) tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (tr) openTrial(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
+  setRobo(S); B = null; bgm('garage'); show('home'); drawHome(); const tr = freeDue(S) && S.refund == null && !S.reborn; tipHome(); if (!tr) tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (tr) openTrial(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
@@ -4345,7 +4374,7 @@ function openSet(i) {
 }
 function openGarage(slot, from) {
   gFrom = from === 'trip' && S.trip ? 'trip' : ''; if (SLOT_NAME[slot]) gSlot = slot; gSel = S.equip[gSlot]; const np = !seen('equip') && seen('start') && newPart(); if (np) { gSlot = PARTS[np.p].slot; gSel = np.u; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('garage'); drawGarage(); guideHide(); tipNow();
+  setRobo(S); B = null; bgm('garage'); show('garage'); drawGarage(); guideHide(); tipNow();
 }
 function drawGarage(anim) {
   setTimeout(() => { if (screen === 'garage' && $('modal').hidden) comboCheck(); }, 450);
@@ -4356,7 +4385,7 @@ function drawGarage(anim) {
     const it = its[s], b = el('button', s === gSlot ? 'sel' : ''), cv = el('canvas'), e = el('em'); b.dataset.s = s; e.append(el('i', 'st', stars(it.t))); b.append(el('b', '', SLOT_NAME[s]), cv, e); partIcon(cv, it.p, 38, tintOf(it)); b.setAttribute('aria-label', `${SLOT_NAME[s]} ${partName(it)}`);
     if (S.items.some(x => x.w && PARTS[x.p].slot === s)) b.append(el('i', 'dot')); b.onclick = () => { audioOn(); SE.tap(); gSlot = s; fil.art = ''; if (!['armR', 'armL'].includes(s) || !['格闘', '射撃', 'ビーム'].includes(fil.type)) fil.type = ''; if (fil.q && !QUIRKS[fil.q].at.includes(s)) fil.q = ''; gSel = S.equip[s]; drawGarage(); }; box.append(b);
   }
-  $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
+  $('gsets').replaceChildren(setBar(() => { gSel = S.equip[gSlot]; drawGarage('all'); }, true)); drawList(); drawSet(its); drawDetail(); drawLoad(its); lvLine($('rl')); msChip($('rl')); putScrews(); back.classList.toggle('trip', !!gFrom); back.textContent = gFrom ? '続きへ' : 'ホームへ';
   const owed = KEYS.find(k => picksOwed(S, k) > 0); $('pick').hidden = !owed; $('pick').onclick = () => { audioOn(); pickScreen(owed); }; $('sort').textContent = SORTS[S.opt.sort] || SORTS[0]; $('filter').textContent = filOn() ? `絞り中${filOn()}` : '絞る'; $('filter').classList.toggle('on', filOn() > 0); { const t = el('span'); t.append('自動', el('wbr'), '重ね'); $('tostack').replaceChildren(t, el('small', '', S.opt.stack ? 'する' : 'しない')); } $('tostack').classList.toggle('on', !!S.opt.stack); $('tostack').classList.toggle('mini', !!tall && bh < 234);   // 低い画面では、装備セットの空いたマスに入れる
 }
 // 手持ちの一覧。まだ持っていないパーツは、下に「だれが落とすか」を出す
@@ -4615,6 +4644,7 @@ const figLoad = () => { const L = Math.round(loadNow().load); return figCv(FW(),
 const figLand = () => { const a = PARTS[worn('legs').p].land, w = { '◎': '速い', '○': 'ふつう', '△': 'おそい' }, g = figChips(Object.keys(a).map(l => [`${l} ${a[l]}`, w[a[l]]])); g.classList.add('four'); return g; };
 const figSet = () => { const n = SET_TEXT[mySer()] ? mySer() : 1, d = el('div', 'fcol'), g = el('div', 'fset'); for (const s of ['armR', 'armL', 'legs']) { const cv = el('canvas'); g.append(cv); partIcon(cv, `${s}_0${n}`, 56); } g.append(el('i', '', '→'), el('b', '', tight(SET_TEXT[n][0]))); d.append(g, el('p', 'sub', `「${SERIES[n]}系」を3つそろえたとき`)); return d; };
 const figStat = () => { const s = statsOf(worn('armR')), p = v => Math.round(v) + '%'; return figBars([['狙い', s.aim, p(s.aim)], ['命中', s.hit, p(s.hit)], ['会心', s.crit, p(s.crit)]], { cap: `いまの「${SLOT_NAME.armR}」の数字` }); };
+const figMaster = () => figCv(FW(), FH, (c, t, w) => { const u = CALM ? 1.4 : t / 1.6; ['格闘', '必殺', 'ガード'].forEach((k, i) => { const p = u + i * .37, n = 3 + i + Math.floor(p) % 3, y = 24 + i * 34; fTxt(c, k, 48, y + 12, 14, '#dfe9ef'); rr(c, 84, y, w - 150, 14, 7, '#0d151c', null, 0); rr(c, 84, y, Math.max(12, (w - 150) * (p % 1)), 14, 7, '#ffcf4a', null, 0); fTxt(c, `Lv${n}`, w - 36, y + 12, 14, '#ffd98a'); }); });
 const figLv = () => figCv(FW(), FH, (c, t, w) => { const u = CALM ? .6 : t / 2.4, n = S.rl + Math.floor(u) % 3, k = u % 1; fTxt(c, `ロボLv${n}`, w / 2, 48, 22, '#ffd98a'); rr(c, 40, 66, w - 80, 16, 8, '#0d151c', null, 0); rr(c, 40, 66, Math.max(10, (w - 80) * k), 16, 8, '#6fd08c', null, 0); fTxt(c, `威力・耐久　${(lvMul(n) / lvMul(S.rl)).toFixed(2)}倍`, w / 2, 112, 13.5, '#c9d3da'); }, 0);
 const fIcon = (id, z) => { const cv = document.createElement('canvas'); cv.keep = true; partIcon(cv, id, z); return cv; };
 const figStar = () => { const id = worn('armR').p, ic = fIcon(id, 64); return figCv(FW(), FH, (c, t, w) => { const u = CALM ? .9 : t % 3.2 / 1.4, k = Math.min(1, u), x = w / 2, d = 78 * (1 - k); if (k < 1) { c.drawImage(ic, x - 32 - d, 34, 64, 64); c.globalAlpha = 1 - k * .5; c.drawImage(ic, x - 32 + d, 34, 64, 64); c.globalAlpha = 1; fTxt(c, '＋', x, 74, 22, '#ffcf4a'); } else { const z = 64 * (1 + .25 * Math.max(0, 1 - (u - 1) * 3)); c.drawImage(ic, x - z / 2, 66 - z / 2, z, z); } fTxt(c, k < 1 ? '☆☆☆☆☆' : '★☆☆☆☆', x, 26, 17, '#ffcf4a'); fTxt(c, k < 1 ? '同じ名前のパーツを重ねる' : `★1つで、威力も耐久も ＋${Math.round(TOTSU_UP * 100)}%`, x, 128, 13); }, 2); };
@@ -4724,7 +4754,7 @@ let tripGain = null;   // 向きを変えたときに、同じ中身で描き直
 function drawTrip(gain) {
   tripGain = gain;
   const t = S.trip, AREAS = areasOf(t.st), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; const box = resBox(t.st); bgm('garage');
-  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp)); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
+  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp), msRow()); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
   if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', gain.item.auto ? autoText(gain.item) : `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 36); l.append(d); }
   const ways = t.a < AREAS ? t.opts || [t.route] : ['boss'], two = ways.length > 1, h = tall ? 92 : 66, g = el('div', 'ways' + (two ? '' : ' one'));
   r.append(el('p', 'ask', two ? 'どちらの道へ進む？　1つ選ぼう' : ways[0] === 'boss' ? 'この先はボス！' : 'この道を進もう')); r.append(g); box.append(row);
@@ -4768,7 +4798,7 @@ function startTower() { const run = S.run; if (run.raid == null) run.raid = roll
 function restTower(back) {
   const run = S.run; if (!back) { const rd = run.raid; delete run.raid; if (rd && hutOpen(S)) { const g = gachaOf(S), k = boxKey(rd); g.plan[k] = (g.plan[k] || 0) + GACHA.raidPlan; run.won = `${ROBO5[rd - 30]}に勝った！　「${BOXES[k].name}」の設計図 ＋${GACHA.raidPlan}枚`; } else delete run.won; goalNews(goalUp(S, 'tower', TOWER.step)); reqNews(reqUp(S, reqCtx('tower', { st: run.st, floors: TOWER.step }))); passRun(run, B); run.help = rollHelps(run, Math.random, helpCount(S)); S.tower = Math.max(S.tower, floorsOf(run)); run.gain = addXp(S, XP.tower, ...(S.cleared > CHAPTER1 ? [S.cleared, false] : [CHAPTER1, true])); rollShop(S); save(); SE.up(); }
   const box = resBox(run.st), fl = floorsOf(run), next = (kaiOf(fl) + 1) * TOWER.kaiEvery; B = null;
-  box.append(el('h2', '', `${fl}階を突破！`)); if (run.won) box.append(el('p', 'news', run.won)); const row = el('div', 'rest'), l = el('div'), r = el('div', 'helps' + (run.help && run.help.length > 3 ? ' many' : '')); l.append(hpBars(run)); if (run.gain) l.append(xpLine(run.gain)); l.append(el('p', 'sub', upText(run) || 'まだ強化なし')); row.append(l, r); box.append(row);
+  box.append(el('h2', '', `${fl}階を突破！`)); if (run.won) box.append(el('p', 'news', run.won)); const row = el('div', 'rest'), l = el('div'), r = el('div', 'helps' + (run.help && run.help.length > 3 ? ' many' : '')); l.append(hpBars(run)); if (run.gain) l.append(xpLine(run.gain)); if (!back) l.append(msRow()); l.append(el('p', 'sub', upText(run) || 'まだ強化なし')); row.append(l, r); box.append(row);
   const bt = el('div', 'btns'), go = button(run.help ? '助けを1つ選んでね' : `続ける（${fl + 1}階へ）`, startTower, 'main'); go.id = 'tower-go'; go.disabled = !!run.help;
   if (run.help) for (const k of run.help) { const b = el('button'); b.dataset.k = k; b.append(el('b', '', HELPS[k].name), el('small', '', HELPS[k].text)); b.onclick = () => { audioOn(); SE.up(); HELPS[k].go(run); delete run.help; save(); restTower(true); }; r.append(b); }
   else r.append(el('p', 'big', `次は ${fl + 1}〜${fl + TOWER.step}階`), el('p', '', landText(run.st)), el('p', 'sub', `ボスは${STAGES[run.st].boss.name}${run.b >= TOWER.moveFrom ? `。「${HARD[run.st].move.name}」を使ってくる` : ''}`));
@@ -4778,7 +4808,7 @@ function restTower(back) {
 function endTower(safe, quit) {
   guideHide(); bgm('garage'); const adv = !safe && !quit && B ? adviceRow() : null, run = S.run, lost = !safe && !quit && !!run.raid && B && B.isBoss, l = loot(run, !safe && !lost), fl = floorsOf(run) + (safe ? 0 : B.wave), box = resBox(run.st), got = []; S.tower = Math.max(S.tower, fl);
   if (!safe && B && B.wave) goalNews(goalUp(S, 'tower', B.wave)); for (const m in l.mats) addMats(S, m, l.mats[m]); if (B) rollShop(S); S.screws += l.screws; for (let i = 0; i < l.kai; i++) got.push(gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(1 + Math.floor(Math.random() * Math.max(CHAPTER1, S.cleared))), Math.random, true).it); S.run = null; save(); B = null;
-  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`)); if (adv) box.append(adv);
+  box.append(el('h2', '', safe ? '塔から帰ってきた！' : quit ? '塔をおりた' : '塔の途中で力尽きた…'), el('p', 'big', `登った階 ${fl}　最高記録 ${S.tower}階${fl > (run.old || 0) ? '　記録更新！' : ''}`), el('p', '', `ごほうび${safe ? '' : lost ? '（乱入に負けたので、減らない）' : '（半分）'}：${lootText(l)}${l.kai ? '' : `　「改」は${TOWER.kaiEvery}階から`}`)); if (!safe && !quit) box.append(msRow()); if (adv) box.append(adv);
   if (got.length) { const g = el('div', 'picks tgot'); for (const it of got.slice(0, 5)) { const x = el('div'), cv = el('canvas'); x.append(cv, el('b', '', partName(it)), el('small', '', quirkName(it))); partIcon(cv, it.p, 60); g.append(x); } box.append(g); if (got.length > 5) box.append(el('p', 'sub', `ほか${got.length - 5}個`)); }
   if (safe) SE.win(); const bt = el('div', 'btns'); bt.append(button('もう一度挑戦', () => climb(run.from), 'main'), button('ホームへ', openHome)); box.append(bt);
 }
@@ -5181,7 +5211,7 @@ function drillFight(set) {
   enter({ stage: 1, battle: new DrillBattle({ ...DR.les, ...set, free: set === DR.les ? DR.les.free : null }, ride) }); V.intro = 0; V.walk = .9; bgm(DR.les.free ? 'boss' : 's1'); $('skip').textContent = `練習 ${drillNo()}　とばす`; $('skip').setAttribute('aria-label', `練習場 ${DR.n}課「${DR.les.name}」をとばす`);
 }
 // 練習場から出る。貸し出しのロボを返して、自分のロボに戻す
-function drillLeave() { DR = null; ride = null; B = null; ROBO.lv = S.rl; guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
+function drillLeave() { DR = null; ride = null; B = null; setRobo(S); guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
 // ---- 進め方。時間が止まるたびに、手順が1つ進む
 const drillStep = () => DR.set.steps[Math.min(DR.i, DR.set.steps.length - 1)];
 // refresh から呼ばれる。戻り値の allow は、押してよい行動（null なら自由）
@@ -5340,7 +5370,7 @@ function startBattle(stage = lastRun.stage, direct = lastRun.direct, hard = last
 const scn = () => B.def.scene || B.stage, foeSer = () => B.def.rival ?? bossSer(B.stage), foeBody = () => B.def.mix || serAll(foeSer());   // 背景の番号と、ボスのシリーズ（ライバルはステージと別）
 function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
-  ROBO.lv = o.battle ? 1 : S.rl; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'titled', 'cutfull'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
+  setRobo(S); if (o.battle) ROBO.lv = 1; if (o.battle || lastRun.ride) ROBO.ms = null; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'titled', 'cutfull'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { look: DR ? null : newLook(), shine: shinesOf(wornAll(), true), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
   bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); $('lusay').hidden = true; buildBar(); show('battle'); toggles(); refresh();
 }
@@ -5420,7 +5450,7 @@ function refresh() {
   for (const a of ACTS) {
     const b = $('a-' + a), strug = a === 'armR' && B.can('struggle'), part = B.robo[a] && B.robo[a].part, arm = a === 'armR' || a === 'armL';
     b.disabled = !cmd || isAuto() || !(B.can(a) || strug) || (!!only && !only.includes(a)); const w = ((a === 'guard' ? B.guardWait() : strug ? RULE.struggleWait : B.waitOf(a) * (B.half > 0 && a !== 'head' ? .5 : 1) * (a === 'body' && B.pas('legs', 'sunset') ? 1 - B.fv.legs : 1)) / B.speed()).toFixed(1) + '秒'; let n, d = '', e = w;
-    if (a === 'guard') { const j = cmd && justNow(); n = 'ガード'; d = j ? 'ぴったり！' : '70%カット'; b.classList.toggle('just', j); } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
+    if (a === 'guard') { const j = cmd && justNow(); n = 'ガード'; d = j ? 'ぴったり！' : `${Math.round(100 - 100 * B.guardK())}%カット`; b.classList.toggle('just', j); } else if (strug) n = '体当たり'; else if (B.hp[a] <= 0) { n = '故障中'; e = ''; }
     else if (a === 'head') { n = part.act; if (B.cool > 0) e = `あと${Math.ceil(B.cool)}秒`; }
     else if (a === 'body') { n = part.act; const v = Math.min(100, B.sp / B.spNeed * 100); d = v < 100 ? `必殺 ${Math.floor(v)}%` : '必殺！'; b.style.setProperty('--sp', v + '%'); }
     else { const k = B.aff(a), wait = part.art === 'charge' && !B.charged[a]; n = (wait ? 'ためる' : ARTS[part.art].name) + (k > 1 ? '▲' : k < 1 ? '▼' : ''); if (wait) e = (B.waitOf(a) * .55 / B.speed()).toFixed(1) + '秒'; d = boss ? `狙い${Math.round((a === 'armR' && B.marked ? 1 : B.aimOf(a)) * 100)}%` : `命中${Math.round(B.hitOf(a) * 100)}%`; }
@@ -5757,13 +5787,13 @@ function openPause() {
   modal('一時停止', d => { d.append(el('p', '', tw ? '途中でやめると、ごほうびは半分になる。' : lastRun.trip ? '越えたエリアまでは保存ずみ。このエリアの最初から、また始められる。' : lastRun.ride ? 'ためし乗りは、いつやめても損はない。' : 'やめると、このボス戦は最初からになる。')); const r = el('div', 'opts'), q = button(tw ? '塔をおりる' : lastRun.ride ? 'ためし乗りをやめる' : 'やめてホームへ', () => { $('modal').hidden = true; if (!B) return; if (lastRun.shade) { openLook('share'); return; } if (lastRun.ride) { openHut('gold'); return; } if (tw) { B.state = 'lose'; endTower(false, true); } else openHome(); }); q.id = 'quit-go'; r.append(q, button('続ける', closeModal, 'go2')); d.append(r); });
 }
 function finish(win) {
-  diaryFight(win); if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } lookKeep(); if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
+  diaryFight(win); if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } msGot = addMs(S, B); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } lookKeep(); if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
   const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); const tr = !win && !!lastRun.trip; if ((win && !isR) || tr) S.trip = null; rollShop(S); /* 負けたら、ステージの最初から */ const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); autoStack(got); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); longWin(first && !isR, isR, st, broken); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
-    const hd = el('h3', '', `${def.boss.name}を倒した`); if (LOOK) hd.append(lookBtn()); g.append(hd, xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
+    const hd = el('h3', '', `${def.boss.name}を倒した`); if (LOOK) hd.append(lookBtn()); g.append(hd, xpLine(xp), msRow(), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
     if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === HUT_AT && OPEN.gacha ? 'と「ガチャ小屋」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); if (!openSteal(got)) setTimeout(SE.drop, 60);
     const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、${isR ? '「スペシャル」の' : ''}「お話」で聞けるようになった！`));
     if (wg) g.append(el('p', 'news', `きょうの相手に、はじめて勝った！　金のネジ ＋${wg}`)); if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
@@ -5771,7 +5801,7 @@ function finish(win) {
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
-    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp));
+    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp), msRow());
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
@@ -6048,6 +6078,28 @@ function gauntEnd(win) {
   const box = resBox('week'), bt = el('div', 'btns'); box.append(el('h2', '', over ? win ? '全員に勝った！' : `${n}人抜き！` : `${n}人抜き！`), el('p', 'big', win ? `${name}に勝った` : `${name}で、おしまい`)); if (!over) { GA.i = n; box.append(hpBars(GA.keep)); bt.append(button(`つぎの相手へ（${n + 1}/${all}）`, () => startShade(GA.list[GA.i]), 'main'), button('やめる', () => { GA = null; openLook('share'); })); } else { box.append(el('p', '', `最高記録は、${m.best}人抜き。`)); bt.append(button('もう一度', () => { GA = { i: 0, list: [...m.pals], keep: null }; if (GA.list.length) startShade(GA.list[0]); else openLook('share'); }, 'main'), button('組み合わせへ', () => openLook('share'))); GA = null; } box.append(bt); return true;
 }
 
+// 熟練の画面。計算は 12_item.js（addMs など）、数は 10_data.js の MASTER
+let msGot = [];   // いまの戦いで伸びたジャンル。結果の画面に出す
+const MS_TEXT = { 必殺: '必殺を使う', スキル: 'あたまのスキルを使う', ガード: 'ガードで攻撃を受ける' }, msPct = lv => Math.round(msRate(lv) * 100);
+const msEff = (k, lv) => k === 'ガード' ? `受けるダメージ −${msPct(lv)}%` : `${k === 'スキル' ? '効果' : '威力'} ＋${msPct(lv)}%`;
+const msMore = k => k === 'スキル' ? `Lv10で、再使用も−${MASTER.cool}秒` : k === 'ガード' ? 'Lv10で、「ぴったり」が出しやすい' : '';
+function msFill(n) { const i = el('i'), u = el('u'); u.style.width = msBar(n) * 100 + '%'; i.append(u); return i; }
+// 結果の画面の1行。使ったジャンルだけを出す。押すと一覧
+function msRow() {
+  if (!msGot.length) return ''; const r = el('button', 'msrow'); r.setAttribute('aria-label', '熟練を見る'); r.append(el('span', '', '熟練'));
+  for (const q of msGot) { const lv = msLv(q.b), c = el('em', q.up ? 'up' : ''); c.append(el('b', '', `${q.k}${lv}${q.up ? '！' : ''}`), msFill(q.b)); r.append(c); } r.onclick = () => { audioOn(); SE.tap(); openMaster(); }; return r;
+}
+function openMaster() {
+  if (!S.seen.ms) { S.seen.ms = 1; save(); const e = document.querySelector('#rl .dot'); if (e) e.remove(); }
+  modal('熟練', d => {
+    d.append(el('p', '', '同じジャンルの行動を使うほど、伸びます。パーツを付け替えても、減りません。')); const g = el('div', 'mslist'); d.append(g);
+    for (const k of MASTER.kinds) { const n = S.ms[k], lv = msLv(n), top = lv >= MASTER.max, r = el('div', top ? 'top' : ''); r.dataset.k = k; r.append(el('b', '', k), el('span', 'lv', `Lv${lv}`), msFill(n), el('strong', '', msEff(k, lv)), el('small', '', top ? 'いちばん上です' : `${MS_TEXT[k] || `${k}の腕を使う`}　あと${MS_AT[lv] - n}`)); if (msMore(k)) r.append(el('small', 'more', msMore(k))); g.append(r); }
+    d.append(el('p', 'sub', `負けた戦いでも、AUTOでも、同じだけ伸びます。1戦で伸びる量には、上限があります。いちばん上は、Lv${MASTER.max}です。`));
+  });
+}
+// ガレージの、ロボLvの横
+function msChip(box) { const b = el('button', 'msbtn', '熟練'); b.id = 'tomaster'; if (!S.seen.ms) b.append(el('span', 'dot')); b.onclick = e => { e.stopPropagation(); audioOn(); SE.tap(); openMaster(); }; box.append(b); }
+
 // 絵がまだない系列（30〜53）は、いまのロボの絵に色を付けて代わりに使う。
 //   本物の絵（assets/art.json の head_030 など）が入った系列は、自動でそちらに切り替わる
 // 番号: [借りる系列, 色]
@@ -6108,9 +6160,9 @@ function importSave(text) {
     d.set = n(raw.set, 0, d.sets.length - 1); d.sets = d.sets.map((_, i) => { const e = (Array.isArray(raw.sets) ? raw.sets : [])[i]; return i !== d.set && e && SLOTS.every(s => nu[e[s]] && PARTS[nu[e[s]].p].slot === s) ? Object.fromEntries(SLOTS.map(s => [s, nu[e[s]].u])) : null; });
     d.names = d.names.map((_, i) => i === d.set || d.sets[i] ? setNameOk((Array.isArray(raw.names) ? raw.names : [])[i]) : '');
     d.items = its; for (const id in raw.book || {}) if (has(PARTS, id) && Array.isArray(raw.book[id])) for (const q of quirksOf(PARTS[id].slot)) if (raw.book[id].includes(q)) note(d, { p: id, q });
-    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, 115) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); d.cleared = Math.max(n(raw.cleared, 0, 25), n(raw.moonAt, 0, 25)); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; for (const id in raw.stk || {}) if (has(PARTS, id) && (raw.stk[id] === 1 || raw.stk[id] === 0)) d.stk[id] = raw.stk[id]; d.tower = n(raw.tower, 0, 9999); for (let i = 1; i <= 5; i++) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
+    d.screws = n(raw.screws, 0, 1e7); d.rl = raw.rl ? n(raw.rl, 1, 115) : 0; d.xp = n(raw.xp, 0, LEVEL.need - 1); if (raw.ms && typeof raw.ms === 'object') d.ms = Object.fromEntries(MASTER.kinds.map(k => [k, n(raw.ms[k], 0, MS_AT[MASTER.max - 1])])); d.cleared = Math.max(n(raw.cleared, 0, 25), n(raw.moonAt, 0, 25)); for (const id in raw.kai || {}) if (has(PARTS, id) && !isSpSer(PARTS[id].series)) d.kai[id] = 1; for (const id in raw.stk || {}) if (has(PARTS, id) && (raw.stk[id] === 1 || raw.stk[id] === 0)) d.stk[id] = raw.stk[id]; d.tower = n(raw.tower, 0, 9999); for (let i = 1; i <= 5; i++) if ((raw.story || {})[i]) d.story[i] = 1; if (raw.mats) { d.mats = {}; for (const m in MATS) if (m in raw.mats) d.mats[m] = n(raw.mats[m], 0, 1e6); for (const k in TOWN) { const v = n((raw.town || {})[k], 0, BUILD.max); if (v) d.town[k] = v; } d.millAt = n(raw.millAt, 0, Date.now()); }
     for (const i of ALL_KEYS) { const k = n((raw.kills || {})[i], 0, 1e6); if (k) { d.kills[i] = k; d.picked[i] = n((raw.picked || {})[i], 0, Math.floor(k / PICK_EVERY)); } }
-    for (const id of ['all', ...Object.keys(GUIDE), ...TIPS.map(t => t.id)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); ROBO.lv = S.rl; rollShop(d); return { save: d };
+    for (const id of ['all', ...Object.keys(GUIDE), ...TIPS.map(t => t.id)]) if ((raw.seen || {})[id]) d.seen[id] = 1; for (const id of ['all', ...Object.keys(TALK)]) if ((raw.talk || {})[id]) d.talk[id] = 1; d.opt = { ...d.opt, ...S.opt }; ensureTown(d); stow(d); ensureLv(d); setRobo(S); rollShop(d); return { save: d };
   } catch (e) { return { err: '読み込めませんでした。もう一度コピーしてください。' }; }
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}${s.gold ? `／金のネジ ${s.gold}個` : ''}`;
@@ -6139,7 +6191,7 @@ function bakRows(d) {
   d.append(el('p', 'sub', 'その日はじめて開いたときのデータです。選ぶと、中身を見てから戻せます。'));
   for (const x of a) { const r = readBak(x.text), b = button('', () => modal('この控えに戻しますか？', q => {
       q.append(el('p', '', `戻す控え（${x.day}）：${about(r)}`), el('p', '', 'いまのデータ：' + about(S)), el('p', 'msg', 'いまのデータは消えます。心配なときは、先に書き出してください。'));
-      const go = button('いまのデータを消して、控えに戻す', () => { r.opt = { ...r.opt, ...S.opt }; r.expAt = S.expAt; S = r; ROBO.lv = S.rl; fresh = false; save(); $('modal').hidden = true; SE.up(); layout(); openHome(); }, 'danger'); go.id = 'bak-go'; q.append(go);
+      const go = button('いまのデータを消して、控えに戻す', () => { r.opt = { ...r.opt, ...S.opt }; r.expAt = S.expAt; S = r; setRobo(S); fresh = false; save(); $('modal').hidden = true; SE.up(); layout(); openHome(); }, 'danger'); go.id = 'bak-go'; q.append(go);
     }), 'bak'); b.append(el('b', '', x.day.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1月$2日')), el('small', '', r ? about(r) : '読めません')); b.disabled = !r; d.append(b); }
 }
 function savePane(d) {

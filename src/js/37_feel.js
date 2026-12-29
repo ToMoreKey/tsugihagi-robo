@@ -42,5 +42,6 @@ function lastBlow(x, y) { if (CALM) return; freeze(FEEL.end); V.frzW = .17; V.sl
 const focusK = () => { const q = V.focus; if (!q) return 0; const k = q.t / q.dur; if (k >= 1.35) { V.focus = null; return 0; } return k < .25 ? ease(k / .25) : k < 1 ? 1 : 1 - ease((k - 1) / .35); };
 function focusBars(c, k) { if (k <= 0) return; const h = (tall ? 58 : 30) * k; c.fillStyle = '#0b0f16'; c.fillRect(0, 0, W, h); c.fillRect(0, H - h, W, h); }
 // ---- ぴったりガード。大技が当たる直前（0.7秒以内）にガードしたとき。音と光だけで、へらすダメージは同じ
-const isJust = e => e.big && e.guard && V.gAt != null && B.time - V.gAt <= FEEL.just;
+const justSec = () => FEEL.just + (msMax('ガード') ? MASTER.just : 0);   // ぴったりガードの間。熟練Lv10で少し長い
+const isJust = e => e.big && e.guard && V.gAt != null && B.time - V.gAt <= justSec();
 function justFx() { luluCall('just'); const x = MEPOS[0] + 46, y = MEPOS[1] - 88 * MEPOS[2]; SE.just(); buzz([20, 30, 40]); freeze(.14); rays(x, y, 'rgba(180,232,255,.9)', 84); FX.ring(x, y, '#fff3b0', 150); FX.ring(x, y, '#aee4ff', 105, .07); FX.flash(x, y, 110, '190,232,255', .3); spark(x, y, 22, '#d8f3ff', 340); meLabel(135, 116, 'ぴったり！', '#ffe27a', 27); }

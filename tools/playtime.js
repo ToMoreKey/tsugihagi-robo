@@ -15,16 +15,16 @@ function gear(S, st, hard) {
 }
 function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageDef(st, hard); S.screws += Math.round(def.screws * (d ? .6 : 1)); S.kills[k] = G.killsOf(S, k) + 1; if (!hard) S.cleared = Math.max(S.cleared, st); if (G.freeDue(S)) G.pullFree(S); G.claimGold(S, 0); if ((S.gold || 0) >= G.GACHA.one) G.pullGold(S, Math.floor(S.gold / G.GACHA.one)); G.addMats(S, st, G.matGain(hard, d)); for (const id of G.rollDrops(b.broken(), st)) G.gainPart(S, id, Math.random, hard); while (G.picksOwed(S, k) > 0) { S.picked[k] = (S.picked[k] || 0) + 1; G.gainPart(S, S5[S.runs % 5] + '_0' + st, Math.random, hard); } }
 function go(S, st, P, hard) {
-  G.ROBO.lv = S.rl; gear(S, st, hard); S.runs++; const def = G.stageDef(st, hard);
-  const r = trip(gearOf(S), st, { hard, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });
+  G.ROBO.lv = S.rl; G.ensureMs(S); G.ROBO.ms = process.env.NOMS ? null : S.ms; gear(S, st, hard); S.runs++; const def = G.stageDef(st, hard);
+  const r = trip(gearOf(S), st, { hard, onFight: b => { for (const k in b.use) S.used[k] = (S.used[k] || 0) + Math.min(G.MASTER.cap, b.use[k]); S.fights++; G.addMs(S, b); }, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });
   S.T += (r.t + r.c * 1 + 12.5 * r.n) / P.speed + r.c * P.think + (r.n - 1) * P.area + P.menu;
   if (r.win) { G.addXp(S, G.XP.boss, st, hard); reward(S, st, hard, r.b); } else { S.lost++; G.addXp(S, G.XP.boss * G.XP.lose * (r.area >= G.areasOf(st) ? 1 - r.left : 0), st, hard); S.screws += Math.round(def.screws * .5 * (r.area >= G.areasOf(st) ? 1 : 0)); } return r.win;
 }
 const TYPES = { '急ぐ人（×2速・ほぼAUTO）': { speed: 2, think: .1, area: 3, menu: 15, min: 1 }, 'ふつうの人（×1速・手で選ぶ）': { speed: 1, think: 1.5, area: 7, menu: 45, min: 1 }, 'じっくりの人（各ボス5回以上）': { speed: 1, think: 2, area: 9, menu: 60, min: 5 } };
 const h = s => (s / 3600).toFixed(1);
-if (require.main === module) for (const n in TYPES) {
+if (require.main === module) for (const n in TYPES) { if (process.env.ONLY && !n.startsWith(process.env.ONLY)) continue;
   const P = TYPES[n], per = Array.from({ length: G.LAST_STAGE }, () => []), tr = per.map(() => []), lv = per.map(() => []), all = [];
-  for (let i = 0; i < N; i++) { const S = fresh(); S.T = S.runs = S.lost = 0; S.taste = Object.fromEntries(Object.keys(G.PARTS).map(k => [k, .85 + Math.random() * .3])); for (let st = 1; st <= G.LAST_STAGE; st++) { const a = S.T, q = S.runs; while (S.runs - q < 300) if (go(S, st, P) && G.killsOf(S, st) >= P.min) break; per[st - 1].push(S.T - a); tr[st - 1].push(S.runs - q); lv[st - 1].push(S.rl); } all.push(S.T); }
+  for (let i = 0; i < N; i++) { const S = fresh(); S.T = S.runs = S.lost = S.fights = 0; S.used = {}; const ml = S.ml = []; S.taste = Object.fromEntries(Object.keys(G.PARTS).map(k => [k, .85 + Math.random() * .3])); for (let st = 1; st <= G.LAST_STAGE; st++) { const a = S.T, q = S.runs; while (S.runs - q < 300) if (go(S, st, P) && G.killsOf(S, st) >= P.min) break; per[st - 1].push(S.T - a); tr[st - 1].push(S.runs - q); lv[st - 1].push(S.rl); ml.push(G.MASTER.kinds.map(k => G.msLv(S.ms[k])).join('/')); } all.push(S.T); if (process.env.SHOW && i < 3) console.log('熟練', S.ml.filter((_, k) => [0, 1, 2, 4, 9, 14, 19, 24].includes(k)).join('  '), S.fights + '戦', JSON.stringify(S.used)); }
   console.log(`\n${n}\n  ステージ${G.LAST_STAGE}まで ${[.1, .5, .9].map(q => h(med(all, q))).join(' / ')} 時間（短め/真ん中/長め）\n  ステージごと（分） ${per.map(a => (med(a) / 60).toFixed(0)).join(' ・ ')}　出撃 ${tr.map(a => med(a)).join('・')}　Lv ${lv.map(a => med(a)).join('・')}`);
 }
 module.exports = { go, fresh, TYPES };

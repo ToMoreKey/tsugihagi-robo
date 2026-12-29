@@ -1,8 +1,20 @@
 // ロボLv。UI と BOT が、いまのLvをここに入れて使う
-const ROBO = { lv: 1 }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
+const ROBO = { lv: 1, ms: null }, lvMul = (lv = ROBO.lv) => (1 + LEVEL.up * (Math.min(lv, LEVEL.bend) - 1)) * LEVEL.late ** Math.max(0, lv - LEVEL.bend);
 const lvAim = (st, hard) => { if (hard) return st <= CHAPTER1 ? 3 * (CHAPTER1 + 1 + st) + 1 : lvAim(CHAPTERS[chapterOf(st)].to) + 3 * ((st - 1) % 5 + 1); let n = 1; for (let i = 1; i <= st; i++) n += CHAPTERS[chapterOf(i)].lv; return n; };  // そのステージを終えるころのLvの目安
 // 目安より上がりすぎると、もらえる経験値が減る。戻り値は上がったLvの数
 function addXp(save, n, st, hard) { const over = (save.rl || 1) - lvAim(st, hard), g = Math.round(n * (hard ? 1 : CHAPTERS[chapterOf(st)].xp || 1) * (over <= 0 ? 1 : Math.max(.05, LEVEL.soft ** over))), a = save.rl || 1; save.rl = a; save.xp = (save.xp || 0) + g; while (save.rl < LEVEL.max && save.xp >= LEVEL.need) { save.xp -= LEVEL.need; save.rl++; } if (save.rl >= LEVEL.max) save.xp = 0; ROBO.lv = save.rl; return { got: g, up: save.rl - a }; }
+// ---- 熟練。セーブの ms は { ジャンル: たまった点 }。ROBO.ms に入れたものが、戦いとガレージの数字に効く（練習場・ためし乗りの間は null）
+const msNeed = lv => Math.round(MASTER.first * MASTER.up ** (lv - 1) / 5) * 5;   // Lv lv から次までの点
+const MS_AT = Array.from({ length: MASTER.max }, (_, i) => { let n = 0; for (let k = 1; k <= i; k++) n += msNeed(k); return n; });   // そのLvになる点
+const msLv = n => { let lv = 1; while (lv < MASTER.max && (n || 0) >= MS_AT[lv]) lv++; return lv; }, msRate = lv => (lv - 1) * MASTER.step + (lv >= MASTER.max ? MASTER.last - MASTER.step : 0);
+const msOf = k => ROBO.ms ? msRate(msLv(ROBO.ms[k])) : 0, msMax = k => !!ROBO.ms && msLv(ROBO.ms[k]) >= MASTER.max, msKey = p => p.slot === 'head' ? 'スキル' : p.slot === 'body' ? '必殺' : p.type;
+const msBar = n => { const lv = msLv(n); return lv >= MASTER.max ? 1 : (n - MS_AT[lv - 1]) / msNeed(lv); };
+// 前からのセーブは、クリアしたステージ5つごとに1Lvぶん進めておく
+function ensureMs(s) { if (!s.ms || typeof s.ms !== 'object') { const lv = Math.min(6, 1 + Math.floor((s.cleared || 0) / 5)); s.ms = Object.fromEntries(MASTER.kinds.map(k => [k, MS_AT[lv - 1]])); } for (const k of MASTER.kinds) s.ms[k] = Math.max(0, Math.min(MS_AT[MASTER.max - 1], Math.floor(+s.ms[k]) || 0)); return s; }
+// 戦いのあとに呼ぶ。勝っても負けても同じだけ伸びる。戻り値は、伸びたジャンル
+function addMs(save, B) {
+  const out = []; if (!B || !save.ms) return out; for (const k of MASTER.kinds) { const n = Math.min(MASTER.cap, B.use[k] || 0), a = save.ms[k]; if (!n) continue; const b = save.ms[k] = Math.min(MS_AT[MASTER.max - 1], a + n); out.push({ k, a, b, up: msLv(b) - msLv(a) }); } B.use = {}; return out;
+}
 const stars = t => '★'.repeat(t) + '☆'.repeat(5 - t);   // 重ねた段階（0〜5）の表示
 // パーツ1個ずつの計算。個体 = { u:番号, p:パーツID, q:クセ, k:改なら1, r:改の2つめのクセ, t:★, f:次の★までに重ねた数, n:{ 項目:伸ばした回数 }, l:鍵, w:新しい }
 const mul = t => 1 + TOTSU_UP * t;
@@ -20,9 +32,10 @@ function statsOf(it) {
   const p = PARTS[it.p], t = it.t || 0, m = modOf(it), n = it.n || {}, r = {};
   for (const k of SLOT_STATS[p.slot]) {
     const d = STAT[k], base = k === 'eff' || k === 'sp' ? 1 : k === 'aim' ? p.aim * 100 : p[k]; let v = base;
-    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * lvMul(); if (k === 'eff') v *= it.k ? 1.15 : 1; if (k === 'load') v *= 1 + .06 * t; }
+    if (d.mul) { v *= 1 + (m[k] || 0) + (n[k] || 0) * d.tune; if (k === 'power' || k === 'hp') v *= mul(t) * lvMul(); if (k === 'power' || k === 'eff' || k === 'sp') v *= 1 + msOf(msKey(p)); if (k === 'eff') v *= it.k ? 1.15 : 1; if (k === 'load') v *= 1 + .06 * t; }
     else v += (m[k] || 0) + (n[k] || 0) * d.tune;
     if (t >= TRAIT_AT) { if (k === 'cool') v -= 3; if (k === 'aim' && p.slot === 'armR') v += 10; if (k === 'eva') v += 5; if (k === 'need') v *= .85; }
+    if (k === 'cool' && msMax('スキル')) v -= MASTER.cool;
     r[k] = Math.max(d.min || 0, Math.min(d.max || 1e9, v));
   }
   if (p.slot === 'head' || p.slot === 'body') r.power = p.power * mul(t) * lvMul() * (r.eff || r.sp);

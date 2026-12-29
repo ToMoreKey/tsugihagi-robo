@@ -16,7 +16,7 @@ let tripGain = null;   // 向きを変えたときに、同じ中身で描き直
 function drawTrip(gain) {
   tripGain = gain;
   const t = S.trip, AREAS = areasOf(t.st), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; const box = resBox(t.st); bgm('garage');
-  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp)); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
+  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp), msRow()); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
   if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', gain.item.auto ? autoText(gain.item) : `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 36); l.append(d); }
   const ways = t.a < AREAS ? t.opts || [t.route] : ['boss'], two = ways.length > 1, h = tall ? 92 : 66, g = el('div', 'ways' + (two ? '' : ' one'));
   r.append(el('p', 'ask', two ? 'どちらの道へ進む？　1つ選ぼう' : ways[0] === 'boss' ? 'この先はボス！' : 'この道を進もう')); r.append(g); box.append(row);

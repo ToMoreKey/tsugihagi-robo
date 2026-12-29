@@ -12,7 +12,7 @@ function drillFight(set) {
   enter({ stage: 1, battle: new DrillBattle({ ...DR.les, ...set, free: set === DR.les ? DR.les.free : null }, ride) }); V.intro = 0; V.walk = .9; bgm(DR.les.free ? 'boss' : 's1'); $('skip').textContent = `練習 ${drillNo()}　とばす`; $('skip').setAttribute('aria-label', `練習場 ${DR.n}課「${DR.les.name}」をとばす`);
 }
 // 練習場から出る。貸し出しのロボを返して、自分のロボに戻す
-function drillLeave() { DR = null; ride = null; B = null; ROBO.lv = S.rl; guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
+function drillLeave() { DR = null; ride = null; B = null; setRobo(S); guideHide(); $('dcard').hidden = true; $('battle').classList.remove('drill'); }
 // ---- 進め方。時間が止まるたびに、手順が1つ進む
 const drillStep = () => DR.set.steps[Math.min(DR.i, DR.set.steps.length - 1)];
 // refresh から呼ばれる。戻り値の allow は、押してよい行動（null なら自由）

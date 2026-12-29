@@ -2,7 +2,7 @@
 const SAVE_KEY = 'tsugihagi-v1';
 const DEF = {
   start: null, // はじめに選んだ姿（13_data3.js の FIG）。null なら、選ぶ画面を出す
-  v: 3, screws: 0, nid: 5, rl: 1, xp: 0, trip: null, // rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
+  v: 3, screws: 0, nid: 5, rl: 1, xp: 0, ms: null, trip: null, // ms=熟練（12_item.js） rl=ロボLv xp=次のLvまでの経験値 trip=進んでいる途中のステージ（42_modes.js）
   // 手持ちのパーツ。中身の意味は 12_item.js
   items: SLOTS.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })),
   equip: Object.fromEntries(SLOTS.map((s, i) => [s, i + 1])),
@@ -35,10 +35,12 @@ function load() {
       if (s.start != null || s.drill) fixDrill(s);
       return ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); }
   } catch (e) { /* 保存できない環境では毎回はじめから */ }
-  return ensureTown(d);
+  return setRobo(ensureMs(ensureTown(d)));
 }
+// いまのセーブの強さ（ロボLvと熟練）を、計算に使う
+function setRobo(s) { ROBO.lv = s.rl; ROBO.ms = s.ms; return s; }
 // ロボLvができる前のセーブに、倒した回数に応じたLvを付ける
-function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? lvAim(s.cleared) + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ROBO.lv = s.rl; const t = s.trip; if (t && (!STAGES[t.st] || (t.a < areasOf(t.st) && t.route && !ROUTES[t.route]))) s.trip = null; return s; }
+function ensureLv(s) { if (!s.rl) { const n = Object.values(s.kills || {}).reduce((a, b) => a + b, 0); s.rl = n ? lvAim(s.cleared) + Math.min(5, Math.floor(n / 12)) : 1; s.xp = 0; if (n) s.reborn = 1; } ensureMs(s); setRobo(s); const t = s.trip; if (t && (!STAGES[t.st] || (t.a < areasOf(t.st) && t.route && !ROUTES[t.route]))) s.trip = null; return s; }
 // 古い形式を今の形にする。変えたら true（元のデータは「キー-old」に控えを残す）
 function migrate(s) {
   if (s.v >= 3) return false;
@@ -80,7 +82,7 @@ function backup() {
   for (;;) try { localStorage.setItem(k, `${(a.length ? a[0].n : 0) + 1}|${t}`); return; } catch (e) { localStorage.removeItem(k); if (!dropBak()) return; }
 }
 // 控えの中身を、いまの形で読む。こわれていれば null
-function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); fixDrill(s); const d = JSON.parse(JSON.stringify(DEF)), lv = ROBO.lv, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); ROBO.lv = lv; return r; } catch (e) { return null; } }
+function readBak(text) { try { const s = JSON.parse(text); if (!s || !Array.isArray(s.items)) return null; migrate(s); fixDrill(s); const d = JSON.parse(JSON.stringify(DEF)), old = { ...ROBO }, r = ensureLv(stow(ensureTown({ ...d, ...s, rl: s.rl, equip: { ...d.equip, ...s.equip }, opt: { ...d.opt, ...s.opt } }))); Object.assign(ROBO, old); return r; } catch (e) { return null; } }
 // ---- 書き出しのおすすめ：最後の書き出しから7日たったら、1日1回だけ
 const EXP_DAYS = 7;
 function expDue(now = Date.now()) {
