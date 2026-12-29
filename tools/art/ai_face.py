@@ -27,6 +27,7 @@ SHEET = {
     'z06': [(31, 49, 47, 182), (1, 33, 32, 208), (52, 46, 26, 204)],
     'z07': [(13, 10, 2, 224), (15, 12, -3, 183), (19, 37, 42, 201)],
 }
+BEAK = {7, 45}   # くちばしが開いて、向こうの背景が見えるロボ。口の中の暗い色でうめる
 K = 4   # 位置合わせをする細かさ
 
 
@@ -59,6 +60,9 @@ def main():
                 if j == 0 and big: top = ce[max(big, key=lambda i: st[i, 4])][1]; big = [i for i in big if abs(ce[i][1] - top) < .13 * s * K]   # 目の高さの所だけ
                 keep = np.isin(l, big).astype(np.uint8)
                 wide = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) * inn; soft = cv2.GaussianBlur(cv2.erode(wide, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3)
+                gr = cv2.dilate(((v[..., 1] > np.maximum(v[..., 0], v[..., 2]) + 38) & (np.abs(v - np.float32([52, 146, 62])).max(axis=2) < 75)).astype(np.uint8), np.ones((7, 7), np.uint8)); gr = cv2.GaussianBlur(gr.astype(np.float32), (0, 0), 1.5)   # 残った背景の緑
+                if n in BEAK: v = v * (1 - gr[..., None]) + np.float32([44, 30, 32]) * gr[..., None]
+                else: soft = soft * (1 - gr)
                 same = ((np.abs(v - base).max(axis=2) < 12) & (inn > 0)).astype(np.float32); lo = cv2.GaussianBlur((ref - v) * same[..., None], (0, 0), 14) / np.maximum(cv2.GaussianBlur(same, (0, 0), 14), .05)[..., None]; v = (v + lo.clip(-30, 30)).clip(0, 255)   # 肌の色を、今の頭の絵にそろえる
                 rgba = np.dstack([v * soft[..., None], soft * 255]); o = cv2.resize(rgba, (s, s), interpolation=cv2.INTER_AREA); t = o[..., 3:4] / 255; o[..., :3] = np.where(t > .01, o[..., :3] / np.maximum(t, .01), 0); out.append(o.clip(0, 255))
             box = np.maximum(out[0][..., 3], out[1][..., 3]) > 3; ys, xs = np.where(box); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; f = np.hstack([o[y0:y1, x0:x1] for o in out]).astype(np.uint8); fn = f'assets/parts/face_0{n}.webp'; Image.fromarray(f).save(ROOT / fn, quality=90, alpha_quality=90, method=6)

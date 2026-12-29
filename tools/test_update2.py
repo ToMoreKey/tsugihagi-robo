@@ -183,9 +183,9 @@ def face(b):
     """表情：まばたき（止まった絵では目を開けておく）、攻撃を受けたときの痛がる顔、ガードでは変えない"""
     for tall in (True, False):
         g = Game(b, {**robo(35, cleared=25), **CLR, 'rl': 60}, tall=tall, open=ALL); g.home(); ns = g.ev("Object.keys(ART).filter(k=>/^face_/.test(k)).map(k=>+k.slice(5))")
-        assert len(ns) >= 24 and {3, 9, 20, 35, 53} <= set(ns); assert not g.ev("[0,1,1.2].some(t=>Object.keys(PAL).some(n=>blinks(+n,t)))") and g.ev("[3,9,20,21,22,23,35,53].every(n=>{let k=0;for(let t=0;t<38;t+=.05)k+=blinks(n,t);return k>=20&&k<=40})")
+        assert sorted(ns) == [n for n in range(54) if not 24 <= n <= 29]; assert not g.ev("[0,1,1.2].some(t=>Object.keys(PAL).some(n=>blinks(+n,t)))") and g.ev("[3,9,20,21,22,23,35,53].every(n=>{let k=0;for(let t=0;t<38;t+=.05)k+=blinks(n,t);return k>=20&&k<=40})")
         g.ev("enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})});V.walk=0;S.opt.auto=false"); g.wait(3500); [g.wait(300) for _ in range(20) if not g.ev("[35,3].every(n=>IMG['head_0'+n]&&IMG['face_0'+n])")]
-        assert g.ev("faceId('head_035',1)") == 'head_035_f1' and g.ev("faceId('head_01',1)") == 'head_01'
+        assert g.ev("faceId('head_035',1)") == 'head_035_f1' and g.ev("faceId('head_024',1)") == 'head_024'
         assert g.ev("[0,1].every(k=>[35,3].every(n=>{const v=IMG[faceId('head_0'+n,k)],h=IMG['head_0'+n];return v instanceof HTMLCanvasElement&&v.width===h.width&&v.height===h.height}))")
         g.ev("hurtFx({p:'body',d:30,guard:true},'punch')"); assert not (g.ev("V.me.ow||0") > 0); g.ev("V.stop=0;hurtFx({p:'body',d:30},'punch');hitFx({i:0,p:'body',d:30,aff:1},false,'punch')"); assert g.ev("V.me.ow") > 0 and g.ev("V.foes[0].ow") > 0; g.wait(120); g.shot(f'face_{tall}'); g.wait(1500); assert g.ev("V.me.ow<=0&&V.foes[0].ow<=0"); g.close()
 
