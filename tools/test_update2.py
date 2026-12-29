@@ -524,13 +524,15 @@ def extra_reqs(b):
 def fx_art(b):
     """エフェクトの絵：起動では読まず、使う所で全種類が描ける。絵がなくても動く。戦闘の数値と長さは変わらない"""
     for tall in (False, True):
-        n = 'tall' if tall else 'wide'; g = Game(b, {**robo(5, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); assert g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).length") == 15 and g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).every(k=>artTier(k)===1)")
+        n = 'tall' if tall else 'wide'; g = Game(b, {**robo(5, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); assert g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).length") == 18 and g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).every(k=>artTier(k)===1)")
         g.ev("enter({stage:21,direct:true,def:areaDef({st:21,hard:false,a:areasOf(21)})})"); g.p.wait_for_timeout(1500); g.wait(3500); assert g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).every(k=>IMG[k])"), '読めていない'
         # 54系列すべての当たり・弾・光線・斬撃と、全部の動きの知らせを描く
         for s in range(54): g.ev(f"FX.slash(300,200,60,{s});impact(420,200,{s});shotBody(ctx,{s},1);beamFx(ctx,100,200,400,200,8,beamRgb({s}),1);bits(400,200,6,{s});for(const p of V.parts.slice(-6))drawBit(ctx,p);for(const q of V.fx){{q.t=q.dur*.5;ctx.save();q.draw(ctx,.5);ctx.restore()}}V.fx=[];V.parts=[]")
         for i in range(8): g.ev(f"FX.boom(400,200,60);artAura({i},300,300,90,.5);shell(ctx,300,200,60,90,'120,200,255',{i})"); g.wait(60)
+        assert g.ev("Object.keys(PARTS).filter(k=>KIND[k]==='shot'&&!SHOT_ART[PARTS[k].series]).length") == 0, '丸い玉のままの弾がある'
+        g.ev("B.drones=[{t:9,k:0,i:0,p:'body',pow:0,aff:1},{t:9,k:1,i:0,p:'body',pow:0,aff:1}];B.wall=1;B.smoke=3;B.foes[0].mirT=3;B.foes[0].coldT=3;1"); g.wait(400); assert g.ev("artDrone(ctx,50,50,35,0)&&artDrone(ctx,50,50,10,0)&&artGull(ctx,50,50,9,true)&&artBall(ctx)&&artDeco(ctx,3,50,50,20)&&artFog(ctx,9,9,9,.1,'90,90,90')&&artChill(ctx,9,9,9,.1)"); g.shot('fx_props_' + n)
         g.wait(1500); g.ev("B.sure=9;B.sp=B.spNeed;doCommand('body')"); g.wait(250); g.shot('fx_cut_' + n); g.wait(1500); g.shot('fx_' + n); g.close()
-        g = Game(b, {**robo(9, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).forEach(k=>delete ART[k])"); g.ev("enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(4500); g.ev("B.sure=9;doCommand('armR')"); g.wait(2500); g.close()
+        g = Game(b, {**robo(9, cleared=25), **CLR, 'rl': 99, 'mats': {}}, tall=tall, open=ALL); g.ev("Object.keys(ART).filter(k=>k.startsWith('fx_')).forEach(k=>delete ART[k])"); g.ev("enter({stage:3,direct:true,def:areaDef({st:3,hard:false,a:areasOf(3)})})"); g.wait(4500); g.ev("B.drones=[{t:9,k:0,i:0,p:'body',pow:0,aff:1}];B.wall=1;B.smoke=3;B.sure=9;doCommand('armR')"); g.wait(2500); g.close()
 
 
 @test

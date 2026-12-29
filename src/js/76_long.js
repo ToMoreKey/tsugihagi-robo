@@ -21,12 +21,13 @@ function parkPane(box) {
 // 街の画面の、いちばん手前に並べる
 function drawPark(c, t) {
   const m = S.mem || {}, on = decoOn(S), y = tall ? townY(1) - 70 : 326, k = tall ? .42 : .4; if (!(m.park || []).length && !on.length) return; const X = i => tall ? W * [.25, .5, .75][i] : 12 + lotW() * [2, 3.5, 5][i] * LOTS.length / 7;
-  if (on.includes('flower')) for (let i = 0; i < 9; i++) { const x = W * (.03 + i * .118); c.strokeStyle = '#4c8a45'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 8); c.lineTo(x + Math.sin(t + i) * 1.5, y - 3); c.stroke(); cc(c, x + Math.sin(t + i) * 1.5, y - 5, 4, ['#ff8fae', '#ffd34d', '#f6f6ff'][i % 3], INK, 1.2); }
-  if (on.includes('balloon')) for (let i = 0; i < 13; i++) { const u = i / 12, x = W * .5 + (u - .5) * 190, yy = y - 8 - Math.sin(u * 3.14) * 118; cc(c, x, yy + Math.sin(t * 1.4 + i) * 1.5, 10, ['#e2574c', '#ffcf4a', '#4a94d6', '#4fae6a'][i % 4], INK, 1.6); }
-  if (on.includes('lamp')) for (const u of [.12, .38, .62, .88]) { const x = W * u, a = CALM ? 0 : Math.sin(t * 1.6 + u * 9) * .08; c.save(); c.translate(x, y - 66); c.strokeStyle = '#5d4632'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(-10, 74); c.lineTo(-10, -4); c.lineTo(4, -4); c.stroke(); c.translate(4, -4); c.rotate(a); glow(c, 0, 11, 30, '255,190,110', .5); rr(c, -7, 3, 14, 17, 6, '#ff8a4a', INK, 1.6); c.restore(); }
-  if (on.includes('bench')) for (const u of [.37, .63]) { const x = W * u; rr(c, x - 20, y - 13, 40, 5, 2, '#a8703c', INK, 1.6); rr(c, x - 20, y - 23, 40, 5, 2, '#a8703c', INK, 1.6); for (const d of [-15, 15]) { c.fillStyle = INK; c.fillRect(x + d - 1.5, y - 8, 3, 10); } }
-  if (on.includes('fountain')) { const x = W * (tall ? .35 : .37); c.fillStyle = '#9fb4bf'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 30, 8, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#6fc4e0'; c.beginPath(); c.ellipse(x, y - 1, 24, 5, 0, 0, 7); c.fill(); for (let i = 0; i < 12; i++) { const u = CALM ? i / 12 : (t * .8 + i / 12) % 1, d = i % 2 ? 1 : -1; cc(c, x + d * u * 18, y - 4 - Math.sin(u * 3.14) * 30, 2.2, 'rgba(210,244,255,.9)', null); } }
-  if (on.includes('statue')) { const x = W * (tall ? .65 : .63); rr(c, x - 16, y - 14, 32, 16, 3, '#8d9aa3', INK, 2); c.save(); drawRobot(c, x, y - 14, .24, seriesOf(), { t: 0, tint: Object.fromEntries(SLOTS.map(s => [s, '#e0a52a|0|0.16'])) }); c.restore(); }
+  const at = (u, f) => { for (const v of u) f(W * v, v); }, z = tall ? 1 : 1.08;   // 後ろから順に：アーチ、柱、ベンチ、花、噴水と像
+  if (on.includes('balloon')) artDeco(c, 4, W * .5, y - 4, tall ? 132 : 170);
+  if (on.includes('lamp')) at([.2, .8], (x, v) => { const s = 104 * z, d = v > .5 ? -1 : 1; glow(c, x + s * .13 * d, y - 4 - s * .65, 30, '255,190,110', CALM ? .5 : .5 + Math.sin(t * 1.6 + v * 9) * .06); c.save(); c.translate(x, y - 4); c.scale(d, 1); artDeco(c, 1, 0, 0, s); c.restore(); });
+  if (on.includes('bench')) at(tall ? [.29, .71] : [.27, .73], x => artDeco(c, 2, x, y, 54 * z));
+  if (on.includes('flower')) at([.38, .62], x => artDeco(c, 0, x, y + 7, 46 * z));
+  if (on.includes('fountain')) { const x = W * .12, s = 82 * z; artDeco(c, 3, x, y + 6, s); if (!CALM) for (let i = 0; i < 8; i++) { const u = (t * .9 + i / 8) % 1, d = i % 2 ? 1 : -1; cc(c, x + d * (4 + u * s * .3), y + 6 - s * .94 - Math.sin(u * 3.14) * 5 + u * u * s * .6, 1.3, `rgba(232,250,255,${.9 - u * .5})`, null); } }
+  if (on.includes('statue')) { const x = W * .88, s = 50 * z; artDeco(c, 5, x, y + 6, s); c.save(); drawRobot(c, x, y + 6 - s * .86, .27, seriesOf(), { t: 0, tint: Object.fromEntries(SLOTS.map(s => [s, '#e0a52a|0|0.16'])) }); c.restore(); }
   (m.park || []).forEach((l, i) => { const its = lookItems(l), ser = Object.fromEntries(SLOTS.map(s => [s, PARTS[its[s].p].series])); drawIdle(c, X(i), y, k * fitS(ser, 176), ser, { t: t + i * 2.3, shine: shinesOf(its, true), tint: tintsOf(its) }, i === 2, i); });
 }
 // ---- ボスの挑戦

@@ -3525,5 +3525,20 @@
   0,
   1400,
   1400
+ ],
+ "fx_props": [
+  "assets/fx/props.webp",
+  3,
+  2
+ ],
+ "fx_shots2": [
+  "assets/fx/shots2.webp",
+  4,
+  3
+ ],
+ "fx_deco": [
+  "assets/fx/deco.webp",
+  3,
+  2
  ]
 }

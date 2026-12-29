@@ -30,12 +30,18 @@ function artBeam(c, L, w, rgb, t) {
   const put = () => { const from = (cap - X0) * s, o = CALM ? 0 : t * 1500 % body; for (let x = from - o * s; x < L; x += body * s) { const cut = Math.max(0, from - x); if (cut < body * s) c.drawImage(im, cap + cut / s, row * sh, body - cut / s, sh, x + cut, -h, body * s - cut + .6, h * 2); } c.drawImage(im, 0, row * sh, cap, sh, -X0 * s, -h, cap * s, h * 2); };
   c.globalAlpha = a * .95; put(); add(c, () => { c.globalAlpha = a * (row === 3 ? .2 : .5); put(); }); return true;
 }
-// 弾。系列ごとに [絵の番号, 大きさ, 回る速さ]
-const SHOT_ART = { 3: [0, 24, 0], 7: [4, 25, 0], 8: [5, 17, 6], 9: [4, 25, 0], 12: [6, 17, 5], 17: [7, 21, 0], 18: [8, 26, 0], 22: [9, 20, 0], 29: [10, 28, 0], 30: [15, 22, 0], 35: [14, 20, 0], 37: [14, 20, 0], 41: [13, 20, 7], 42: [12, 18, 9], 50: [0, 22, 0], 51: [12, 18, 9] };
-function artShot(c, ser) { const a = SHOT_ART[ser]; if (!a || !fxAt('shots', 0)) return false; tailFx(c, 78, 9, elOf(ser)[0], .8); return artOne(c, 'shots', a[0], 0, 0, a[1], { rot: a[2] ? V.t * a[2] : 0 }); }
+// 弾。系列ごとに [絵の番号, 大きさ, 回る速さ]。16からは、2枚目（shots2）
+const SHOT_ART = { 0: [16, 15, 9], 2: [3, 21, 0], 6: [2, 24, 0], 13: [17, 18, 6], 16: [18, 22, 0], 21: [19, 27, 0], 39: [20, 22, 0], 44: [21, 18, 5], 47: [22, 21, 0], 48: [23, 23, 0], 49: [24, 19, 1.5], 52: [25, 17, 6], 3: [0, 24, 0], 7: [4, 25, 0], 8: [5, 17, 6], 9: [4, 25, 0], 12: [6, 17, 5], 17: [7, 21, 0], 18: [8, 26, 0], 22: [9, 20, 0], 29: [10, 28, 0], 30: [15, 22, 0], 35: [14, 20, 0], 37: [14, 20, 0], 41: [13, 20, 7], 42: [12, 18, 9], 50: [0, 22, 0], 51: [12, 18, 9] };
+function artShot(c, ser) { const a = SHOT_ART[ser], n = a && a[0] > 15 ? 'shots2' : 'shots'; if (!a || !fxAt(n, 0)) return false; tailFx(c, 78, 9, elOf(ser)[0], .8); return artOne(c, n, a[0] % 16, 0, 0, a[1], { rot: a[2] ? V.t * a[2] : 0 }); }
 function artOrb(c, rgb, r) { const [q, , b] = rgb.split(',').map(Number), blue = b > 200 && q < 170, pink = q > 200 && b > 150; if (!blue && !pink) return false; return artOne(c, blue ? 'elec' : 'magic', blue ? 4 + Math.floor(V.t * 14) % 3 : 2, 0, 0, r * 1.35, { rot: V.t * 5, base: .95, glow: .6 }); }
 function artFlame(c, x, y, h, t, i) { const r = h * (.6 + .3 * nHash(i, 7)); return artOne(c, 'fire', Math.floor(t * 11 + i * 3) % 8, x, y - r * .9, r, { sx: i % 2 ? -1 : 1, base: .9, glow: .3 }); }
 function artThunder(c, x, top, y, i, k) { if (!fxAt('elec', 0)) return false; const h = (y - top) * .54, a = c.globalAlpha; c.globalAlpha = a * (Math.floor(k * 13) % 3 === 2 ? .5 : 1); const q = (i + Math.floor(k * 4)) % 3; artOne(c, 'elec', q, x, top + h, h, { sx: Math.min(1, 110 / h) * (i % 2 ? -1 : 1), base: .95, glow: .7 }); c.globalAlpha = a; artOne(c, 'elec', 3, x, y - 52, 62, { base: .9, glow: .6 }); return true; }
+// 戦闘の小物（props）と、広場の飾り（deco）。飾りは、地面の高さ y に下をそろえる
+const artDrone = (c, x, y, ser, t) => artOne(c, 'props', ser === 35 ? 1 : 0, x, y, ser === 35 ? 24 : 29, { rot: CALM ? 0 : Math.sin(t * 2.3 + x * .02) * .07 });
+const artGull = (c, x, y, r, up) => artOne(c, 'props', up ? 3 : 4, x, y, r, { sx: -1 }), artBall = c => artOne(c, 'props', 5, 0, -11, 63);
+const artDeco = (c, i, x, y, s) => artOne(c, 'deco', i, x, y - s / 2, s / 2);
+// けむり（煙幕と、もぐったときのもや）と、氷のつぶ
+const artFog = (c, x, y, r, a, rgb, rot = 0) => { c.save(); c.globalAlpha *= a; const ok = artOne(c, 'shots2', 11, x, y, r, { rgb, rot }); c.restore(); return ok; }, artChill = (c, x, y, r, a) => { c.save(); c.globalAlpha *= a; const ok = artOne(c, 'shots2', 10, x, y, r); c.restore(); return ok; };
 // かけら
 const BIT_ART = { metal: [0, 1, 2, 3, 14], wood: [4, 4, 9], stone: [5], ice: [6], crystal: [7], feather: [8], wind: [9, 10], paper: [11, 11, 12], gold: [2, 14], thread: [13, 12] };
 const artBitOf = ser => { const a = BIT_ART[ELEM[ser] || 'metal']; return a ? a[Math.floor(Math.random() * a.length)] : null; }, artBit = (c, p, r) => artOne(c, 'bits', p.im, p.x, p.y, r * 1.75, { rot: p.a, sx: p.sh === 'feather' || p.sh === 'leaf' || p.sh === 'paper' ? .4 + .6 * Math.abs(Math.cos(p.a * .7)) : 1 });
@@ -47,7 +53,7 @@ function artBurst(x, y, ser, k) {
 function artAura(i, x, y, r, dur) { if (fxAt('magic', 0)) FX.add(dur, (c, k) => { c.globalAlpha = Math.sin(Math.min(1, k * 1.05) * 3.14) * .72; artOne(c, 'magic', i, x, y - r * .86, r * (.92 + .1 * k), { base: .75, glow: .6 }); }); }
 // 動きの知らせ：弱められた（青）、強まった（赤）、なおった（緑）
 function artMove(e, x, y) { if (['heavy', 'glare', 'tired', 'gust'].includes(e.k)) artAura(5, MEPOS[0], MEPOS[1] + 4, 84 * MEPOS[2], .9); else if (['grow', 'quick', 'reflect', 'shift'].includes(e.k)) artAura(4, x, y + 78, 96, .9); else if (['repair', 'heal'].includes(e.k)) artAura(3, x, y + 66, 88, .9); }
-function artShell(c, x, y, a, b, t) { const z = 1 + (CALM ? 0 : Math.sin(t * 5) * .015); c.save(); c.globalAlpha *= .8; const ok = artOne(c, 'magic', 0, x, y, a * 1.42 * z, { sy: b / a, base: .6, glow: .3 }); c.restore(); return ok; }
+function artShell(c, x, y, a, b, t, rgb = null) { const z = 1 + (CALM ? 0 : Math.sin(t * 5) * .015); c.save(); c.globalAlpha *= .8; const ok = artOne(c, 'magic', 0, x, y, a * 1.42 * z, { sy: b / a, base: .6, glow: .3, rgb }); c.restore(); return ok; }
 // 必殺の帯。色の近いものを選ぶ
 const cutRow = hex => { const [r, g, b] = hexRgb(hex).split(',').map(Number); return r > b * 1.5 && g < r * .62 ? 0 : r > b * 1.25 ? 3 : b > 185 && g > 150 ? 2 : 1; };
 function artCut(c, col, hh, t, d) { const im = fxAt('cutin', 0)?.[0]; if (!im) return; const row = cutRow(col), h = hh * 2.9, w = h * im.width / (im.height / 4), o = CALM ? 0 : t * 2300 % w; c.save(); c.scale(-d, 1); add(c, () => { c.globalAlpha *= .95; for (let x = -W - w + o; x < W; x += w) c.drawImage(im, 0, row * im.height / 4, im.width, im.height / 4, x, -h / 2, w + .5, h); }); c.restore(); }
