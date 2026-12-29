@@ -33,10 +33,16 @@ function rollShop(save, rng = Math.random) {
 const priceOf = (save, g) => Math.round((g.k ? SHOP.kai : SHOP.price) * SHOP.off[townLv(save, 'shop')]);
 function buy(save, i) { const g = (save.shop || [])[i]; if (!g || g.sold || save.screws < priceOf(save, g)) return null; save.screws -= priceOf(save, g); g.sold = 1; return addItem(save, g.p, g.q, g.k ? { k: 1, r: g.r, w: 1 } : { w: 1 }); }
 // クセ研究所。もう1つの候補が出たら、それを返す
-function labAlt(save, it, rng = Math.random) {
-  if (rng() >= .1 * townLv(save, 'lab')) return null; const slot = PARTS[it.p].slot;
+function labAlt(save, it, rng = Math.random) { return rng() >= .1 * townLv(save, 'lab') ? null : otherQuirk(it, rng); }
+// いまとはちがうクセを1つ（改は2つの組）
+function otherQuirk(it, rng = Math.random) {
+  const slot = PARTS[it.p].slot;
   for (let i = 0; i < 50; i++) { const [q, r] = it.k ? rollKai(slot, rng) : [rollQuirk(slot, rng)]; if (it.k ? !(it.q === q && it.r === r) && !(it.q === r && it.r === q) : q !== it.q) return { q, ...(r ? { r } : {}) }; } return null;
 }
+// クセのつけ直し。払うと候補が1つ出て（it.j に残る）、いまのクセとどちらにするかを選ぶ。it.z＝つけ直した回数
+const rerollCost = (save, it) => Math.max(5, Math.round(Math.min(REROLL.max, REROLL.first * REROLL.up ** (it.z || 0)) * (it.k ? REROLL.kai : 1) * (1 - REROLL.lab * townLv(save, 'lab')) / 5) * 5);
+function reroll(save, it, rng = Math.random) { const c = rerollCost(save, it); if (save.screws < c) return null; const a = otherQuirk(it, rng); if (!a) return null; save.screws -= c; it.z = Math.min(99, (it.z || 0) + 1); it.j = a; return a; }
+function takeQuirk(save, it, yes) { const a = it.j; delete it.j; if (!a || !yes) return false; it.q = a.q; if (a.r) it.r = a.r; else delete it.r; return note(save, it); }
 const helpCount = save => { const v = townLv(save, 'gate'); return v >= 8 ? 6 : v >= 5 ? 5 : v >= 1 ? 4 : 3; }, rerolls = save => [0, 0, 1, 2, 3, 3, 4, 5, 5][townLv(save, 'gate')];
 // ---- 住民。{ st:どのステージのザコか, hard:色ちがい }
 function residents(save) { const a = []; for (let st = 1; st <= LAST_STAGE; st++) { for (const n of MOVE_IN) if (killsOf(save, st) >= n) a.push({ st }); if (killsOf(save, 'h' + st)) a.push({ st, hard: 1 }); } return a; }

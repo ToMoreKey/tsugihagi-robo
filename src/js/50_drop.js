@@ -41,7 +41,7 @@ function gainPart(save, id, rng = Math.random, kai = false) {
 // ---- ★：同じ名前のパーツを材料にする。★を増やした材料は、使った数のぶんに数える
 const copiesOf = it => 1 + TOTSU_COST.slice(0, it.t).reduce((a, b) => a + b, 0) + (it.f || 0);
 const mateOf = (save, it) => save.items.filter(x => x.p === it.p && x.u !== it.u && (it.k || !x.k) && !x.l && !kept(save, x.u));
-const isRaw = x => !x.t && !x.f && !x.k && !tuneLv(x);            // まだ手を加えていない（改は「まとめて選ぶ」に入れない）
+const isRaw = x => !x.t && !x.f && !x.k && !x.z && !tuneLv(x);            // まだ手を加えていない（改は「まとめて選ぶ」に入れない）
 function fusePreview(it, mats) {
   let { t, f } = it; f += mats.reduce((a, m) => a + copiesOf(m), 0);
   while (t < 5 && f >= TOTSU_COST[t]) { f -= TOTSU_COST[t]; t++; }

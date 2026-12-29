@@ -39,8 +39,22 @@ function openTune(it) {
       b.append(el('b', '', statName(it, k)), el('em', '', ok ? `${statText(it, k, st[k])} → ${statText(it, k, t[k])}` : `${statText(it, k, st[k])}${lv < mx ? ' 最大' : ''}`), el('small', '', arm === k ? 'もう一度押すと決定' : n < TITLE_AT ? `「${STAT[k].title}」まで あと${TITLE_AT - n}` : titleOf(it) === k ? `「${STAT[k].title}」になった！` : `${n}回`), pip);
       b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
     }
-    d.append(g); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
+    d.append(g, quirkGo(it)); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
   });
+  draw();
+}
+// クセのつけ直し。いまのクセと、出た候補をならべて選ぶ。選ぶまで、候補は残る（窓を閉じても消えない）
+function quirkGo(x) { const b = button(x.j ? 'クセのつけ直し（候補あり）' : 'クセをつけ直す', () => openQuirk(x)); b.id = 'requirk'; return b; }
+function openQuirk(it) {
+  const slot = PARTS[it.p].slot, card = (h, q, o) => { const x = { ...it, q: q.q, r: q.r }, e = el('div', 'qcard ' + (o ? 'new' : '')); e.append(el('small', '', h), el('b', '', quirkName(x)), el('p', '', x.q === 'plain' && !x.k ? '目立つ特徴はない' : modText(x))); if (o) { const a = statsOf(it), b = statsOf(x), g = el('p', 'df'); for (const k of SLOT_STATS[slot]) { const p = statText(it, k, a[k]), n = statText(x, k, b[k]); if (p === n) continue; const up = (parseFloat(n) > parseFloat(p)) !== !!STAT[k].less; g.append(el('span', up ? 'up' : 'down', `${statName(it, k)} ${p}→${n}`)); } e.append(g); } return e; };
+  const draw = (did = false) => {
+    modal(`クセのつけ直し：${nameOf(it)}`, d => {
+      const c = rerollCost(S, it), poor = S.screws < c, r = el('div', 'opts'); d.append(card('いまのクセ', it));
+      if (it.j) { d.append(card(`出たクセ${[it.j.q, it.j.r].some(q => q && !(S.book[it.p] || []).includes(q)) ? '（図鑑にない）' : ''}`, it.j, true)); const a = button('いまのまま', () => { takeQuirk(S, it, false); save(); draw(true); }), b = button('このクセにする', () => { takeQuirk(S, it, true); delete it.w; save(); SE.up(); buzz(25); draw(true); }, 'go2'); a.id = 'rq-no'; b.id = 'rq-yes'; r.append(a, b); }
+      const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と調整は、そのまま残る。`));
+      const p = el('div', 'bk'); for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') p.append(el('span', quirkList(it).includes(q) ? 'got1' : '', QUIRKS[q].name)); d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ'), p, el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
+    }); if (did && wearing(S, it.u)) $('modal').dataset.after = slot;
+  };
   draw();
 }
 // 図鑑：見つけたクセ

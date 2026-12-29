@@ -1,7 +1,7 @@
 // 街の計算のテスト:  node tools/test_town.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
 const src = ['10_data', '11_data2', '13_data3', '14_data4', '16_data5', '17_moon', '18_extra', '19_drill', '12_item', '40_battle', '41_drill', '42_modes', '50_drop', '52_town', '54_gacha', '55_daily'].map(f => fs.readFileSync(path.join(__dirname, '../src/js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + ';({TOWN,BUILD,SHOP,MATS,SLOTS,PARTS,STAGES,HELPS,KEYS,ensureTown,buildCost,buildOk,build,townLv,townSum,rankName,costFor,scrapWorth,millNow,takeMill,millFull,rollShop,buy,priceOf,labAlt,residents,RESIDENT_MAX,newRun,passRun,rollHelps,addItem})', { Math, Date });
+const G = vm.runInNewContext(src + ';({TOWN,BUILD,SHOP,MATS,SLOTS,PARTS,STAGES,HELPS,KEYS,ensureTown,buildCost,buildOk,build,townLv,townSum,rankName,costFor,scrapWorth,millNow,takeMill,millFull,rollShop,buy,priceOf,labAlt,reroll,rerollCost,takeQuirk,REROLL,quirksOf,residents,RESIDENT_MAX,newRun,passRun,rollHelps,addItem})', { Math, Date });
 const save = o => G.ensureTown({ screws: 0, nid: 0, items: [], equip: {}, book: {}, kai: {}, kills: {}, picked: {}, cleared: 5, ...o }), same = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b), HOUR = 36e5;
 // これまで倒したぶんの資材。はじめての人には、お知らせを出さない
 same([save({ kills: { 1: 11, 3: 2, h1: 3 } }).mats, save({ kills: { 1: 11, 3: 2, h1: 3 } }).gift, save({}).gift || 0], [{ 1: 34, 3: 4 }, 38, 0]);
@@ -24,4 +24,8 @@ const full = Object.fromEntries(G.KEYS.map(k => [k, 15])); assert.strictEqual(G.
 // 章が進むと、建てられるLvの上限と、使う資材が変わる
 for (const [c, max] of [[5, 5], [6, 6], [11, 7], [16, 8], [20, 8]]) { const q = save({ cleared: c, screws: 1e7, mats: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(i => [i, 999])), town: {} }); let n = 0; while (G.build(q, 'lab', 1)) n++; assert.strictEqual(n, max); if (c === 20) assert(q.mats[6] < 999 && q.mats[7] < 999 && q.mats[8] < 999); }
 same(save({ kills: { 6: 2, 20: 1 } }).mats, { 1: 2, 5: 1, 6: 2, 8: 1 });
+// クセのつけ直し：ネジが足りないと何も起きない。いまと同じクセは出ない。選ぶまで変わらない。★と調整は残る
+{ const s = G.ensureTown({ screws: 49, items: [], nid: 0, book: {}, kai: {}, kills: {}, cleared: 0 }), it = G.addItem(s, 'armR_01', 'hasty', { t: 3, n: { power: 2 } }); assert.equal(G.rerollCost(s, it), 50); assert.equal(G.reroll(s, it), null); assert(s.screws === 49 && !it.j && !it.z); s.screws = 1e7; const seen = new Set();
+  for (let i = 0; i < 3000; i++) { const q = it.q, c = G.rerollCost(s, it), n = s.screws, a = G.reroll(s, it); assert(a.q !== q && !a.r && it.q === q && s.screws === n - c && c <= G.REROLL.max); const yes = i % 2 > 0; G.takeQuirk(s, it, yes); assert(it.q === (yes ? a.q : q) && !it.j && !('r' in it)); if (yes) assert(s.book.armR_01.includes(a.q)); seen.add(a.q); } assert.equal(seen.size, G.quirksOf('armR').length); assert(it.t === 3 && it.n.power === 2); assert.equal(G.rerollCost(s, it), G.REROLL.max);
+  const k = G.addItem(s, 'body_02', 'tough', { k: 1, r: 'light' }); assert.equal(G.rerollCost(s, k), 100); for (let i = 0; i < 500; i++) { const a = G.reroll(s, k); assert(a.q !== a.r && a.r && a.q !== 'plain' && a.r !== 'plain'); G.takeQuirk(s, k, true); assert(k.q === a.q && k.r === a.r); } s.town.lab = 8; const m = G.addItem(s, 'armR_01', 'plain'); assert.equal(G.rerollCost(s, m), 30); }
 console.log('RESULT: OK');

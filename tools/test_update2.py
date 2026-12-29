@@ -202,6 +202,19 @@ def pause_opt(b):
 
 
 @test
+def requirk(b):
+    """クセのつけ直し：くわしくと調整から開ける。候補は閉じても残る。いまのまま・このクセにするが効く。セーブと書き出しで消えない"""
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, {**robo(3, cleared=12), **CLR, 'rl': 45, 'screws': 180}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev("openGarage('armR')"); g.wait(500)
+        g.ev("openPart(itemOf(S,gSel))"); g.wait(200); g.shot(f'rq_part_{w}'); g.ev("$('requirk').click()"); g.wait(200); g.shot(f'rq_0_{w}'); q0 = g.ev("itemOf(S,gSel).q")
+        g.ev("$('rq-go').click()"); g.wait(200); g.shot(f'rq_1_{w}'); j = g.ev("itemOf(S,gSel).j.q"); assert j != q0 and g.saved()['screws'] == 130 and g.ev("itemOf(S,gSel).q") == q0
+        assert g.ev("(()=>{const b=document.querySelector('.mbody');return b.scrollWidth<=b.clientWidth+1&&[...b.querySelectorAll('.opts button,#rq-go')].every(e=>e.scrollWidth<=e.clientWidth+1)})()"), w
+        g.ev('closeModal()'); g.wait(200); g.ev("openTune(itemOf(S,gSel))"); g.wait(200); g.shot(f'rq_tune_{w}'); assert '候補あり' in g.p.inner_text('#requirk'); g.ev("$('requirk').click()"); g.ev("$('rq-yes').click()"); g.wait(150); assert g.ev("itemOf(S,gSel).q") == j and not g.p.locator('#rq-yes').count()
+        g.ev("$('rq-go').click()"); k = g.ev("itemOf(S,gSel).j.q"); assert k != j; g.ev("$('rq-no').click()"); assert g.ev("itemOf(S,gSel).q") == j and g.saved()['screws'] == 65; g.ev("S.screws=3;openQuirk(itemOf(S,gSel))"); assert g.p.is_disabled('#rq-go') and 'たりない' in g.p.inner_text('#modal')
+        c = g.ev("rerollCost(S,itemOf(S,gSel))"); code = g.ev('exportSave()'); g.ev("closeModal()"); g.ev(f"S=importSave('{code}').save;save()"); assert g.ev("(()=>{const x=itemOf(S,S.equip.armR);return [x.q,x.z,rerollCost(S,x)]})()") == [j, 2, c]; g.close()
+
+
+@test
 def master(b):
     """熟練：使った分だけ伸びる・結果とガレージで見える・練習場とためし乗りでは伸びず効かない・書き出しで消えない・小さい画面でもはみ出さない"""
     ms = {'格闘': 470, '射撃': 28, 'ビーム': 0, '必殺': 2240, 'スキル': 100, 'ガード': 200}; go = "lastRun={stage:7,direct:true,hard:false};enter({stage:7,direct:true,def:{...STAGES[7],waves:[]}});V.walk=0;1"
