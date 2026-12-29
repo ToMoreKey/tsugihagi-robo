@@ -59,6 +59,11 @@ function soundRows(d) {
   const b = el('button', '', ''), put = () => { b.textContent = `振動　${S.opt.vib ? 'ON' : 'OFF'}`; b.setAttribute('aria-pressed', !!S.opt.vib); }; put(); b.id = 'opt-vib'; b.onclick = () => { S.opt.vib = !S.opt.vib; save(); audioOn(); put(); SE.tap(); buzz(40); }; g.append(b);
   const vr = el('div', 'vrow'); vr.append(g, el('p', 'sub', '振動は、対応しているスマホだけで働く。')); d.append(el('h3', '', '音と振動'), vols, el('p', 'sub', '環境音は、風や波など、戦う場所と街の音。'), vr);
 }
+// 戦いの一時停止から開く。戦いの間に変えて困らないものだけ。閉じると、一時停止にもどる
+function openPauseOption() {
+  modal('オプション', d => { d.classList.add('popt'); for (const f of [soundRows, viewRows, easeRows, wishRows]) { const x = el('div'); f(x); d.append(x); } const b = button('一時停止へもどる', closeModal, 'go2'); b.id = 'popt-back'; return b; }); modalBack = openPause;
+}
+const pauseOpt = () => { const b = button('オプション', openPauseOption); b.id = 'pause-opt'; return b; };
 function openOption() { modal('オプション', d => { d.classList.add('trio'); for (const f of [viewRows, luluRows, soundRows]) { const x = el('div'); f(x); d.append(x); } }); }
 // ---- クレジット。タイトルとメニューの「設定」から開く（構成は「鐘鳴りのダンジョン」と同じ）。素材の作り方を変えたら、ここも直す
 const CREDITS = [

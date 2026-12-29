@@ -1,6 +1,7 @@
 // 設定・セーブの書き出しと読み込み（「遊び方」の中身は 82_note.js）
-function modal(title, fill) { const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
-function closeModal() { if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(a || null); if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); tipNow(); }
+let modalBack = null;   // 閉じたときに、前の窓へもどる（一時停止のオプション）
+function modal(title, fill) { modalBack = null; const b = $('mbox'); b.innerHTML = ''; b.append(el('h2', '', title)); const body = el('div', 'mbody'); const foot = fill(body); b.append(body); if (foot instanceof HTMLElement) b.append(foot); b.append(button('とじる', closeModal, 'close')); $('modal').hidden = false; }
+function closeModal() { if (modalBack) { const f = modalBack; modalBack = null; f(); return; } if (document.activeElement) document.activeElement.blur(); $('modal').hidden = true; layout(); const a = $('modal').dataset.after; $('modal').dataset.after = ''; if (screen === 'home') drawHome(); if (screen === 'garage') drawGarage(a || null); if (screen === 'town') drawTownInfo(); if (screen === 'special') drawSpecial(); tipNow(); }
 // メニュー：図鑑・遊び方・設定・セーブ・アプリを、左のタブで切り替える
 const MENU = [['book', '図鑑', d => bookPane(d)], ['ach', '実績', d => achPane(d)], ['help', '遊び方', d => notePane(d)], ['set', '設定', d => setPane(d)], ['save', 'セーブ', d => savePane(d)], ['app', 'アプリ', d => appPane(d)]];
 function openMenu(tab) {

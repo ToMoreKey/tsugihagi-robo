@@ -101,8 +101,8 @@ function drillGo() { drillLeave(); bgm('garage'); openStages(1); tipNow(); }
 // ---- とばす
 function openSkip() {
   if (!DR) return; const { n, les, from } = DR; modal(`練習場　${drillNo()}　${les.name}`, d => {
-    if (from) { const q = button('ノートへもどる', () => { $('modal').hidden = true; drillBack(); }); q.id = 'skip-note'; const g = button('練習を続ける', closeModal, 'go2'); d.append(q, g); return; }
-    d.append(el('p', '', 'とばしても、困ったところは、旅のとちゅうで教えます。練習場には、メニューの「遊び方」から、いつでも来られます。')); const r = el('div', 'opts'), one = button('この課をとばす', () => { $('modal').hidden = true; drillSkip(n); }), all = button('全部とばして、旅に出る', () => { $('modal').hidden = true; drillSkip(0); }), go = button('練習を続ける', closeModal, 'go2'); one.id = 'skip-one'; all.id = 'skip-all'; go.id = 'skip-no'; r.append(one, all); d.append(r, go);
+    if (from) { const q = button('ノートへもどる', () => { $('modal').hidden = true; drillBack(); }); q.id = 'skip-note'; const g = button('練習を続ける', closeModal, 'go2'); d.append(pauseOpt(), q, g); return; }
+    d.append(el('p', '', 'とばしても、困ったところは、旅のとちゅうで教えます。練習場には、メニューの「遊び方」から、いつでも来られます。')); const r = el('div', 'opts'), one = button('この課をとばす', () => { $('modal').hidden = true; drillSkip(n); }), all = button('全部とばして、旅に出る', () => { $('modal').hidden = true; drillSkip(0); }), go = button('練習を続ける', closeModal, 'go2'); one.id = 'skip-one'; all.id = 'skip-all'; go.id = 'skip-no'; r.append(pauseOpt(), one, all); d.append(r, go);
   });
 }
 function drillSkip(n) { if (n && courseNext(n)) { openDrill(courseNext(n)); return; } S.drill.at = 0; S.drill.end = 'skip'; save(); drillLeave(); openHome(); }

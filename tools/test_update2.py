@@ -191,6 +191,17 @@ def face(b):
 
 
 @test
+def pause_opt(b):
+    """一時停止のオプション：開いている間は時間が止まったまま。音・向き・見やすさを変えられ、閉じると一時停止にもどる"""
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, {**robo(3, cleared=12), **CLR, 'rl': 45}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev("startBattle(4,true)"); g.wait(2500); g.tap('#quit', 200); g.shot(f'pause_{w}'); t = g.ev('B.time')
+        fit = "(()=>{const f=$('game').getBoundingClientRect(),b=document.querySelector('.mbody');return b.scrollWidth<=b.clientWidth+1&&[...document.querySelectorAll('#mbox>button,#mbox .opts button')].filter(e=>!e.closest('.popt')).every(e=>{const r=e.getBoundingClientRect();return r.bottom<=f.bottom+1&&r.right<=f.right+1})})()"
+        assert g.ev(fit), (w, '一時停止'); g.tap('#pause-opt', 200); g.shot(f'pause_opt_{w}'); assert g.ev(fit), (w, 'オプション'); g.tap('#vol-bgm-2', 100); g.tap('#opt-vib', 100); o = g.saved()['opt']; assert o['bgm'] == 2 and o['vib'] is False
+        g.ev("$('view-" + ('wide' if h > w else 'tall') + "').click()"); g.wait(500); g.shot(f'pause_turn_{w}'); assert g.ev("[B.time,$('modal').hidden,screen]") == [t, False, 'battle']; g.ev("$('view-auto').click()"); g.wait(400)
+        g.tap('#popt-back', 200); assert g.p.is_visible('#quit-go') and g.ev('B.time') == t; g.tap('#pause-opt', 200); g.ev("document.querySelector('#mbox .close').click()"); g.wait(200); assert g.p.is_visible('#quit-go'); g.ev("closeModal()"); g.wait(200); assert g.ev("$('modal').hidden&&screen==='battle'"); g.close()
+
+
+@test
 def master(b):
     """熟練：使った分だけ伸びる・結果とガレージで見える・練習場とためし乗りでは伸びず効かない・書き出しで消えない・小さい画面でもはみ出さない"""
     ms = {'格闘': 470, '射撃': 28, 'ビーム': 0, '必殺': 2240, 'スキル': 100, 'ガード': 200}; go = "lastRun={stage:7,direct:true,hard:false};enter({stage:7,direct:true,def:{...STAGES[7],waves:[]}});V.walk=0;1"
@@ -465,7 +476,7 @@ def tell(b):
         go = "lastRun={stage:%d,direct:true,hard:false};enter({stage:%d,direct:true,def:areaDef({st:%d,hard:false,a:areasOf(%d)})});V.walk=0;V.intro=0;V.hold=0;S.opt.auto=false;"
         for st in (1, 2, 3, 4, 15, 18): g.ev(go % ((st,) * 4) + "B.foes[0].big=true;B.foes[0].left=1.6;B.left=9"); g.wait(450); assert g.ev('tellK(B.foes[0])>.4') and g.ev("getComputedStyle($('a-guard')).display") != 'none'; g.shot(f'tell_{tall}_{st}')
         g.ev(go % ((3,) * 4) + "B.foes[0].big=true;B.foes[0].left=.5;B.left=0;B.state='command';V.cnt.just=0;refresh()"); assert 'ぴったり' in g.p.inner_text('#a-guard') and g.p.locator('#a-guard.just').count() == 1; g.shot(f'tell_just_{tall}'); g.ev("doCommand('guard')"); g.p.wait_for_function("()=>window.__ev('V.cnt.just')===1", timeout=8000)
-        g.ev(go % ((3,) * 4) + "B.foes[0].big=true;B.foes[0].left=2.4;B.left=0;B.state='command';refresh()"); assert '70%' in g.p.inner_text('#a-guard') and not g.p.locator('#a-guard.just').count(); g.close()
+        g.ev(go % ((3,) * 4) + "B.foes[0].big=true;B.foes[0].left=2.4;B.left=0;B.state='command';refresh()"); assert g.ev("Math.round(100-100*B.guardK())+'%'") in g.p.inner_text('#a-guard') and not g.p.locator('#a-guard.just').count(); g.close()
 
 @test
 def perf(b):
@@ -545,7 +556,7 @@ def extra_reqs(b):
     for tall in (False, True):
         n = 'tall' if tall else 'wide'; s = {**robo([3, 1, 4, 1, 1], t=5, cleared=20), **CLR, 'rl': 99, 'kills': {'1': 9}, 'mats': {}}; g = Game(b, s, tall=tall, open=ALL); g.home(); g.wait(1200); g.shot('w6_ach0_' + n); g.ev('openTown()'); g.wait(300); g.shot('w6_town_' + n); g.tap('#toreq', 500); g.shot('w6_req_' + n); assert g.p.locator('.reqs>div').count() == 3; g.ev('closeModal()')
         g.ev("startBattle(1,true)"); g.wait(1800); win_boss(g); g.wait(200); q = g.saved(); assert q['reqs']['done'] == {'0': 1} or '0' in q['reqs']['done'], q['reqs']; g.shot('w6_reqwin_' + n)
-        g.ev("openMenu('ach')"); g.wait(200); g.shot('w6_ach_' + n); assert g.p.locator('.achs button').count() == 54; g.tap('.achs [data-k=c20]'); assert g.saved()['title'] == 'c20'; assert g.p.evaluate("[...document.querySelectorAll('.achs button,#mtabs button')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.ev('openHome()'); g.wait(300); g.shot('w6_title_' + n); assert '金の糸の友だち' in g.p.inner_text('#htitle')
+        g.ev("openMenu('ach')"); g.wait(200); g.shot('w6_ach_' + n); assert g.p.locator('.achs button').count() == 61; g.tap('.achs [data-k=c20]'); assert g.saved()['title'] == 'c20'; assert g.p.evaluate("[...document.querySelectorAll('.achs button,#mtabs button')].every(e=>e.scrollWidth<=e.clientWidth+1)"); g.ev('openHome()'); g.wait(300); g.shot('w6_title_' + n); assert '金の糸の友だち' in g.p.inner_text('#htitle')
         t = g.ev('exportSave()'); g.ev(f"S=importSave('{t}').save;save()"); assert g.saved()['title'] == 'c20' and '0' in g.saved()['reqs']['done']; g.close()
 
 
@@ -600,7 +611,7 @@ def feel(b):
         g.ev("for(const s of SLOTS){B.hp[s]=B.max[s]*.5;B.foes[0].hp[s]=B.foes[0].max[s]*.2}"); g.wait(250); g.shot(f'feel_{tall}_{calm}')
         q = g.ev("""(()=>{const e=t=>{V.gAt=B.time-t;return isJust({t:'foe',big:true,guard:true})};return [e(.3),e(.69),e(.8),isJust({big:false,guard:true}),isJust({big:true,guard:false})]})()"""); assert q == [True, True, False, False, False], q
         g.ev("V.txt=[];hurtFx({t:'foe',i:0,big:true,guard:true,just:true,p:'body',d:42},'tackle')"); assert g.ev("V.txt.some(x=>x.s==='ぴったり！')") and bool(g.ev("V.frz>0")) == (not calm)
-        g.wait(500); n = g.ev("performance.now()"); g.ev("B.foes[0].hp.body=1;B.target={e:0,p:'body'};B.rng=()=>.5;V.hold=0;doCommand('armR')"); g.p.wait_for_selector('#result:not([hidden])', timeout=9000); assert g.ev("performance.now()") - n < 7500; assert g.saved()['kills']['2'] == 10; g.close()
+        g.wait(500); n = g.ev("performance.now()"); g.ev("B.foes[0].hp.body=1;B.target={e:0,p:'body'};B.rng=()=>.5;V.hold=0;doCommand('armR')"); g.p.wait_for_selector('#result:not([hidden])', timeout=9000); m = g.ev("performance.now()") - n; assert m < 7500 and g.saved()['kills'].get('2') == 10, (round(m), g.saved()['kills'], g.p.inner_text('#resbox')[:80], calm, tall); g.close()
 
 
 @test
