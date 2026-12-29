@@ -1,5 +1,5 @@
 // クリアまでの時間を見積もる:  node tools/playtime.js [人数]
-//   はじめから通して遊ぶ人をまねる。1戦の実時間は、画面で計った式「ゲージの時間＋1行動1秒＋演出12.5秒」に、考える時間と画面の操作を足す
+//   はじめから通して遊ぶ人をまねる。ガチャは、おためしの1回と、クリアでもらえる金のネジの分だけを回す（ログインボーナスと目標は数えない）。1戦の実時間は、画面で計った式「ゲージの時間＋1行動1秒＋演出12.5秒」に、考える時間と画面の操作を足す
 const { G, trip, fight, med } = require('./sim'), S5 = G.SLOTS, N = +process.argv[2] || 40;
 const fresh = () => G.ensureTown({ v: 3, screws: 0, nid: 5, rl: 1, xp: 0, items: S5.map((s, i) => ({ u: i + 1, p: s + '_00', q: 'plain', t: 0, f: 0, n: {} })), equip: Object.fromEntries(S5.map((s, i) => [s, i + 1])), book: {}, kai: {}, kills: {}, picked: {}, cleared: 0 });
 const worn = (S, s) => S.items.find(x => x.u === S.equip[s]), gearOf = S => Object.fromEntries(S5.map(s => [s, worn(S, s)]));
@@ -13,7 +13,7 @@ function gear(S, st, hard) {
   for (let i = 0; i < 80; i++) { const x = ['armR', 'body', 'armL', 'legs', 'head'].map(s => worn(S, s)).filter(x => G.tuneLv(x) < G.tuneMax(x)).sort((a, b) => G.tuneLv(a) - G.tuneLv(b))[0]; if (!x) break; const w = WANT[G.PARTS[x.p].slot], k = [w[G.tuneLv(x) % 3], ...w, 'hp'].find(q => G.canTune(x, q)); if (!G.tune(S, x, k)) break; }
   for (const k in G.TOWN) while (G.buildOk(S, k)) G.build(S, k, 1);
 }
-function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageDef(st, hard); S.screws += Math.round(def.screws * (d ? .6 : 1)); S.kills[k] = G.killsOf(S, k) + 1; if (!hard) S.cleared = Math.max(S.cleared, st); G.addMats(S, st, G.matGain(hard, d)); for (const id of G.rollDrops(b.broken(), st)) G.gainPart(S, id, Math.random, hard); while (G.picksOwed(S, k) > 0) { S.picked[k] = (S.picked[k] || 0) + 1; G.gainPart(S, S5[S.runs % 5] + '_0' + st, Math.random, hard); } }
+function reward(S, st, hard, b, d) { const k = G.keyOf(st, hard), def = G.stageDef(st, hard); S.screws += Math.round(def.screws * (d ? .6 : 1)); S.kills[k] = G.killsOf(S, k) + 1; if (!hard) S.cleared = Math.max(S.cleared, st); if (G.freeDue(S)) G.pullFree(S); G.claimGold(S, 0); if ((S.gold || 0) >= G.GACHA.one) G.pullGold(S, Math.floor(S.gold / G.GACHA.one)); G.addMats(S, st, G.matGain(hard, d)); for (const id of G.rollDrops(b.broken(), st)) G.gainPart(S, id, Math.random, hard); while (G.picksOwed(S, k) > 0) { S.picked[k] = (S.picked[k] || 0) + 1; G.gainPart(S, S5[S.runs % 5] + '_0' + st, Math.random, hard); } }
 function go(S, st, P, hard) {
   G.ROBO.lv = S.rl; gear(S, st, hard); S.runs++; const def = G.stageDef(st, hard);
   const r = trip(gearOf(S), st, { hard, onArea: (route, a) => { const q = G.ROUTES[route]; G.addXp(S, G.XP.area * (q.xp || 1), st, hard); S.screws += Math.round(def.screws * (G.AREA_SCREWS + (q.screws || 0))); if (q.ore) G.addMats(S, st, q.ore); if (q.chest) G.gainPart(S, S5[Math.floor(Math.random() * 5)] + '_0' + st, Math.random, hard); } });

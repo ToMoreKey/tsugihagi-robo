@@ -1209,7 +1209,7 @@ const TIPS = [
     { at: 'town', say: '光っている空き地を、押しましょう', hl: ['#lots .lot.none.new'] },
     { at: 'town', pop: 1, say: '資材とネジで、建てられます。\n「建てる」を押しましょう', hl: ['#build'], ok: () => $('modal').hidden },
     { at: 'town', say: '建ちました！ 街の建物は、\nネジやパーツ集めを助けてくれます', go: 'any' }] },
-  { id: 'hut', name: 'ガチャ小屋と、金のネジ', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+  { id: 'hut', name: 'ガチャ小屋と、金のネジ', when: 'ステージ2をクリアしたとき', need: () => hutOpen(S), steps: [
     { at: 'home', lead: 1, say: '街に「ガチャ小屋」が建ちました！\n見に行ってみましょう', hl: ['#totown'] },
     { at: 'town', lead: 1, say: '「ガチャ小屋」を押しましょう', hl: ['#lots [data-k=gacha]'] },
     { at: 'gacha', say: 'お金は使わず「金のネジ」で回します。\n1回、まわしてみましょう', hl: ['#g-one'], when: () => !GS.play && GS.tab === 'gold', ok: () => !!GS.play },
@@ -1218,7 +1218,7 @@ const TIPS = [
     { at: 'home', lead: 1, say: '「スペシャル」が開きました！\nお客さんが、待っていますよ', hl: ['#torival'] },
     { at: 'special', say: '上のタブで、相手の種類を選べます。\n押してみましょう', hl: ['#sptabs button:not(.sel)'] },
     { at: 'special', say: '勝つと、相手のパーツがもらえます。\n何度でも、いどめますよ', go: 'any' }] },
-  { id: 'daily', name: 'ログインボーナスと、きょうの目標', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+  { id: 'daily', name: 'ログインボーナスと、きょうの目標', when: 'ステージ2をクリアしたとき', need: () => hutOpen(S), steps: [
     { at: 'home', say: '「きょうの目標」ができました！\n押してみましょう', hl: ['#daily'] },
     { at: 'home', pop: 1, say: '1つ終えるごとに「金のネジ」が1個。\n毎日、はじめて開いたときにももらえます', go: 'any' }] },
   { id: 'tower', name: 'はてなしの塔', when: '1章をクリアしたとき', need: () => extraOpen(S) && !S.tower && !S.run, steps: [
@@ -3708,7 +3708,8 @@ const BOXES = { band: { name: 'よるの楽団', ser: [35, 36, 37] }, cook: { na
 const RANK_NAME = { normal: 'ふつう', limit: '限定', big: '大当たり' };
 const boxKey = n => Object.keys(BOXES).find(k => BOXES[k].ser.includes(+n)), boxParts = k => BOXES[k].ser.flatMap(n => SLOTS.map(s => `${s}_0${n}`));
 const newGacha = () => ({ box: 'band', plan: {}, miss: 0, big: 0, junk: 0, junkDay: '' }), gachaOf = save => save.gacha || (save.gacha = newGacha());
-const hutOpen = save => OPEN.gacha && save.cleared >= CHAPTER1, hutLook = save => save.cleared >= 20 ? 3 : save.cleared >= 10 ? 2 : 1;
+const HUT_AT = 2;   // ガチャ小屋・ログインボーナス・きょうの目標が開くステージ。3つめのボスの、最初の壁の前に置く
+const hutOpen = save => OPEN.gacha && save.cleared >= HUT_AT, hutLook = save => save.cleared >= 20 ? 3 : save.cleared >= 10 ? 2 : 1;
 // ランクを決める。保証までの回数（miss・big）は、箱を変えても引きつぐ
 function rollRank(g, rng = Math.random) {
   const r = rng(); let k = r < GACHA.big ? 'big' : r < GACHA.big + GACHA.limit ? 'limit' : 'normal'; if (g.big >= GACHA.bigMiss) k = 'big'; else if (k === 'normal' && g.miss >= GACHA.miss) k = 'limit';
@@ -3719,6 +3720,12 @@ const pickOf = (a, rng) => a[Math.floor(rng() * a.length)], stagePart = (save, r
 function pullGold(save, n = 1, rng = Math.random) {
   const cost = n * GACHA.one, g = gachaOf(save); if (!hutOpen(save) || (save.gold || 0) < cost) return null; save.gold -= cost; const out = [];
   for (let i = 0; i < n; i++) { const rank = rollRank(g, rng), id = rank === 'normal' ? stagePart(save, rng) : pickOf(boxParts(g.box), rng); g.plan[g.box] = (g.plan[g.box] || 0) + 1; out.push({ rank, ...gainPart(save, id, rng, rank === 'big') }); } return out;
+}
+// おためしガチャ：はじめてボスに勝ったあと、1回だけ。限定パーツが必ず1個出る。付けたときに違いが分かる、あたまと両うでから、重すぎないものを選ぶ。保証の回数と設計図は動かさない
+const freeDue = save => OPEN.gacha && save.cleared >= 1 && save.cleared < CHAPTER1 && !(save.gacha && save.gacha.free) && !(save.goldGot && save.goldGot.hut);
+function pullFree(save, rng = Math.random) {
+  if (!freeDue(save)) return null; gachaOf(save).free = 1; const now = Object.fromEntries(SLOTS.map(s => [s, save.items.find(x => x.u === save.equip[s])])), a = Object.keys(BOXES).flatMap(boxParts).filter(id => ['head', 'armR', 'armL'].includes(PARTS[id].slot));
+  const ok = a.filter(id => loadOf(Object.fromEntries(SLOTS.map(s => [s, statsOf(PARTS[id].slot === s ? { p: id, q: 'plain', t: 0, f: 0, n: {} } : now[s])]))).k >= 1); return { rank: 'limit', ...gainPart(save, pickOf(ok.length ? ok : a, rng), rng) };
 }
 // ガラクタガチャ。ネジで回し、1日に回せる数が決まっている
 const junkCost = save => STAGES[Math.max(1, save.cleared)].screws;
@@ -3740,7 +3747,7 @@ function claimGold(save, book) {
 }
 // 読みこんだ値を、安全な範囲に直す
 const cleanInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), cleanDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
-function cleanGacha(raw) { const o = newGacha(), r = raw && typeof raw === 'object' ? raw : {}; if (BOXES[r.box]) o.box = r.box; for (const k in BOXES) { const n = cleanInt((r.plan || {})[k], 0, 99999); if (n) o.plan[k] = n; } o.miss = cleanInt(r.miss, 0, GACHA.miss); o.big = cleanInt(r.big, 0, GACHA.bigMiss); o.junk = cleanInt(r.junk, 0, GACHA.junkMax); o.junkDay = cleanDay(r.junkDay); return o; }
+function cleanGacha(raw) { const o = newGacha(), r = raw && typeof raw === 'object' ? raw : {}; if (BOXES[r.box]) o.box = r.box; for (const k in BOXES) { const n = cleanInt((r.plan || {})[k], 0, 99999); if (n) o.plan[k] = n; } o.miss = cleanInt(r.miss, 0, GACHA.miss); o.big = cleanInt(r.big, 0, GACHA.bigMiss); o.junk = cleanInt(r.junk, 0, GACHA.junkMax); o.junkDay = cleanDay(r.junkDay); if (r.free) o.free = 1; return o; }
 const cleanGot = raw => { const r = raw && typeof raw === 'object' ? raw : {}; return { hut: r.hut ? 1 : 0, st: cleanInt(r.st, 0, 99), book: cleanInt(r.book, 0, 99), tower: cleanInt(r.tower, 0, 999) }; };
 
 // ログインボーナスときょうの目標の計算（描画なし）。日付は端末の時刻で見る
@@ -3756,12 +3763,13 @@ function takeLogin(save, day = dayKey(), rng = Math.random) {
 }
 // ---- きょうの目標。1つにつき金のネジ1個。ok=いま出してよいか
 const GOALS = {
-  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5 }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
-  swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: () => OPEN.week },
+  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
+  swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1, ok: s => SLOTS.filter(k => s.items.some(x => PARTS[x.p].slot === k && x.u !== s.equip[k])).length >= 3 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: s => weekOpen(s) },
 };
-const goalPool = (save, not) => Object.keys(GOALS).filter(k => !not.includes(k) && (!GOALS[k].ok || GOALS[k].ok(save)));
+// not=出さないもの、old=できれば出さないもの（前の日の目標）。はじめのうちは出せる種類が少ないので、足りないときだけ old からも選ぶ
+const goalPool = (save, not, old = [], n = 1) => { const a = Object.keys(GOALS).filter(k => !not.includes(k) && (!GOALS[k].ok || GOALS[k].ok(save))), b = a.filter(k => !old.includes(k)); return b.length >= n ? b : [...b, ...a.filter(k => old.includes(k)).slice(0, n - b.length)]; };
 function ensureDay(save, day = dayKey(), rng = Math.random) {
-  const d = dailyOf(save); if (!hutOpen(save) || day <= d.day) return false; const old = d.goals.map(g => g.k), pool = goalPool(save, old); d.day = day; d.goals = []; d.eq = SLOTS.map(s => save.equip[s]);
+  const d = dailyOf(save); if (!hutOpen(save) || day <= d.day) return false; const old = d.goals.map(g => g.k), pool = goalPool(save, [], old, 3); d.day = day; d.goals = []; d.eq = SLOTS.map(s => save.equip[s]);
   while (d.goals.length < 3 && pool.length) d.goals.push({ k: pool.splice(Math.floor(rng() * pool.length), 1)[0], v: 0 }); d.old = old; return true;
 }
 const goalDone = g => g.v >= GOALS[g.k].n;
@@ -3770,7 +3778,7 @@ function goalUp(save, k, n = 1) { if (!hutOpen(save) || !save.daily || !(n > 0))
 const swapped = save => save.daily && save.daily.eq ? SLOTS.filter((s, i) => save.equip[s] !== save.daily.eq[i]).length : 0;   // きょう最初に見たときから、変えた部位の数
 // 1日1回だけ、終わっていない1つを引き直せる
 const canReroll = save => { const d = dailyOf(save); return d.re !== d.day && !!d.day; };
-function rerollGoal(save, i, rng = Math.random) { const d = dailyOf(save), g = d.goals[i]; if (!g || goalDone(g) || !canReroll(save)) return false; const a = goalPool(save, [...(d.old || []), ...d.goals.map(q => q.k)]); if (!a.length) return false; d.goals[i] = { k: a[Math.floor(rng() * a.length)], v: 0 }; d.re = d.day; return true; }
+function rerollGoal(save, i, rng = Math.random) { const d = dailyOf(save), g = d.goals[i]; if (!g || goalDone(g) || !canReroll(save)) return false; const a = goalPool(save, d.goals.map(q => q.k), d.old); if (!a.length) return false; d.goals[i] = { k: a[Math.floor(rng() * a.length)], v: 0 }; d.re = d.day; return true; }
 // ---- 曜日のロボに、その日はじめて勝ったとき。金のネジ2個
 const WEEK_GOLD = 2;
 function weekGold(save, day = dayKey()) { const d = dailyOf(save); if (!hutOpen(save) || day <= d.week) return 0; d.week = day; save.gold = (save.gold || 0) + WEEK_GOLD; return WEEK_GOLD; }
@@ -3975,9 +3983,9 @@ const NOTE = [
     more: () => ['ボスを倒すと手に入る資材とネジで、建物を建てて育てる。資材はステージごとに違い、2章からは章ごとの資材も落ちる。建物のLvの上限は、章が進むと上がる。ハードは2倍、塔でも手に入る。', '建物は、ネジの節約や、パーツ集めを助けてくれる。ロボの強さは変わらない。', '倒したザコは、住民として街に引っ越してくる。', ['建物', ...Object.keys(TOWN).map(k => `${TOWN[k].name}：${TOWN[k].what}`)]] },
   { id: 'reqs', cat: 'town', name: '依頼', words: '住民 たのみごと 塗装 色', open: () => townOpen(S), when: 'ステージ1をクリアすると開く', lines: ['街の人の、たのみごとです。', 'かなえると、ネジと資材がもらえます。', '期限は、ありません。'], fig: () => figReqs(),
     more: () => ['街の「依頼」に、住民のたのみごとが、いつでも3件まで届く。期限はない。かなえると、ネジと資材がもらえる。10件ごとに、塗装の色がふえる。'] },
-  { id: 'hut', cat: 'town', name: 'ガチャ小屋', words: '金のネジ 設計図 限定 確率 課金 お金', open: () => hutOpen(S), when: kaiTo(1), hide: () => !OPEN.gacha, lines: ['「金のネジ」で回します。お金は使いません。', '限定ロボのパーツが出ることがあります。', `設計図${GACHA.plan}枚で、好きなパーツを選べます。`], fig: () => figHut(),
-    more: () => ['街に建つ。「金のネジ」で回すと、限定ロボのパーツが出ることがある。お金で回すことはできない。確率は、ガチャの画面の「確率」で見られる。', `1回まわすと設計図が1枚たまり、${GACHA.plan}枚で好きなパーツと交換できる。`, `${GACHA.miss}回続けて「ふつう」なら、次は限定以上。${GACHA.bigMiss}回続けて大当たりが出なければ、次は大当たり。`, `ガラクタガチャは、ふつうのネジで回す。1日${GACHA.junkMax}回まで。`] },
-  { id: 'gold', cat: 'town', name: '金のネジのもらい方', words: 'ログインボーナス 目標 毎日 きょう', open: () => hutOpen(S), when: kaiTo(1), hide: () => !OPEN.gacha, lines: ['毎日はじめて開くと、もらえます。', '「きょうの目標」1つで、1個もらえます。', 'はじめてのクリアでも、もらえます。'], fig: () => figGold(),
+  { id: 'hut', cat: 'town', name: 'ガチャ小屋', words: '金のネジ 設計図 限定 確率 課金 お金', open: () => hutOpen(S), when: `ステージ${HUT_AT}をクリアすると開く`, hide: () => !OPEN.gacha, lines: ['「金のネジ」で回します。お金は使いません。', '限定ロボのパーツが出ることがあります。', `設計図${GACHA.plan}枚で、好きなパーツを選べます。`], fig: () => figHut(),
+    more: () => ['街に建つ。「金のネジ」で回すと、限定ロボのパーツが出ることがある。お金で回すことはできない。確率は、ガチャの画面の「確率」で見られる。', `1回まわすと設計図が1枚たまり、${GACHA.plan}枚で好きなパーツと交換できる。`, `${GACHA.miss}回続けて「ふつう」なら、次は限定以上。${GACHA.bigMiss}回続けて大当たりが出なければ、次は大当たり。`, `ガラクタガチャは、ふつうのネジで回す。1日${GACHA.junkMax}回まで。`, 'はじめてボスに勝つと、小屋が建つ前に、1回だけおためしで回せる。'] },
+  { id: 'gold', cat: 'town', name: '金のネジのもらい方', words: 'ログインボーナス 目標 毎日 きょう', open: () => hutOpen(S), when: `ステージ${HUT_AT}をクリアすると開く`, hide: () => !OPEN.gacha, lines: ['毎日はじめて開くと、もらえます。', '「きょうの目標」1つで、1個もらえます。', 'はじめてのクリアでも、もらえます。'], fig: () => figGold(),
     more: () => ['金のネジは、毎日はじめて開いたとき、「きょうの目標」、はじめてのステージクリアなどでもらえる。', '「きょうの目標」は、1日に3つ。気に入らない1つは、1日1回だけ変えられる。', `ログインボーナスは${LOGIN.gold.length}日で1周。休んでも、次に開いた日が続きの日になる。`, OPEN.week ? `「きょうの相手」の曜日のロボに、その日はじめて勝つと、${WEEK_GOLD}個もらえる。` : ''].filter(Boolean) },
   { id: 'week', cat: 'town', name: '曜日のロボ', words: 'スペシャル 毎日 日替わり', open: () => weekOpen(S), when: kaiTo(1), hide: () => !OPEN.week, lines: ['曜日ごとに、相手が変わります。', '勝つと、そのロボのパーツがもらえます。', `その日はじめて勝つと、金のネジ${WEEK_GOLD}個です。`], fig: () => figRobots([weekNow()]),
     more: () => ['「スペシャル」の「曜日」で戦える。曜日ごとに、相手が変わる。一度勝った相手とは、いつでも戦える。「きょうの相手」に、その日はじめて勝つと、金のネジがもらえる。'] },
@@ -4210,7 +4218,7 @@ function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_$
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
   if (newsGo()) return; newsLook(); if (S.start == null) { openStart(); return; } if (drillDue(S)) { openDrill(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
-  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); tipHome(); tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
+  ROBO.lv = S.rl; B = null; bgm('garage'); show('home'); drawHome(); const tr = freeDue(S) && S.refund == null && !S.reborn; tipHome(); if (!tr) tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (tr) openTrial(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
 }
 function drawHome() {
   const its = wornAll(), slim = W < 840, rw = tall ? W - 24 : slim ? 374 : 416, bw = tall ? W : W - rw - 20, bh = tall ? H - 306 : H, on = S.trip && S.trip.a ? S.trip : null, st = on ? on.st : Math.min(LAST_STAGE, S.cleared + 1), d = stageDef(st, on && on.hard), done = S.cleared >= LAST_STAGE;
@@ -4869,7 +4877,7 @@ function openTown() {
 function openGift() { const n = S.gift; delete S.gift; save(); modal('街づくりが始まった！', d => { for (const t of ['ホームのまわりの空き地に、建物を建てられるようになりました。', `これまで倒した回数ぶんの資材 ${n}個を、まとめてお渡しします。`, '空き地を押すと、建てられるものと、必要な資材が見られます。', '倒したザコたちも、住民として引っ越してきました。']) d.append(el('p', '', t)); }); }
 function placeTown() { T.c = null; const box = $('lots'), w = lotW(); [...box.children].forEach((b, i) => { b.style.left = 12 + w * (tall ? i % ROW : i) + 'px'; b.style.width = w + 'px'; b.style.top = tall ? lotY(i) - 120 + 'px' : ''; b.style.bottom = tall ? H - lotY(i) - 76 + 'px' : ''; }); }
 function drawTownInfo() { putReqBtn();
-  const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { if (k === 'gacha') { const on = hutOpen(S), b = el('button', 'lot' + (on ? S.gold >= GACHA.one ? ' new' : '' : ' none')), d = el('div'); b.dataset.k = k; d.append(el('b', '', 'ガチャ小屋'), el('small', '', on ? `金のネジ ${S.gold}` : '1章クリアで')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openHut(); }; box.append(b); return; } const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });
+  const box = $('lots'); box.innerHTML = ''; LOTS.forEach((k, i) => { if (k === 'gacha') { const on = hutOpen(S), b = el('button', 'lot' + (on ? S.gold >= GACHA.one ? ' new' : '' : ' none')), d = el('div'); b.dataset.k = k; d.append(el('b', '', 'ガチャ小屋'), el('small', '', on ? `金のネジ ${S.gold}` : `ステージ${HUT_AT}で`)); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openHut(); }; box.append(b); return; } const v = townLv(S, k), b = el('button', 'lot' + (v ? '' : ' none') + (buildOk(S, k) || (k === 'mill' && millFull(S)) ? ' new' : '')), d = el('div'); b.dataset.k = k; d.append(el('b', '', TOWN[k].name), el('small', '', v ? `Lv${v}${k === 'mill' ? `　＋${millNow(S)}` : ''}` : '空き地')); b.append(d); b.onclick = () => { audioOn(); SE.tap(); openLot(k); }; box.append(b); });
   const h = $('tname'); h.textContent = 'ツギハギ' + rankName(S); h.append(el('small', '', `建物 ${townSum(S)}/${Object.keys(TOWN).length * buildMax(S)}　住民 ${residents(S).length}`));
   const m = $('tmats'); m.innerHTML = ''; const mat = k => { if (unlocked(S, MAT_STAGE[k]) || S.mats[k]) m.append(el('span', '', `${MATS[k]} ${S.mats[k] || 0}`)); }; m.append(el('b', '', `ネジ ${S.screws}`)); for (const k in MATS) if (k > 5) mat(k); m.append(el('br')); for (const k in MATS) if (k < 6) mat(k); placeTown();
 }
@@ -5014,7 +5022,7 @@ const gcImg = (id, h, cls = '') => { const a = ART['gc_' + id], e = el('img', cl
 function drawGc(c, id, x, y, h, rot = 0, sx = 1) { const im = IMG['gc_' + id]; if (!im) return; const w = h * im.width / im.height; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, 1); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
 const goldLine = () => { const p = el('span', 'gold'); p.append(gcImg('gold', 20), el('b', '', String(S.gold || 0))); return p; };
 function openHut(tab) {
-  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
+  if (!hutOpen(S)) { toast(`ステージ${HUT_AT}をクリアすると、ガチャ小屋が建つ`); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
 }
 // 右（縦画面では下）の操作パネル
 function drawHut() {
@@ -5072,11 +5080,19 @@ const cur5 = () => GS.play.hot[GS.play.i];
 function openCap() { const p = GS.play, r = cur5(); if (!r) return summary(); p.ph = 2; p.t = 0; cueSE('pop', capCol(r)); }
 function reveal() {
   const p = GS.play, r = cur5(); p.ph = 3; p.t = 0; if (r.rank !== 'normal') { SE.win(); buzz(r.rank === 'big' ? 120 : 50); } else SE.up(); if (!CALM && r.rank !== 'normal') for (let i = 0; i < (r.rank === 'big' ? 60 : 26); i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; p.bits.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, l: 1 + Math.random() * .8, col: ['#ffd34d', '#ff7a5c', '#7ad0ff', '#fff'][i % 4], a, w: 4 + Math.random() * 5 }); }
-  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (r.auto) d.append(el('p', 'sub stk', autoText(r))); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`));
+  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (r.auto) d.append(el('p', 'sub stk', autoText(r))); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`)); if (p.from === 'free') d.append(el('p', 'sub hi', `ステージ${HUT_AT}をクリアすると、街に「ガチャ小屋」が建つ`));
   const bt = el('div', 'btns'), on = button('いま付ける', () => { S.equip[slot] = it.u; delete it.w; save(); SE.equip(); buzz(30); p.ph = 4; p.t = 0; const its = wornAll(); p.bot = { ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), slot }; d.innerHTML = ''; const q = el('div', 'btns'); d.append(el('h2', '', `${partName(it)}を付けた！`), q); q.append(button(p.i < p.hot.length - 1 || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap, 'main'), button('ガレージへ', () => { endPlay(); openGarage(slot); })); }, 'main'); on.id = 'g-equip'; if (!r.auto) bt.append(on); const nx = button(!last || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap); nx.id = 'g-next'; bt.append(nx); d.append(bt);
 }
-function nextCap() { const p = GS.play; if (!p) return; if (p.i < p.hot.length - 1) { p.i++; openCap(); $('gshow').innerHTML = ''; } else if (p.res.length > 1) summary(); else { endPlay(); drawHut(); } }
+function nextCap() { const p = GS.play; if (!p) return; if (p.i < p.hot.length - 1) { p.i++; openCap(); $('gshow').innerHTML = ''; } else if (p.res.length > 1) summary(); else { const free = p.from === 'free'; endPlay(); if (free) openHome(); else drawHut(); } }
 function endPlay() { GS.play = null; $('gshow').innerHTML = ''; $('gacha').classList.remove('play'); }
+// おためしガチャ。ルルが、はじめてボスに勝った人に1回だけすすめる。絵は、窓を読んでいるあいだに読んでおく
+function openTrial() {
+  for (const k of ['bg_gacha', 'gc_box_gold', 'gc_wheel_g', 'gc_gold', 'gc_cap_b', 'gc_top_b', 'gc_low_b']) void IMG[k];
+  cueSE('login'); modal('ルルからの、おくりもの！', d => {
+    const l = el('div', 'gift'), im = el('img'), t = el('div'); im.src = luluSrc('j'); im.alt = ''; l.append(im, t); d.append(l); t.append(el('p', '', 'はじめての勝利、おめでとうございます！　お祝いに「ガチャ」を、1回だけまわせますよ。めずらしいロボのパーツが、かならず出ます！'));
+    const b = button('まわしてみる', () => { const r = pullFree(S); $('modal').hidden = true; if (!r) { openHome(); return; } autoStack([r]); save(); B = null; ride = null; bgm('gacha'); GS = { tab: 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); play([r], 'free'); }, 'go2'); b.id = 'trial-go'; return b;
+  });
+}
 // 10回まとめて：最後に全部を並べる
 function summary() {
   const p = GS.play, d = $('gshow'); p.ph = 5; p.t = 0; d.innerHTML = ''; d.className = 'sum'; d.append(el('h2', '', `${p.res.length}個のパーツ`)); const g = el('div', 'gsum'); for (const r of p.res) { const x = el('div', 'r-' + r.rank), cv = el('canvas'); x.append(cv, el('b', '', partName(r.it)), el('small', '', quirkName(r.it))); if (r.first) x.append(el('u', 'tag new', 'NEW')); else if (r.auto) x.append(el('u', 'tag new', '重ねた')); partIcon(cv, r.it.p, 46); g.append(x); } const b = button('もどる', () => { endPlay(); drawHut(); }, 'main'); b.id = 'g-done'; d.append(g, b); SE.up();
@@ -5731,7 +5747,7 @@ function finish(win) {
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); autoStack(got); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); longWin(first && !isR, isR, st, broken); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
     const hd = el('h3', '', `${def.boss.name}を倒した`); if (LOOK) hd.append(lookBtn()); g.append(hd, xpLine(xp), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
-    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); if (!openSteal(got)) setTimeout(SE.drop, 60);
+    if (first) g.append(el('p', 'news', st < LAST_STAGE ? `ステージ${st + 1}「${STAGES[st + 1].name}」${st === 1 ? 'と「街」' : st === HUT_AT && OPEN.gacha ? 'と「ガチャ小屋」' : st === CHAPTER1 ? '、ハード、「塔」' : st % 5 === 0 ? `と、${chapterOf(st)}章のハード` : ''}が開いた！${CHAPTERS[chapterOf(st)].to === st && st <= END_STAGE ? st === CHAPTER1 ? ' スペシャルステージも開いた！' : ' ライバルも現れた！' : ''}` : st === END_STAGE ? 'さいごのボスを倒した！　4章のハードが開いた！ ライバルも現れた！' : '月のうら側の、みんなの目を覚ました！　5章のハードが開いた！')); setTimeout(SE.up, 250); box.append(pz, g); if (!openSteal(got)) setTimeout(SE.drop, 60);
     const mm = memoOf(isR ? key : st); if (mm && mm.n() === MEMO_AT) g.append(el('p', 'news', `${def.boss.name}の思い出「${mm.title}」が、${isR ? '「スペシャル」の' : ''}「お話」で聞けるようになった！`));
     if (wg) g.append(el('p', 'news', `きょうの相手に、はじめて勝った！　金のネジ ＋${wg}`)); if (isR && isGuest(rv) && S.kills[key] === 1 && letterOpen()) g.append(el('p', 'news', `6人全員に勝った！　ルルあての手紙「${LETTER}」が、「スペシャル」の「お話」に届いた！`));
     const af = lastRun.hard && S.kills[key] === 1 ? AFTER.findIndex((a, i) => a[1] === hardWon() && afterOpen(i)) : -1; if (af >= 0) g.append(el('p', 'news', `それからの町の話「${AFTER[af][0]}」が、「お話」で聞けるようになった！`));

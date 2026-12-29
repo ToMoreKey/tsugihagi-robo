@@ -27,7 +27,7 @@ const TIPS = [
     { at: 'town', say: '光っている空き地を、押しましょう', hl: ['#lots .lot.none.new'] },
     { at: 'town', pop: 1, say: '資材とネジで、建てられます。\n「建てる」を押しましょう', hl: ['#build'], ok: () => $('modal').hidden },
     { at: 'town', say: '建ちました！ 街の建物は、\nネジやパーツ集めを助けてくれます', go: 'any' }] },
-  { id: 'hut', name: 'ガチャ小屋と、金のネジ', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+  { id: 'hut', name: 'ガチャ小屋と、金のネジ', when: 'ステージ2をクリアしたとき', need: () => hutOpen(S), steps: [
     { at: 'home', lead: 1, say: '街に「ガチャ小屋」が建ちました！\n見に行ってみましょう', hl: ['#totown'] },
     { at: 'town', lead: 1, say: '「ガチャ小屋」を押しましょう', hl: ['#lots [data-k=gacha]'] },
     { at: 'gacha', say: 'お金は使わず「金のネジ」で回します。\n1回、まわしてみましょう', hl: ['#g-one'], when: () => !GS.play && GS.tab === 'gold', ok: () => !!GS.play },
@@ -36,7 +36,7 @@ const TIPS = [
     { at: 'home', lead: 1, say: '「スペシャル」が開きました！\nお客さんが、待っていますよ', hl: ['#torival'] },
     { at: 'special', say: '上のタブで、相手の種類を選べます。\n押してみましょう', hl: ['#sptabs button:not(.sel)'] },
     { at: 'special', say: '勝つと、相手のパーツがもらえます。\n何度でも、いどめますよ', go: 'any' }] },
-  { id: 'daily', name: 'ログインボーナスと、きょうの目標', when: '1章をクリアしたとき', need: () => hutOpen(S), steps: [
+  { id: 'daily', name: 'ログインボーナスと、きょうの目標', when: 'ステージ2をクリアしたとき', need: () => hutOpen(S), steps: [
     { at: 'home', say: '「きょうの目標」ができました！\n押してみましょう', hl: ['#daily'] },
     { at: 'home', pop: 1, say: '1つ終えるごとに「金のネジ」が1個。\n毎日、はじめて開いたときにももらえます', go: 'any' }] },
   { id: 'tower', name: 'はてなしの塔', when: '1章をクリアしたとき', need: () => extraOpen(S) && !S.tower && !S.run, steps: [

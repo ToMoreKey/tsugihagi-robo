@@ -295,6 +295,9 @@ def first_run(b):
         assert g.ev('S.cleared') == 1 and tips == ['way'], tips; assert not [k for k in g.saved()['seen'] if k == 'all']; g.shot(t + '_win'); p.locator('#resbox .btns .main').tap(); g.wait(300); assert g.ev('[screen,TP.t.id]') == ['garage', 'equip']; bubble(g, 'equip'); g.shot(t + '_equip'); g.tap('#equip', 300); assert '変わりました' in bubble(g, 'equip2')['text']; g.shot(t + '_equip2')
         g.tap('#gback', 300)
         if p.is_visible('#talk'): g.tap('#tkskip', 300)
+        # ルルからの、おためしガチャ。限定パーツが1個だけもらえ、終わるとホームにもどる
+        assert g.ev('screen') == 'home' and g.ev('!CO') and p.is_visible('#trial-go') and 'おくりもの' in p.inner_text('#mbox'); g.shot(t + '_trial'); n = len(g.saved()['items']); g.tap('#trial-go', 500); assert g.ev('screen') == 'gacha' and len(g.saved()['items']) == n + 1 and g.saved()['gacha']['free'] == 1; g.shot(t + '_trial_play'); p.wait_for_selector('#g-next', timeout=9000); g.wait(400); assert '限定' in p.inner_text('#gshow') and 'ステージ2をクリアすると' in p.inner_text('#gshow').replace('\u200b', ''); g.shot(t + '_trial_got'); g.tap('#g-next', 400)
+        assert g.ev('screen') == 'home' and not p.is_visible('#trial-go') and not p.is_visible('#modal')
         assert g.ev('screen') == 'home' and g.ev('!CO||!!CO.tip'); q = g.ev('TP&&TP.t.id'); assert q in (None, 'town'); g.shot(t + '_home'); g.tap('#go', 250); g.tap('#card .btns .main', 300)
         if p.is_visible('#talk'): g.tap('#tkskip', 300)
         q = g.ev('[screen,B&&B.stage,TP&&TP.t.id,stSel]'); g.shot(t + '_end'); assert q[:2] == ['battle', 2], q; g.wait(300); g.shot(t + '_st2'); g.close()
@@ -385,7 +388,7 @@ def note_find(b):
     g = Game(b, {**tipsave((), cleared=0), 'kills': {}, 'seen': {'all': 1}}, tall=True, open=('gacha', 'week', 'moon')); g.ev(JS); g.home(); g.ev("openMenu('help')"); p = g.p
     names = lambda q: (p.fill('#note-q', q), g.wait(60), p.locator('.notes b').all_inner_texts())[2]
     a = names('ガード'); assert '大技とガード' in a and '4　大技とガード' in a, a; assert names('がーど') == a and names(' ｶﾞｰﾄﾞ ') == a; assert names('★ 材料')[0] == '★と、重ねる'; assert 'クセ' in names('せっかち') and '重さと、積載' in names('おそい'); assert names('ぬるぽ') == [] and '見つかりません' in p.inner_text('.ninfo'); g.shot('nt_none')
-    assert names('ガチャ') == ['ガチャ小屋'] and '1章をクリアすると開く' in p.inner_text('.notes').replace('\u200b', '') and 'お金' not in p.inner_text('.notes'); assert 'ガチャ小屋' not in names('設計図'); p.locator('.notes button').first.tap() if p.locator('.notes button').count() else None; g.ev('closeModal()')
+    assert names('ガチャ') == ['ガチャ小屋'] and 'ステージ2をクリアすると開く' in p.inner_text('.notes').replace('\u200b', '') and 'お金' not in p.inner_text('.notes'); assert 'ガチャ小屋' not in names('設計図'); p.locator('.notes button').first.tap() if p.locator('.notes button').count() else None; g.ev('closeModal()')
     p.fill('#note-q', ''); g.wait(50); g.tap('[data-c=deep]'); lock = p.locator('.notes .lock').all_inner_texts(); assert len(lock) >= 5 and all('開く' in x.replace('\u200b', '') for x in lock), lock; g.shot('nt_lock'); p.locator('.notes .lock').first.tap(); g.wait(60); assert not p.locator('.nlines').count() and '開く' in p.inner_text('#mbox'); g.ev('closeModal()')
     g.tap('[data-c=drill]'); assert p.locator('.notes .les').count() == 8; p.locator('.notes .les').nth(3).tap(); g.wait(100); assert g.ev('[DR.n,DR.from]') == [4, 'note']; g.tap('#skip', 60); g.tap('#skip-note', 100); assert g.ev('screen') == 'menu' and p.locator('.notes .les').count() == 8; g.close()
 

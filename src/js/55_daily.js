@@ -11,12 +11,13 @@ function takeLogin(save, day = dayKey(), rng = Math.random) {
 }
 // ---- きょうの目標。1つにつき金のネジ1個。ok=いま出してよいか
 const GOALS = {
-  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5 }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
-  swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: () => OPEN.week },
+  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
+  swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1, ok: s => SLOTS.filter(k => s.items.some(x => PARTS[x.p].slot === k && x.u !== s.equip[k])).length >= 3 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: s => weekOpen(s) },
 };
-const goalPool = (save, not) => Object.keys(GOALS).filter(k => !not.includes(k) && (!GOALS[k].ok || GOALS[k].ok(save)));
+// not=出さないもの、old=できれば出さないもの（前の日の目標）。はじめのうちは出せる種類が少ないので、足りないときだけ old からも選ぶ
+const goalPool = (save, not, old = [], n = 1) => { const a = Object.keys(GOALS).filter(k => !not.includes(k) && (!GOALS[k].ok || GOALS[k].ok(save))), b = a.filter(k => !old.includes(k)); return b.length >= n ? b : [...b, ...a.filter(k => old.includes(k)).slice(0, n - b.length)]; };
 function ensureDay(save, day = dayKey(), rng = Math.random) {
-  const d = dailyOf(save); if (!hutOpen(save) || day <= d.day) return false; const old = d.goals.map(g => g.k), pool = goalPool(save, old); d.day = day; d.goals = []; d.eq = SLOTS.map(s => save.equip[s]);
+  const d = dailyOf(save); if (!hutOpen(save) || day <= d.day) return false; const old = d.goals.map(g => g.k), pool = goalPool(save, [], old, 3); d.day = day; d.goals = []; d.eq = SLOTS.map(s => save.equip[s]);
   while (d.goals.length < 3 && pool.length) d.goals.push({ k: pool.splice(Math.floor(rng() * pool.length), 1)[0], v: 0 }); d.old = old; return true;
 }
 const goalDone = g => g.v >= GOALS[g.k].n;
@@ -25,7 +26,7 @@ function goalUp(save, k, n = 1) { if (!hutOpen(save) || !save.daily || !(n > 0))
 const swapped = save => save.daily && save.daily.eq ? SLOTS.filter((s, i) => save.equip[s] !== save.daily.eq[i]).length : 0;   // きょう最初に見たときから、変えた部位の数
 // 1日1回だけ、終わっていない1つを引き直せる
 const canReroll = save => { const d = dailyOf(save); return d.re !== d.day && !!d.day; };
-function rerollGoal(save, i, rng = Math.random) { const d = dailyOf(save), g = d.goals[i]; if (!g || goalDone(g) || !canReroll(save)) return false; const a = goalPool(save, [...(d.old || []), ...d.goals.map(q => q.k)]); if (!a.length) return false; d.goals[i] = { k: a[Math.floor(rng() * a.length)], v: 0 }; d.re = d.day; return true; }
+function rerollGoal(save, i, rng = Math.random) { const d = dailyOf(save), g = d.goals[i]; if (!g || goalDone(g) || !canReroll(save)) return false; const a = goalPool(save, d.goals.map(q => q.k), d.old); if (!a.length) return false; d.goals[i] = { k: a[Math.floor(rng() * a.length)], v: 0 }; d.re = d.day; return true; }
 // ---- 曜日のロボに、その日はじめて勝ったとき。金のネジ2個
 const WEEK_GOLD = 2;
 function weekGold(save, day = dayKey()) { const d = dailyOf(save); if (!hutOpen(save) || day <= d.week) return 0; d.week = day; save.gold = (save.gold || 0) + WEEK_GOLD; return WEEK_GOLD; }

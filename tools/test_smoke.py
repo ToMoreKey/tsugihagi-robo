@@ -140,6 +140,8 @@ with sync_playwright() as pw:
         p.locator('#resbox .btns button', has_text='はじめから').tap()
     s = get(); assert s['talk'].get('z1') == 1; assert s['screws'] > 0 and s['cleared'] == 1 and all(s['seen'].get(k) for k in ('arm', 'target', 'light', 'aim', 'big')), s['seen']
     p.tap('#resbox .btns .main'); p.wait_for_timeout(300); shot('guide_equip'); assert '付け替える' in p.inner_text('#guide'); p.tap('#equip'); p.wait_for_timeout(400); assert '変わりました' in p.inner_text('#guide'); shot('guide_equip2'); p.tap('#gback'); p.wait_for_timeout(300); assert get()['seen'].get('equip') and not p.is_visible('#guide') or '街' in p.inner_text('#guide'); shot('guide_home')
+    # ルルからの、おためしガチャ。限定パーツを1個もらって、ホームにもどる
+    assert p.is_visible('#trial-go'); fits('modal', '#mbox *'); shot('trial'); n = len(get()['items']); p.tap('#trial-go'); p.wait_for_selector('#g-next', timeout=9000); p.wait_for_timeout(300); fits('gacha', '#gshow *'); shot('trial_got'); assert len(get()['items']) == n + 1 and get()['gacha']['free'] == 1; p.tap('#g-next'); p.wait_for_timeout(300); assert p.is_visible('#home') and not p.is_visible('#modal')
     # 設定・遊び方・セーブの書き出しと読み込み
     for tab in ('book', 'help', 'set', 'save', 'app'): menu(tab); p.wait_for_timeout(80); fits('menu', '#menu button,#menu p,#menu h2,#menu h3,#mpane'); shot(f'menu_{tab}')
     menu('set'); p.tap('#vol-bgm-0'); assert get()['opt']['bgm'] == 0; p.tap('#vol-bgm-4'); menu('save'); code = p.input_value('#save-out'); keep = get()

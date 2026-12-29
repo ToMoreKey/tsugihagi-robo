@@ -5,7 +5,8 @@ const BOXES = { band: { name: 'よるの楽団', ser: [35, 36, 37] }, cook: { na
 const RANK_NAME = { normal: 'ふつう', limit: '限定', big: '大当たり' };
 const boxKey = n => Object.keys(BOXES).find(k => BOXES[k].ser.includes(+n)), boxParts = k => BOXES[k].ser.flatMap(n => SLOTS.map(s => `${s}_0${n}`));
 const newGacha = () => ({ box: 'band', plan: {}, miss: 0, big: 0, junk: 0, junkDay: '' }), gachaOf = save => save.gacha || (save.gacha = newGacha());
-const hutOpen = save => OPEN.gacha && save.cleared >= CHAPTER1, hutLook = save => save.cleared >= 20 ? 3 : save.cleared >= 10 ? 2 : 1;
+const HUT_AT = 2;   // ガチャ小屋・ログインボーナス・きょうの目標が開くステージ。3つめのボスの、最初の壁の前に置く
+const hutOpen = save => OPEN.gacha && save.cleared >= HUT_AT, hutLook = save => save.cleared >= 20 ? 3 : save.cleared >= 10 ? 2 : 1;
 // ランクを決める。保証までの回数（miss・big）は、箱を変えても引きつぐ
 function rollRank(g, rng = Math.random) {
   const r = rng(); let k = r < GACHA.big ? 'big' : r < GACHA.big + GACHA.limit ? 'limit' : 'normal'; if (g.big >= GACHA.bigMiss) k = 'big'; else if (k === 'normal' && g.miss >= GACHA.miss) k = 'limit';
@@ -16,6 +17,12 @@ const pickOf = (a, rng) => a[Math.floor(rng() * a.length)], stagePart = (save, r
 function pullGold(save, n = 1, rng = Math.random) {
   const cost = n * GACHA.one, g = gachaOf(save); if (!hutOpen(save) || (save.gold || 0) < cost) return null; save.gold -= cost; const out = [];
   for (let i = 0; i < n; i++) { const rank = rollRank(g, rng), id = rank === 'normal' ? stagePart(save, rng) : pickOf(boxParts(g.box), rng); g.plan[g.box] = (g.plan[g.box] || 0) + 1; out.push({ rank, ...gainPart(save, id, rng, rank === 'big') }); } return out;
+}
+// おためしガチャ：はじめてボスに勝ったあと、1回だけ。限定パーツが必ず1個出る。付けたときに違いが分かる、あたまと両うでから、重すぎないものを選ぶ。保証の回数と設計図は動かさない
+const freeDue = save => OPEN.gacha && save.cleared >= 1 && save.cleared < CHAPTER1 && !(save.gacha && save.gacha.free) && !(save.goldGot && save.goldGot.hut);
+function pullFree(save, rng = Math.random) {
+  if (!freeDue(save)) return null; gachaOf(save).free = 1; const now = Object.fromEntries(SLOTS.map(s => [s, save.items.find(x => x.u === save.equip[s])])), a = Object.keys(BOXES).flatMap(boxParts).filter(id => ['head', 'armR', 'armL'].includes(PARTS[id].slot));
+  const ok = a.filter(id => loadOf(Object.fromEntries(SLOTS.map(s => [s, statsOf(PARTS[id].slot === s ? { p: id, q: 'plain', t: 0, f: 0, n: {} } : now[s])]))).k >= 1); return { rank: 'limit', ...gainPart(save, pickOf(ok.length ? ok : a, rng), rng) };
 }
 // ガラクタガチャ。ネジで回し、1日に回せる数が決まっている
 const junkCost = save => STAGES[Math.max(1, save.cleared)].screws;
@@ -37,5 +44,5 @@ function claimGold(save, book) {
 }
 // 読みこんだ値を、安全な範囲に直す
 const cleanInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(+v) || 0)), cleanDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
-function cleanGacha(raw) { const o = newGacha(), r = raw && typeof raw === 'object' ? raw : {}; if (BOXES[r.box]) o.box = r.box; for (const k in BOXES) { const n = cleanInt((r.plan || {})[k], 0, 99999); if (n) o.plan[k] = n; } o.miss = cleanInt(r.miss, 0, GACHA.miss); o.big = cleanInt(r.big, 0, GACHA.bigMiss); o.junk = cleanInt(r.junk, 0, GACHA.junkMax); o.junkDay = cleanDay(r.junkDay); return o; }
+function cleanGacha(raw) { const o = newGacha(), r = raw && typeof raw === 'object' ? raw : {}; if (BOXES[r.box]) o.box = r.box; for (const k in BOXES) { const n = cleanInt((r.plan || {})[k], 0, 99999); if (n) o.plan[k] = n; } o.miss = cleanInt(r.miss, 0, GACHA.miss); o.big = cleanInt(r.big, 0, GACHA.bigMiss); o.junk = cleanInt(r.junk, 0, GACHA.junkMax); o.junkDay = cleanDay(r.junkDay); if (r.free) o.free = 1; return o; }
 const cleanGot = raw => { const r = raw && typeof raw === 'object' ? raw : {}; return { hut: r.hut ? 1 : 0, st: cleanInt(r.st, 0, 99), book: cleanInt(r.book, 0, 99), tower: cleanInt(r.tower, 0, 999) }; };

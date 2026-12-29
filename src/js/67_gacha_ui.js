@@ -5,7 +5,7 @@ const gcImg = (id, h, cls = '') => { const a = ART['gc_' + id], e = el('img', cl
 function drawGc(c, id, x, y, h, rot = 0, sx = 1) { const im = IMG['gc_' + id]; if (!im) return; const w = h * im.width / im.height; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sx, 1); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
 const goldLine = () => { const p = el('span', 'gold'); p.append(gcImg('gold', 20), el('b', '', String(S.gold || 0))); return p; };
 function openHut(tab) {
-  if (!hutOpen(S)) { toast('1章をクリアすると、ガチャ小屋が建つ'); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
+  if (!hutOpen(S)) { toast(`ステージ${HUT_AT}をクリアすると、ガチャ小屋が建つ`); return; } B = null; ride = null; gachaOf(S); ensureDay(S); bgm('gacha'); GS = { tab: tab || (GS && GS.tab) || 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); drawHut();
 }
 // 右（縦画面では下）の操作パネル
 function drawHut() {
@@ -63,11 +63,19 @@ const cur5 = () => GS.play.hot[GS.play.i];
 function openCap() { const p = GS.play, r = cur5(); if (!r) return summary(); p.ph = 2; p.t = 0; cueSE('pop', capCol(r)); }
 function reveal() {
   const p = GS.play, r = cur5(); p.ph = 3; p.t = 0; if (r.rank !== 'normal') { SE.win(); buzz(r.rank === 'big' ? 120 : 50); } else SE.up(); if (!CALM && r.rank !== 'normal') for (let i = 0; i < (r.rank === 'big' ? 60 : 26); i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; p.bits.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, l: 1 + Math.random() * .8, col: ['#ffd34d', '#ff7a5c', '#7ad0ff', '#fff'][i % 4], a, w: 4 + Math.random() * 5 }); }
-  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (r.auto) d.append(el('p', 'sub stk', autoText(r))); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`));
+  const it = r.it, d = $('gshow'), slot = PARTS[it.p].slot, ft = featOf(it), last = p.i >= p.hot.length - 1; d.innerHTML = ''; d.className = 'r-' + r.rank; d.append(el('span', 'rank', p.from === 'plan' ? '設計図で交換' : RANK_NAME[r.rank]), el('h2', '', partName(it)), el('p', '', `${SLOT_NAME[slot]}・クセ「${quirkName(it)}」${r.first ? '　はじめて！' : ''}`)); if (r.auto) d.append(el('p', 'sub stk', autoText(r))); if (ft) d.append(el('p', 'sub', `${ft.name}：${ft.text}`)); if (p.from === 'free') d.append(el('p', 'sub hi', `ステージ${HUT_AT}をクリアすると、街に「ガチャ小屋」が建つ`));
   const bt = el('div', 'btns'), on = button('いま付ける', () => { S.equip[slot] = it.u; delete it.w; save(); SE.equip(); buzz(30); p.ph = 4; p.t = 0; const its = wornAll(); p.bot = { ser: seriesOf(), shine: shinesOf(its), tint: tintsOf(its), kai: kaiSet(its), slot }; d.innerHTML = ''; const q = el('div', 'btns'); d.append(el('h2', '', `${partName(it)}を付けた！`), q); q.append(button(p.i < p.hot.length - 1 || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap, 'main'), button('ガレージへ', () => { endPlay(); openGarage(slot); })); }, 'main'); on.id = 'g-equip'; if (!r.auto) bt.append(on); const nx = button(!last || p.res.length > 1 ? 'つぎへ' : 'もどる', nextCap); nx.id = 'g-next'; bt.append(nx); d.append(bt);
 }
-function nextCap() { const p = GS.play; if (!p) return; if (p.i < p.hot.length - 1) { p.i++; openCap(); $('gshow').innerHTML = ''; } else if (p.res.length > 1) summary(); else { endPlay(); drawHut(); } }
+function nextCap() { const p = GS.play; if (!p) return; if (p.i < p.hot.length - 1) { p.i++; openCap(); $('gshow').innerHTML = ''; } else if (p.res.length > 1) summary(); else { const free = p.from === 'free'; endPlay(); if (free) openHome(); else drawHut(); } }
 function endPlay() { GS.play = null; $('gshow').innerHTML = ''; $('gacha').classList.remove('play'); }
+// おためしガチャ。ルルが、はじめてボスに勝った人に1回だけすすめる。絵は、窓を読んでいるあいだに読んでおく
+function openTrial() {
+  for (const k of ['bg_gacha', 'gc_box_gold', 'gc_wheel_g', 'gc_gold', 'gc_cap_b', 'gc_top_b', 'gc_low_b']) void IMG[k];
+  cueSE('login'); modal('ルルからの、おくりもの！', d => {
+    const l = el('div', 'gift'), im = el('img'), t = el('div'); im.src = luluSrc('j'); im.alt = ''; l.append(im, t); d.append(l); t.append(el('p', '', 'はじめての勝利、おめでとうございます！　お祝いに「ガチャ」を、1回だけまわせますよ。めずらしいロボのパーツが、かならず出ます！'));
+    const b = button('まわしてみる', () => { const r = pullFree(S); $('modal').hidden = true; if (!r) { openHome(); return; } autoStack([r]); save(); B = null; ride = null; bgm('gacha'); GS = { tab: 'gold', t: 0, c: null, bots: [], play: null }; show('gacha'); play([r], 'free'); }, 'go2'); b.id = 'trial-go'; return b;
+  });
+}
 // 10回まとめて：最後に全部を並べる
 function summary() {
   const p = GS.play, d = $('gshow'); p.ph = 5; p.t = 0; d.innerHTML = ''; d.className = 'sum'; d.append(el('h2', '', `${p.res.length}個のパーツ`)); const g = el('div', 'gsum'); for (const r of p.res) { const x = el('div', 'r-' + r.rank), cv = el('canvas'); x.append(cv, el('b', '', partName(r.it)), el('small', '', quirkName(r.it))); if (r.first) x.append(el('u', 'tag new', 'NEW')); else if (r.auto) x.append(el('u', 'tag new', '重ねた')); partIcon(cv, r.it.p, 46); g.append(x); } const b = button('もどる', () => { endPlay(); drawHut(); }, 'main'); b.id = 'g-done'; d.append(g, b); SE.up();

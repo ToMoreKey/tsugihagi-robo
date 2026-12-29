@@ -414,6 +414,21 @@ def hold(b):
         m = mid('#slots button', 0); p.mouse.move(*m); p.mouse.down(); g.wait(600); p.mouse.up(); g.wait(150); assert p.is_visible('#modal') and p.is_disabled('#part-wear') and 'いま付けている' in p.inner_text('#mbox') and g.ev('gSlot') == 'armR'; g.shot(f'hold_slot_{w}'); assert p.evaluate(fit); g.close()
 
 @test
+def hut_early(b):
+    """おためしガチャと、ステージ2で開く小屋。閉じたら次のホームでもう一度。小屋がある人・1章を終えた人には出ない"""
+    free = {**robo(22, cleared=1), 'goldGot': None, 'daily': None, 'rl': 2, 'drill': {'at': 0, 'ok': {}, 'end': 'skip', 'said': 1}}
+    for tall in (False, True):
+        g = Game(b, free, tall=tall, open=ALL); p = g.p; g.home(); assert p.is_visible('#trial-go'), g.ev("[screen,freeDue(S),S.refund,S.reborn,S.cleared,JSON.stringify(S.goldGot),$('modal').innerText.slice(0,80)]"); p.locator('#mbox .close').click(); g.wait(200); assert not p.is_visible('#modal') and not p.is_visible('#daily') and 'free' not in (g.saved().get('gacha') or {})
+        g.ev('openHome()'); g.wait(200); g.tap('#trial-go', 300); g.p.mouse.click(200, 200); p.wait_for_selector('#g-equip', timeout=9000); g.tap('#g-equip', 500); q = g.saved(); u = max(x['u'] for x in q['items']); assert u in q['equip'].values() and q['gold'] == 0; g.shot(f'hut_equip_{tall}'); p.locator('#gshow .btns button').first.click(); g.wait(300); assert g.ev('screen') == 'home' and not p.is_visible('#modal')
+        g.p.reload(); g.wait(600); g.home(); assert not p.is_visible('#modal')   # 読み込み直しても、2回は出ない
+        # 街の小屋は、まだ空き地
+        g.ev('openTown()'); g.wait(200); assert 'ステージ2で' in p.inner_text('.lot[data-k=gacha]').replace('\u200b', ''); g.shot(f'hut_town_{tall}')
+        # ステージ2をクリア：結果で知らせ、ホームでお祝いの金のネジ。10回まわせる
+        g.ev("lastRun={stage:2,direct:true,hard:false};enter({stage:2,direct:true,def:areaDef({st:2,hard:false,a:areasOf(2)})})"); g.wait(300); g.ev("B.foes[0].hp.body=0;B.state='win';finish(true)"); g.wait(300); t2 = p.inner_text('#resbox').replace('\u200b', ''); assert 'ガチャ小屋' in t2, (g.ev('[screen,S.cleared]'), t2); g.shot(f'hut_res_{tall}'); g.ev('openHome()'); g.wait(300); assert p.is_visible('#gift-hut') and g.saved()['gold'] >= 36 and p.is_visible('#daily'); g.shot(f'hut_gift_{tall}')
+        assert not {x['k'] for x in g.saved()['daily']['goals']} & {'tower', 'week'} and len(g.saved()['daily']['goals']) == 3; g.tap('#gift-hut', 400); assert g.ev('screen') == 'gacha' and p.is_enabled('#g-ten'); g.shot(f'hut_open_{tall}'); g.close()
+    for more in ({**CLR, 'cleared': 3}, {'cleared': 5}): g = Game(b, {**free, **more}, open=ALL); g.home(); assert not g.p.is_visible('#trial-go'); g.close()
+
+@test
 def tell(b):
     """大技の予告：ボスごとの動きと輪が出て、止まらない。当たる0.7秒前からは、ガードのボタンが「ぴったり！」になり、押すとぴったりガードになる。強さと時間は変わらない"""
     for tall in (True, False):
