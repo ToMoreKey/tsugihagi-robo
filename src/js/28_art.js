@@ -41,13 +41,21 @@ function artFrame(a, t, w) {
   if (mode === 'r') return Math.floor(Math.abs(Math.sin(Math.floor(t * 14) * 12.9898) * 43758.5) % 1 * n);
   return Math.floor(u * n);
 }
+// 表情。k＝0:目を閉じる 1:痛がる。頭の絵に、目と口の絵（face_系列。横に2こま）を重ねた1枚を作っておく。無いロボは、もとの絵のまま
+const BLINK = { every: 3.8, sec: .15 };
+const blinks = (n, t) => (t + 1.5 + n * .37 % .8) % BLINK.every < BLINK.sec;   // 止まった絵（t が 0〜1.2）では、目を開けておく
+function faceId(id, k) {
+  const v = `${id}_f${k}`, n = 'face_' + id.slice(5); if (Reflect.has(IMG, v)) return v; const q = ART[n]; if (!q || !IMG[id] || !IMG[n]) return id;
+  const h = IMG[id], f = IMG[n], a = ART[id], u = h.width / a[3], w = h.height / a[4], cv = document.createElement('canvas'), fw = f.width / 2; cv.width = h.width; cv.height = h.height; const g = cv.getContext('2d'); g.drawImage(h, 0, 0); g.drawImage(f, k * fw, 0, fw, f.height, (q[1] - a[1]) * u, (q[2] - a[2]) * w, q[3] * u, q[4] * w);
+  ART[v] = a; IMG[v] = cv; return v;
+}
 // 絵の仕上げを変えて、使い回す。col は「塗装」か「塗装@★の段階」（つやと金のふち。36_shine.js）。色だけのときは、陰影を残して塗る（ハードのボスなど）。顔が見えるように、あたまはうすく
 const TINTED = new Map(), TINT_MAX = 200;
 function tinted(id, col) {
   const key = id + col; let cv = TINTED.get(key); if (cv) return cv; warmLater(id, col); const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), [paint, lv] = base.split('@'), im = lk ? mid ? tinted(id, mid) : IMG[id] : dm ? base ? tinted(id, base) : IMG[id] : lv && paint ? tinted(id, paint) : IMG[id]; cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d');
   if (lk || dm || lv) { g.drawImage(im, 0, 0); if (lk) relight(g, im, id, lk); else if (dm) { if (!/^(hair|look|back|spin)/.test(id)) wound(g, im, id, +dm); } else polish(g, im, id, +lv); if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
   if (col.includes('|')) { painted(g, im, id, col); if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv; }
-  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = /^(head|hair|look|face)/.test(id) ? .3 : .55; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
   if (TINTED.size > TINT_MAX) TINTED.delete(TINTED.keys().next().value); TINTED.set(key, cv); return cv;
 }
 // 塗装。陰影を残して色を変え、質感を重ねる。顔（29_face.js のだ円）には塗らない。col は「色|質感|明るさ」

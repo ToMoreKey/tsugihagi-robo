@@ -3540,5 +3540,47 @@
   "assets/fx/deco.webp",
   3,
   2
+ ],
+ "face_021": [
+  "assets/parts/face_021.webp",
+  -6.94,
+  -14.2,
+  15.26,
+  12.72
+ ],
+ "face_022": [
+  "assets/parts/face_022.webp",
+  -7.08,
+  -13.5,
+  15.08,
+  12.69
+ ],
+ "face_023": [
+  "assets/parts/face_023.webp",
+  -1.4,
+  -17.72,
+  13.15,
+  12.93
+ ],
+ "face_03": [
+  "assets/parts/face_03.webp",
+  -5.0,
+  -20.04,
+  15.49,
+  13.66
+ ],
+ "face_020": [
+  "assets/parts/face_020.webp",
+  -3.43,
+  -19.0,
+  15.53,
+  15.69
+ ],
+ "face_035": [
+  "assets/parts/face_035.webp",
+  -5.11,
+  -18.92,
+  15.47,
+  12.92
  ]
 }

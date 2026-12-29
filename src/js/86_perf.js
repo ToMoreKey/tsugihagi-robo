@@ -9,7 +9,8 @@ function fineTick(raw) {
 // ---- 傷の付いた絵は作るのに時間がかかる。いまの絵を作ったときに予約し、歩いている間や時間が止まっている間に、1コマに1枚ずつ作る
 const WARM = [];
 function warmLater(id, col) {
-  if (screen !== 'battle' || S.opt.light || WARM.length > 60) return; const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), lv = +dm || 0; if (lv > 1) return; const next = `${base}~${lv + 1}${lk ? '^' + lk : ''}`; if (!TINTED.has(id + next)) WARM.push([id, next]);
+  if (screen !== 'battle' || S.opt.light || WARM.length > 60) return; if (/^head_\d+$/.test(id)) for (const k of [1, 0]) { const v = faceId(id, k); if (v !== id && !TINTED.has(v + col)) WARM.push([v, col]); }   // 痛がる顔も、先に作っておく
+  const [mid, lk] = col.split('^'), [base, dm] = mid.split('~'), lv = +dm || 0; if (lv > 1) return; const next = `${base}~${lv + 1}${lk ? '^' + lk : ''}`; if (!TINTED.has(id + next)) WARM.push([id, next]);
 }
 function warmTick() { if (!WARM.length) return; if (screen !== 'battle' || !B) { WARM.length = 0; return; } if (V.walk > 0 || V.hold > 0 || B.state === 'command') { const [id, col] = WARM.shift(); if (IMG[id]) tinted(id, col); } }
 // ---- TEST版だけ：上の印にコマ数を出し、場面ごとの速さをためる

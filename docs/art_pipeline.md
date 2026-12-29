@@ -119,3 +119,4 @@ python3 tools/art/ai_scene.py   # tools/art/ai_src/ から、背景・街・ア�
 - 手前の飾り：`front_ch章.jpg` は横2×縦5。1段が1ステージぶんで、`assets/front/ステージ_0・1.webp` に切り分ける。となりのますに少しはみ出した絵もあるので、かたまりの中心で分ける。戦闘のいちばん手前を、背景の3.4倍の速さで流す（`70_ui.js` の `foreground`）。ロボの足もとより下にだけ置く。1〜25の全部にある。50個で約0.75MB。
 - エフェクト：`fx_*.jpg` を `python3 tools/art/ai_fx.py` で `assets/fx/` に作る。黒い背景は明るさから透明度にし、コマの位置（まん中・下・上）をそろえる。1ます232、15枚で約1.9MB。けむりと水は、うすくなるコマが黒いしみに見えないように、暗い所を持ち上げる。弾とかけらは緑の背景を抜く。
 - 戦闘の小物・弾の2枚目・広場の飾り：`fx_props.jpg`・`fx_shots2.jpg`・`fx_deco.jpg` を `python3 tools/art/ai_props.py` で `assets/fx/` に作る。広場の飾りだけは、葉の緑が消えないように、赤むらさきの背景を使う。
+- 表情：`face_x01〜03.jpg`（横に 今の顔・目を閉じる・痛がる）を `python3 tools/art/ai_face.py` で `assets/parts/face_系列.webp` に作る。今の頭の絵に位置を合わせ、変わった所だけを残す。頭の絵を描きかえたら、作り直す。
