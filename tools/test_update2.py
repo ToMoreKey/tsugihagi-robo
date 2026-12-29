@@ -185,7 +185,7 @@ def gacha_raid(b):
     for win in (True, False):
         s = {**robo(3, t=5), 'cleared': 20, **CLR, 'rl': 90, 'tower': 20, 'run': run}; g = Game(b, s, open=ALL); g.home(); g.ev('startTower()'); g.wait(300); g.ev("B.wave=B.def.waves.length;B.spawn();newFoes()"); g.wait(2200); assert g.ev('B.def.boss.name') == 'キャノーラ' and g.ev('foeSer()') == 46; g.shot('w3_raid') if win else None
         if win: g.ev("B.foes[0].hp.body=1;S.opt.auto=true"); g.p.wait_for_selector('#tower-go', timeout=30000); assert g.saved()['gacha']['plan']['sail'] == 3 and '設計図' in g.p.inner_text('#resbox'); g.shot('w3_raid_win')
-        else: g.ev("B.hp.body=.01;B.sure=0;S.opt.auto=true;B.evade=()=>0;B.foes[0].left=.1;B.left=9"); g.p.wait_for_selector('#resbox h2', timeout=30000); assert g.saved()['screws'] == 9000 + 1000 and '減らない' in g.p.inner_text('#resbox') and g.saved()['tower'] == 24, (g.saved()['screws'], g.saved()['tower'])
+        else: g.ev("for(const s of SLOTS)B.hp[s]=s==='body'?.01:0;B.sure=0;S.opt.auto=true;B.evade=()=>0;B.foes[0].left=.1;B.left=9"); g.p.wait_for_selector('#resbox h2', timeout=30000); assert g.saved()['screws'] == 9000 + 1000 and '減らない' in g.p.inner_text('#resbox') and g.saved()['tower'] == 24, (g.saved()['screws'], g.saved()['tower'])
         g.close()
 
 
