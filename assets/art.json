@@ -3876,5 +3876,40 @@
   -36.25,
   20.7,
   28.44
+ ],
+ "cut_1": [
+  "assets/cut/cut_1.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_2": [
+  "assets/cut/cut_2.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_3": [
+  "assets/cut/cut_3.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_4": [
+  "assets/cut/cut_4.webp",
+  0,
+  0,
+  1400,
+  1400
+ ],
+ "cut_5": [
+  "assets/cut/cut_5.webp",
+  0,
+  0,
+  1400,
+  1400
  ]
 }

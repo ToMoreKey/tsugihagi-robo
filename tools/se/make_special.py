@@ -10,7 +10,7 @@ import numpy as np
 from make_se import ROOT, SR, T, band, loud
 PI2=2*np.pi
 K,HIT=.62,.71   # K=間の詰めかた。HIT=もとの譜面で、決めの音が鳴る時こく
-LEN={'buriki':1.6,'amagasa':1.75,'tsubame':1.6,'todai':1.8,'hajimari':1.9,'suisho':1.75}
+LEN={'buriki':1.6,'amagasa':1.75,'tsubame':1.6,'todai':1.8,'hajimari':1.9,'suisho':1.75,'drill':1.7,'crane':1.8,'reaper':1.7,'dynamo':1.75,'booster':1.8}
 def st(sec): return np.zeros((2,int(sec*SR)))
 def add(S,x,at=0.,g=1.,pan=0.):
     L=x.shape[-1]/SR
@@ -192,7 +192,87 @@ def suisho(r):
     for u in r.random(90): f=r.uniform(2200,9500); add(S,modal(r,.25,[(f,1,r.uniform(.02,.07)),(f*1.47,.5,.02)]),at+.002+1.0*u**2.2,r.uniform(.08,.3)*(1-u*.7),r.uniform(-1,1))
     for n in (64,71,76,80,83): add(S,choir(r,N(n),1.5,.2)*.6+strings(r,N(n+12),1.5,.5,.9)*.35,at-.05,.15)
     return verb(r,S,.75,.6,500,11000)
-ALL = ((0, buriki), (21, amagasa), (22, tsubame), (23, todai), (20, hajimari), (14, suisho))
+def rocks(r,S,at,n,g,lo=180,hi=1400):
+    """岩や木のかけらが、ばらばら落ちる"""
+    for u in r.random(n): f=r.uniform(lo,hi); add(S,modal(r,.16,[(f,1,.022),(f*1.7,.6,.014),(f*2.9,.3,.008)])+nz(r,.16,300,4000)*ad(.16,.0005,.012)*.6,at+1.3*u**1.3,r.uniform(.3,1)*g*(1-u*.6),r.uniform(-.9,.9))
+def motor(r,f,sec,rough=.5):
+    """エンジンやモーターのうなり。f は高さの動き"""
+    x=saw(f)+.7*saw(f*1.012,.3)+.5*saw(f*.5); a=1-rough*.5*(1+np.sin(PI2*np.cumsum(f*.25)/SR)); x=np.tanh(band(x*a,70,4200,1)*2.6); return x+band(r.standard_normal(len(f)),1200,7000)*a*.10
+def drill(r):
+    """ガリガドリル：モーターが回り始めて高まり、岩のかべを「ドガン」、けずる音、岩がくずれ、重い金管2発"""
+    S=st(3.2)
+    for at in (0,.07): add(S,modal(r,.2,[(190,1,.05),(410,.8,.035),(960,.5,.02)])+nz(r,.2,800,5000)*ad(.2,.0005,.012)*.6,at,.7,-.2)
+    t=T(.70); f=geo(70,520,.70,1.5); add(S,motor(r,f,.70)*np.linspace(.35,1,len(f)),0,.62); add(S,sin(f*4.02)*(t/.7)**2,0,.16,.3)
+    S=duck(S,.71,.85)
+    add(S,kick(420,58,.035,.3,1.,5),.72,1.45); add(S,taiko(r,70),.72,1.); add(S,np.tanh(nz2(r,.6,120,2200)*ad(.6,.0005,.09)*6),.72,.95); add(S,nz(r,.06,1500,14000)*ad(.06,.0002,.01),.72,1.)
+    t=T(1.1); f=con(150,1.1)*(1+.18*np.sin(PI2*7*t))*(1-.25*t); add(S,motor(r,f,1.1,.9)*np.exp(-t/.45),.76,.42,.2); x=nz2(r,1.1,1800,9000)*(.5+.5*np.sign(np.sin(PI2*31*t)))*np.exp(-t/.4); add(S,x,.76,.38)
+    rocks(r,S,.80,46,.55)
+    for at,l,ns in ((1.12,.16,(36,43,48,51)),(1.50,1.2,(34,41,46,50,53))):
+        for n in ns: add(S,brass(r,N(n+12),l,.95,.015),at,.26)
+        add(S,taiko(r,72),at,1.)
+    add(S,crash(r,1.3,.4,3500),1.50,.4); add(S,nz2(r,.8,2500,12000)*ad(.8,.02,.16),1.62,.22)   # 蒸気
+    return verb(r,S,.5,.42,140,4500)
+def crane(r):
+    """グランクレーン：汽笛、くさりの巻き上げ、鉄球が風を切り、大きな鉄の音、波しぶき、低い金管"""
+    S=st(3.4)
+    for f,p in ((466,-.3),(587,.3),(698,0)):   # 汽笛
+        t=T(.42); fr=con(f,.42)*(1-.09*np.exp(-t/.04)); add(S,(np.tanh(sin(fr)*1.8+.4*sin(fr*2)+.2*sin(fr*3))+nz(r,.42,900,6000)*.35)*asr(.42,.02,.10),0,.34,p)
+    for i in range(13): at=.10+.046*i; f=r.uniform(1300,2300); add(S,modal(r,.12,[(f,1,.02),(f*1.61,.8,.016),(f*2.7,.6,.012)])+nz(r,.12,2000,9000)*ad(.12,.0003,.006),at,.28+.015*i,(-1)**i*.55)
+    add(S,swish(r,160,1900,.46,.88,.22),.26,1.6,-.4); S=duck(S,.71,.9)
+    add(S,kick(300,44,.05,.42,1.3,5),.72,1.5); add(S,gong(r,148,2.4,.95,9,.7),.72,.62,-.1); add(S,gong(r,221,2.,.55,9),.72,.40,.2); add(S,nz(r,.08,900,14000)*ad(.08,.0002,.014),.72,1.2); add(S,np.tanh(nz2(r,.5,100,1500)*ad(.5,.0005,.09)*6),.72,.8)
+    t=T(2.); add(S,nz2(r,2.,350,8000)*(np.minimum(1,t/.10)*np.exp(-t/.55)),.92,.62)
+    for u in r.random(36): f=r.uniform(500,2200); l=r.uniform(.03,.08); add(S,sin(geo(f,f*2,l))*ad(l,.002,l*.3),1.05+1.2*u,r.uniform(.06,.2),r.uniform(-.9,.9))
+    for at,l,ns in ((1.18,.14,(41,48,53)),(1.40,.14,(41,48,53)),(1.62,1.3,(36,43,48,55,60))):
+        for n in ns: add(S,brass(r,N(n),l,.8,.025),at,.30)
+        add(S,taiko(r,66),at,.85)
+    for i in range(6): f=r.uniform(900,1700); add(S,modal(r,.2,[(f,1,.04),(f*1.7,.6,.03)]),1.7+.09*i,.2*(1-i*.12),(-1)**i*.7)
+    return verb(r,S,.6,.48,150,5000)
+def reaper(r):
+    """ザクリーパー：始動のひも2回、エンジンがふき上がり、左右に5連撃、木がさけて、木琴と明るい和音"""
+    S=st(3.1)
+    for at,h in ((0,300),(.17,420)): t=T(.13); add(S,motor(r,geo(60,h,.13,.6),.13,.9)*asr(.13,.01,.05)+nz(r,.13,900,5000)*ad(.13,.02,.03),at,.6,-.3)
+    t=T(.36); f=geo(85,330,.36,.7)*(1+.03*np.sin(PI2*23*t)); add(S,motor(r,f,.36,.9)*np.linspace(.6,1,len(t)),.34,.72); S=duck(S,.71,.6)
+    for i,at in enumerate((.72,.86,1.00,1.14,1.32)):
+        p=(-1)**i*.75; last=i==4; l=.34 if last else .16; t=T(l); f=geo(420+30*i,230,l,.6)
+        add(S,motor(r,f,l,.95)*asr(l,.004,l*.5),at,.62,p*.6); add(S,swish(r,1400,12000,.2,.25,.18),at-.02,1.1,-p); add(S,np.tanh(nz(r,.2,600,6500)*ad(.2,.0006,.026)*5),at+.03,.75+.25*last,p); add(S,kick(560,120+(-40 if last else 0),.02,.09,.35,4),at+.03,.75+.4*last,p*.3)
+        add(S,modal(r,.2,[(520+90*i,1,.03),(1240,.7,.02),(2300,.5,.012)]),at+.03,.6,p)
+    add(S,lead(shing(r,2050,.9,.25,.004)),1.35,.3); rocks(r,S,1.38,26,.35,600,2600)
+    for i,n in enumerate((67,71,74,79,83)): f=N(n); add(S,modal(r,.5,[(f,1,.11),(f*3.93,.35,.03),(f*9.2,.12,.01)]),1.44+.055*i,.55,-.6+.3*i)   # 木琴
+    for n in (55,62,67,71,74): add(S,brass(r,N(n),.95,.8,.015),1.74,.20); add(S,strings(r,N(n+12),.95),1.74,.10)
+    add(S,crash(r,1.2,.35,4000),1.74,.35); add(S,taiko(r,90),1.74,.7)
+    return verb(r,S,.3,.38)
+def zap(r,sec,f0,f1,dec):
+    t=T(sec); f=geo(f0,f1,sec,.5)*(1+.35*np.repeat(r.uniform(-1,1,int(sec*90)+2),int(SR/90)+1)[:len(t)]); return np.tanh((saw(f)+sin(f*2.7))*1.8)*np.exp(-t/dec)+nz(r,sec,2500,16000)*np.exp(-t/(dec*.5))*.8
+def dynamo(r):
+    """ボルトダイナモ：起動の「ピポッ」、磁石がうなって電気がたまり、四方へ大放電、ばちばち、きらきらの電子音"""
+    S=st(3.2)
+    for at,n in ((0,79),(.085,86)): f=con(N(n),.085); add(S,np.tanh(sin(f)*2)*asr(.085,.003,.03),at,.42)
+    t=T(.62); f=geo(55,240,.62,1.6); b=sup(r,f*2,5,.012); add(S,each(b,lambda x:sweepf(x,.1+.8*t/.62))*(.55+.45*np.sin(PI2*np.cumsum(10+50*(t/.62)**2)/SR))*np.linspace(.25,1,len(t)),.09,.75); add(S,sin(geo(500,4200,.62,1.8))*(t/.62)**2.5,.09,.2)
+    for i in range(18): add(S,zap(r,.05,r.uniform(1500,4000),700,.012),.12+.56*(i/18)**.6,.12+.018*i,r.uniform(-1,1))
+    S=duck(S,.71,.95)
+    add(S,kick(620,48,.045,.35,1.1,5),.72,1.35); add(S,nz2(r,.3,900,17000)*ad(.3,.0002,.03),.72,1.3)
+    for at,p,f in ((.72,-.9,2600),(.745,.9,3100),(.83,-.4,2100),(.93,.5,3600),(1.04,-.8,2800),(1.16,.8,2300)): add(S,zap(r,.4,f,190,.10),at,.62,p)
+    t=T(1.2); add(S,np.tanh(sup(r,con(60,1.2),5,.02)*2)*np.exp(-t/.4),.74,.4)
+    for i,n in enumerate((64,68,71,76,80,83,88)): l=.34; f=con(N(n),l); t=T(l); x=band(saw(f)+saw(f*1.006),200,7000,1)*np.exp(-t/.10); add(S,x,1.24+.06*i,.30,(-1)**i*.6); add(S,x,1.24+.06*i+.16,.11,-(-1)**i*.8)
+    for n in (52,59,64,68,71,76): add(S,each(sup(r,con(N(n),1.2),6,.008),lambda x:sweepf(x,.75*np.exp(-T(1.2)/.45)))*asr(1.2,.01,.3),1.68,.20)
+    add(S,kick(400,70,.03,.18,.5,4),1.68,.9); add(S,crash(r,1.1,.3,5000),1.68,.32)
+    for i in range(16): add(S,zap(r,.05,r.uniform(1500,5000),900,.01),1.2+1.4*r.random(),r.uniform(.05,.16),r.uniform(-1,1))
+    return verb(r,S,.4,.4,400,9000)
+def booster(r):
+    """スターブースター：秒読みの3音、点火のとどろき、目の前を突きぬける衝撃波、流れ星が左右へ落ち、宇宙の大きな和音"""
+    S=st(3.5)
+    for at,n,l in ((0,76,.06),(.13,76,.06),(.26,88,.16)): f=con(N(n),l); add(S,(sin(f)+.25*sin(f*3))*asr(l,.003,.02),at,.5)
+    t=T(.50); add(S,np.stack([sweepf(r.standard_normal(len(t)),.12+.72*(t/.5)**1.4) for _ in (0,1)])*np.linspace(.15,1,len(t))**1.3,.21,.9); add(S,np.tanh(nz(r,.5,45,260)*5)*np.linspace(.2,1,len(t)),.21,.6); add(S,saw(geo(90,700,.5,1.7))*(t/.5)**2,.21,.12)
+    S=duck(S,.71,.95)
+    add(S,kick(520,42,.05,.45,1.3,5),.72,1.5); add(S,nz2(r,.4,500,16000)*ad(.4,.0004,.05),.72,1.2)
+    t=T(.8); f=geo(1500,260,.8,.45); add(S,(saw(f)*.4+sin(f*1.5)*.4)*np.exp(-t/.22),.72,.45); add(S,sweepf(r.standard_normal(len(t)),.85*np.exp(-t/.35)+.1)*np.exp(-t/.4),.72,.8)
+    for i,at in enumerate((.90,1.06,1.22,1.36)):   # 流れ星
+        p=(-1)**i*.85; t=T(.26); f=geo(4600-350*i,700,.26,.8); add(S,sin(f)*asr(.26,.01,.03)*np.linspace(.3,1,len(t)),at-.1,.24,p); add(S,np.tanh(nz(r,.4,130,2200)*ad(.4,.0005,.06)*5),at+.16,.75,p); add(S,kick(360,75,.03,.13,.5,4),at+.16,.75,p*.4)
+    for n in (45,52,57,61,64,69,73): add(S,choir(r,N(n+12 if n<57 else n),1.5,.05),1.66,.20); add(S,brass(r,N(n),1.4,.7,.03),1.66,.17); add(S,strings(r,N(n+12),1.4),1.66,.08)
+    add(S,taiko(r,75),1.66,1.); add(S,crash(r,1.7,.6),1.66,.5)
+    for i in range(12): f=N((81,85,88,93,97)[i%5]); add(S,modal(r,.6,[(f,1,.14),(f*2.76,.3,.05)]),1.7+.075*i,.16,(-1)**i*.8)   # 星のきらめき
+    return verb(r,S,.8,.48,300,8000)
+ALL = ((0, buriki), (21, amagasa), (22, tsubame), (23, todai), (20, hajimari), (14, suisho), (1, drill), (2, crane), (3, reaper), (4, dynamo), (5, booster))   # 前の音が変わらないように、うしろへ足す
 if __name__ == '__main__':
     pcm, table, at = [st(.05)], {}, .05
     for i, (n, fn) in enumerate(ALL):
