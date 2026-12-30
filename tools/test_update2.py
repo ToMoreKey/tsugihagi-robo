@@ -110,7 +110,10 @@ def base_wish(b):
 def base_art(b):
     """まだ読めていない絵は、必要になったときに先に読む。全部の絵がそろう"""
     g = Game(b, robo(3, cleared=2)); g.home(); assert g.ev("artTier('head_03')") == 0 and g.ev("artTier('bg_3')") == 0 and g.ev("artTier('bg_1')") == 1 and g.ev("artTier('bg_18')") == 2
-    g.wait(4000); assert g.ev("Object.keys(ART).every(k=>IMG[k])"); g.close()
+    g.wait(4000); assert g.ev("Object.keys(ART).every(k=>/^cut_/.test(k)||IMG[k])")
+    # 必殺の絵は、いまの相手と自分の分だけ。ほかのステージに入ると、そのボスの分を読む
+    has = "Object.keys(ART).filter(k=>/^cut_/.test(k)&&Reflect.has(IMG,k)).join()"; assert g.ev(has) == 'cut_3', g.ev(has)
+    g.ev("startBattle(1,true)"); g.wait(1200); assert g.ev(has).split(',') in (['cut_1', 'cut_3'], ['cut_3', 'cut_1']), g.ev(has); g.close()
 
 
 ALL = ('gacha', 'week', 'moon')

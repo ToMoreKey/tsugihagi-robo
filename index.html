@@ -5604,7 +5604,7 @@ function hurtFx(e, kind) {
 }
 let last = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw0 = (now - last) / 1000 || 0, raw = Math.min(.05, raw0); last = now; perfTick(raw0); fineTick(raw); warmTick(); coachTick(raw); tipTick(raw); figTick(raw); diaryTick(raw0);
+  requestAnimationFrame(frame); const raw0 = (now - last) / 1000 || 0, raw = Math.max(0, Math.min(.05, raw0)); last = now;   /* 時計がもどっても、時間はもどさない */ perfTick(raw0); fineTick(raw); warmTick(); coachTick(raw); tipTick(raw); figTick(raw); diaryTick(raw0);
   if (screen === 'title') { drawTitle(raw); return; } if (screen === 'talk') { drawTalk(raw); return; }
   if (screen === 'start' || screen === 'special') { idleT += raw; for (const q of figs) idleDraw(raw, q); return; }
   if (screen === 'home' || screen === 'garage' || screen === 'stage') { idleT += raw; for (const q of screen === 'home' ? [hbot, hport] : [screen === 'garage' ? bot : port]) if (q) idleDraw(raw, q); return; }
