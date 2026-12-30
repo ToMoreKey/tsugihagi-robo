@@ -26,7 +26,7 @@ const quirkList = it => [it.q || 'plain', it.r].filter(Boolean), quirkName = it 
 // 1個についているクセの合計
 function modOf(it) { const m = {}, slot = PARTS[it.p].slot; for (const q of quirkList(it)) { const o = quirkMod(q, slot); for (const k in o) m[k] = +((m[k] || 0) + o[k]).toFixed(3); } return m; }
 const tuneLv = it => Object.values(it.n || {}).reduce((a, b) => a + b, 0);
-const tuneMax = it => TUNE_BASE + (it.t || 0);
+const tuneMax = it => (it.t || 0) >= 5 ? TUNE_TOP : TUNE_BASE + (it.t || 0);
 // 1個の性能。シリーズ効果はふくまない
 function statsOf(it) {
   const p = PARTS[it.p], t = it.t || 0, m = modOf(it), n = it.n || {}, r = {};

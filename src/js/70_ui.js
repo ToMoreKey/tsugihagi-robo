@@ -484,7 +484,7 @@ function finish(win) {
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
-    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp), msRow());
+    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを強化できる！' : `あと${need - S.screws}個で、装備中のパーツを強化できる。`}`), xpLine(xp), msRow());
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);

@@ -57,9 +57,9 @@ const TIPS = [
     { at: 'battle', say: '「AUTO」で、ロボが自分で戦います。\n押してみましょう', hl: ['#auto'], ok: () => S.opt.auto, when: () => !!B && B.state === 'command' },
     { at: 'battle', say: 'もう一度押すと、自分で選べます。\nメニューの「設定」で、狙う部位も選べます', hl: ['#auto'], go: 'any', sec: 8 }] },
   // ---- ガレージ
-  { id: 'tune', name: '調整', when: 'ネジがたまって、ガレージを開いたとき', need: () => seen('equip') && !!tipTune(), steps: [
-    { at: 'garage', prep: () => tipSel(tipTune()), say: '「ネジ」がたまりましたね！\n「調整」を押してみましょう', hl: ['#tune'] },
-    { at: 'garage', pop: 1, say: '伸ばしたい項目を、1つ押しましょう。\nあとから、元にはもどせません', hl: ['#mbox .tunes button:not(:disabled)'] },
+  { id: 'tune', name: '強化', when: 'ネジがたまって、ガレージを開いたとき', need: () => seen('equip') && !!tipTune(), steps: [
+    { at: 'garage', prep: () => tipSel(tipTune()), say: '「ネジ」がたまりましたね！\n「強化」を押してみましょう', hl: ['#tune'] },
+    { at: 'garage', pop: 1, say: '伸ばしたい項目を、1つ押しましょう。\nあとで、やり直すこともできます', hl: ['#mbox .tunes button:not(:disabled)'] },
     { at: 'garage', pop: 1, say: 'もう一度押すと、決まります', hl: ['#mbox .tunes .arm'], ok: () => !document.querySelector('#mbox .tunes .arm') },
     { at: 'garage', pop: 1, say: '伸びました！ ネジは、エリアや\nボスに勝つと、もらえますよ', go: 'any' }] },
   { id: 'fuse', name: '★と、重ねる', when: 'ステージ3をクリアして、同じパーツが2つあるとき', need: () => S.cleared >= 3 && !!tipFuse(), steps: [

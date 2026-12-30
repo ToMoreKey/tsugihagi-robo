@@ -1,4 +1,4 @@
-// 工房：重ねる（★）・調整・分解・図鑑
+// 工房：重ねる（★）・強化・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
 function openPicker(title, cands, o) {
   const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
@@ -27,19 +27,19 @@ function openTidy() {
   if (!c.length) { modal('分解', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、装備セットに入っているもの、鍵をかけたパーツは出てきません。`))); return; }
   openPicker(`${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中・装備セット・鍵のパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
 }
-// 調整（チューニング）。戻せないので、変化を見せてから、もう一度押して決める
+// 強化（チューニング）。変化を見せてから、もう一度押して決める。やり直すと白紙になる
 function openTune(it) {
-  let arm = null, did = false; const p = PARTS[it.p];
-  const draw = () => modal(`調整：${nameOf(it)}`, d => {
+  let arm = null, did = false, wipe = false; const p = PARTS[it.p];
+  const draw = () => modal(`強化：${nameOf(it)}`, d => {
     const lv = tuneLv(it), mx = tuneMax(it), cost = costOf(it), poor = S.screws < cost, st = statsOf(it), g = el('div', 'tunes');
-    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
+    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${it.t === 4 ? `★5にすると、Lv${TUNE_TOP}まで上がる。` : it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : '選ぶ前に、変化を見られます'}`));
     for (const k of SLOT_STATS[p.slot]) {
       const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
       const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
       b.append(el('b', '', statName(it, k)), el('em', '', ok ? `${statText(it, k, st[k])} → ${statText(it, k, t[k])}` : `${statText(it, k, st[k])}${lv < mx ? ' 最大' : ''}`), el('small', '', arm === k ? 'もう一度押すと決定' : n < TITLE_AT ? `「${STAT[k].title}」まで あと${TITLE_AT - n}` : titleOf(it) === k ? `「${STAT[k].title}」になった！` : `${n}回`), pip);
-      b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
+      b.onclick = () => { audioOn(); wipe = false; if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
     }
-    d.append(g, quirkGo(it)); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
+    if (lv) { const n = tuneBack(S, it), u = button(wipe ? `もう一度押すとLv0にもどる（ネジ＋${n}）` : `強化をやり直す（ネジ${n}がもどる）`, () => { arm = null; if (!wipe) { wipe = true; draw(); return; } wipe = false; untune(S, it); did = true; save(); SE.brk(); draw(); }, wipe ? 'danger' : ''); u.id = 'untune'; d.append(g, u, el('p', 'sub', `やり直すと、使ったネジの${TUNE_BACK * 10}割がもどる。★とクセは、そのまま残る。`)); } else d.append(g); d.append(quirkGo(it)); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
   });
   draw();
 }
@@ -51,7 +51,7 @@ function openQuirk(it) {
     modal(`クセのつけ直し：${nameOf(it)}`, d => {
       const c = rerollCost(S, it), poor = S.screws < c, r = el('div', 'opts'); d.append(card('いまのクセ', it));
       if (it.j) { d.append(card(`出たクセ${[it.j.q, it.j.r].some(q => q && !(S.book[it.p] || []).includes(q)) ? '（図鑑にない）' : ''}`, it.j, true)); const a = button('いまのまま', () => { takeQuirk(S, it, false); save(); draw(true); }), b = button('このクセにする', () => { takeQuirk(S, it, true); delete it.w; save(); SE.up(); buzz(25); draw(true); }, 'go2'); a.id = 'rq-no'; b.id = 'rq-yes'; r.append(a, b); }
-      const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と調整は、そのまま残る。`));
+      const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と強化は、そのまま残る。`));
       const p = el('div', 'bk'); for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') p.append(el('span', quirkList(it).includes(q) ? 'got1' : '', QUIRKS[q].name)); d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ'), p, el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
     }); if (did && wearing(S, it.u)) $('modal').dataset.after = slot;
   };
@@ -79,7 +79,7 @@ function openBookPart(s, i) {
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
-function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '★（重ねた段階）・調整・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
+function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '★（重ねた段階）・強化・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
 // 古いセーブを今の形に直したあとの、1回だけのお知らせ
 function openNews() {
   const back = S.refund; delete S.refund; save();

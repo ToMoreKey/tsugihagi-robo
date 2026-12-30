@@ -19,6 +19,9 @@ function build(save, k, now = Date.now()) {
   save.screws -= c.screws; for (const m in c.mats) save.mats[m] -= c.mats[m]; save.town[k] = townLv(save, k) + 1; if (k === 'shop') rollShop(save); return true;
 }
 // ---- 効果
+// 強化のやり直し：いままでの強化を白紙にして、使ったネジの一部がもどる（いまの工房の割引で数えるので、もうけは出ない）
+const tuneBack = (save, it) => { let n = 0; for (let i = 0; i < tuneLv(it); i++) n += costFor(save, { n: { power: i } }); return Math.floor(n * TUNE_BACK); };
+function untune(save, it) { if (!tuneLv(it)) return 0; const n = tuneBack(save, it); save.screws += n; it.n = {}; return n; }
 const costFor = (save, it) => Math.max(1, Math.round(tuneCost(tuneLv(it)) * (1 - .04 * townLv(save, 'craft'))));
 const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + SCRAP * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
 const millRate = (lv, save) => Math.round(MILL.rate * lv * STAGES[Math.max(1, save.cleared)].screws);

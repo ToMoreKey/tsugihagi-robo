@@ -15,7 +15,8 @@ const DIRECT_AFTER = 3;                 // 何回倒すとボス直行できる�
 const BREAK_WEIGHT = 3;                 // 壊した部位の選ばれやすさ
 const EXTRA_DROP = .5;                  // 必ずの1個のほかに、壊した部位ごとに、もう1個落ちる確率
 const BODY_DROP = .2;                   // 1〜3か所を壊して倒したとき、どうたいが、追加でもう1個落ちる確率
-const TUNE_BASE = 5;                    // チューニングの上限は、これ＋★の数
+const TUNE_BASE = 5, TUNE_TOP = 15;     // 強化（ネジ）の上限は、これ＋★の数。★5だけは TUNE_TOP
+const TUNE_BACK = .8;                   // 強化のやり直しで、もどるネジの割合
 const tuneCost = lv => Math.round(20 * 1.35 ** lv);  // どのパーツも同じ
 const SCRAP = 12;                       // 分解1個でもらえるネジ
 const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と、キラキラの色が付く
@@ -260,7 +261,7 @@ const MAT_GAIN = { win: 2, direct: 1, hard: 2, tower: 3 };                      
 const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.min(8, Math.ceil(st / 5) + 4), 1 + (st - 1) % 5];
 const BUILD = { max: 8, main: [2, 4, 7, 11, 16, 12, 14, 16], sub: [0, 2, 4, 7, 11, 12, 14, 16], screws: [60, 200, 500, 1200, 2800, 4500, 7000, 10000] }; // Lv1〜8の費用
 const TOWN = {
-  craft: { name: '調整工房', mats: [1, 3], what: '調整に使うネジが減る', text: v => `調整のネジ −${v * 4}%` },
+  craft: { name: '強化工房', mats: [1, 3], what: '強化に使うネジが減る', text: v => `強化のネジ −${v * 4}%` },
   scrap: { name: '解体場', mats: [2, 1], what: '分解でもらえるネジが増える', text: v => `分解のネジ ＋${v * 20}%` },
   mill: { name: 'ネジ工場', mats: [3, 2], what: '遊んでいない間も、ネジがたまる', text: (v, s) => `1時間に ネジ${millRate(v, s)}（8時間分まで）` },
   shop: { name: '部品屋', mats: [4, 1], what: 'パーツをネジで買える。品ぞろえは、戦うたびに変わる', text: v => ['', '2個ならぶ', '3個ならぶ', '3個・1割引き', '4個・1割引き', '4個・1割引き・「改」もならぶ', '4個・2割引き・「改」もならぶ', '5個・2割引き・「改」もならぶ', '5個・3割引き・「改」もならぶ'][v] },

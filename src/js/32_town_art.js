@@ -9,7 +9,7 @@ function stack(c, x, y, w, h, f, band) { rr(c, x - w / 2, y - h, w, h, 2, f); rr
 function screw(c, x, y, k, f = '#c8d0d6') { rr(c, x - 5 * k, y - 26 * k, 10 * k, 24 * k, 2, f); for (let i = 0; i < 4; i++) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 5 * k, y - (5 + i * 5) * k); c.lineTo(x + 5 * k, y - (8 + i * 5) * k); c.stroke(); } rr(c, x - 11 * k, y - 36 * k, 22 * k, 11 * k, 4 * k, f); rr(c, x - 7 * k, y - 32 * k, 14 * k, 3 * k, 1, '#555d66', null); }
 function flag(c, x, y, h, f) { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h); c.stroke(); pg(c, [[x, y - h], [x + 20, y - h + 6], [x, y - h + 13]], f, INK, 2.5); }
 const TOWN_ART = {
-  // 調整工房：青いトタン屋根と歯車の看板
+  // 強化工房：青いトタン屋根と歯車の看板
   craft(c, L) {
     if (L > 1) stack(c, 38, -50, 13, 34, '#b56a4a', '#d3dbe0');
     if (L > 2) { rr(c, -34, -96, 62, 40, 4, '#e8c9a0'); roof(c, -3, -94, 62, 20, '#5fb0dc'); win(c, -25, -86, 17, 17); win(c, 4, -86, 17, 17); }

@@ -64,7 +64,7 @@ function autoFuse(save, got) {
 }
 const autoText = o => o.auto ? `自動で重ねた　★${o.auto.a}${o.auto.t > o.auto.a ? ` → ★${o.auto.t}` : ''}${o.auto.left ? `（★${o.auto.t + 1}まで あと${o.auto.left}個）` : ''}` : '';
 function scrap(save, its) { const k = scrapWorth(save, its); save.screws += k; drop(save, its.map(x => x.u)); return k; }
-// ---- チューニング：やり直しはできない
+// ---- 強化：ネジで項目を伸ばす（やり直しは 52_town.js の untune）
 function tune(save, it, k) { const c = costFor(save, it); if (save.screws < c || !canTune(it, k)) return false; save.screws -= c; it.n[k] = (it.n[k] || 0) + 1; return true; }
 const killsOf = (save, st) => save.kills[st] || 0;
 const picksOwed = (save, st) => Math.floor(killsOf(save, st) / PICK_EVERY) - (save.picked[st] || 0);

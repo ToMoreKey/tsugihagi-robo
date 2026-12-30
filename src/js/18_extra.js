@@ -12,7 +12,7 @@ function paint(save, it, i, g) { const c = i.toString(16) + g; if (!PAINTS[i] ||
 const ROBO_NAME = 10, robotNameOk = t => [...String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, '').replace(/\s+/g, ' ').trim()].slice(0, ROBO_NAME).join(''), roboName = save => save.name || 'ロボ';
 // ---- いろいろな回数。cnt = { paint, shot, shade }
 const CNT = ['paint', 'shot', 'shade', 'pull'], cntUp = (save, k, n = 1) => { const c = save.cnt || (save.cnt = {}); c[k] = (c[k] || 0) + n; };
-// ---- 組み合わせの文字。5つのパーツ・クセ・★・調整・塗装・名前を短い文字にする。通信はしない。形：つぎはぎ1.中身.合い印
+// ---- 組み合わせの文字。5つのパーツ・クセ・★・強化・塗装・名前を短い文字にする。通信はしない。形：つぎはぎ1.中身.合い印
 const SHARE = 'TGHG1', QKEYS = () => Object.keys(QUIRKS), STAT_KEYS = () => Object.keys(STAT);
 function shareText(save, items) {
   const a = [], q = QKEYS(); for (const s of SLOTS) { const it = items[s]; a.push(PARTS[it.p].series, (it.k ? 1 : 0) | (it.t || 0) << 1, q.indexOf(it.q) + 1, it.r ? q.indexOf(it.r) + 1 : 0, it.c ? parseInt(it.c[0], 16) + 1 : 0, it.c ? +it.c[1] : 0); for (const k of SLOT_STATS[s]) a.push(Math.min(15, it.n[k] || 0)); }
@@ -31,7 +31,7 @@ function readShare(text) {
     const rl = Math.max(1, Math.min(LEVEL.max, next())), len = next(); return { items, rl, name: robotNameOk(new TextDecoder().decode(Uint8Array.from(a.slice(i, i + len)))) };
   } catch (e) { return null; }
 }
-// 影との1戦。強さは、いま自分がクリアしたいちばん先のステージに、相手の★と調整のぶんを少しだけ足す
+// 影との1戦。強さは、いま自分がクリアしたいちばん先のステージに、相手の★と強化のぶんを少しだけ足す
 function moveOfSer(n) { const st = stOfSer(n), b = STAGES[st] && STAGES[st].boss; return b ? b.move || null : isGuest(n) ? GUESTS[n].move : FIGURES[n] ? FIGURES[n].move : FOE5[n] ? FOE5[n].move : null; }
 function shadeDef(save, sh) {
   const d = STAGES[Math.max(1, save.cleared)], b = d.boss, up = SLOTS.reduce((a, s) => a + sh.items[s].t + tuneLv(sh.items[s]) * .5, 0), k = 1 + up * .008, R = Math.round, bp = PARTS[sh.items.body.p], ap = PARTS[sh.items.armR.p];
@@ -66,7 +66,7 @@ const ACHS = {
   c1: at('ステージ1をクリアする', 'つぎはぎ見習い', 1, s => s.cleared), c5: at('1章をクリアする', '地上のまもり手', 5, s => s.cleared), c10: at('2章をクリアする', '海と雪の旅人', 10, s => s.cleared), c15: at('3章をクリアする', '地の底の探検家', 15, s => s.cleared), c20: at('4章をクリアする', '金の糸の友だち', 20, s => s.cleared), c25: at('5章をクリアする', '月の曲の聞き手', 25, s => s.cleared),
   w10: at('ボスに10回勝つ', 'かけだしの挑戦者', 10, winsOf), w50: at('ボスに50回勝つ', 'うで自慢', 50, winsOf), w200: at('ボスに200回勝つ', '百戦のつぎはぎ', 200, winsOf), w500: at('ボスに500回勝つ', '伝説のつぎはぎ', 500, winsOf),
   p25: at('パーツを25種見つける', '部品ひろい', 25, bookN), p75: at('パーツを75種見つける', '部品あつめ', 75, bookN), p150: at('パーツを150種見つける', '部品はかせ', 150, bookN), p250: at('パーツを250種見つける', '部品の王さま', 250, bookN), q100: at('クセを100種見つける', 'クセ見習い', 100, quirkN), q400: at('クセを400種見つける', 'クセ通', 400, quirkN), q1000: at('クセを1000種見つける', 'クセの先生', 1000, quirkN),
-  s1: at('★5のパーツを作る', '重ねた人', 1, s => s.items.filter(x => x.t >= 5).length), s5: at('★5のパーツを5個作る', '五つ星の工房', 5, s => s.items.filter(x => x.t >= 5).length), s55: at('★5のパーツを5か所に付ける', '星をまとう者', 5, s => wornOf(s).filter(x => x.t >= 5).length), t10: at('1つのパーツを10回調整する', '調整士', 10, s => Math.max(0, ...s.items.map(tuneLv))), t100: at('合わせて100回調整する', 'ねじの達人', 100, s => s.items.reduce((a, x) => a + tuneLv(x), 0)),
+  s1: at('★5のパーツを作る', '重ねた人', 1, s => s.items.filter(x => x.t >= 5).length), s5: at('★5のパーツを5個作る', '五つ星の工房', 5, s => s.items.filter(x => x.t >= 5).length), s55: at('★5のパーツを5か所に付ける', '星をまとう者', 5, s => wornOf(s).filter(x => x.t >= 5).length), t10: at('1つのパーツを10回強化する', '強化の職人', 10, s => Math.max(0, ...s.items.map(tuneLv))), t100: at('合わせて100回強化する', 'ねじの達人', 100, s => s.items.reduce((a, x) => a + tuneLv(x), 0)),
   h1: at('ハードのボスに勝つ', 'あついまなざし', 1, hardN), h10: at('ハードのボス10体に勝つ', '紫の炎', 10, hardN), h20: at('ハードのボス20体に勝つ', 'ハードの王', 20, hardN), k1: at('「改」を1種見つける', '改造のはじまり', 1, kaiN), k25: at('「改」を25種見つける', '改ずき', 25, kaiN), k60: at('「改」を60種見つける', '改の殿堂', 60, kaiN),
   f10: at('塔の10階に着く', '塔のぼり', 10, s => s.tower || 0), f30: at('塔の30階に着く', '雲の上の人', 30, s => s.tower || 0), f50: at('塔の50階に着く', '塔の常連', 50, s => s.tower || 0), f100: at('塔の100階に着く', 'はてなしの人', 100, s => s.tower || 0),
   b6: at('街の建物6つを、全部建てる', '町づくり', 6, s => Object.keys(TOWN).filter(k => townLv(s, k)).length), b24: at('建物Lvを合わせて24にする', '町の顔', 24, s => townSum(s)), b48: at('建物を全部Lv8にする', 'ロボの都の主', 48, s => townSum(s)), r40: at('住民を40にする', 'にぎやかな町', 40, s => residents(s).length),

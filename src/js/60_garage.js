@@ -1,4 +1,4 @@
-// ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
+// ガレージ（付け替え・★・強化）とステージ選択。gSel は選んでいるパーツの番号
 const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
 let gSlot = 'armR', gSel = 0;
 const worn = slot => ride ? ride[slot] : itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
@@ -166,7 +166,7 @@ function drawDetail() {
   }
   d.append(t); const rest = L.more.map(([c, v]) => add(c, v)), over = () => d.scrollHeight > d.clientHeight + 1;
   while (over() && rest.length) rest.pop()(); if (over()) qk(); while (over() && skill.length) skill.pop()();
-  $('stack').disabled = x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整済' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  $('stack').disabled = x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = false; $('tune').textContent = lv >= mx ? '強化済' : '強化'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る

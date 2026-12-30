@@ -23,7 +23,7 @@ function openRec(st, hard) {
     const box = el('div', 'rec'); box.append(el('p', 'msg', '手持ちのパーツを、ためしています…')); d.append(box);
     setTimeout(() => {
       if (!box.isConnected) return; const r = recommend(st, hard), diff = SLOTS.filter(s => r.its[s].u !== back[s]); box.innerHTML = ''; box.dataset.n = diff.length;
-      if (!diff.length) { box.append(el('p', 'msg', 'いまの装備が、いちばん合っています！'), el('p', 'sub', '★を上げるか、「調整」で伸ばすと、もっと戦いやすくなる。')); return; }
+      if (!diff.length) { box.append(el('p', 'msg', 'いまの装備が、いちばん合っています！'), el('p', 'sub', '★を上げるか、「強化」で伸ばすと、もっと戦いやすくなる。')); return; }
       for (const s of SLOTS) { const x = r.its[s], on = diff.includes(s), a = el('div', on ? 'new' : ''), cv = el('canvas'), t = el('div'); partIcon(cv, x.p, 44, tintOf(x)); t.append(el('b', '', nameOf(x)), el('small', '', on ? recWhy(x, r.d) : 'いまのまま')); a.append(cv, t, el('em', '', on ? '替える' : '')); box.append(a); }
       const wear = q => { for (const s of SLOTS) S.equip[s] = q[s]; save(); buzz(30); }, bt = el('div', 'opts'), go = button('この装備にする', () => { wear(Object.fromEntries(SLOTS.map(s => [s, r.its[s].u]))); SE.sew(); go.hidden = true; un.hidden = false; toast('おすすめの装備に替えた'); if (screen === 'stage') openStages(st); }, 'go2'), un = button('もとの装備にもどす', () => { wear(back); SE.equip(); un.hidden = true; go.hidden = false; toast('もとの装備にもどした'); if (screen === 'stage') openStages(st); }); go.id = 'rec-go'; un.id = 'rec-un'; un.hidden = true; bt.append(un, go); box.append(el('p', 'sub', `いま選んでいる装備セット（${setName(S.set)}）の中身が変わる。AUTOでためした結果なので、自分で戦うと合わないこともある。`), bt);
     }, 60);

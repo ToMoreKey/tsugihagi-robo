@@ -16,7 +16,7 @@ const ADVICE = [
   { id: 'aim', hit: c => c.boss && Object.keys(c.n.at).length >= 3 && c.n.broke < 2, say: c => `${Object.keys(c.n.at).length}か所を、順に狙っていました。\n1か所ずつ壊すと、敵が早く弱くなりますよ`, to: '狙い方を練習する', go: () => openDrill(3, 'note') },
   { id: 'one', hit: c => !c.boss && c.n.left > 1, say: () => '敵が、何体も残っていました。\n1体ずつ倒すと、受ける攻撃がへりますよ', to: '', go: null },
   // どれでもないとき
-  { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「調整」で、パーツを伸ばせますよ`, to: 'ガレージで調整する', go: () => toPart(gSlot, tipTune()) },
+  { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「強化」で、パーツを伸ばせますよ`, to: 'ガレージで強化する', go: () => toPart(gSlot, tipTune()) },
   { id: 'again', hit: () => true, say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ロボは、直しておきました。\nなくなった物はありません。もう一度、どうぞ`, to: '', go: null },
   { id: 'rest', hit: () => true, say: () => 'おつかれさまです！ あせらなくて大丈夫。\n付け替えると、ちがう戦い方ができますよ', to: 'ガレージへ', go: () => toPart(gSlot) },
 ];

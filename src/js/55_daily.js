@@ -11,7 +11,7 @@ function takeLogin(save, day = dayKey(), rng = Math.random) {
 }
 // ---- きょうの目標。1つにつき金のネジ1個。ok=いま出してよいか
 const GOALS = {
-  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
+  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '強化を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
   swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1, ok: s => SLOTS.filter(k => s.items.some(x => PARTS[x.p].slot === k && x.u !== s.equip[k])).length >= 3 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: s => weekOpen(s) },
 };
 // not=出さないもの、old=できれば出さないもの（前の日の目標）。はじめのうちは出せる種類が少ないので、足りないときだけ old からも選ぶ

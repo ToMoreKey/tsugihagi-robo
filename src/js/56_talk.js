@@ -72,7 +72,7 @@ function luluHints() {
   if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
   if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`); const q = memoNew(true); if (q) a.push(`${foeName(q.foe)}さんが、思い出を話してくれるそうです！　「スペシャル」の「お話」で聞けますよ。`); if (letterOpen() && talkNew('letter')) a.push('わたしあてに、手紙が来てるみたいです！　「スペシャル」の「お話」で、いっしょに読みませんか？');
   if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
-  if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
+  if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「強化」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
 function luluSay(text) { const b = $('hsay'); b.textContent = brk(text); b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }

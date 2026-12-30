@@ -215,6 +215,17 @@ def requirk(b):
 
 
 @test
+def untune(b):
+    """強化：★5は15回まで。上限でも窓が開き、2回押すとやり直せる。ほかを押すと取り消し。小さい画面でもはみ出さない"""
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        sv = {**robo(3, t=5, cleared=20), **CLR, 'rl': 80, 'screws': 9000}; sv['items'][1]['n'] = {'power': 10, 'wait': 4}; it = "itemOf(S,S.equip.armR)"
+        g = Game(b, sv, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev("openGarage('armR')"); g.wait(600); assert g.ev(f"[PARTS[{it}.p].slot,tuneLv({it}),tuneMax({it})]") == ['armR', 14, 15]; g.p.click('#tune'); g.wait(200); g.shot(f'un_0_{w}')
+        g.ev("(()=>{const b=document.querySelector('.tunes [data-k=hit]');b.click();document.querySelector('.tunes [data-k=hit]').click()})()"); g.wait(150); assert g.ev(f"tuneLv({it})") == 15 and '上限' in g.p.inner_text('#modal'); g.ev('closeModal()'); g.wait(300); assert g.p.inner_text('#tune') == '強化済'; g.p.click('#tune'); g.wait(150)
+        n = g.saved()['screws']; k = g.ev(f"tuneBack(S,{it})"); g.ev("$('untune').click()"); assert g.ev(f"tuneLv({it})") == 15 and g.p.locator('#untune.danger').count(); g.ev("$('untune').scrollIntoView()"); g.shot(f'un_1_{w}'); assert g.ev("(()=>{const b=document.querySelector('.mbody'),e=$('untune');return b.scrollWidth<=b.clientWidth+1&&e.scrollWidth<=e.clientWidth+1})()"), w
+        g.ev("$('untune').click()"); g.wait(150); assert g.ev(f"tuneLv({it})") == 0 and g.saved()['screws'] == n + k and not g.p.locator('#untune').count(); g.shot(f'un_2_{w}'); g.close()
+
+
+@test
 def master(b):
     """熟練：使った分だけ伸びる・結果とガレージで見える・練習場とためし乗りでは伸びず効かない・書き出しで消えない・小さい画面でもはみ出さない"""
     ms = {'格闘': 470, '射撃': 28, 'ビーム': 0, '必殺': 2240, 'スキル': 100, 'ガード': 200}; go = "lastRun={stage:7,direct:true,hard:false};enter({stage:7,direct:true,def:{...STAGES[7],waves:[]}});V.walk=0;1"

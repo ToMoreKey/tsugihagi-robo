@@ -286,7 +286,8 @@ const DIRECT_AFTER = 3;                 // 何回倒すとボス直行できる�
 const BREAK_WEIGHT = 3;                 // 壊した部位の選ばれやすさ
 const EXTRA_DROP = .5;                  // 必ずの1個のほかに、壊した部位ごとに、もう1個落ちる確率
 const BODY_DROP = .2;                   // 1〜3か所を壊して倒したとき、どうたいが、追加でもう1個落ちる確率
-const TUNE_BASE = 5;                    // チューニングの上限は、これ＋★の数
+const TUNE_BASE = 5, TUNE_TOP = 15;     // 強化（ネジ）の上限は、これ＋★の数。★5だけは TUNE_TOP
+const TUNE_BACK = .8;                   // 強化のやり直しで、もどるネジの割合
 const tuneCost = lv => Math.round(20 * 1.35 ** lv);  // どのパーツも同じ
 const SCRAP = 12;                       // 分解1個でもらえるネジ
 const TITLE_AT = 3;                     // 同じ項目をこれだけ伸ばすと、名前と、キラキラの色が付く
@@ -531,7 +532,7 @@ const MAT_GAIN = { win: 2, direct: 1, hard: 2, tower: 3 };                      
 const MAT_STAGE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 11, 8: 16 }, matsOf = st => st <= CHAPTER1 ? [st] : [Math.min(8, Math.ceil(st / 5) + 4), 1 + (st - 1) % 5];
 const BUILD = { max: 8, main: [2, 4, 7, 11, 16, 12, 14, 16], sub: [0, 2, 4, 7, 11, 12, 14, 16], screws: [60, 200, 500, 1200, 2800, 4500, 7000, 10000] }; // Lv1〜8の費用
 const TOWN = {
-  craft: { name: '調整工房', mats: [1, 3], what: '調整に使うネジが減る', text: v => `調整のネジ −${v * 4}%` },
+  craft: { name: '強化工房', mats: [1, 3], what: '強化に使うネジが減る', text: v => `強化のネジ −${v * 4}%` },
   scrap: { name: '解体場', mats: [2, 1], what: '分解でもらえるネジが増える', text: v => `分解のネジ ＋${v * 20}%` },
   mill: { name: 'ネジ工場', mats: [3, 2], what: '遊んでいない間も、ネジがたまる', text: (v, s) => `1時間に ネジ${millRate(v, s)}（8時間分まで）` },
   shop: { name: '部品屋', mats: [4, 1], what: 'パーツをネジで買える。品ぞろえは、戦うたびに変わる', text: v => ['', '2個ならぶ', '3個ならぶ', '3個・1割引き', '4個・1割引き', '4個・1割引き・「改」もならぶ', '4個・2割引き・「改」もならぶ', '5個・2割引き・「改」もならぶ', '5個・3割引き・「改」もならぶ'][v] },
@@ -987,7 +988,7 @@ function paint(save, it, i, g) { const c = i.toString(16) + g; if (!PAINTS[i] ||
 const ROBO_NAME = 10, robotNameOk = t => [...String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, '').replace(/\s+/g, ' ').trim()].slice(0, ROBO_NAME).join(''), roboName = save => save.name || 'ロボ';
 // ---- いろいろな回数。cnt = { paint, shot, shade }
 const CNT = ['paint', 'shot', 'shade', 'pull'], cntUp = (save, k, n = 1) => { const c = save.cnt || (save.cnt = {}); c[k] = (c[k] || 0) + n; };
-// ---- 組み合わせの文字。5つのパーツ・クセ・★・調整・塗装・名前を短い文字にする。通信はしない。形：つぎはぎ1.中身.合い印
+// ---- 組み合わせの文字。5つのパーツ・クセ・★・強化・塗装・名前を短い文字にする。通信はしない。形：つぎはぎ1.中身.合い印
 const SHARE = 'TGHG1', QKEYS = () => Object.keys(QUIRKS), STAT_KEYS = () => Object.keys(STAT);
 function shareText(save, items) {
   const a = [], q = QKEYS(); for (const s of SLOTS) { const it = items[s]; a.push(PARTS[it.p].series, (it.k ? 1 : 0) | (it.t || 0) << 1, q.indexOf(it.q) + 1, it.r ? q.indexOf(it.r) + 1 : 0, it.c ? parseInt(it.c[0], 16) + 1 : 0, it.c ? +it.c[1] : 0); for (const k of SLOT_STATS[s]) a.push(Math.min(15, it.n[k] || 0)); }
@@ -1006,7 +1007,7 @@ function readShare(text) {
     const rl = Math.max(1, Math.min(LEVEL.max, next())), len = next(); return { items, rl, name: robotNameOk(new TextDecoder().decode(Uint8Array.from(a.slice(i, i + len)))) };
   } catch (e) { return null; }
 }
-// 影との1戦。強さは、いま自分がクリアしたいちばん先のステージに、相手の★と調整のぶんを少しだけ足す
+// 影との1戦。強さは、いま自分がクリアしたいちばん先のステージに、相手の★と強化のぶんを少しだけ足す
 function moveOfSer(n) { const st = stOfSer(n), b = STAGES[st] && STAGES[st].boss; return b ? b.move || null : isGuest(n) ? GUESTS[n].move : FIGURES[n] ? FIGURES[n].move : FOE5[n] ? FOE5[n].move : null; }
 function shadeDef(save, sh) {
   const d = STAGES[Math.max(1, save.cleared)], b = d.boss, up = SLOTS.reduce((a, s) => a + sh.items[s].t + tuneLv(sh.items[s]) * .5, 0), k = 1 + up * .008, R = Math.round, bp = PARTS[sh.items.body.p], ap = PARTS[sh.items.armR.p];
@@ -1041,7 +1042,7 @@ const ACHS = {
   c1: at('ステージ1をクリアする', 'つぎはぎ見習い', 1, s => s.cleared), c5: at('1章をクリアする', '地上のまもり手', 5, s => s.cleared), c10: at('2章をクリアする', '海と雪の旅人', 10, s => s.cleared), c15: at('3章をクリアする', '地の底の探検家', 15, s => s.cleared), c20: at('4章をクリアする', '金の糸の友だち', 20, s => s.cleared), c25: at('5章をクリアする', '月の曲の聞き手', 25, s => s.cleared),
   w10: at('ボスに10回勝つ', 'かけだしの挑戦者', 10, winsOf), w50: at('ボスに50回勝つ', 'うで自慢', 50, winsOf), w200: at('ボスに200回勝つ', '百戦のつぎはぎ', 200, winsOf), w500: at('ボスに500回勝つ', '伝説のつぎはぎ', 500, winsOf),
   p25: at('パーツを25種見つける', '部品ひろい', 25, bookN), p75: at('パーツを75種見つける', '部品あつめ', 75, bookN), p150: at('パーツを150種見つける', '部品はかせ', 150, bookN), p250: at('パーツを250種見つける', '部品の王さま', 250, bookN), q100: at('クセを100種見つける', 'クセ見習い', 100, quirkN), q400: at('クセを400種見つける', 'クセ通', 400, quirkN), q1000: at('クセを1000種見つける', 'クセの先生', 1000, quirkN),
-  s1: at('★5のパーツを作る', '重ねた人', 1, s => s.items.filter(x => x.t >= 5).length), s5: at('★5のパーツを5個作る', '五つ星の工房', 5, s => s.items.filter(x => x.t >= 5).length), s55: at('★5のパーツを5か所に付ける', '星をまとう者', 5, s => wornOf(s).filter(x => x.t >= 5).length), t10: at('1つのパーツを10回調整する', '調整士', 10, s => Math.max(0, ...s.items.map(tuneLv))), t100: at('合わせて100回調整する', 'ねじの達人', 100, s => s.items.reduce((a, x) => a + tuneLv(x), 0)),
+  s1: at('★5のパーツを作る', '重ねた人', 1, s => s.items.filter(x => x.t >= 5).length), s5: at('★5のパーツを5個作る', '五つ星の工房', 5, s => s.items.filter(x => x.t >= 5).length), s55: at('★5のパーツを5か所に付ける', '星をまとう者', 5, s => wornOf(s).filter(x => x.t >= 5).length), t10: at('1つのパーツを10回強化する', '強化の職人', 10, s => Math.max(0, ...s.items.map(tuneLv))), t100: at('合わせて100回強化する', 'ねじの達人', 100, s => s.items.reduce((a, x) => a + tuneLv(x), 0)),
   h1: at('ハードのボスに勝つ', 'あついまなざし', 1, hardN), h10: at('ハードのボス10体に勝つ', '紫の炎', 10, hardN), h20: at('ハードのボス20体に勝つ', 'ハードの王', 20, hardN), k1: at('「改」を1種見つける', '改造のはじまり', 1, kaiN), k25: at('「改」を25種見つける', '改ずき', 25, kaiN), k60: at('「改」を60種見つける', '改の殿堂', 60, kaiN),
   f10: at('塔の10階に着く', '塔のぼり', 10, s => s.tower || 0), f30: at('塔の30階に着く', '雲の上の人', 30, s => s.tower || 0), f50: at('塔の50階に着く', '塔の常連', 50, s => s.tower || 0), f100: at('塔の100階に着く', 'はてなしの人', 100, s => s.tower || 0),
   b6: at('街の建物6つを、全部建てる', '町づくり', 6, s => Object.keys(TOWN).filter(k => townLv(s, k)).length), b24: at('建物Lvを合わせて24にする', '町の顔', 24, s => townSum(s)), b48: at('建物を全部Lv8にする', 'ロボの都の主', 48, s => townSum(s)), r40: at('住民を40にする', 'にぎやかな町', 40, s => residents(s).length),
@@ -1248,9 +1249,9 @@ const TIPS = [
     { at: 'battle', say: '「AUTO」で、ロボが自分で戦います。\n押してみましょう', hl: ['#auto'], ok: () => S.opt.auto, when: () => !!B && B.state === 'command' },
     { at: 'battle', say: 'もう一度押すと、自分で選べます。\nメニューの「設定」で、狙う部位も選べます', hl: ['#auto'], go: 'any', sec: 8 }] },
   // ---- ガレージ
-  { id: 'tune', name: '調整', when: 'ネジがたまって、ガレージを開いたとき', need: () => seen('equip') && !!tipTune(), steps: [
-    { at: 'garage', prep: () => tipSel(tipTune()), say: '「ネジ」がたまりましたね！\n「調整」を押してみましょう', hl: ['#tune'] },
-    { at: 'garage', pop: 1, say: '伸ばしたい項目を、1つ押しましょう。\nあとから、元にはもどせません', hl: ['#mbox .tunes button:not(:disabled)'] },
+  { id: 'tune', name: '強化', when: 'ネジがたまって、ガレージを開いたとき', need: () => seen('equip') && !!tipTune(), steps: [
+    { at: 'garage', prep: () => tipSel(tipTune()), say: '「ネジ」がたまりましたね！\n「強化」を押してみましょう', hl: ['#tune'] },
+    { at: 'garage', pop: 1, say: '伸ばしたい項目を、1つ押しましょう。\nあとで、やり直すこともできます', hl: ['#mbox .tunes button:not(:disabled)'] },
     { at: 'garage', pop: 1, say: 'もう一度押すと、決まります', hl: ['#mbox .tunes .arm'], ok: () => !document.querySelector('#mbox .tunes .arm') },
     { at: 'garage', pop: 1, say: '伸びました！ ネジは、エリアや\nボスに勝つと、もらえますよ', go: 'any' }] },
   { id: 'fuse', name: '★と、重ねる', when: 'ステージ3をクリアして、同じパーツが2つあるとき', need: () => S.cleared >= 3 && !!tipFuse(), steps: [
@@ -1477,7 +1478,7 @@ const quirkList = it => [it.q || 'plain', it.r].filter(Boolean), quirkName = it 
 // 1個についているクセの合計
 function modOf(it) { const m = {}, slot = PARTS[it.p].slot; for (const q of quirkList(it)) { const o = quirkMod(q, slot); for (const k in o) m[k] = +((m[k] || 0) + o[k]).toFixed(3); } return m; }
 const tuneLv = it => Object.values(it.n || {}).reduce((a, b) => a + b, 0);
-const tuneMax = it => TUNE_BASE + (it.t || 0);
+const tuneMax = it => (it.t || 0) >= 5 ? TUNE_TOP : TUNE_BASE + (it.t || 0);
 // 1個の性能。シリーズ効果はふくまない
 function statsOf(it) {
   const p = PARTS[it.p], t = it.t || 0, m = modOf(it), n = it.n || {}, r = {};
@@ -2247,7 +2248,7 @@ function stack(c, x, y, w, h, f, band) { rr(c, x - w / 2, y - h, w, h, 2, f); rr
 function screw(c, x, y, k, f = '#c8d0d6') { rr(c, x - 5 * k, y - 26 * k, 10 * k, 24 * k, 2, f); for (let i = 0; i < 4; i++) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 5 * k, y - (5 + i * 5) * k); c.lineTo(x + 5 * k, y - (8 + i * 5) * k); c.stroke(); } rr(c, x - 11 * k, y - 36 * k, 22 * k, 11 * k, 4 * k, f); rr(c, x - 7 * k, y - 32 * k, 14 * k, 3 * k, 1, '#555d66', null); }
 function flag(c, x, y, h, f) { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h); c.stroke(); pg(c, [[x, y - h], [x + 20, y - h + 6], [x, y - h + 13]], f, INK, 2.5); }
 const TOWN_ART = {
-  // 調整工房：青いトタン屋根と歯車の看板
+  // 強化工房：青いトタン屋根と歯車の看板
   craft(c, L) {
     if (L > 1) stack(c, 38, -50, 13, 34, '#b56a4a', '#d3dbe0');
     if (L > 2) { rr(c, -34, -96, 62, 40, 4, '#e8c9a0'); roof(c, -3, -94, 62, 20, '#5fb0dc'); win(c, -25, -86, 17, 17); win(c, 4, -86, 17, 17); }
@@ -2446,10 +2447,10 @@ function drawLimbs(c, n, q, col) {
   }
 }
 
-// 育てたパーツの見た目。体の色は変えず、★は「キラキラの量と大きさ・つや・金のふち」、調整は「キラキラの色」で見せる
+// 育てたパーツの見た目。体の色は変えず、★は「キラキラの量と大きさ・つや・金のふち」、強化は「キラキラの色」で見せる
 //   段階（shineLv）：0=なし 1=★1〜2 2=★3〜4 3=★5　部位ごとに決まる。絵そのもの（つやとふち）は 28_art.js の tinted に「@段階」で渡す
 const shineLv = t => t >= 5 ? 3 : t >= TRAIT_AT ? 2 : t >= 1 ? 1 : 0;
-// キラキラの中身 { lv:段階, col:調整の色（なければ空）}。何もなければ null
+// キラキラの中身 { lv:段階, col:強化の色（なければ空）}。何もなければ null
 const shineOf = it => { const k = titleOf(it), lv = shineLv(it.t); return lv || k ? { lv, col: k ? STAT[k].col : '' } : null; };
 // 数・大きさ・ひと回りの秒・光っている割合。段階ごと。戦闘中（few）は、敵や数字が見づらくならないように、へらす
 const SHINE = { n: [1, 1, 2, 3], few: [1, 1, 1, 2], r: [8, 12, 15, 18], sec: [3.4, 2.8, 2.3, 1.9], on: [.24, .3, .38, .44], gold: '#ffcf4a', white: '#f2fbff' };
@@ -3693,7 +3694,7 @@ function autoFuse(save, got) {
 }
 const autoText = o => o.auto ? `自動で重ねた　★${o.auto.a}${o.auto.t > o.auto.a ? ` → ★${o.auto.t}` : ''}${o.auto.left ? `（★${o.auto.t + 1}まで あと${o.auto.left}個）` : ''}` : '';
 function scrap(save, its) { const k = scrapWorth(save, its); save.screws += k; drop(save, its.map(x => x.u)); return k; }
-// ---- チューニング：やり直しはできない
+// ---- 強化：ネジで項目を伸ばす（やり直しは 52_town.js の untune）
 function tune(save, it, k) { const c = costFor(save, it); if (save.screws < c || !canTune(it, k)) return false; save.screws -= c; it.n[k] = (it.n[k] || 0) + 1; return true; }
 const killsOf = (save, st) => save.kills[st] || 0;
 const picksOwed = (save, st) => Math.floor(killsOf(save, st) / PICK_EVERY) - (save.picked[st] || 0);
@@ -3720,6 +3721,9 @@ function build(save, k, now = Date.now()) {
   save.screws -= c.screws; for (const m in c.mats) save.mats[m] -= c.mats[m]; save.town[k] = townLv(save, k) + 1; if (k === 'shop') rollShop(save); return true;
 }
 // ---- 効果
+// 強化のやり直し：いままでの強化を白紙にして、使ったネジの一部がもどる（いまの工房の割引で数えるので、もうけは出ない）
+const tuneBack = (save, it) => { let n = 0; for (let i = 0; i < tuneLv(it); i++) n += costFor(save, { n: { power: i } }); return Math.floor(n * TUNE_BACK); };
+function untune(save, it) { if (!tuneLv(it)) return 0; const n = tuneBack(save, it); save.screws += n; it.n = {}; return n; }
 const costFor = (save, it) => Math.max(1, Math.round(tuneCost(tuneLv(it)) * (1 - .04 * townLv(save, 'craft'))));
 const scrapWorth = (save, its) => Math.round(its.reduce((a, x) => a + SCRAP * copiesOf(x), 0) * (1 + .2 * townLv(save, 'scrap')));
 const millRate = (lv, save) => Math.round(MILL.rate * lv * STAGES[Math.max(1, save.cleared)].screws);
@@ -3811,7 +3815,7 @@ function takeLogin(save, day = dayKey(), rng = Math.random) {
 }
 // ---- きょうの目標。1つにつき金のネジ1個。ok=いま出してよいか
 const GOALS = {
-  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '調整を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
+  boss: { text: 'ボスに2回勝つ', n: 2 }, brk: { text: 'ボスの部位を3つ壊す', n: 3 }, tower: { text: '塔を5階のぼる', n: 5, ok: s => extraOpen(s) }, tune: { text: '強化を1回する', n: 1 }, fuse: { text: 'パーツを1回重ねる', n: 1, ok: s => s.items.some(x => x.t < 5 && mateOf(s, x).length) },
   swap: { text: '装備を3か所以上変えて、ボスに1回勝つ', n: 1, ok: s => SLOTS.filter(k => s.items.some(x => PARTS[x.p].slot === k && x.u !== s.equip[k])).length >= 3 }, area: { text: 'エリアを3つ突破する', n: 3 }, junk: { text: 'ガラクタガチャを1回まわす', n: 1 }, week: { text: '曜日のロボに1回勝つ', n: 1, ok: s => weekOpen(s) },
 };
 // not=出さないもの、old=できれば出さないもの（前の日の目標）。はじめのうちは出せる種類が少ないので、足りないときだけ old からも選ぶ
@@ -3839,8 +3843,8 @@ function cleanDaily(raw) {
 //   文は [顔, 文] か [顔, 文, 出す条件]。顔は n=ふつう j=うれしい s=考えごと・こまった
 //   h＝背の高さ（住民と同じ単位）。hi＝はじめて会ったとき、up＝建物が大きくなったとき、can＝大きくできるとき、top＝いちばん大きいとき、talk＝世間話、st＝街の画面のふきだし
 const NPC = {
-  craft: { name: 'レンチカ', h: 56, hi: ['j', 'あたし、レンチカ！ 調整のことなら、まかせて。ネジ1本もムダにしないよ！'], up: ['j', '工房が広くなった！ これで、もっと少ないネジで仕上げられるよ'], can: ['j', '材料、そろってるね。工房を大きくするなら、今だよ！'], top: ['j', '世界一の工房だよ。もう、直せないものはないかも！'],
-    talk: [['n', 'どこを伸ばすか、まよったら、いちばんよく使うわざに合わせるといいよ'], ['s', 'うーん、このパーツ、あと少しで、いい音がしそうなんだけど…'], ['j', 'つぎはぎの体って、かっこいいよね。ぬい目の1つ1つが、旅の記録だもん'], ['n', 'このスパナ？ はじめて自分で作った工具なんだ。いまも相棒だよ'], ['s', '港のクレーンさん、さびてないかな。潮風って、関節にくるんだよね', s => s.cleared >= 2], ['j', '氷の国のパーツ、すごいね！ 冷えてるのに、ちゃんと動くんだもん', s => s.cleared >= 7], ['n', '古い歯車って、いいよね。作った人の手のくせが、残ってるの', s => s.cleared >= 12], ['j', '空の上まで行ってきたの？ 帰ってきたら、まず点検ね！', s => s.cleared >= 16], ['j', '「改」のパーツは、クセが2つ。調整のしがいが、2倍だね！', s => Object.keys(s.kai || {}).length > 0]],
+  craft: { name: 'レンチカ', h: 56, hi: ['j', 'あたし、レンチカ！ 強化のことなら、まかせて。ネジ1本もムダにしないよ！'], up: ['j', '工房が広くなった！ これで、もっと少ないネジで仕上げられるよ'], can: ['j', '材料、そろってるね。工房を大きくするなら、今だよ！'], top: ['j', '世界一の工房だよ。もう、直せないものはないかも！'],
+    talk: [['n', 'どこを伸ばすか、まよったら、いちばんよく使うわざに合わせるといいよ'], ['s', 'うーん、このパーツ、あと少しで、いい音がしそうなんだけど…'], ['j', 'つぎはぎの体って、かっこいいよね。ぬい目の1つ1つが、旅の記録だもん'], ['n', 'このスパナ？ はじめて自分で作った工具なんだ。いまも相棒だよ'], ['s', '港のクレーンさん、さびてないかな。潮風って、関節にくるんだよね', s => s.cleared >= 2], ['j', '氷の国のパーツ、すごいね！ 冷えてるのに、ちゃんと動くんだもん', s => s.cleared >= 7], ['n', '古い歯車って、いいよね。作った人の手のくせが、残ってるの', s => s.cleared >= 12], ['j', '空の上まで行ってきたの？ 帰ってきたら、まず点検ね！', s => s.cleared >= 16], ['j', '「改」のパーツは、クセが2つ。強化のしがいが、2倍だね！', s => Object.keys(s.kai || {}).length > 0]],
     st: ['スパナ、どこだっけ？', 'いい音、してるね！', '点検、していく？'] },
   scrap: { name: 'バラシモン', h: 72, hi: ['n', 'おれ、バラシモン。使わないパーツ、ていねいにバラす。みんなに「おつかれさま」って言うんだ'], up: ['j', '大きいクレーン、うれしい。ネジ、もっとたくさん取り出せる'], can: ['n', '材料、ある。ここ、大きくできるぞ'], top: ['j', 'もう、小さなネジ1本も、見のがさない。おれ、ほこらしい'],
     talk: [['n', 'バラしたパーツも、ネジになって、またきみの中で動く。だから、さみしくない'], ['j', '胸の花、くず鉄の山にさいてた。強い花だ'], ['s', 'おれ、力が強すぎて、たまごが持てない。れんしゅう中だ'], ['n', 'お気に入りのパーツには、かぎをかけるといい。まちがえて、バラさなくてすむ'], ['s', 'かなしい顔のパーツは、すぐにはバラさない。ひとばん、となりに置いておく'], ['j', '森の切り株たち、ここにも木を植えようって言う。いい考えだ', s => s.cleared >= 3], ['n', '炭鉱の石、かたかった。でも、おれのほうが、かたい', s => s.cleared >= 11], ['j', '空から落ちてきた星のかけら、ひろった。きみに見せたかった', s => s.cleared >= 16]],
@@ -3985,13 +3989,13 @@ const NOTE = [
   { id: 'stop', cat: 'fight', name: '時間が止まる', words: 'ゲージ 行動 いま 線 順番 待つ', drill: 1, lines: ['ゲージがたまると、時間が止まります。', '行動を1つ選ぶと、時間が動きます。', '止まっているあいだは、急がなくて大丈夫。'], fig: () => figFlow(),
     more: () => [`${tall ? 'まん中' : '上'}の「いま」の線は、自分と敵がいつ動くかの予定。「自」が自分、「敵」が敵、赤い「大」は敵の大技。`, 'どうたいが壊れると負け。ステージの途中では回復しない。'] },
   { id: 'wait', cat: 'fight', name: '重い攻撃と軽い攻撃', words: '秒 待ち 速さ おそい はやい うで', drill: 2, lines: ['強い攻撃ほど、次の番がおそくなります。', 'ボタンの下の「秒」が、待つ長さです。', '敵が先に動くかも、見てみましょう。'], fig: () => figWait(),
-    more: () => ['待つ長さは、パーツの「次まで」の秒数。脚の速さ、重さ、地形、クセ、調整で変わる。', 'きゃくぶが壊れると、動きがおそくなる。'] },
+    more: () => ['待つ長さは、パーツの「次まで」の秒数。脚の速さ、重さ、地形、クセ、強化で変わる。', 'きゃくぶが壊れると、動きがおそくなる。'] },
   { id: 'aim', cat: 'fight', name: '狙って壊す', words: '部位 ねらう うで あたま きゃくぶ どうたい 勝ち', drill: 3, lines: [`ボスは、${SLOTS.length}つの部位でできています。`, '部位を押すと、そこを狙えます。', '壊すと、敵が弱くなります。'], fig: () => figAim(),
     more: () => [`うでを壊す：敵の攻撃が、1本につき${nPct(BOSS_BASE.armCut.armR)}弱くなる。`, `きゃくぶを壊す：敵の動く間が、${BOSS_BASE.interval}秒から${BOSS_BASE.intervalNoLegs}秒にのびる（ふつうのボスのとき）。`, 'あたまを壊す：大技が弱くなる。', 'どうたいを0にすると勝ち。', 'ボタンの「狙い」は、選んだ部位に当たる確率。外れても、ほかの部位に当たる。', '自分のうでが壊れると、そのうでは使えない。両方壊れると「体当たり」で戦う。'] },
   { id: 'big', cat: 'fight', name: '大技とガード', words: '大 防御 ダメージ へらす 直前 赤い', drill: 4, lines: ['赤い「大」は、敵の大技です。', '来る直前に「ガード」を押しましょう。', `受けるダメージが、${DR_CUT}%へります。`], fig: () => figBig(),
     more: () => [`ガードのあと、次に動けるまでは${RULE.guardWait}秒（脚の速さで変わる）。早すぎると、先に自分の番が来てしまう。`, '大技が近づくと、ロボのまわりに、だんだん小さくなる輪が出る。輪が黄色くなり、ガードのボタンに「ぴったり！」と出ているときに押すと「ぴったりガード」。', 'ひだりうでなどの軽い攻撃で時間を合わせると、直前にガードしやすい。', 'ボスだけの動きは、ステージを選ぶ画面に出る。書いてある部位を壊すと止まる。'] },
   { id: 'skill', cat: 'fight', name: 'スキルと必殺技', words: 'あたま どうたい ゲージ 休む 再使用', drill: 5, lines: ['「あたま」は、スキル。使うと少し休みます。', '「どうたい」は、必殺技です。', 'ゲージが100%になると、使えます。'], fig: () => figSkill(),
-    more: () => [`必殺ゲージは、攻撃を当てると＋${RULE.spHit}、受けると＋${RULE.spHurt}。いっぱいになる量は、どうたいの「必要ゲージ」で変わる。`, 'スキルの休む長さは「再使用」の秒数。クセや調整でみじかくなる。'] },
+    more: () => [`必殺ゲージは、攻撃を当てると＋${RULE.spHit}、受けると＋${RULE.spHurt}。いっぱいになる量は、どうたいの「必要ゲージ」で変わる。`, 'スキルの休む長さは「再使用」の秒数。クセや強化でみじかくなる。'] },
   { id: 'aff', cat: 'fight', name: '相性', words: '有利 不利 格闘 射撃 ビーム 軽装 重装 バリア ▲ ▼', drill: 6, lines: ['攻撃の種類と、敵の守りで決まります。', '▲は有利、▼は不利のしるしです。', '不利なときは、うでを付け替えましょう。'], fig: () => figAff(),
     more: () => { const v = Object.values(AFF.格闘), hi = Math.max(...v), lo = Math.min(...v); return [`有利なら${nTimes(hi)}、不利なら${nTimes(lo)}のダメージ。`, `自分のどうたいの守りも、同じように決まる。受けるときは、差が半分になる（${nTimes(1 + (hi - 1) * DEF_SOFT)}と${nTimes(1 - (1 - lo) * DEF_SOFT)}）。`, 'ステージを選ぶ画面で、いまの装備の相性が分かる。']; } },
   { id: 'auto', cat: 'fight', name: 'AUTOと、×2', words: '自動 オート はやく 設定 ほしい部位', lines: ['「AUTO」で、ロボが自分で戦います。', '「×2」で、戦いが速く進みます。', 'どちらも、いつでも切り替えられます。'], fig: () => figAuto(),
@@ -4006,7 +4010,7 @@ const NOTE = [
   { id: 'arts', cat: 'parts', name: 'わざと、特徴', words: 'コンボ ナパーム 連射 しびれ ミサイル 逆境 能力', lines: ['うでには「わざ」が付いています。', 'どうたいと脚には「特徴」があります。', 'ガレージの「くわしく」で読めます。'], fig: () => figArts(),
     more: () => [['うでの「わざ」', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`)], ['どうたいと、きゃくぶの「特徴」', ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`)]] },
   { id: 'quirk', cat: 'parts', name: 'クセ', words: 'つけ直し リロール せっかち がんこ 得意 苦手 別もの ちがい', lines: ['パーツに1つ付く、得意と苦手です。', '同じ名前でも、1個ずつちがいます。', '見つけたクセは、図鑑に残ります。'], fig: () => figQuirk(),
-    more: () => ['落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '「改」のパーツには、クセが2つ付く。', `ガレージの「くわしく」か「調整」から、ネジで「クセをつけ直す」ことができる。はじめは${REROLL.first}個で、同じパーツをくり返すほど多くいる。出たクセが気に入らなければ、いまのままにできる。`, ['クセの種類', ...Object.keys(QUIRKS).map(q => { const s = QUIRKS[q].at[0]; return `${QUIRKS[q].name}：${modText({ p: s + '_00', q })}`; })]] },
+    more: () => ['落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '「改」のパーツには、クセが2つ付く。', `ガレージの「くわしく」か「強化」から、ネジで「クセをつけ直す」ことができる。はじめは${REROLL.first}個で、同じパーツをくり返すほど多くいる。出たクセが気に入らなければ、いまのままにできる。`, ['クセの種類', ...Object.keys(QUIRKS).map(q => { const s = QUIRKS[q].at[0]; return `${QUIRKS[q].name}：${modText({ p: s + '_00', q })}`; })]] },
   { id: 'load', cat: 'parts', name: '重さと、積載', words: 'おもい おそい 脚 せおう 速さ 積みすぎ', lines: ['「積載」は、脚がせおえる重さです。', 'こえると、動きがおそくなります。', '余裕があると、少し速くなります。'], fig: () => figLoad(),
     more: () => ['合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。', `こえた重さ1につき、${nPct(RULE.overStep)}おそくなる（${nPct(1 - RULE.overMin)}まで）。余裕1につき、${nPct(RULE.spareStep)}速くなる（${nPct(RULE.spareMax)}まで）。きゃくぶの重さは数えない。`] },
   { id: 'land', cat: 'parts', name: '脚と、地形', words: '平地 水辺 悪路 空中 ◎ ○ △ 速さ', lines: ['脚には、得意な地形があります。', '◎は速く、△はおそくなります。', 'ステージを選ぶ画面で、分かります。'], fig: () => figLand(),
@@ -4020,8 +4024,8 @@ const NOTE = [
     more: () => ['エリアやボスを越えると上がる。付けているパーツすべての威力と耐久に、同じだけ効く。負けても、少し上がる。', 'パーツの基礎の強さは全部同じなので、昔のパーツも、拾ったばかりのパーツも、すぐ使える。', `いちばん上は、Lv${LEVEL.max}。ステージの「目安」より上がりすぎると、もらえる経験値がへる。`] },
   { id: 'star', cat: 'grow', name: '★と、重ねる', words: 'ほし 材料 合成 特性 凸', lines: ['同じ名前のパーツを重ねると、★が増えます。', '★が増えると、威力や耐久が伸びます。', '材料にしたパーツは、なくなります。'], fig: () => figStar(),
     more: () => [`同じ名前のパーツを材料にして重ねると「★」が増える（必要な数は ${TOTSU_COST.join('・')}個）。★1つごとに威力や耐久が${nPct(TOTSU_UP)}ずつ伸び、★${TRAIT_AT}で特性が付く。`, `★の付いたパーツを材料にすると、それまでに重ねた数もまるごと足される（★3なら${TOTSU_COST.slice(0, 3).reduce((a, b) => a + b, 1)}個分）。材料はなくなり、クセは残した側のものが続く。`, 'ガレージの「自動重ね」を「する」にすると、手に入れたときに、その場で重なる。パーツの名前ごとに「いつも重ねる」「重ねない」も選べる。いちばん★の高い1個に重なり、★が同じなら、いちばん古い1個に重なる。「改」は残る。', [`★${TRAIT_AT}の特性`, ...SLOTS.map(s => `${SLOT_NAME[s]}：${TRAIT_TEXT[s]}`)]] },
-  { id: 'tune', cat: 'grow', name: '調整', words: 'チューニング ネジ 伸ばす 上限 剛力', lines: ['ネジで、好きな項目を伸ばします。', `上限は、${TUNE_BASE}＋★の数です。`, 'やり直しは、できません。'], fig: () => figTune(),
-    more: () => [`「調整」は、ネジで好きな項目を1つずつ伸ばす。上限は${TUNE_BASE}＋★の数。やり直しはできない。同じ項目を${TITLE_AT}回伸ばすと、呼び名が付いて、その色でキラキラ光る。`, ['1回で伸びる量と、呼び名', ...Object.keys(STAT).filter(k => STAT[k].title).map(k => `${STAT[k].name}：${STAT[k].mul ? (STAT[k].tune > 0 ? '＋' : '−') + nPct(Math.abs(STAT[k].tune)) : (STAT[k].tune > 0 ? '＋' : '−') + Math.abs(STAT[k].tune) + (STAT[k].unit || '')}（${STAT[k].title}）`)]] },
+  { id: 'tune', cat: 'grow', name: '強化', words: '調整 チューニング やり直し リセット ネジ 伸ばす 上限 剛力', lines: ['ネジで、好きな項目を伸ばします。', `上限は${TUNE_BASE}＋★の数。★5なら${TUNE_TOP}です。`, 'ネジを一部もどして、やり直せます。'], fig: () => figTune(),
+    more: () => [`「強化」は、ネジで好きな項目を1つずつ伸ばす。上限は${TUNE_BASE}＋★の数で、★5だけは${TUNE_TOP}。強化の窓の「やり直す」で白紙にもどせて、使ったネジの${TUNE_BACK * 10}割がもどる。同じ項目を${TITLE_AT}回伸ばすと、呼び名が付いて、その色でキラキラ光る。`, ['1回で伸びる量と、呼び名', ...Object.keys(STAT).filter(k => STAT[k].title).map(k => `${STAT[k].name}：${STAT[k].mul ? (STAT[k].tune > 0 ? '＋' : '−') + nPct(Math.abs(STAT[k].tune)) : (STAT[k].tune > 0 ? '＋' : '−') + Math.abs(STAT[k].tune) + (STAT[k].unit || '')}（${STAT[k].title}）`)]] },
   { id: 'nut', cat: 'grow', name: 'ネジと、分解', words: '鍵 かぎ 売る お金 ためる いらない', lines: ['ネジは、エリアやボスに勝つともらえます。', 'いらないパーツは「分解」でネジになります。', '残したいパーツには「鍵」をかけます。'], fig: () => figNut(),
     more: () => ['残したいパーツは「鍵」をかけると、材料や分解に出てこない。いらないパーツは「分解」でネジにできる。', `分解は、1個につきネジ${SCRAP}個。★の付いたパーツは、重ねた数だけ増える。`, '装備中のパーツと、装備セットに入っているパーツも、材料や分解に出てこない。'] },
   { id: 'sets', cat: 'grow', name: '装備セット', words: '1〜5 まとめて 切り替え 名前', lines: [`${SLOTS.length}か所の装備を、まとめて残せます。`, `「1〜${DEF.sets.length}」を押すと、切り替わります。`, '付け替えは、選んだセットに残ります。'], fig: () => figSets(),
@@ -4142,7 +4146,7 @@ function luluHints() {
   if (KEYS.some(k => picksOwed(S, k) > 0)) a.push('ごほうびがとどいてます！　ガレージで、好きなパーツを1つ選べますよ。');
   if (afterNew() >= 0) a.push(`町の、あたらしいお話があります！　ステージを選ぶ画面の「お話」の4章に、入れておきました。`); const m = memoNew(); if (m) a.push(`${foeName(m.foe)}さんが、思い出を話してくれるそうです！　ステージを選ぶ画面の「お話」で聞けますよ。`); const q = memoNew(true); if (q) a.push(`${foeName(q.foe)}さんが、思い出を話してくれるそうです！　「スペシャル」の「お話」で聞けますよ。`); if (letterOpen() && talkNew('letter')) a.push('わたしあてに、手紙が来てるみたいです！　「スペシャル」の「お話」で、いっしょに読みませんか？');
   if (S.cleared < LAST_STAGE) { a.push(`次は${d.boss.name}さん。${d.boss.armor}なので、${ty}の腕がよく効きますよ！${has ? 'いまの腕、ばっちりです！' : ''}`); if (leg === '△') a.push(`${d.land}では、いまの脚は動きにくいです。ほかの脚も、ためしてみましょう！`); if (d.boss.move) a.push(`${d.boss.name}さんの「${d.boss.move.name}」は、${SLOT_NAME[d.boss.move.need]}を壊すと止まりますよ。`); }
-  if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「調整」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
+  if (S.screws >= costOf(worn('armR')) && canGrow(worn('armR'))) a.push('ネジがたまってます。ガレージの「強化」で、好きな項目を伸ばせますよ。'); if (townOpen(S) && townHint()) a.push('街に、できることがあるみたいです。見にいきませんか？');
   const c = CHAT.filter(q => S.cleared >= q.from && S.cleared <= (q.to ?? 99)); a.push(c[(new Date().getDate() + Math.floor(hintN / 3)) % c.length].t); return a;
 }
 function luluSay(text) { const b = $('hsay'); b.textContent = brk(text); b.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { b.hidden = true; }, 7000); }
@@ -4332,7 +4336,7 @@ const weekLeft = () => hutOpen(S) && dayKey() > dailyOf(S).week;   // きょう�
 // ライバルと曜日のロボは1対1、コラボはザコから続けて戦う
 function startSpecial(n) { if (!killsOf(S, spKey(n)) && talkNew(spTalk(n, 'a'))) { talkOnce(spTalk(n, 'a'), spScene(n), () => startSpecial(n), +n); return; } const g = isGuest(n), wk = isWeek(n), st = g || wk ? guestStage(S) : CHAPTERS[rivalCh(S, n)].to; spTab = wk ? 'week' : g ? 'collab' : 'rival'; spSel[spTab] = n; lastRun = { stage: st, direct: !g, hard: false, rival: n }; enter({ stage: st, direct: !g, def: spDef(S, n) }); }
 
-// ガレージ（付け替え・★・調整）とステージ選択。gSel は選んでいるパーツの番号
+// ガレージ（付け替え・★・強化）とステージ選択。gSel は選んでいるパーツの番号
 const withStars = (e, x) => { e.prepend(el('i', 'st', stars(x.t)), ' '); return e; };   // Lvの前に★を付ける
 let gSlot = 'armR', gSel = 0;
 const worn = slot => ride ? ride[slot] : itemOf(S, S.equip[slot]), wornAll = () => Object.fromEntries(SLOTS.map(s => [s, worn(s)]));
@@ -4500,7 +4504,7 @@ function drawDetail() {
   }
   d.append(t); const rest = L.more.map(([c, v]) => add(c, v)), over = () => d.scrollHeight > d.clientHeight + 1;
   while (over() && rest.length) rest.pop()(); if (over()) qk(); while (over() && skill.length) skill.pop()();
-  $('stack').disabled = x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = lv >= mx; $('tune').textContent = lv >= mx ? '調整済' : '調整'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
+  $('stack').disabled = x.t >= 5 || !mates.length; $('stack').classList.toggle('can', !$('stack').disabled); $('stack').textContent = x.t >= 5 ? '★5' : mates.length ? `重ねる${mates.length}` : '重ねる'; $('tune').disabled = false; $('tune').textContent = lv >= mx ? '強化済' : '強化'; $('tune').classList.toggle('can', lv < mx && S.screws >= costOf(x));
   $('equip').disabled = same; $('equip').textContent = same ? '装備中' : '付け替える'; $('lock').setAttribute('aria-pressed', !!x.l);
 }
 // ステージ選択。左の一覧から選ぶと、右にくわしく出る
@@ -4675,7 +4679,7 @@ const figTower = () => figCv(FW(), FH, (c, t, w, h) => { const im = IMG.bld_gate
 const figPaint = () => figCv(FW(), FH, (c, t, w, h) => { const n = Math.floor(t / 1.5) % 4, P = PAINTS[[-1, 0, 5, 8][n]]; fBot(c, w * .33, h - 8, h - 22, serAll(mySer()), { t, tint: P ? Object.fromEntries(SLOTS.map(s => [s, `${P.col}|0|${P.lit || 0}`])) : null }); fPill(c, P ? P.name : 'もとの色', w * .75, 72, 96, !!P); }, 1.6);
 const figAch = () => figChips(['c1', 'w10', 'p25'].map(k => [`「${ACHS[k].title}」`, ACHS[k].name]));
 
-// 工房：重ねる（★）・調整・分解・図鑑
+// 工房：重ねる（★）・強化・分解・図鑑
 // パーツを何個か選ぶ窓。o.info(選んだもの)=説明、o.full(選んだもの)=これ以上選べない、o.act=決定ボタンの文字、o.go=決定
 function openPicker(title, cands, o) {
   const on = new Set(), picked = () => cands.filter(x => on.has(x.u)); let arm = false;
@@ -4704,19 +4708,19 @@ function openTidy() {
   if (!c.length) { modal('分解', d => d.append(el('p', '', `「${SLOT_NAME[gSlot]}」には、分解できるパーツがありません。装備中と、装備セットに入っているもの、鍵をかけたパーツは出てきません。`))); return; }
   openPicker(`${SLOT_NAME[gSlot]}を分解してネジにする`, c, { names: true, act: m => `${m.length}個を分解して、ネジ${worth(m)}個にする`, info: m => m.length ? `ネジ ${S.screws} → ${S.screws + worth(m)}` : '装備中・装備セット・鍵のパーツは出てきません。', go: m => { scrap(S, m); save(); SE.brk(); doneShop(); } });
 }
-// 調整（チューニング）。戻せないので、変化を見せてから、もう一度押して決める
+// 強化（チューニング）。変化を見せてから、もう一度押して決める。やり直すと白紙になる
 function openTune(it) {
-  let arm = null, did = false; const p = PARTS[it.p];
-  const draw = () => modal(`調整：${nameOf(it)}`, d => {
+  let arm = null, did = false, wipe = false; const p = PARTS[it.p];
+  const draw = () => modal(`強化：${nameOf(it)}`, d => {
     const lv = tuneLv(it), mx = tuneMax(it), cost = costOf(it), poor = S.screws < cost, st = statsOf(it), g = el('div', 'tunes');
-    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : 'やり直しはできません'}`));
+    d.append(el('p', 'msg', lv >= mx ? `Lv${lv}で上限。${it.t === 4 ? `★5にすると、Lv${TUNE_TOP}まで上がる。` : it.t < 5 ? '★を増やすと、上限も1つ上がる。' : ''}` : `Lv${lv}/${mx}　1回 ネジ${cost}（いま${S.screws}）　${poor ? `あと${cost - S.screws}個たりない` : '選ぶ前に、変化を見られます'}`));
     for (const k of SLOT_STATS[p.slot]) {
       const n = (it.n[k] || 0), t = statsOf({ ...it, n: { ...it.n, [k]: n + 1 } }), ok = canTune(it, k), b = el('button', arm === k ? 'arm' : ''); b.dataset.k = k; b.disabled = !ok || poor;
       const pip = el('span', 'pips'); for (let i = 0; i < Math.max(TITLE_AT, n); i++) pip.append(el('i', i < n ? 'on' : ''));
       b.append(el('b', '', statName(it, k)), el('em', '', ok ? `${statText(it, k, st[k])} → ${statText(it, k, t[k])}` : `${statText(it, k, st[k])}${lv < mx ? ' 最大' : ''}`), el('small', '', arm === k ? 'もう一度押すと決定' : n < TITLE_AT ? `「${STAT[k].title}」まで あと${TITLE_AT - n}` : titleOf(it) === k ? `「${STAT[k].title}」になった！` : `${n}回`), pip);
-      b.onclick = () => { audioOn(); if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
+      b.onclick = () => { audioOn(); wipe = false; if (arm !== k) { arm = k; SE.tap(); draw(); return; } const was = titleOf(it); if (!tune(S, it, k)) return; goalNews(goalUp(S, 'tune')); did = true; delete it.w; arm = null; save(); titleOf(it) !== was ? SE.win() : SE.up(); buzz(25); draw(); }; g.append(b);
     }
-    d.append(g, quirkGo(it)); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
+    if (lv) { const n = tuneBack(S, it), u = button(wipe ? `もう一度押すとLv0にもどる（ネジ＋${n}）` : `強化をやり直す（ネジ${n}がもどる）`, () => { arm = null; if (!wipe) { wipe = true; draw(); return; } wipe = false; untune(S, it); did = true; save(); SE.brk(); draw(); }, wipe ? 'danger' : ''); u.id = 'untune'; d.append(g, u, el('p', 'sub', `やり直すと、使ったネジの${TUNE_BACK * 10}割がもどる。★とクセは、そのまま残る。`)); } else d.append(g); d.append(quirkGo(it)); $('modal').dataset.after = did && wearing(S, it.u) ? 'all' : '';
   });
   draw();
 }
@@ -4728,7 +4732,7 @@ function openQuirk(it) {
     modal(`クセのつけ直し：${nameOf(it)}`, d => {
       const c = rerollCost(S, it), poor = S.screws < c, r = el('div', 'opts'); d.append(card('いまのクセ', it));
       if (it.j) { d.append(card(`出たクセ${[it.j.q, it.j.r].some(q => q && !(S.book[it.p] || []).includes(q)) ? '（図鑑にない）' : ''}`, it.j, true)); const a = button('いまのまま', () => { takeQuirk(S, it, false); save(); draw(true); }), b = button('このクセにする', () => { takeQuirk(S, it, true); delete it.w; save(); SE.up(); buzz(25); draw(true); }, 'go2'); a.id = 'rq-no'; b.id = 'rq-yes'; r.append(a, b); }
-      const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と調整は、そのまま残る。`));
+      const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と強化は、そのまま残る。`));
       const p = el('div', 'bk'); for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') p.append(el('span', quirkList(it).includes(q) ? 'got1' : '', QUIRKS[q].name)); d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ'), p, el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
     }); if (did && wearing(S, it.u)) $('modal').dataset.after = slot;
   };
@@ -4756,7 +4760,7 @@ function openBookPart(s, i) {
   });
 }
 // ロボLvができる前から遊んでいた人への、1回だけのお知らせ
-function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '★（重ねた段階）・調整・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
+function openReborn() { delete S.reborn; save(); modal('大きく生まれ変わりました', d => { for (const t of [`「ロボLv」ができました。ボスやエリアを越えると上がり、付けているパーツすべてに同じだけ効きます。これまでの戦いのぶんで、ロボLv${S.rl}から始まります。`, 'パーツの基礎の強さが、全部同じになりました。昔のパーツも、拾ったばかりのパーツも、すぐ戦えます。', 'そのかわり、うでには「ナパーム」「連射」「捨て身」などのわざ、どうたいと脚には「逆境」「はね返り」などの特徴が付きました。', 'ステージは「3つのエリア＋ボス」になりました。道を選びながら進み、途中で付け替えもできます。', '★（重ねた段階）・強化・クセは、そのまま残っています。新しいステージも開きます。']) d.append(el('p', '', t)); }); }
 // 古いセーブを今の形に直したあとの、1回だけのお知らせ
 function openNews() {
   const back = S.refund; delete S.refund; save();
@@ -5828,7 +5832,7 @@ function finish(win) {
     const cEnd = CHAPTERS[chapterOf(st)].to === st; if (first) bt.append(button(!cEnd ? 'つぎへ' : st === END_STAGE ? 'エンディングへ' : `${chapterOf(st)}章のお話へ`, cEnd ? () => openEnding(chapterOf(st)) : () => { stSel = 0; openStages(); }, 'main'));
   } else {
     const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
-    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを調整できる！' : `あと${need - S.screws}個で、装備中のパーツを調整できる。`}`), xpLine(xp), msRow());
+    box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを強化できる！' : `あと${need - S.screws}個で、装備中のパーツを強化できる。`}`), xpLine(xp), msRow());
   }
   if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
@@ -5894,7 +5898,7 @@ const ADVICE = [
   { id: 'aim', hit: c => c.boss && Object.keys(c.n.at).length >= 3 && c.n.broke < 2, say: c => `${Object.keys(c.n.at).length}か所を、順に狙っていました。\n1か所ずつ壊すと、敵が早く弱くなりますよ`, to: '狙い方を練習する', go: () => openDrill(3, 'note') },
   { id: 'one', hit: c => !c.boss && c.n.left > 1, say: () => '敵が、何体も残っていました。\n1体ずつ倒すと、受ける攻撃がへりますよ', to: '', go: null },
   // どれでもないとき
-  { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「調整」で、パーツを伸ばせますよ`, to: 'ガレージで調整する', go: () => toPart(gSlot, tipTune()) },
+  { id: 'tune', hit: () => wornList().some(x => canGrow(x) && S.screws >= costOf(x)), say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ネジがたまっています。\n「強化」で、パーツを伸ばせますよ`, to: 'ガレージで強化する', go: () => toPart(gSlot, tipTune()) },
   { id: 'again', hit: () => true, say: c => `${c.rest <= .3 ? 'あと少しでした！ ' : ''}ロボは、直しておきました。\nなくなった物はありません。もう一度、どうぞ`, to: '', go: null },
   { id: 'rest', hit: () => true, say: () => 'おつかれさまです！ あせらなくて大丈夫。\n付け替えると、ちがう戦い方ができますよ', to: 'ガレージへ', go: () => toPart(gSlot) },
 ];
@@ -5983,7 +5987,7 @@ function openRec(st, hard) {
     const box = el('div', 'rec'); box.append(el('p', 'msg', '手持ちのパーツを、ためしています…')); d.append(box);
     setTimeout(() => {
       if (!box.isConnected) return; const r = recommend(st, hard), diff = SLOTS.filter(s => r.its[s].u !== back[s]); box.innerHTML = ''; box.dataset.n = diff.length;
-      if (!diff.length) { box.append(el('p', 'msg', 'いまの装備が、いちばん合っています！'), el('p', 'sub', '★を上げるか、「調整」で伸ばすと、もっと戦いやすくなる。')); return; }
+      if (!diff.length) { box.append(el('p', 'msg', 'いまの装備が、いちばん合っています！'), el('p', 'sub', '★を上げるか、「強化」で伸ばすと、もっと戦いやすくなる。')); return; }
       for (const s of SLOTS) { const x = r.its[s], on = diff.includes(s), a = el('div', on ? 'new' : ''), cv = el('canvas'), t = el('div'); partIcon(cv, x.p, 44, tintOf(x)); t.append(el('b', '', nameOf(x)), el('small', '', on ? recWhy(x, r.d) : 'いまのまま')); a.append(cv, t, el('em', '', on ? '替える' : '')); box.append(a); }
       const wear = q => { for (const s of SLOTS) S.equip[s] = q[s]; save(); buzz(30); }, bt = el('div', 'opts'), go = button('この装備にする', () => { wear(Object.fromEntries(SLOTS.map(s => [s, r.its[s].u]))); SE.sew(); go.hidden = true; un.hidden = false; toast('おすすめの装備に替えた'); if (screen === 'stage') openStages(st); }, 'go2'), un = button('もとの装備にもどす', () => { wear(back); SE.equip(); un.hidden = true; go.hidden = false; toast('もとの装備にもどした'); if (screen === 'stage') openStages(st); }); go.id = 'rec-go'; un.id = 'rec-un'; un.hidden = true; bt.append(un, go); box.append(el('p', 'sub', `いま選んでいる装備セット（${setName(S.set)}）の中身が変わる。AUTOでためした結果なので、自分で戦うと合わないこともある。`), bt);
     }, 60);
