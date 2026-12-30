@@ -55,7 +55,7 @@ function enter(o) {
   if (o.stage === 1 && !S.cleared && !o.up && EASE[S.start]) o.up = { cut: EASE[S.start] };
   setRobo(S); if (o.battle) ROBO.lv = 1; if (o.battle || lastRun.ride) ROBO.ms = null; if (TINTED.size > 90) TINTED.clear(); const { stage } = o, gone = {}; B = o.battle || new Battle(wornAll(), o); if (!o.battle) DR = null; $('battle').classList.toggle('drill', !!DR); $('battle').classList.remove('carded', 'titled', 'cutfull'); for (const s of SLOTS) if (B.hp[s] <= 0) gone[s] = true;
   V = { look: DR ? null : newLook(), shine: shinesOf(wornAll(), true), tint: tintsOf(wornAll()), kai: kaiSet(wornAll()), t: 0, scroll: 0, walk: 1.3, hold: 0, me: { gone }, foes: [], parts: [], txt: [], flies: [], z: 0, dim: 0, dimT: 0, cut: null, shake: 0, fx: [], later: [], puff: 0, plan: 'body', intro: 0, end: 0, warned: false, cnt: { guard: 0, skill: 0, sp: 0, R: 0, L: 0, bigOk: 0, bigNo: 0, at: {} } };
-  bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); $('lusay').hidden = true; buildBar(); show('battle'); toggles(); refresh();
+  bgm(B.isBoss ? stageSong('boss') : 's' + stage); newFoes(); cutReady(); $('bar').innerHTML = ''; $('mine').classList.remove('pass'); $('lusay').hidden = true; buildBar(); show('battle'); toggles(); refresh();
 }
 const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].two ? 'moon2' : B.stage === END_STAGE ? 'final' : B.stage === 25 ? 'moon1' : B.stage % 5 ? ['boss', 'boss', 'boss2', 'boss3', 'boss4', 'boss5'][chapterOf(B.stage)] : 'last' : k;
 const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
@@ -264,6 +264,8 @@ const punchIn = (x, y, z) => { if (!CALM && z > (V.z || 0)) { V.z = z; V.zx = x;
 const CUT = CALM ? .4 : .62;
 // 専用の絵（assets/cut/。cut_系列）がある必殺は、画面いっぱいの絵で見せる。自分のときは、あたまとどうたいが同じ系列で、塗装していないときだけ（絵と姿がちがってしまうため）
 const cutArt = (ser, mine) => { const id = 'cut_' + ser; if (!ART[id]) return null; if (mine) { const q = seriesOf(); if (q.head !== q.body || q.body !== ser || ['head', 'body'].some(s => paintOf(worn(s)))) return null; } else if (B.def.mix || B.def.rage) return null; return IMG[id] || null; };
+// この戦いで使いそうな、必殺の絵と音を読んでおく（相手のボスと、自分のどうたい）
+function cutReady() { for (const n of [B.isBoss ? foeSer() : bossSer(B.stage), seriesOf().body]) if (ART['cut_' + n]) { void IMG['cut_' + n]; cutLoad(n); } }
 const cutIn = (ser, name, mine) => { const im = cutArt(mine ? seriesOf().body : ser, mine); V.cut = { t: 0, ser, name, mine, im, dur: im && !CALM ? 1.05 : CUT }; $('battle').classList.toggle('cutfull', !!im); if (im && SE.special(mine ? seriesOf().body : ser)) return; SE.cut(); later(.12, () => SE.cry(mine ? seriesOf().head : ser)); };
 const THEME = { 0: '#3f86c9', 1: '#d9822b', 2: '#c8412f', 3: '#4c8a45', 4: '#d9a520', 5: '#3d5fae', 6: '#1f7f86', 7: '#3a76b8', 8: '#8fa52c', 9: '#5ab4dc', 10: '#6a4bb0', 11: '#9a6a3a', 12: '#d0566e', 13: '#c8501e', 14: '#8a58cc', 15: '#a08050', 16: '#46a88c', 17: '#8a44a8', 18: '#2f7a55', 19: '#e0a020', 20: '#c8454f', 21: '#2f9a94', 22: '#2f4f94', 23: '#a03038' };
 // 画面いっぱいの絵。画面に合わせて切りぬくと頭や手がはみ出すので、絵は「全体が入る大きさ」の1.36倍までにして、ななめの枠に出し、まわりは同じ絵を暗くして敷く。技の名前は下に出す

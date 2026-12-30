@@ -69,9 +69,11 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as pw:
     r = p.evaluate("()=>{const E=window.__ev,b=E('SB.smp'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.entries(E('SEF.at')).flatMap(([k,a])=>a.map(([s,l])=>[k,pk(s,s+l),pk(s+l+.01,s+l+.04),s+l<=b.duration]))}")
     assert all(a > .03 and z < .01 and inside for _, a, z, inside in r), r; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); 
     # 必殺の専用音：絵がある系列は全部あり、鳴って、となりの音が混ざらない。ない系列は鳴らさず、前の音に任せる
-    until(p, '!!SB.cut'); assert sorted(ev(p, "Object.keys(ART).filter(k=>/^cut_/.test(k)).map(k=>k.slice(4))")) == sorted(ev(p, 'Object.keys(SEF.cut.at)')); assert ev(p, 'SB.cut.numberOfChannels') == 2 and ev(p, 'SE.special(6)') is False
-    q = p.evaluate("()=>{const E=window.__ev,b=E('SB.cut'),x=b.getChannelData(0),R=b.sampleRate,pk=(s,e)=>{let m=0;for(let i=s*R|0;i<e*R;i++)m=Math.max(m,Math.abs(x[i]));return m};return Object.values(E('SEF.cut.at')).map(([s,l])=>[pk(s,s+l),pk(s+l+.02,s+l+.06),l,s+l<=b.duration])}"); assert all(a > .4 and z < .01 and l < 2 and i for a, z, l, i in q), q
-    assert ev(p, 'SE.special(0)') is True and ev(p, 'SB.n') == 1; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
+    assert sorted(ev(p, "Object.keys(ART).filter(k=>/^cut_/.test(k)).map(k=>k.slice(4))")) == sorted(ev(p, 'Object.keys(SEF.cut)'))
+    q = p.evaluate("async()=>{const r=[];for(const f of Object.values(window.__ev('SEF.cut'))){const c=new OfflineAudioContext(2,48000,48000),b=await c.decodeAudioData(await (await fetch(f)).arrayBuffer()),x=b.getChannelData(0);let m=0;for(const v of x)m=Math.max(m,Math.abs(v));r.push([m,b.numberOfChannels,b.duration])}return r}"); assert all(a > .4 and n == 2 and 1 < l < 2 for a, n, l in q), q
+    # 使う分だけ読み、4本までしか残さない。読めていない音と、無い系列は、前の音に任せる
+    assert ev(p, '[SE.special(999),SE.special(2)].join()') == 'false,false'; until(p, '!!SB.cut[2]'); ev(p, '[1,3,4,5,0].forEach(n=>cutLoad(n))'); until(p, '!!SB.cut[0]&&!!SB.cut[5]'); assert ev(p, '!SB.cut[2]&&Object.keys(SB.cut).length===4&&SB.cutQ.length===4'), ev(p, 'SB.cutQ.join()')
+    ev(p, 'SB.n=0'); assert ev(p, 'SE.special(0)') is True and ev(p, 'SB.n') == 1; p.wait_for_function("()=>window.__ev('SB.n')===0", timeout=6000); ev(p, 'S.opt.se=0'); print('効果音 OK', len(r), '個')
     # ボスに勝ったときの曲：章ごとに読めて、鳴るあいだ音楽が休み、終わるともどる。先へ進むと止まる。ザコ戦では鳴らない
     ev(p, 'S.opt.se=4'); assert ev(p, 'Object.keys(WINF).join()') == '1,2,3,4,5'
     for ch, st in ((1, 1), (2, 6), (3, 11), (4, 16), (5, 21)):

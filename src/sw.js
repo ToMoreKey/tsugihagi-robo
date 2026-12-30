@@ -7,10 +7,10 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 self.addEventListener('fetch', e => {
   const u = e.request.url; if (e.request.method !== 'GET' || !u.startsWith(BASE) || u.startsWith(BASE + 'dev/')) return; // 本番は、テスト版に手を出さない
   if (e.request.mode === 'navigate') { e.respondWith(page(e.request)); return; }
-  if (u.startsWith(BASE + 'assets/bgm/') || u.startsWith(BASE + 'assets/amb/')) { e.respondWith(song(e.request)); return; }
+  if (u.startsWith(BASE + 'assets/bgm/') || u.startsWith(BASE + 'assets/amb/') || u.startsWith(BASE + 'assets/cut/')) { e.respondWith(song(e.request)); return; }
   e.respondWith(caches.open(CACHE).then(c => c.match(e.request)).then(r => r || fetch(e.request)));
 });
-// 音楽は大きいので、先には取らない。一度流れた曲だけを残し、曲が新しくなったら前のものを消す
+// 音楽と必殺の絵・音は大きいので、先には取らない。一度使ったものだけを残し、中身が新しくなったら前のものを消す
 async function song(req) {
   const c = await caches.open(SONGS), had = await c.match(req); if (had) return had;
   const r = await fetch(req); if (r.status === 200) { const copy = r.clone(); (async () => { await c.delete(req, { ignoreSearch: true }); await c.put(req, copy); })().catch(() => {}); }

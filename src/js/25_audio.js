@@ -2,7 +2,7 @@
 //   1つの音を、低い打撃・材質の響き・破片に分けて重ねる。出口に音割れ止め（コンプレッサー）を置き、同時に鳴らす数に上限を付ける
 let AC = null;
 const SEF = {};   // tools/build.py が assets/se.json の中身を入れる。file=音を1本につないだファイル、at=音の名前: [[はじまり, 長さ], …]
-const SB = { bus: null, out: null, buf: null, n: 0, max: 40, vp: 1, vg: 1, last: {}, pick: {}, smp: undefined, cut: undefined };   // n=いま鳴っている音の数、vp・vg=続けて鳴らすときの高さと強さのゆらぎ
+const SB = { bus: null, out: null, buf: null, n: 0, max: 40, vp: 1, vg: 1, last: {}, pick: {}, smp: undefined, cut: {}, cutQ: [] };   // n=いま鳴っている音の数、vp・vg=続けて鳴らすときの高さと強さのゆらぎ
 // 音量は0〜5。前からの入切（true・false）は、4と0として読む。4が前と同じ大きさ
 const VOL = [0, .25, .5, .75, 1, 1.35], volOf = k => { const v = S.opt[k]; return v === true ? 4 : v === false || v == null ? 0 : Math.max(0, Math.min(5, v | 0)); };
 function audioOn() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 無音 */ } if (AC && AC.state === 'suspended' && !document.hidden) AC.resume().catch(() => {}); seLoad(); }
@@ -13,8 +13,14 @@ function soundOut() {
   SB.bus = AC.createGain(); SB.bus.connect(pre); const n = AC.sampleRate | 0; SB.buf = AC.createBuffer(1, n, AC.sampleRate); const d = SB.buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return pre;
 }
 // 先に作っておいた音。はじめて音を出せるようになったときに、1回だけ読む
-function cutLoad() { if (SB.cut !== undefined || !AC || !OPEN.se || !SEF.cut || location.protocol === 'file:') return; SB.cut = null; fetch(SEF.cut.file).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { SB.cut = b; }).catch(() => { setTimeout(() => { SB.cut = undefined; }, 30000); }); }
-function seLoad() { cutLoad(); if (SB.smp !== undefined || !AC || !OPEN.se || !SEF.file || location.protocol === 'file:') return; SB.smp = null; fetch(SEF.file).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { SB.smp = b; }).catch(() => { setTimeout(() => { SB.smp = undefined; }, 30000); }); }
+// 必殺の専用音は、ロボごとのファイル。その戦いで使う分だけ読み、新しい CUT_KEEP 本だけを残す
+const CUT_KEEP = 4;
+function cutLoad(ser) {
+  const f = SEF.cut && SEF.cut[ser]; if (!f || ser in SB.cut || !AC || !OPEN.se || location.protocol === 'file:') return; SB.cut[ser] = null; const q = SB.cutQ; q.push(ser); if (q.length > CUT_KEEP) delete SB.cut[q.shift()];
+  const drop = () => { if (!SB.cut[ser]) { delete SB.cut[ser]; const i = q.indexOf(ser); if (i >= 0) q.splice(i, 1); } };
+  fetch(f).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { if (ser in SB.cut) SB.cut[ser] = b; }).catch(() => setTimeout(drop, 30000));
+}
+function seLoad() { if (SB.smp !== undefined || !AC || !OPEN.se || !SEF.file || location.protocol === 'file:') return; SB.smp = null; fetch(SEF.file).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { SB.smp = b; }).catch(() => { setTimeout(() => { SB.smp = undefined; }, 30000); }); }
 // 鳴らせたら true。何種類かある音は、前とちがうものを選ぶ
 const SE_AMP = .36;
 function sample(k, vol = 1) {
@@ -65,8 +71,8 @@ const SE = {
   lose() { if (sample('lose')) return; [330, 277, 220].forEach((f, i) => tone(f, f * .9, .3, 'triangle', .09, i * .2)); },
   // 必殺の全画面の絵の専用音（tools/se/make_special.py。系列ごと）。鳴らせたら true
   special(ser) {
-    const a = SEF.cut && SEF.cut.at[ser]; if (!OPEN.se || !SB.cut || !a) return false; if (!seOn()) return true;
-    soundOut(); SB.bus.gain.value = VOL[volOf('se')]; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SB.cut; g.gain.value = SE_AMP; s.connect(g).connect(SB.bus); SB.n++; s.onended = () => { SB.n--; g.disconnect(); }; s.start(AC.currentTime, ...a); return true;
+    const b = SB.cut[ser]; if (!OPEN.se || !b) { cutLoad(ser); return false; } if (!seOn()) return true;
+    soundOut(); SB.bus.gain.value = VOL[volOf('se')]; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = SE_AMP; s.connect(g).connect(SB.bus); SB.n++; s.onended = () => { SB.n--; g.disconnect(); }; s.start(AC.currentTime); return true;
   },
   // 必殺：息を吸うように高くなって、はじける
   cut() { if (sample('cut')) return; noise(.36, 1800, .1, 0, 'bandpass', 1.2); tone(140, 620, .34, 'sawtooth', .045, 0, .2); thump(96, .4, .4, .34); chime(740, .6, .05, .34); },
