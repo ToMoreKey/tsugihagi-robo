@@ -431,7 +431,8 @@ def quality9(b):
         else: raise AssertionError('adv-try')
         # 記録：時間と勝ち負けがたまり、文字で出せる
         g.ev('diaryTouch=performance.now()'); g.wait(600); d = g.ev('DY.d'); assert d['all'] > 0 and sum(x['lose'] for x in d['st'].values()) == 1; g.ev("openMenu('set')"); g.wait(200); g.p.locator('#diary-open').tap(); g.wait(200); x = g.p.input_value('#diary-text'); assert '遊びの記録' in x and 'Lv' in x; g.shot(f"diary_{'t' if tall else 'w'}"); g.p.locator('#mbox .close').tap()
-        assert g.ev("cutArt(2,true)") is None
+        # 絵が出るのは、絵のある系列で、あたまとどうたいをそろえたときだけ
+        g.ev("IMG.cut_2;1"); g.wait(800); assert g.ev("[cutArt(2,true),cutArt(1,true),cutArt(6,true)].map(x=>!!x).join()") == 'true,false,false'
         # 専用の絵が出るときは専用の音だけ。出ないとき・鳴らせないときは、共通の音にもどる
         g.ev(go % (2, 2, 2, 2)); g.wait(300); chk = "(()=>{const o=[SE.special,SE.cut],r=[];SE.special=n=>{r.push(n);return %s};SE.cut=()=>r.push('cut');cutIn(21,'x',false);SE.special=o[0];SE.cut=o[1];V.cut=null;return r})()"
         g.ev("IMG.cut_21=new Image();1"); g.ev("B.def.mix=0;B.def.rage=0"); assert g.ev(chk % 'true') == [21] and g.ev(chk % 'false') == [21, 'cut']; assert g.ev("(()=>{B.def.mix=1;const r=" + chk % 'true' + ";B.def.mix=0;return r})()") == ['cut']
