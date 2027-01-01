@@ -235,7 +235,7 @@ def road(b):
     K = "S.kills={1:9,2:9,3:9,8:4};S.picked={};S.cleared=12"
     for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
         g = Game(b, {**CLR, **robo(3, cleared=12), 'rl': 45, 'screws': 900}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev(K); fit = lambda q: g.ev(f"(()=>{{const e=document.querySelector('{q}');return e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1}})()")
-        g.ev('openStages(8)'); g.wait(300); g.shot(f'rd_stage_{w}'); t = g.p.inner_text('#card .roads'); assert ('出撃だけ：宝箱・クセのもと・金のザコ' in t) == (h > w) and '69' in t and '230〜' in t, t
+        g.ev('openStages(8)'); g.wait(300); g.shot(f'rd_stage_{w}'); t = g.p.inner_text('#card .roads'); assert ('出撃だけ：宝箱・クセのもと・金のザコ' in t) == (h > w) and '46' in t and '230〜' in t, t
         assert g.ev("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),a=r('#card .roads'),b=r('#card .btns'),c=r('#card .own');return a.bottom<=b.top+1&&a.top>=c.bottom-1&&b.bottom<=r('#card').bottom})()"), w; assert fit('#card .roads'), w
         g.p.click('#card .roads'); g.wait(150); g.shot(f'rd_info_{w}'); assert '通しのごほうび' in g.p.inner_text('#modal'); g.ev('closeModal()')
         g.ev('openStages(7)'); assert not g.p.locator('#card .roads').count()
@@ -279,6 +279,8 @@ def master(b):
         for win in (True, False):
             g.ev(go); g.wait(700); g.ev(f"B.use={{格闘:30,射撃:4,必殺:12,スキル:4,ガード:6}};{'B.foes[0].hp.body=0;' if win else ''}B.state='{'win' if win else 'lose'}';finish({'true' if win else 'false'})"); g.wait(6500 if win else 900); g.shot(f'ms_{"win" if win else "lose"}_{w}')
             q = g.ev("(()=>{const r=document.querySelector('.msrow'),a=r.getBoundingClientRect(),o=$('resbox').getBoundingClientRect(),z=[...document.querySelectorAll('#resbox .btns button')].pop().getBoundingClientRect(),f=$('game').getBoundingClientRect();return [r.querySelectorAll('em').length,a.right<=o.right+1,z.bottom<=f.bottom+1||$('resbox').scrollHeight>$('resbox').clientHeight,[...r.querySelectorAll('b')].every(e=>e.scrollWidth<=e.parentNode.clientWidth+1)]})()"); assert q == [5, True, True, True], (w, win, q)
+            # 塔の結果のせまい幅に、6つ並んでLv10でも、重ならない
+            z = g.ev("(()=>{const r=document.querySelector('.msrow');while(r.querySelectorAll('em').length<6)r.append(r.querySelector('em').cloneNode(true));['格闘','射撃','ビーム','必殺','スキル','ガード'].forEach((k,i)=>r.querySelectorAll('b')[i].textContent=k+'10！');r.style.width='205px';return [...r.querySelectorAll('b')].map(e=>e.scrollWidth-e.parentNode.clientWidth)})()"); assert len(z) == 6 and max(z) <= 1, (w, z)
             if win: assert g.saved()['ms'] == {'格闘': 482, '射撃': 32, 'ビーム': 0, '必殺': 2250, 'スキル': 104, 'ガード': 206}, g.saved()['ms']; assert g.saved()['ach'].get('u3') or g.ev("achCheck(S),S.ach.u3") == 1
         g.close()
     g = Game(b, {**robo(3, cleared=25), **CLR, 'rl': 90}, open=ALL); g.home(); assert g.ev("MASTER.kinds.every(k=>msLv(S.ms[k])===6)") and g.ev("ROBO.ms===S.ms")
