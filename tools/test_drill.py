@@ -172,7 +172,7 @@ def drill_sizes(b):
 
 
 # ---- 開いたときの案内（22_tips.js）
-TIPS = ('start', 'way', 'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'moon', 'reqs', 'hard', 'auto', 'tune', 'fuse', 'quirk', 'load', 'land', 'set', 'setsee', 'sets', 'look')
+TIPS = ('start', 'way', 'equip', 'town', 'hut', 'rival', 'daily', 'tower', 'moon', 'reqs', 'road', 'hard', 'auto', 'tune', 'fuse', 'quirk', 'load', 'land', 'set', 'setsee', 'sets', 'look')
 FIGHT = ('arm', 'target', 'light', 'skill', 'aim', 'aff', 'big', 'guard', 'sp')
 MATS = {str(i): 30 for i in range(1, 10)}
 SKIP = {'at': 0, 'ok': {}, 'end': 'skip', 'said': 1}
@@ -186,7 +186,7 @@ def tipsave(only=(), cleared=5, **k):
 
 # 案内ごとの、セーブと、はじめに開く画面
 HOW = {'start': (dict(cleared=0, items=None), ''), 'way': (dict(cleared=1, trip={'st': 2, 'hard': False, 'a': 1, 'route': None, 'opts': ['near', 'nest'], 'hp': {x: .8 for x in SLOTS}, 'sp': .2}), 'drawTrip()'), 'equip': (dict(cleared=1), ''), 'town': (dict(cleared=1), ''), 'moon': (dict(cleared=20), ''), 'reqs': (dict(cleared=6), ''),
-       'hard': ({}, 'openStages(2)'), 'auto': ({}, 'startBattle(5)'), 'tune': ({}, 'openGarage()'), 'fuse': ({}, 'openGarage()'), 'quirk': ({}, 'openGarage()'), 'load': ({}, 'openGarage()'), 'land': ({}, 'openGarage()'), 'set': ({}, 'openGarage()'), 'setsee': (dict(cleared=6), 'openGarage()'), 'sets': (dict(cleared=6), 'openGarage()'), 'look': (dict(cleared=6), 'openGarage()')}
+       'road': (dict(kills={'5': 3}), 'openStages(5)'), 'hard': ({}, 'openStages(2)'), 'auto': ({}, 'startBattle(5)'), 'tune': ({}, 'openGarage()'), 'fuse': ({}, 'openGarage()'), 'quirk': ({}, 'openGarage()'), 'load': ({}, 'openGarage()'), 'land': ({}, 'openGarage()'), 'set': ({}, 'openGarage()'), 'setsee': (dict(cleared=6), 'openGarage()'), 'sets': (dict(cleared=6), 'openGarage()'), 'look': (dict(cleared=6), 'openGarage()')}
 
 
 def tipgame(b, id, tall=False, **more):
@@ -226,7 +226,7 @@ def walk(g, id, tag=''):
 
 @test
 def tip_each(b):
-    """20の案内を、1つずつ、縦と横で最後まで。押すのは3手まで"""
+    """22の案内を、1つずつ、縦と横で最後まで。押すのは3手まで"""
     for id in TIPS:
         for tall in (False, True):
             g = tipgame(b, id, tall); a = walk(g, id, 'tt' if tall else 'tw'); g.wait(200); assert not g.p.is_visible('#guide') and g.saved()['seen'].get(id) == 1; g.close()
