@@ -45,6 +45,10 @@ function otherQuirk(it, rng = Math.random) {
 // クセのつけ直し。払うと候補が1つ出て（it.j に残る）、いまのクセとどちらにするかを選ぶ。it.z＝つけ直した回数
 const rerollCost = (save, it) => Math.max(5, Math.round(Math.min(REROLL.max, REROLL.first * REROLL.up ** (it.z || 0)) * (it.k ? REROLL.kai : 1) * (1 - REROLL.lab * townLv(save, 'lab')) / 5) * 5);
 function reroll(save, it, rng = Math.random) { const c = rerollCost(save, it); if (save.screws < c) return null; const a = otherQuirk(it, rng); if (!a) return null; save.screws -= c; it.z = Math.min(99, (it.z || 0) + 1); it.j = a; return a; }
+// クセのもとで、欲しいクセを選ぶ。改は、いまの2つのうち out と入れかえる
+const wishOk = (save, it, q) => quirksOf(PARTS[it.p].slot).includes(q) && !quirkList(it).includes(q) && !(it.k && q === 'plain');
+const wishTo = (it, q, out) => it.k ? out === it.r ? { q: it.q, r: q } : { q, r: it.r } : { q };
+function wishQuirk(save, it, q, out) { if ((save.mo || 0) < ROAD.use || it.j || !wishOk(save, it, q)) return false; save.mo -= ROAD.use; const n = wishTo(it, q, out); it.q = n.q; if (n.r) it.r = n.r; delete it.w; note(save, it); return true; }
 function takeQuirk(save, it, yes) { const a = it.j; delete it.j; if (!a || !yes) return false; it.q = a.q; if (a.r) it.r = a.r; else delete it.r; return note(save, it); }
 const helpCount = save => { const v = townLv(save, 'gate'); return v >= 8 ? 6 : v >= 5 ? 5 : v >= 1 ? 4 : 3; }, rerolls = save => [0, 0, 1, 2, 3, 3, 4, 5, 5][townLv(save, 'gate')];
 // ---- 住民。{ st:どのステージのザコか, hard:色ちがい }

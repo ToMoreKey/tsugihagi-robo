@@ -203,10 +203,23 @@ function openStages(sel) {
   { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる${tall && TURN_ST.includes(st) ? '。' + TURN_NOTE : ''}`)); else if (TURN_ST.includes(st)) inf.append(el('p', 'sub mv', TURN_NOTE));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + bossSer(st), a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
-  rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
+  rt.append(own, dir ? roadTable(st, stHard, d) : el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
   if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
   if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt, setBar(() => openStages(stSel)));
   port = cardPort(card, cv, bg, inf, rt, { n: bossSer(st), scene: st, al: .8, h: ch2, say: INTRO[st], q: { tint: stHard ? HARD_TINT : null } });
+}
+// 「出撃」と「ボス直行」で、もらえる物をくらべる。道で変わる分は、いちばん少ないときの数に「〜」を付ける
+function roadTable(st, hard, d) {
+  const n = areasOf(st), t = button('', () => openRoads(hard), 'roads thin'), lo = Math.min(...Object.values(ROUTES).map(r => r.xp || 1)), row = (c, ...a) => { const r = el('span', 'r ' + c); for (const x of a) r.append(el('span', '', x)); t.append(r); }; t.setAttribute('aria-label', '出撃とボス直行のちがい');
+  row('hd', '', 'ネジ', '経験値', 'パーツ'); row('on', '出撃', `${Math.round(d.screws * (1 + n * AREA_SCREWS))}〜`, `${Math.round(XP.boss + XP.area * (1 + (n - 1) * lo))}〜`, `${1 + ROAD.pick}個〜`); row('', 'ボス直行', `${Math.round(d.screws * .6)}`, `${XP.direct}`, '1個〜');
+  if (tall) t.append(el('span', 'p', `出撃だけ：${S.cleared >= ROAD.from ? '宝箱・クセのもと・金のザコ' : '宝箱'}`)); return t;
+}
+function openRoads(hard) {
+  modal('出撃と、ボス直行のちがい', d => {
+    const ul = (h, a) => { const u = el('ul', 'roadls'); for (const x of a) u.append(el('li', '', x)); d.append(el('h3', '', h), u); }, x = S.cleared >= ROAD.from;
+    ul('出撃（エリアを通ってボスへ）', ['エリアごとに、ネジと経験値がもらえる。道によっては、宝箱や資材も。', `ボスに勝つと「通しのごほうび」。壊した部位から1つ選ぶと、そのパーツを${ROAD.pick}個もらえる。`, ...(x ? [`エリアを${ROAD.moto}つ越えるごとに「クセのもと」が1個${hard ? `（ハードは${ROAD.hard}倍の速さ）` : ''}。${ROAD.use}個で、パーツのクセを選べる。いま${S.mo || 0}個。`, 'たまに「金のザコ」が出る。ネジがたくさんで、金のネジを持っていることもある。'] : [`ステージ${ROAD.from}をクリアすると、ほかのごほうびも増える。`])]);
+    ul('ボス直行', ['ボスとだけ戦う。早く終わるので、ボスのパーツをくり返し集めるのに向いている。', 'ネジは6割で、経験値は約半分。上のごほうびは、もらえない。']);
+  });
 }
 // いまの装備と、相手との相性
 function fitRows(d) {

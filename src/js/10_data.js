@@ -242,6 +242,9 @@ const HARD = {
   5: { core: 5800, part: 900, atk: 52, mobHp: 380, mobAtk: 22, screws: 220, move: { k: 'repair', name: '自己修理', need: 'head', when: [5, 1], rate: .05, text: 'コアを5%直す' } },
 };
 // クセのつけ直しのネジ。1個ごとに、つけ直すたび up 倍（max まで）。改は kai 倍。クセ研究所1Lvごとに lab ぶん安い
+// 道を通る得（ボス直行ではもらえない）。pick=直行できるボスに通しで勝つと、選んだ部位のパーツをもらえる数　from=クリアしたステージがこの数になると、金のザコとクセのもとが出る
+//   gold=エリアに金のザコが出る確率　gscrew=そのネジ（ボスのネジの何倍か）　gnut=金のネジも落とす確率　moto=クセのもと1個までのエリアの数（ハードは1エリアを hard 回分）　use=クセを選ぶのに使う数
+const ROAD = { pick: 2, from: 3, gold: .12, gscrew: .8, gnut: .35, moto: 3, hard: 2, use: 4, max: 99 };
 const REROLL = { first: 50, up: 1.25, max: 500, kai: 2, lab: .05 };
 const KAI = 1.35;                       // 改：クセが2つ付き、わざ・スキル・特徴の強さがこの倍率になる
 // ---- はてなしの塔（1章クリア後）。5階で1区切り。f=1区切りごとの敵の伸び

@@ -51,7 +51,7 @@ class Battle {
       const hp = {}; for (const s of SLOTS) hp[s] = s === 'body' ? b.core : b.part;
       this.foes = [{ boss: true, d: b, hp, max: { ...hp }, n: 0, left: b.interval, big: false }];
     } else {
-      this.foes = Array.from({ length: this.def.waves[this.wave] }, (_, i) => ({ d: m, hp: { body: m.hp }, max: { body: m.hp }, n: 0, left: m.interval * (0.7 + 0.5 * i), big: false })); if (this.def.mob2 && this.foes[1]) this.foes[1].d = this.def.mob2;
+      this.foes = Array.from({ length: this.def.waves[this.wave] }, (_, i) => ({ d: m, hp: { body: m.hp }, max: { body: m.hp }, n: 0, left: m.interval * (0.7 + 0.5 * i), big: false })); if (this.def.mob2 && this.foes[1]) this.foes[1].d = this.def.mob2; if (this.def.gold === this.wave) { const f = this.foes[this.foes.length - 1]; f.gold = true; f.d = { ...f.d, name: '金の' + f.d.name }; }
       const c = this.def.mid; if (c && this.wave >= this.def.waves.length - (this.def.mids || 1)) this.foes = [{ mid: true, d: c, hp: { body: c.hp }, max: { body: c.hp }, n: 0, left: c.interval, big: false }];
     }
     this.target = { e: 0, p: 'body' }; this.turnNorth();

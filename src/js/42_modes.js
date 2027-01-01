@@ -18,11 +18,21 @@ function areaDef(trip) {
   if (r.haste) m.interval *= r.haste;
   // 2章からは、同じ章のほかのザコもまざる（強さはこのステージのもの）
   const { from } = CHAPTERS[chapterOf(trip.st)], n = trip.st > CHAPTER1 ? trip.st - from : 0, o = n && from + trip.a % n, m2 = n ? { ...m, name: STAGES[o].mob.name, armor: STAGES[o].mob.armor, type: STAGES[o].mob.type, art: o } : null;
-  return { ...d, mob: m, mob2: m2, mist: r.mist || 0, waves: r.mid ? [...r.waves, ...Array(+r.mid).fill(1)] : r.waves, mids: +r.mid || 0, end: true, mid: r.mid ? { ...m, ...MID, name: '親分' + m.name, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' } : null };
+  return { ...d, gold: trip.g >= 0 ? trip.g : -1, mob: m, mob2: m2, mist: r.mist || 0, waves: r.mid ? [...r.waves, ...Array(+r.mid).fill(1)] : r.waves, mids: +r.mid || 0, end: true, mid: r.mid ? { ...m, ...MID, name: '親分' + m.name, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' } : null };
 }
 // 道を2つ出す。1つは近道か倉庫、もう1つは宝箱か資材。同じ道は続かない
 function rollRoutes(last, rng = Math.random, st = 1) { const ch = chapterOf(st); const pick = a => { const b = a.filter(k => k !== last); return b[Math.floor(rng() * b.length)]; }; const x = pick(['near', 'near', 'vault', ...(ch > 2 ? ['mist'] : [])]), y = pick(['nest', 'nest', 'yard', ...(ch > 1 ? ['duel'] : []), ...(ch > 3 ? ['storm'] : [])]); return [x, y]; }
-function passArea(trip, B, rng = Math.random) { for (const s of SLOTS) trip.hp[s] = B.hp[s] / B.max[s]; trip.sp = B.sp / B.spNeed; trip.a++; if (trip.a < areasOf(trip.st)) { trip.opts = rollRoutes(trip.route, rng, trip.st); trip.route = null; } else { trip.opts = null; trip.route = 'boss'; } return trip; }
+// 金のザコ。エリアに入るときに1回だけ決めて、trip.g に残す（やり直しても変わらない）。g=出る回（0から）、-1=出ない。中ボスの回には出ない
+function rollGold(save, trip, rng = Math.random) { if (trip.g == null && trip.a < areasOf(trip.st) && save.cleared >= ROAD.from) trip.g = rng() < ROAD.gold ? Math.floor(rng() * ROUTES[trip.route].waves.length) : -1; return trip.g; }
+// 金のザコのいたエリアを越えたとき。{ screws, nut }
+function goldPay(save, trip, rng = Math.random) { if (!(trip.g >= 0)) return null; const n = Math.round(stageDef(trip.st, trip.hard).screws * ROAD.gscrew), nut = hutOpen(save) && rng() < ROAD.gnut ? 1 : 0; save.screws += n; if (nut) save.gold = (save.gold || 0) + nut; return { screws: n, nut }; }
+// クセのもと。エリアを越えるたびに数え、ROAD.moto 回で1個。もらった数を返す
+function motoUp(save, hard) { if (save.cleared < ROAD.from) return 0; const n = (save.moP || 0) + (hard ? ROAD.hard : 1), k = Math.floor(n / ROAD.moto); save.moP = n % ROAD.moto; save.mo = Math.min(ROAD.max, (save.mo || 0) + k); return k; }
+const motoLeft = (save, hard) => Math.ceil((ROAD.moto - (save.moP || 0)) / (hard ? ROAD.hard : 1));
+// 通しのごほうび。ボスに勝つ前の撃破数で決まる（直行できるボスだけ）。save.road = { p:選べるパーツ, k:改か }
+const roadOn = (save, key) => killsOf(save, key) >= DIRECT_AFTER;
+function roadTake(save, i, rng = Math.random) { const r = save.road; if (!r || !r.p[i]) return null; delete save.road; return Array.from({ length: ROAD.pick }, () => gainPart(save, r.p[i], rng, !!r.k)); }
+function passArea(trip, B, rng = Math.random) { for (const s of SLOTS) trip.hp[s] = B.hp[s] / B.max[s]; trip.sp = B.sp / B.spNeed; trip.a++; delete trip.g; if (trip.a < areasOf(trip.st)) { trip.opts = rollRoutes(trip.route, rng, trip.st); trip.route = null; } else { trip.opts = null; trip.route = 'boss'; } return trip; }
 const XP = { area: 34, boss: 95, direct: 45, lose: .4, tower: 40 };   // 経験値。LEVEL.need たまるとLvが1上がる
 // ---- 塔。run = { b:終えた区切りの数, st:次の区切りの舞台, hp:{部位:割合}, sp:割合, up:{ atk, cut, spd }, screws }
 const nextTheme = (now, rng, top = CHAPTER1) => { const a = Array.from({ length: Math.max(CHAPTER1, top) }, (_, i) => i + 1).filter(s => s !== now); return a[Math.floor(rng() * a.length)]; };

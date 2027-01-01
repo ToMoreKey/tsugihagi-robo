@@ -218,6 +218,34 @@ def requirk(b):
 
 
 @test
+def road(b):
+    """通しの得：出撃の画面でくらべられる。金のザコ・クセのもと・通しのごほうび（選ぶまで残る）・クセを選ぶ。直行とセーブの書き出しも"""
+    K = "S.kills={1:9,2:9,3:9,8:4};S.picked={};S.cleared=12"
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, {**CLR, **robo(3, cleared=12), 'rl': 45, 'screws': 900}, tall=h > w, open=ALL); g.p.set_viewport_size({'width': w, 'height': h}); g.wait(300); g.home(); g.ev(K); fit = lambda q: g.ev(f"(()=>{{const e=document.querySelector('{q}');return e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1}})()")
+        g.ev('openStages(8)'); g.wait(300); g.shot(f'rd_stage_{w}'); t = g.p.inner_text('#card .roads'); assert ('出撃だけ：宝箱・クセのもと・金のザコ' in t) == (h > w) and '69' in t and '230〜' in t, t
+        assert g.ev("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),a=r('#card .roads'),b=r('#card .btns'),c=r('#card .own');return a.bottom<=b.top+1&&a.top>=c.bottom-1&&b.bottom<=r('#card').bottom})()"), w; assert fit('#card .roads'), w
+        g.p.click('#card .roads'); g.wait(150); g.shot(f'rd_info_{w}'); assert '通しのごほうび' in g.p.inner_text('#modal'); g.ev('closeModal()')
+        g.ev('openStages(7)'); assert not g.p.locator('#card .roads').count()
+        # 金のザコ：ネジと、3エリアごとにクセのもと
+        g.ev("startBattle(8,false)"); assert g.ev('S.trip.g') is not None; g.ev("S.trip.g=0;S.moP=2;startArea();V.walk=0;V.hold=0"); g.wait(500); g.shot(f'rd_gold_{w}'); assert g.ev("B.foes.map(f=>!!f.gold).join()") == 'false,true' and '金の' in g.p.inner_text('#battle'); assert g.ev("B.foes[1].max.body===B.def.mob2.hp||B.foes[1].max.body===B.def.mob.hp")
+        n = g.ev('S.screws'); g.ev("B.state='win';finish(true)"); g.wait(300); g.shot(f'rd_area_{w}'); t = g.p.inner_text('#resbox'); assert '金のザコ：ネジ ＋92' in t and 'クセのもと ＋1' in t and 'クセのもと 1個（次まで あと3エリア）' in t, t
+        assert g.ev('S.screws') == n + round(115 * .25) + 92 and g.ev("[S.mo,S.moP,'g' in S.trip].join()") == '1,0,false'
+        # ボス：壊した部位から1つ選ぶ。ホームへもどっても残る
+        g.ev("S.trip.a=areasOf(8);S.trip.route='boss';startArea();V.walk=0;B.foes[0].hp.armR=0;B.foes[0].hp.head=0;B.foes[0].hp.body=0;B.state='win';finish(true)"); g.wait(600); g.ev("stealEnd()"); g.wait(300); g.shot(f'rd_win_{w}'); assert g.saved()['road']['p'] == ['head_08', 'armR_08'], g.saved().get('road'); assert 'あと2個もらう' in g.p.inner_text('#resbox') and g.ev("[...document.querySelectorAll('#resbox .btns button')].every(e=>e.scrollWidth<=e.clientWidth+1)")
+        code = g.ev('exportSave()'); g.ev(f"S=importSave('{code}').save;save();openHome()"); g.wait(200); g.shot(f'rd_pick_{w}'); assert g.p.locator('#roadpick button').count() == 2 and g.ev('S.mo') == 1
+        m = g.ev("S.items.length"); g.ev("document.querySelectorAll('#roadpick button')[1].click()"); g.wait(200); g.shot(f'rd_got_{w}'); assert g.ev("S.items.length") == m + 2 and g.ev("S.items.slice(-2).map(x=>x.p).join()") == 'armR_08,armR_08' and 'road' not in g.saved(); g.ev("$('res-home').click()"); g.wait(200); assert not g.p.locator('#roadpick').is_visible()
+        # 直行では、どれもない
+        g.ev("S.trip=null;startBattle(8,true);V.walk=0;B.foes[0].hp.body=0;B.state='win';finish(true)"); g.wait(300); assert 'road' not in g.saved() and g.ev('S.moP') == 0
+        # クセのもとで、クセを選ぶ
+        g.ev("S.mo=3;openGarage('armR');openQuirk(itemOf(S,gSel))"); g.wait(200); assert not g.p.locator('#rq-list button').count() and 'いま3個' in g.p.inner_text('#modal'); g.ev("closeModal();S.mo=5;openQuirk(itemOf(S,gSel))"); g.wait(200); g.shot(f'rd_wish0_{w}')
+        q = g.ev("document.querySelector('#rq-list button').dataset.q"); g.ev("document.querySelector('#rq-list button').click()"); g.wait(150); g.ev("document.querySelector('.rq-wish').scrollIntoView({block:'center'})"); g.shot(f'rd_wish1_{w}'); assert fit('.rq-wish') and g.ev("(()=>{const b=document.querySelector('.mbody');return b.scrollWidth<=b.clientWidth+1})()"), w
+        g.ev("document.querySelector('.rq-wish').click()"); assert g.ev('[itemOf(S,gSel).q,S.mo].join()') == q + ',1' and q in g.ev("S.book[itemOf(S,gSel).p]"); g.ev("S.screws=900;S.mo=9;$('rq-go').click()"); assert not g.p.locator('#rq-list button').count() and '先に' in g.p.inner_text('#modal'); g.close()
+    # 改：2つのうち、どちらと入れかえるかを選ぶ
+    g = Game(b, {**CLR, **robo(3, cleared=12), 'rl': 45}, open=ALL); g.home(); g.ev("S.mo=8;{const x=itemOf(S,S.equip.armR);x.k=1;x.q='tough';x.r='light'};openGarage('armR');openQuirk(itemOf(S,S.equip.armR));document.querySelector('#rq-list [data-q=neat]').click()"); g.wait(150); g.shot('rd_kai'); assert g.p.locator('.rq-wish').count() == 2; g.ev("document.querySelectorAll('.rq-wish')[1].click()"); assert g.ev("(()=>{const x=itemOf(S,S.equip.armR);return [x.q,x.r,S.mo].join()})()") == 'tough,neat,4'; g.close()
+
+
+@test
 def untune(b):
     """強化：★5は15回まで。上限でも窓が開き、2回押すとやり直せる。ほかを押すと取り消し。小さい画面でもはみ出さない"""
     for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):

@@ -47,12 +47,16 @@ function openTune(it) {
 function quirkGo(x) { const b = button(x.j ? 'クセのつけ直し（候補あり）' : 'クセをつけ直す', () => openQuirk(x)); b.id = 'requirk'; return b; }
 function openQuirk(it) {
   const slot = PARTS[it.p].slot, card = (h, q, o) => { const x = { ...it, q: q.q, r: q.r }, e = el('div', 'qcard ' + (o ? 'new' : '')); e.append(el('small', '', h), el('b', '', quirkName(x)), el('p', '', x.q === 'plain' && !x.k ? '目立つ特徴はない' : modText(x))); if (o) { const a = statsOf(it), b = statsOf(x), g = el('p', 'df'); for (const k of SLOT_STATS[slot]) { const p = statText(it, k, a[k]), n = statText(x, k, b[k]); if (p === n) continue; const up = (parseFloat(n) > parseFloat(p)) !== !!STAT[k].less; g.append(el('span', up ? 'up' : 'down', `${statName(it, k)} ${p}→${n}`)); } e.append(g); } return e; };
+  let want = '';
   const draw = (did = false) => {
     modal(`クセのつけ直し：${nameOf(it)}`, d => {
       const c = rerollCost(S, it), poor = S.screws < c, r = el('div', 'opts'); d.append(card('いまのクセ', it));
       if (it.j) { d.append(card(`出たクセ${[it.j.q, it.j.r].some(q => q && !(S.book[it.p] || []).includes(q)) ? '（図鑑にない）' : ''}`, it.j, true)); const a = button('いまのまま', () => { takeQuirk(S, it, false); save(); draw(true); }), b = button('このクセにする', () => { takeQuirk(S, it, true); delete it.w; save(); SE.up(); buzz(25); draw(true); }, 'go2'); a.id = 'rq-no'; b.id = 'rq-yes'; r.append(a, b); }
       const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と強化は、そのまま残る。`));
-      const p = el('div', 'bk'); for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') p.append(el('span', quirkList(it).includes(q) ? 'got1' : '', QUIRKS[q].name)); d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ'), p, el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
+      const p = el('div', 'bk'), mo = S.mo || 0, can = mo >= ROAD.use && !it.j; p.id = 'rq-list'; for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') { const has = quirkList(it).includes(q); if (can && !has) { const b = button(QUIRKS[q].name, () => { want = want === q ? '' : q; draw(did); }, 'thin'); b.dataset.q = q; b.setAttribute('aria-pressed', want === q); p.append(b); } else p.append(el('span', has ? 'got1' : '', QUIRKS[q].name)); }
+      d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ')); if (S.cleared >= ROAD.from) d.append(el('p', 'sub hi', it.j ? '先に、上の2つから選ぶ。' : can ? `クセのもと${ROAD.use}個で、欲しいクセを選べる（いま${mo}個）` : `クセのもとが${ROAD.use}個あると、欲しいクセを選べる（いま${mo}個）。エリアを${ROAD.moto}つ越えるごとに1個。`)); d.append(p);
+      if (can && want) for (const out of it.k ? [it.q, it.r] : [it.q]) { const c = card(it.k ? `「${QUIRKS[out].name}」と入れかえる` : '選んだクセ', wishTo(it, want, out), true), b = button(`クセのもと${ROAD.use}個で、このクセにする`, () => { if (!wishQuirk(S, it, want, out)) return; want = ''; save(); SE.up(); buzz(25); draw(true); }, 'go2'); b.className += ' rq-wish'; c.append(b); d.append(c); }
+      d.append(el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
     }); if (did && wearing(S, it.u)) $('modal').dataset.after = slot;
   };
   draw();

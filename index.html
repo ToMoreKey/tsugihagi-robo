@@ -231,7 +231,7 @@ button:not(:is(.ui,.qb,#tkbox,#hlulu,.fig,.pc,#slots button,#stlist button,#spli
 :where(.pc,#slots button,.goods button,.tunes button,.grid button,.zk button,.picks button,.skins button,.gthree button){background-image:linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -2px 0 rgba(0,0,0,.25)}
 :is(#mbox,#mpane,#side,#resbox:not(.win),#gpanel){background:none;border:0 solid transparent;border-image:var(--u-panel) 26 fill/13px stretch;border-radius:0}.lot div{background:none;border:0 solid transparent;border-image:var(--u-panel) 26 fill/9px stretch;border-radius:0}.lot.new div{border-image-source:var(--u-rim)}.way .gow{background:none;border:0 solid transparent;border-image:var(--u-red) 26 fill/8px stretch;border-radius:0}
 :is(#card,#spcard,#goal){border-radius:0;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}:is(#card,#spcard).hard{box-shadow:none}:is(#card,#spcard,#goal)::after{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:var(--u-steel) 26/9px stretch;pointer-events:none}:is(#card,#spcard).hard::after{border-image-source:var(--u-violet)}
-.hero>.shade{background:linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,0) 74px,rgba(15,23,30,0) calc(var(--hh) - 46px),#131c26 calc(var(--hh) + 6px))!important}.hero>.inf{left:15px!important;right:auto!important;max-width:200px;top:13px!important;gap:1px!important;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.8);pointer-events:none}#game .hero h3{font-size:23px}.hero .col{position:absolute;left:14px;right:14px;bottom:15px;display:flex;flex-direction:column;gap:8px}.hero .say{font-size:13px;line-height:1.45;color:var(--cream);text-align:center;word-break:auto-phrase;text-wrap:balance}#game .hero dl{grid-template-columns:1fr 1fr;gap:5px 6px;font-size:12px}#game .hero dt{letter-spacing:-.3px}#game .hero dl div{padding:4px 7px;gap:4px}.hero .mv{text-align:center;text-wrap:balance}#game .hero .recb{height:36px;min-height:36px;font-size:13.5px}#game .hero .btns{margin-top:2px}.hero .sets{left:auto!important;right:13px}.hero .cnt{text-align:center}
+.hero>.shade{background:linear-gradient(rgba(15,23,30,.5),rgba(15,23,30,0) 74px,rgba(15,23,30,0) calc(var(--hh) - 46px),#131c26 calc(var(--hh) + 6px))!important}.hero>.inf{left:15px!important;right:auto!important;max-width:200px;top:13px!important;gap:1px!important;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.8);pointer-events:none}#game .hero h3{font-size:23px}.hero .col{position:absolute;left:14px;right:14px;bottom:15px;display:flex;flex-direction:column;gap:8px}.hero .say{font-size:13px;line-height:1.45;color:var(--cream);text-align:center;word-break:auto-phrase;text-wrap:balance}#game .hero dl{grid-template-columns:1fr 1fr;gap:5px 6px;font-size:12px}#game .hero dt{letter-spacing:-.3px}#game .hero dl div{padding:4px 7px;gap:4px}.hero .mv{text-align:center;text-wrap:balance}#game .hero .recb{height:36px;min-height:36px;font-size:13.5px}#game .hero .btns{margin-top:2px}.hero .sets{left:auto!important;right:13px}.hero .cnt{text-align:center}body:not(.tall) .roads{padding:2px 8px;line-height:1.2}.roads{flex:none;display:block;width:100%;color:#fff;text-align:left;font-weight:400;min-height:0;font-size:12px;line-height:1.3;background:rgba(13,21,28,.55);border-radius:9px;padding:4px 8px}.roads .r{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;padding:1px 0}.roads .r>span+span{text-align:right}.roads .hd{opacity:.75;font-size:11px}.roads .on{color:var(--or);font-weight:700}.roads .p{display:block;margin:1px 0 0;font-size:11px;color:var(--good)}.bk button{padding:4px 11px;border-radius:9px;background:var(--plate);color:#fff;font-size:inherit;min-height:0}.bk button[aria-pressed=true]{outline:2px solid var(--or)}.qcard .go2{margin-top:6px;width:100%}.roadls{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.sub.moto{margin-top:4px}
 .act.just:not(:disabled){border-color:#fff3b0;background:#1d4a6b;box-shadow:0 0 0 4px rgba(255,243,176,.55),0 0 22px rgba(120,205,255,.8)}.act.just:not(:disabled) span{color:#ffe27a}
 #game:not(.tall) .cap{right:auto;left:112px;width:calc(100% - 318px);top:368px;height:20px}#game:not(.tall) #stop{bottom:76px;left:112px;right:206px}#game:not(.tall) #lusay{bottom:76px}#game:not(.tall) #guide[data-at=battle]{bottom:auto;top:70px;left:206px;right:16px}
 .advice.try{grid-template-rows:auto auto}.advice.try img,.advice.try p{grid-row:1/3}.tall .advice.try :is(img,p){grid-row:auto}.advice #adv-try{font-size:13px;white-space:nowrap}#game #diary-text{height:210px;font-size:12px}#game:not(.tall) #diary-text{height:130px}
@@ -513,6 +513,9 @@ const HARD = {
   5: { core: 5800, part: 900, atk: 52, mobHp: 380, mobAtk: 22, screws: 220, move: { k: 'repair', name: '自己修理', need: 'head', when: [5, 1], rate: .05, text: 'コアを5%直す' } },
 };
 // クセのつけ直しのネジ。1個ごとに、つけ直すたび up 倍（max まで）。改は kai 倍。クセ研究所1Lvごとに lab ぶん安い
+// 道を通る得（ボス直行ではもらえない）。pick=直行できるボスに通しで勝つと、選んだ部位のパーツをもらえる数　from=クリアしたステージがこの数になると、金のザコとクセのもとが出る
+//   gold=エリアに金のザコが出る確率　gscrew=そのネジ（ボスのネジの何倍か）　gnut=金のネジも落とす確率　moto=クセのもと1個までのエリアの数（ハードは1エリアを hard 回分）　use=クセを選ぶのに使う数
+const ROAD = { pick: 2, from: 3, gold: .12, gscrew: .8, gnut: .35, moto: 3, hard: 2, use: 4, max: 99 };
 const REROLL = { first: 50, up: 1.25, max: 500, kai: 2, lab: .05 };
 const KAI = 1.35;                       // 改：クセが2つ付き、わざ・スキル・特徴の強さがこの倍率になる
 // ---- はてなしの塔（1章クリア後）。5階で1区切り。f=1区切りごとの敵の伸び
@@ -1053,7 +1056,7 @@ const ACHS = {
 };
 // 新しく達成したものの番号を返す
 function achCheck(save) { const a = save.ach || (save.ach = {}), out = []; for (const k in ACHS) if (!a[k] && ACHS[k].now(save) >= ACHS[k].need) { a[k] = 1; out.push(k); } return out; }
-function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } d.mem = cleanMem(raw.mem); }
+function cleanExtra(d, raw) { d.name = robotNameOk(raw.name); d.reqs = cleanReqs(raw.reqs); d.ach = {}; for (const k in ACHS) if ((raw.ach || {})[k]) d.ach[k] = 1; d.title = typeof raw.title === 'string' && d.ach[raw.title] ? raw.title : ''; d.cnt = {}; for (const k of CNT) { const n = Math.max(0, Math.min(1e6, Math.floor(+(raw.cnt || {})[k]) || 0)); if (n) d.cnt[k] = n; } d.mem = cleanMem(raw.mem); const mo = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)); d.mo = mo(raw.mo, ROAD.max); d.moP = mo(raw.moP, ROAD.moto - 1); const rp = raw.road && Array.isArray(raw.road.p) ? [...new Set(raw.road.p)].filter(p => typeof p === 'string' && Object.prototype.hasOwnProperty.call(PARTS, p)).slice(0, SLOTS.length) : []; if (rp.length) d.road = { p: rp, k: raw.road.k ? 1 : 0 }; }
 
 // ---- 長く遊ぶ楽しみ。mem = { skin:見た目だけ替えた部位, park:広場にかざったロボ, chal:挑戦の達成（ステージごとのビット）, album:旅のアルバム, pals:友だちの組み合わせ, best:勝ち抜きの記録, combo:見つけた組み合わせ（77_combo.js の番号） }
 const PARK_MAX = 3, ALBUM_MAX = 40, PAL_MAX = 5, newMem = () => ({ skin: {}, park: [], chal: {}, album: [], pals: [], best: 0, combo: {} }), memOf = save => { const m = save.mem || (save.mem = {}), n = newMem(); for (const k in n) if (!(k in m)) m[k] = n[k]; return m; };
@@ -1242,6 +1245,9 @@ const TIPS = [
     { at: 'town', say: '「依頼」は、街の人のたのみごとです。\n押してみましょう', hl: ['#toreq'] },
     { at: 'town', pop: 1, say: 'かなえると、ネジと資材がもらえます。\n「実績」は、メニューで見られますよ', go: 'any' }] },
   // ---- ステージを選ぶ画面と、戦闘
+  { id: 'road', name: '「出撃」と「ボス直行」のちがい', when: 'はじめてボス直行ができるようになって、ステージを選ぶ画面を開いたとき', need: () => !!document.querySelector('#card .roads'), steps: [
+    { at: 'stage', say: '「ボス直行」が、できるようになりました！\nごほうびのちがいを、見てみましょう', hl: ['#card .roads'] },
+    { at: 'stage', pop: 1, say: '「出撃」は、ごほうびが多くて、\n「ボス直行」は、早く終わりますよ', go: 'any' }] },
   { id: 'hard', name: 'ハードと「改」', when: '章をクリアして、ステージを選ぶ画面を開いたとき', need: () => hardOpen(S, stSel) && !stHard, steps: [
     { at: 'stage', say: '「ハード」が開きました！\n押すと、切り替わります', hl: ['#hard'], ok: () => stHard },
     { at: 'stage', say: '敵は強くなりますが、クセが2つ付いた\n「改」のパーツが落ちます', hl: ['#hard'], go: 'any' }] },
@@ -2657,7 +2663,7 @@ class Battle {
       const hp = {}; for (const s of SLOTS) hp[s] = s === 'body' ? b.core : b.part;
       this.foes = [{ boss: true, d: b, hp, max: { ...hp }, n: 0, left: b.interval, big: false }];
     } else {
-      this.foes = Array.from({ length: this.def.waves[this.wave] }, (_, i) => ({ d: m, hp: { body: m.hp }, max: { body: m.hp }, n: 0, left: m.interval * (0.7 + 0.5 * i), big: false })); if (this.def.mob2 && this.foes[1]) this.foes[1].d = this.def.mob2;
+      this.foes = Array.from({ length: this.def.waves[this.wave] }, (_, i) => ({ d: m, hp: { body: m.hp }, max: { body: m.hp }, n: 0, left: m.interval * (0.7 + 0.5 * i), big: false })); if (this.def.mob2 && this.foes[1]) this.foes[1].d = this.def.mob2; if (this.def.gold === this.wave) { const f = this.foes[this.foes.length - 1]; f.gold = true; f.d = { ...f.d, name: '金の' + f.d.name }; }
       const c = this.def.mid; if (c && this.wave >= this.def.waves.length - (this.def.mids || 1)) this.foes = [{ mid: true, d: c, hp: { body: c.hp }, max: { body: c.hp }, n: 0, left: c.interval, big: false }];
     }
     this.target = { e: 0, p: 'body' }; this.turnNorth();
@@ -3014,11 +3020,21 @@ function areaDef(trip) {
   if (r.haste) m.interval *= r.haste;
   // 2章からは、同じ章のほかのザコもまざる（強さはこのステージのもの）
   const { from } = CHAPTERS[chapterOf(trip.st)], n = trip.st > CHAPTER1 ? trip.st - from : 0, o = n && from + trip.a % n, m2 = n ? { ...m, name: STAGES[o].mob.name, armor: STAGES[o].mob.armor, type: STAGES[o].mob.type, art: o } : null;
-  return { ...d, mob: m, mob2: m2, mist: r.mist || 0, waves: r.mid ? [...r.waves, ...Array(+r.mid).fill(1)] : r.waves, mids: +r.mid || 0, end: true, mid: r.mid ? { ...m, ...MID, name: '親分' + m.name, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' } : null };
+  return { ...d, gold: trip.g >= 0 ? trip.g : -1, mob: m, mob2: m2, mist: r.mist || 0, waves: r.mid ? [...r.waves, ...Array(+r.mid).fill(1)] : r.waves, mids: +r.mid || 0, end: true, mid: r.mid ? { ...m, ...MID, name: '親分' + m.name, hp: R(m.hp * MID.hp), atk: R(m.atk * MID.atk), big: '大あばれ' } : null };
 }
 // 道を2つ出す。1つは近道か倉庫、もう1つは宝箱か資材。同じ道は続かない
 function rollRoutes(last, rng = Math.random, st = 1) { const ch = chapterOf(st); const pick = a => { const b = a.filter(k => k !== last); return b[Math.floor(rng() * b.length)]; }; const x = pick(['near', 'near', 'vault', ...(ch > 2 ? ['mist'] : [])]), y = pick(['nest', 'nest', 'yard', ...(ch > 1 ? ['duel'] : []), ...(ch > 3 ? ['storm'] : [])]); return [x, y]; }
-function passArea(trip, B, rng = Math.random) { for (const s of SLOTS) trip.hp[s] = B.hp[s] / B.max[s]; trip.sp = B.sp / B.spNeed; trip.a++; if (trip.a < areasOf(trip.st)) { trip.opts = rollRoutes(trip.route, rng, trip.st); trip.route = null; } else { trip.opts = null; trip.route = 'boss'; } return trip; }
+// 金のザコ。エリアに入るときに1回だけ決めて、trip.g に残す（やり直しても変わらない）。g=出る回（0から）、-1=出ない。中ボスの回には出ない
+function rollGold(save, trip, rng = Math.random) { if (trip.g == null && trip.a < areasOf(trip.st) && save.cleared >= ROAD.from) trip.g = rng() < ROAD.gold ? Math.floor(rng() * ROUTES[trip.route].waves.length) : -1; return trip.g; }
+// 金のザコのいたエリアを越えたとき。{ screws, nut }
+function goldPay(save, trip, rng = Math.random) { if (!(trip.g >= 0)) return null; const n = Math.round(stageDef(trip.st, trip.hard).screws * ROAD.gscrew), nut = hutOpen(save) && rng() < ROAD.gnut ? 1 : 0; save.screws += n; if (nut) save.gold = (save.gold || 0) + nut; return { screws: n, nut }; }
+// クセのもと。エリアを越えるたびに数え、ROAD.moto 回で1個。もらった数を返す
+function motoUp(save, hard) { if (save.cleared < ROAD.from) return 0; const n = (save.moP || 0) + (hard ? ROAD.hard : 1), k = Math.floor(n / ROAD.moto); save.moP = n % ROAD.moto; save.mo = Math.min(ROAD.max, (save.mo || 0) + k); return k; }
+const motoLeft = (save, hard) => Math.ceil((ROAD.moto - (save.moP || 0)) / (hard ? ROAD.hard : 1));
+// 通しのごほうび。ボスに勝つ前の撃破数で決まる（直行できるボスだけ）。save.road = { p:選べるパーツ, k:改か }
+const roadOn = (save, key) => killsOf(save, key) >= DIRECT_AFTER;
+function roadTake(save, i, rng = Math.random) { const r = save.road; if (!r || !r.p[i]) return null; delete save.road; return Array.from({ length: ROAD.pick }, () => gainPart(save, r.p[i], rng, !!r.k)); }
+function passArea(trip, B, rng = Math.random) { for (const s of SLOTS) trip.hp[s] = B.hp[s] / B.max[s]; trip.sp = B.sp / B.spNeed; trip.a++; delete trip.g; if (trip.a < areasOf(trip.st)) { trip.opts = rollRoutes(trip.route, rng, trip.st); trip.route = null; } else { trip.opts = null; trip.route = 'boss'; } return trip; }
 const XP = { area: 34, boss: 95, direct: 45, lose: .4, tower: 40 };   // 経験値。LEVEL.need たまるとLvが1上がる
 // ---- 塔。run = { b:終えた区切りの数, st:次の区切りの舞台, hp:{部位:割合}, sp:割合, up:{ atk, cut, spd }, screws }
 const nextTheme = (now, rng, top = CHAPTER1) => { const a = Array.from({ length: Math.max(CHAPTER1, top) }, (_, i) => i + 1).filter(s => s !== now); return a[Math.floor(rng() * a.length)]; };
@@ -3753,6 +3769,10 @@ function otherQuirk(it, rng = Math.random) {
 // クセのつけ直し。払うと候補が1つ出て（it.j に残る）、いまのクセとどちらにするかを選ぶ。it.z＝つけ直した回数
 const rerollCost = (save, it) => Math.max(5, Math.round(Math.min(REROLL.max, REROLL.first * REROLL.up ** (it.z || 0)) * (it.k ? REROLL.kai : 1) * (1 - REROLL.lab * townLv(save, 'lab')) / 5) * 5);
 function reroll(save, it, rng = Math.random) { const c = rerollCost(save, it); if (save.screws < c) return null; const a = otherQuirk(it, rng); if (!a) return null; save.screws -= c; it.z = Math.min(99, (it.z || 0) + 1); it.j = a; return a; }
+// クセのもとで、欲しいクセを選ぶ。改は、いまの2つのうち out と入れかえる
+const wishOk = (save, it, q) => quirksOf(PARTS[it.p].slot).includes(q) && !quirkList(it).includes(q) && !(it.k && q === 'plain');
+const wishTo = (it, q, out) => it.k ? out === it.r ? { q: it.q, r: q } : { q, r: it.r } : { q };
+function wishQuirk(save, it, q, out) { if ((save.mo || 0) < ROAD.use || it.j || !wishOk(save, it, q)) return false; save.mo -= ROAD.use; const n = wishTo(it, q, out); it.q = n.q; if (n.r) it.r = n.r; delete it.w; note(save, it); return true; }
 function takeQuirk(save, it, yes) { const a = it.j; delete it.j; if (!a || !yes) return false; it.q = a.q; if (a.r) it.r = a.r; else delete it.r; return note(save, it); }
 const helpCount = save => { const v = townLv(save, 'gate'); return v >= 8 ? 6 : v >= 5 ? 5 : v >= 1 ? 4 : 3; }, rerolls = save => [0, 0, 1, 2, 3, 3, 4, 5, 5][townLv(save, 'gate')];
 // ---- 住民。{ st:どのステージのザコか, hard:色ちがい }
@@ -3990,8 +4010,8 @@ const NOTE = [
   // ---- 戦い
   { id: 'goal', cat: 'fight', name: '目的と、進み方', words: 'はじめ ストーリー 章 ステージ クリア', lines: ['ボスを倒すと、パーツがもらえます。', '付け替えて、ロボを強くします。', 'そして、つぎのステージへ進みます。'], fig: () => figSwap(),
     more: () => ['ボスの欲しい部位を狙って壊し、パーツをうばって自分のロボに付ける。閉じても続きから遊べる。', `ステージは「${CHAPTERS[1].areas}〜${Math.max(...CHAPTERS.filter(Boolean).map(c => c.areas))}つのエリア＋ボス」。全部で${END_CH}章、${END_STAGE}ステージ。${OPEN.moon ? `エンディングのあとに、5章「${CHAPTERS[5].name}」が開く。` : ''}`, '章が進むと、エリアの数と、道の種類がふえる。2章からは、同じ章のほかのザコもまざって出る。'] },
-  { id: 'way', cat: 'fight', name: '道を選ぶ', words: 'エリア 近道 中ボス 宝箱 耐久 持ちこす 直行', lines: ['エリアを越えるたびに、道を選びます。', '敵の強さと、もらえる物がちがいます。', '減った耐久は、次のエリアへ持ちこします。'], fig: () => figRoad(),
-    more: () => ['エリアの間では、ガレージで付け替えもできる。', ['道の種類', ...Object.keys(ROUTES).filter(k => ROUTES[k].get && chapterOf(Math.min(LAST_STAGE, S.cleared + 1)) >= (ROUTES[k].from || 1)).map(k => `${ROUTES[k].name}：${ROUTES[k].foe}。もらえる物は、${ROUTES[k].get}`)], ['ボス直行', `同じボスを${DIRECT_AFTER}回倒すと、エリアを飛ばして、ボスと戦える。エリアのネジは手に入らない。`]] },
+  { id: 'way', cat: 'fight', name: '道を選ぶ', words: '金のザコ 通し エリア 近道 中ボス 宝箱 耐久 持ちこす 直行', lines: ['エリアを越えるたびに、道を選びます。', '敵の強さと、もらえる物がちがいます。', '減った耐久は、次のエリアへ持ちこします。'], fig: () => figRoad(),
+    more: () => ['エリアの間では、ガレージで付け替えもできる。', ['道の種類', ...Object.keys(ROUTES).filter(k => ROUTES[k].get && chapterOf(Math.min(LAST_STAGE, S.cleared + 1)) >= (ROUTES[k].from || 1)).map(k => `${ROUTES[k].name}：${ROUTES[k].foe}。もらえる物は、${ROUTES[k].get}`)], ['金のザコ', `ステージ${ROAD.from}をクリアすると、エリアに、たまに金色のザコが出る（1エリアにつき約${nPct(ROAD.gold)}）。強さは、ふつうのザコと同じ。そのエリアを越えると、ネジをたくさんもらえる。金のネジを持っていることもある。`], ['ボス直行', `同じボスを${DIRECT_AFTER}回倒すと、エリアを飛ばして、ボスと戦える。エリアのネジは手に入らない。`]] },
   { id: 'stop', cat: 'fight', name: '時間が止まる', words: 'ゲージ 行動 いま 線 順番 待つ', drill: 1, lines: ['ゲージがたまると、時間が止まります。', '行動を1つ選ぶと、時間が動きます。', '止まっているあいだは、急がなくて大丈夫。'], fig: () => figFlow(),
     more: () => [`${tall ? 'まん中' : '上'}の「いま」の線は、自分と敵がいつ動くかの予定。「自」が自分、「敵」が敵、赤い「大」は敵の大技。`, 'どうたいが壊れると負け。ステージの途中では回復しない。'] },
   { id: 'wait', cat: 'fight', name: '重い攻撃と軽い攻撃', words: '秒 待ち 速さ おそい はやい うで', drill: 2, lines: ['強い攻撃ほど、次の番がおそくなります。', 'ボタンの下の「秒」が、待つ長さです。', '敵が先に動くかも、見てみましょう。'], fig: () => figWait(),
@@ -4012,11 +4032,11 @@ const NOTE = [
   { id: 'equip', cat: 'parts', name: '付け替え', words: '装備 ガレージ ▲ ▼ 変える 付ける', drill: 7, lines: [`ガレージで、${SLOTS.length}か所を付け替えます。`, '▲は上がる所、▼は下がる所です。', '姿も、できることも変わります。'], fig: () => figSwap(),
     more: () => ['パーツの基礎の強さは全部同じ。昔のパーツも、拾ったばかりのパーツも、すぐ使える。ちがうのは、わざ・特徴・クセ・重さ。', '同じパーツを、何個でも持てる。', 'エリアの間の画面からも、ガレージへ行ける。'] },
   { id: 'drop', cat: 'parts', name: 'もらえるパーツ', words: 'ドロップ 落ちる 確率 ほしい 10回 ごほうび', drill: 7, lines: ['ボスに勝つと、必ず1個もらえます。', `壊した部位は、${BREAK_WEIGHT}倍もらいやすくなります。`, `さらに${nPct(EXTRA_DROP)}で、もう1個もらえます。`], fig: () => figDrop(),
-    more: () => [`ボスを倒すと、必ずパーツが1個落ちる。壊した部位は${BREAK_WEIGHT}倍落ちやすい。`, `さらに、壊した部位ごとに${nPct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。どうたいは、何も壊さずに倒すか、4か所を全部壊して倒すと落ちやすい。それ以外でも、${nPct(BODY_DROP)}で、もう1個落ちる。`, ['壊した数と、落ちる確率', ...[1, 2, 3, 4].map(n => { const b = ['armR', 'armL', 'head', 'legs'].slice(0, n), c = dropChance(b); return `${n}か所：壊した部位 ${Math.round(c.armR * 100)}%、どうたい ${Math.round(c.body * 100)}%`; })], ['ごほうび', `同じボスを${PICK_EVERY}回倒すごとに、好きなパーツを1個選べる。`]] },
+    more: () => [`直行できるボス（${DIRECT_AFTER}回倒したボス）に「出撃」で通して勝つと「通しのごほうび」。壊した部位から1つ選ぶと、そのパーツを${ROAD.pick}個もらえる。`, `ボスを倒すと、必ずパーツが1個落ちる。壊した部位は${BREAK_WEIGHT}倍落ちやすい。`, `さらに、壊した部位ごとに${nPct(EXTRA_DROP)}で、もう1個ずつ落ちる。1か所だけ壊すと狙いやすく、たくさん壊すと数が増える。どうたいは、何も壊さずに倒すか、4か所を全部壊して倒すと落ちやすい。それ以外でも、${nPct(BODY_DROP)}で、もう1個落ちる。`, ['壊した数と、落ちる確率', ...[1, 2, 3, 4].map(n => { const b = ['armR', 'armL', 'head', 'legs'].slice(0, n), c = dropChance(b); return `${n}か所：壊した部位 ${Math.round(c.armR * 100)}%、どうたい ${Math.round(c.body * 100)}%`; })], ['ごほうび', `同じボスを${PICK_EVERY}回倒すごとに、好きなパーツを1個選べる。`]] },
   { id: 'arts', cat: 'parts', name: 'わざと、特徴', words: 'コンボ ナパーム 連射 しびれ ミサイル 逆境 能力', lines: ['うでには「わざ」が付いています。', 'どうたいと脚には「特徴」があります。', 'ガレージの「くわしく」で読めます。'], fig: () => figArts(),
     more: () => [['うでの「わざ」', ...featOn(ARTS, 'art').map(a => `${a.name}：${artText(a)}`)], ['どうたいと、きゃくぶの「特徴」', ...featOn(TRAITS, 'pas').map(a => `${a.name}：${artText(a)}`)]] },
-  { id: 'quirk', cat: 'parts', name: 'クセ', words: 'つけ直し リロール せっかち がんこ 得意 苦手 別もの ちがい', lines: ['パーツに1つ付く、得意と苦手です。', '同じ名前でも、1個ずつちがいます。', '見つけたクセは、図鑑に残ります。'], fig: () => figQuirk(),
-    more: () => ['落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '「改」のパーツには、クセが2つ付く。', `ガレージの「くわしく」か「強化」から、ネジで「クセをつけ直す」ことができる。はじめは${REROLL.first}個で、同じパーツをくり返すほど多くいる。出たクセが気に入らなければ、いまのままにできる。`, ['クセの種類', ...Object.keys(QUIRKS).map(q => { const s = QUIRKS[q].at[0]; return `${QUIRKS[q].name}：${modText({ p: s + '_00', q })}`; })]] },
+  { id: 'quirk', cat: 'parts', name: 'クセ', words: 'クセのもと 選ぶ つけ直し リロール せっかち がんこ 得意 苦手 別もの ちがい', lines: ['パーツに1つ付く、得意と苦手です。', '同じ名前でも、1個ずつちがいます。', '見つけたクセは、図鑑に残ります。'], fig: () => figQuirk(),
+    more: () => ['落ちたパーツには「クセ」が1つ付く。同じ名前でも、得意と苦手が少しちがう。見つけたクセは図鑑に残る。', '「改」のパーツには、クセが2つ付く。', `「クセのもと」が${ROAD.use}個あると、つけ直しの窓で、欲しいクセを選べる。ステージ${ROAD.from}をクリアすると、エリアを${ROAD.moto}つ越えるごとに1個もらえる（ハードは${ROAD.hard}倍の速さ。ボス直行では、もらえない）。`, `ガレージの「くわしく」か「強化」から、ネジで「クセをつけ直す」ことができる。はじめは${REROLL.first}個で、同じパーツをくり返すほど多くいる。出たクセが気に入らなければ、いまのままにできる。`, ['クセの種類', ...Object.keys(QUIRKS).map(q => { const s = QUIRKS[q].at[0]; return `${QUIRKS[q].name}：${modText({ p: s + '_00', q })}`; })]] },
   { id: 'load', cat: 'parts', name: '重さと、積載', words: 'おもい おそい 脚 せおう 速さ 積みすぎ', lines: ['「積載」は、脚がせおえる重さです。', 'こえると、動きがおそくなります。', '余裕があると、少し速くなります。'], fig: () => figLoad(),
     more: () => ['合計の重さが、きゃくぶの「積載」をこえると、こえたぶんだけ動きが遅くなる。余裕があると、少し速くなる。強くて重いパーツを使うなら、力のある脚を選ぶ。', `こえた重さ1につき、${nPct(RULE.overStep)}おそくなる（${nPct(1 - RULE.overMin)}まで）。余裕1につき、${nPct(RULE.spareStep)}速くなる（${nPct(RULE.spareMax)}まで）。きゃくぶの重さは数えない。`] },
   { id: 'land', cat: 'parts', name: '脚と、地形', words: '平地 水辺 悪路 空中 ◎ ○ △ 速さ', lines: ['脚には、得意な地形があります。', '◎は速く、△はおそくなります。', 'ステージを選ぶ画面で、分かります。'], fig: () => figLand(),
@@ -4284,6 +4304,7 @@ function thumbBg(cv, w, h, st, al = 1) { const c = fitCanvas(cv, w, h), im = IMG
 function thumbBld(cv, w, h, id) { const c = fitCanvas(cv, w, h), im = IMG[`bld_${id}_2`]; if (im) { const k = Math.min(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, h - im.height * k, im.width * k, im.height * k); } else { c.translate(w / 2, h - 2); c.scale(.5, .5); TOWN_ART[id](c, 2); } }
 const BOOK_ICON = '<svg width="58" height="54" viewBox="0 0 58 54" aria-hidden="true"><g stroke="#16212b" stroke-width="4" stroke-linejoin="round"><path d="M7 10q11-6 22 2v36q-11-8-22-2z" fill="#3f93cf"/><path d="M51 10q-11-6-22 2v36q11-8 22-2z" fill="#2f7fb8"/><path d="M12 9q9-4 17 3v31q-8-6-17-3zM46 9q-9-4-17 3v31q8-6 17-3z" fill="#fff3d6"/></g><circle cx="20.500" cy="25" r="4.500" fill="#d8431f"/><path d="M35 21h7M35 28h7" stroke="#8fa0aa" stroke-width="3" stroke-linecap="round"/></svg>';
 function openHome() {
+  if (S.road) { B = null; bgm('garage'); roadScreen(); return; }
   if (newsGo()) return; newsLook(); if (S.start == null) { openStart(); return; } if (drillDue(S)) { openDrill(); return; } if (talkNew('hello')) { S.talk.more = S.talk.more2 = 1; talkOnce('hello', 1, openHome); return; } if (S.cleared && talkNew('more')) { talkOnce('more', 1, openHome); return; } if (S.cleared < CHAPTER1) S.talk.more2 = 1; else if (talkNew('more2')) { talkOnce('more2', 1, openHome); return; }
   setRobo(S); B = null; bgm('garage'); show('home'); drawHome(); const tr = freeDue(S) && S.refund == null && !S.reborn; tipHome(); if (!tr) tipNow(); achNews(); if (S.refund != null) openNews(); else if (S.reborn) openReborn(); else if (tr) openTrial(); else if (homeGift()) return; else if (drillNews()) openDrillNews(); else if (expDue()) openExpAsk();
 }
@@ -4547,10 +4568,23 @@ function openStages(sel) {
   { const q = fitRows(d), b = button('おすすめ装備', () => openRec(st, stHard), 'recb'); b.id = 'rec'; const v = (memOf(S).chal || {})[st] || 0, h = button(`挑戦 ${(v & 1) + (v >> 1 & 1) + (v >> 2)}/3`, () => openChal(st), 'recb'), two = el('div', 'rec2'); h.id = 'chal'; two.append(b, h); inf.append(q, two); } if (mv) inf.append(el('p', 'sub mv', `${mv.name}：${mv.text}。${SLOT_NAME[mv.need]}を壊すと止まる${tall && TURN_ST.includes(st) ? '。' + TURN_NOTE : ''}`)); else if (TURN_ST.includes(st)) inf.append(el('p', 'sub mv', TURN_NOTE));
   const own = el('div', 'own'); for (const s of SLOTS) { const id = s + '_0' + bossSer(st), a = S.items.filter(q => q.p === id && !!q.k === stHard), p = a.length || (stHard ? S.kai[id] : S.book[id]), x = el('div', p ? '' : 'no'), f = el('span'), ic = el('canvas'); f.append(ic); x.append(f, p ? `${a.length}個${a.length && Math.max(...a.map(q => q.t)) ? ' ★' + Math.max(...a.map(q => q.t)) : ''}` : '未入手'); partIcon(ic, id, 40); own.append(x); }
   const on = tripHere(st, stHard), hd = stHard, bt = el('div', 'btns'), dir = k >= DIRECT_AFTER;
-  rt.append(own, el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
+  rt.append(own, dir ? roadTable(st, stHard, d) : el('p', 'sub cnt', `${stHard ? '「改」が落ちる　' : ''}ネジ${d.screws}・${matText(st, matGain(stHard, false))}`)); if (k && !(on && dir && mv)) rt.append(el('p', 'sub cnt', `ごほうびまで あと${PICK_EVERY - k % PICK_EVERY}回${dir ? '' : `　ボス直行まで ${DIRECT_AFTER - k}回`}`));
   if (on) bt.append(button(on.a >= areasOf(st) ? 'ボスの手前から' : `続きから（エリア${on.a + 1}）`, () => drawTrip(), 'main')); bt.append(button(on ? 'はじめから' : '出撃', () => startBattle(st, false, hd), on ? '' : 'main')); if (dir) bt.append(button('ボス直行', () => startBattle(st, true, hd)));
   if (on) bt.classList.add('trip', dir ? 'three' : 'duo'); rt.append(bt); card.append(inf, rt, setBar(() => openStages(stSel)));
   port = cardPort(card, cv, bg, inf, rt, { n: bossSer(st), scene: st, al: .8, h: ch2, say: INTRO[st], q: { tint: stHard ? HARD_TINT : null } });
+}
+// 「出撃」と「ボス直行」で、もらえる物をくらべる。道で変わる分は、いちばん少ないときの数に「〜」を付ける
+function roadTable(st, hard, d) {
+  const n = areasOf(st), t = button('', () => openRoads(hard), 'roads thin'), lo = Math.min(...Object.values(ROUTES).map(r => r.xp || 1)), row = (c, ...a) => { const r = el('span', 'r ' + c); for (const x of a) r.append(el('span', '', x)); t.append(r); }; t.setAttribute('aria-label', '出撃とボス直行のちがい');
+  row('hd', '', 'ネジ', '経験値', 'パーツ'); row('on', '出撃', `${Math.round(d.screws * (1 + n * AREA_SCREWS))}〜`, `${Math.round(XP.boss + XP.area * (1 + (n - 1) * lo))}〜`, `${1 + ROAD.pick}個〜`); row('', 'ボス直行', `${Math.round(d.screws * .6)}`, `${XP.direct}`, '1個〜');
+  if (tall) t.append(el('span', 'p', `出撃だけ：${S.cleared >= ROAD.from ? '宝箱・クセのもと・金のザコ' : '宝箱'}`)); return t;
+}
+function openRoads(hard) {
+  modal('出撃と、ボス直行のちがい', d => {
+    const ul = (h, a) => { const u = el('ul', 'roadls'); for (const x of a) u.append(el('li', '', x)); d.append(el('h3', '', h), u); }, x = S.cleared >= ROAD.from;
+    ul('出撃（エリアを通ってボスへ）', ['エリアごとに、ネジと経験値がもらえる。道によっては、宝箱や資材も。', `ボスに勝つと「通しのごほうび」。壊した部位から1つ選ぶと、そのパーツを${ROAD.pick}個もらえる。`, ...(x ? [`エリアを${ROAD.moto}つ越えるごとに「クセのもと」が1個${hard ? `（ハードは${ROAD.hard}倍の速さ）` : ''}。${ROAD.use}個で、パーツのクセを選べる。いま${S.mo || 0}個。`, 'たまに「金のザコ」が出る。ネジがたくさんで、金のネジを持っていることもある。'] : [`ステージ${ROAD.from}をクリアすると、ほかのごほうびも増える。`])]);
+    ul('ボス直行', ['ボスとだけ戦う。早く終わるので、ボスのパーツをくり返し集めるのに向いている。', 'ネジは6割で、経験値は約半分。上のごほうびは、もらえない。']);
+  });
 }
 // いまの装備と、相手との相性
 function fitRows(d) {
@@ -4734,12 +4768,16 @@ function openTune(it) {
 function quirkGo(x) { const b = button(x.j ? 'クセのつけ直し（候補あり）' : 'クセをつけ直す', () => openQuirk(x)); b.id = 'requirk'; return b; }
 function openQuirk(it) {
   const slot = PARTS[it.p].slot, card = (h, q, o) => { const x = { ...it, q: q.q, r: q.r }, e = el('div', 'qcard ' + (o ? 'new' : '')); e.append(el('small', '', h), el('b', '', quirkName(x)), el('p', '', x.q === 'plain' && !x.k ? '目立つ特徴はない' : modText(x))); if (o) { const a = statsOf(it), b = statsOf(x), g = el('p', 'df'); for (const k of SLOT_STATS[slot]) { const p = statText(it, k, a[k]), n = statText(x, k, b[k]); if (p === n) continue; const up = (parseFloat(n) > parseFloat(p)) !== !!STAT[k].less; g.append(el('span', up ? 'up' : 'down', `${statName(it, k)} ${p}→${n}`)); } e.append(g); } return e; };
+  let want = '';
   const draw = (did = false) => {
     modal(`クセのつけ直し：${nameOf(it)}`, d => {
       const c = rerollCost(S, it), poor = S.screws < c, r = el('div', 'opts'); d.append(card('いまのクセ', it));
       if (it.j) { d.append(card(`出たクセ${[it.j.q, it.j.r].some(q => q && !(S.book[it.p] || []).includes(q)) ? '（図鑑にない）' : ''}`, it.j, true)); const a = button('いまのまま', () => { takeQuirk(S, it, false); save(); draw(true); }), b = button('このクセにする', () => { takeQuirk(S, it, true); delete it.w; save(); SE.up(); buzz(25); draw(true); }, 'go2'); a.id = 'rq-no'; b.id = 'rq-yes'; r.append(a, b); }
       const go = button(`${it.j ? 'もう一度つけ直す' : 'つけ直す'}　ネジ${c}`, () => { if (!reroll(S, it)) return; save(); SE.win(); draw(true); }, it.j ? '' : 'go2'); go.id = 'rq-go'; go.disabled = poor; d.append(r, go, el('p', 'msg', poor ? `ネジが、あと${c - S.screws}個たりない（いま${S.screws}）` : `いまのネジ ${S.screws}　★と強化は、そのまま残る。`));
-      const p = el('div', 'bk'); for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') p.append(el('span', quirkList(it).includes(q) ? 'got1' : '', QUIRKS[q].name)); d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ'), p, el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
+      const p = el('div', 'bk'), mo = S.mo || 0, can = mo >= ROAD.use && !it.j; p.id = 'rq-list'; for (const q of quirksOf(slot)) if (!it.k || q !== 'plain') { const has = quirkList(it).includes(q); if (can && !has) { const b = button(QUIRKS[q].name, () => { want = want === q ? '' : q; draw(did); }, 'thin'); b.dataset.q = q; b.setAttribute('aria-pressed', want === q); p.append(b); } else p.append(el('span', has ? 'got1' : '', QUIRKS[q].name)); }
+      d.append(el('h3', '', it.k ? '出るクセ（この中から2つ）' : '出るクセ')); if (S.cleared >= ROAD.from) d.append(el('p', 'sub hi', it.j ? '先に、上の2つから選ぶ。' : can ? `クセのもと${ROAD.use}個で、欲しいクセを選べる（いま${mo}個）` : `クセのもとが${ROAD.use}個あると、欲しいクセを選べる（いま${mo}個）。エリアを${ROAD.moto}つ越えるごとに1個。`)); d.append(p);
+      if (can && want) for (const out of it.k ? [it.q, it.r] : [it.q]) { const c = card(it.k ? `「${QUIRKS[out].name}」と入れかえる` : '選んだクセ', wishTo(it, want, out), true), b = button(`クセのもと${ROAD.use}個で、このクセにする`, () => { if (!wishQuirk(S, it, want, out)) return; want = ''; save(); SE.up(); buzz(25); draw(true); }, 'go2'); b.className += ' rq-wish'; c.append(b); d.append(c); }
+      d.append(el('p', 'sub', '気に入らなければ、いまのままにできる（ネジはもどらない）。同じパーツをつけ直すほど、ネジが多くいる。'));
     }); if (did && wearing(S, it.u)) $('modal').dataset.after = slot;
   };
   draw();
@@ -4777,7 +4815,7 @@ function openNews() {
 //   エリアを越えるたびに保存する。閉じても、ガレージで付け替えても、そこから続けられる
 const xpLine = x => { const p = el('p', 'xp'), i = el('i'), u = el('u'); u.style.width = (S.rl >= LEVEL.max ? 100 : S.xp / LEVEL.need * 100) + '%'; i.append(u); p.append(el('b', x.up ? 'up' : '', x.up ? `${roboName(S)}Lv${S.rl - x.up} → ${S.rl}！` : `${roboName(S)}Lv${S.rl}`), i, el('span', '', `＋${x.got}`)); return p; };
 // ボスとの会話は、ボスのエリアに入るときに、はじめの1回だけ出す
-function startArea() { const t = S.trip; if (t.a >= areasOf(t.st) && !t.hard && t.st > S.cleared && talkNew('a' + t.st)) { talkOnce('a' + t.st, t.st, startArea); return; } save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
+function startArea() { const t = S.trip; if (t.a >= areasOf(t.st) && !t.hard && t.st > S.cleared && talkNew('a' + t.st)) { talkOnce('a' + t.st, t.st, startArea); return; } rollGold(S, t); save(); lastRun = { stage: t.st, direct: false, hard: t.hard, trip: true }; enter({ stage: t.st, def: areaDef(t), keep: t }); }
 // 道のりの図。○がエリア、最後がボス
 function tripMap(t) { const AREAS = areasOf(t.st), r = el('div', 'tmap'); for (let i = 0; i <= AREAS; i++) { const d = el('div', i < t.a ? 'done' : i === t.a ? 'now' : ''); d.append(el('b', '', i < AREAS ? i + 1 : 'ボス')); r.append(d); if (i < AREAS) r.append(el('i', i < t.a ? 'done' : '')); } return r; }
 function areaClear() {
@@ -4785,18 +4823,19 @@ function areaClear() {
   const screws = Math.round(def.screws * (AREA_SCREWS + (r.screws || 0))); S.screws += screws; const xp = addXp(S, XP.area * (r.xp || 1), st, hard);
   if (r.ore) { addMats(S, st, r.ore * (hard ? 2 : 1)); got.push(matText(st, r.ore * (hard ? 2 : 1))); }
   const item = r.chest ? gainPart(S, SLOTS[Math.floor(Math.random() * 5)] + '_0' + bossSer(st), Math.random, hard && Math.random() < .3) : null; if (item) autoStack([item]);
+  const gp = goldPay(S, t), mo = motoUp(S, hard); if (gp) got.push(`金のザコ：ネジ ＋${gp.screws}${gp.nut ? '・金のネジ ＋1' : ''}`); if (mo) got.push(`クセのもと ＋${mo}`);
   passArea(t, B); rollShop(S); goalNews(goalUp(S, 'area')); reqNews(reqUp(S, reqCtx('area', { st, hard }))); save(); SE.up(); drawTrip({ screws, xp, got, item });
 }
 let tripGain = null;   // 向きを変えたときに、同じ中身で描き直すため
 function drawTrip(gain) {
   tripGain = gain;
   const t = S.trip, AREAS = areasOf(t.st), row = el('div', 'rest'), l = el('div'), r = el('div', 'helps'); B = null; const box = resBox(t.st); bgm('garage');
-  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp), msRow()); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); row.append(l, r);
+  box.append(el('h2', '', gain ? `エリア${t.a}を突破！` : STAGES[t.st].name), tripMap(t)); l.append(hpBars(t)); if (gain) l.append(xpLine(gain.xp), msRow()); l.append(el('p', 'sub', gain ? `ネジ ＋${gain.screws}${gain.got.length ? '　' + gain.got.join('　') : ''}` : '耐久は、次のエリアへ持ちこす。')); if (S.cleared >= ROAD.from) l.append(el('p', 'sub moto', `クセのもと ${S.mo || 0}個（次まで あと${motoLeft(S, t.hard)}エリア）`)); row.append(l, r);
   if (gain && gain.item) { const it = gain.item.it, d = el('div', 'chest'), cv = el('canvas'), x = el('div'); x.append(el('b', '', `宝箱：${partName(it)}`), el('small', '', gain.item.auto ? autoText(gain.item) : `クセ「${quirkName(it)}」${gain.item.newQ ? '　はじめて！' : ''}`)); d.append(cv, x); partIcon(cv, it.p, 36); l.append(d); }
   const ways = t.a < AREAS ? t.opts || [t.route] : ['boss'], two = ways.length > 1, h = tall ? 92 : 66, g = el('div', 'ways' + (two ? '' : ' one'));
   r.append(el('p', 'ask', two ? 'どちらの道へ進む？　1つ選ぼう' : ways[0] === 'boss' ? 'この先はボス！' : 'この道を進もう')); r.append(g); box.append(row);
   for (const k of ways) {
-    const d = stageDef(t.st, t.hard), bs = k === 'boss', mv = d.boss.move, q = bs ? { name: d.boss.name, foe: mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`, get: 'パーツ1個から' } : ROUTES[k], b = el('button', 'way ' + k), cv = el('canvas'); b.dataset.k = k;
+    const d = stageDef(t.st, t.hard), bs = k === 'boss', mv = d.boss.move, q = bs ? { name: d.boss.name, foe: mv ? `${mv.name}：${mv.text}` : `${d.boss.armor}・${d.boss.type}の攻撃`, get: roadOn(S, keyOf(t.st, t.hard)) ? `パーツ${1 + ROAD.pick}個から（${ROAD.pick}個は選べる）` : 'パーツ1個から' } : ROUTES[k], b = el('button', 'way ' + k), cv = el('canvas'); b.dataset.k = k;
     const gt = el('p', 'get'); gt.append(el('span', '', 'もらえる'), el('b', '', q.get || 'ネジ')); b.append(cv, el('b', 'nm', q.name));
     if (!bs) { const p = el('p', 'lv'); p.append(el('span', '', '敵の強さ'), el('i', '', '●'.repeat(q.risk || 2)), el('i', 'off', '●'.repeat(3 - (q.risk || 2)))); b.append(p); }
     b.append(el('small', '', q.foe || q.text || ''), gt, el('span', 'gow', bs ? 'ボスにいどむ' : two ? 'この道へ進む' : '進む')); b.onclick = () => { audioOn(); SE.tap(); if (!bs) { t.route = k; t.opts = null; } startArea(); }; g.append(b);
@@ -5415,7 +5454,7 @@ const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].t
 const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
 const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.tower && !lastRun.ride && (!DR || !!DR.les.rate);   // 練習場では、AUTOと×2を使わない
 const BOSS_HUSH = 1.5;   // ボスの曲が始まるまでの静けさ（秒）
-function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
+function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.foes.some(f => f.gold)) { toast('金のザコだ！　たおして越えると、ネジがたくさん'); SE.up(); } if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 // 狙う札（ボスの部位・ザコ）は、親指が届くように帯のすぐ上へ横に並べる（CHIP。帯の傾きに合わせて少しずつ上げる）。そのぶん、敵の足もとを上げる（lift）
 //   up=練習場で、帯の上に「みぎうで」などの印を出す課だけ、印のぶん上げる
@@ -5759,7 +5798,7 @@ function render() {
   if (tall) { paneBg(c, t, false); band(c); } else { scene(c, scn(), t); ambient(c, scn(), t, false); }
   if (V.dim > .01) { c.fillStyle = `rgba(9,12,24,${.55 * V.dim})`; c.fillRect(-60, -60, W + 120, H + 120); }
   ultDraw(c); const enter = V.walk > 0 && !en ? V.walk * 260 : 0;
-  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (!enter && !en) tellDraw(c, f, x, y, k, t, false); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : tellPose(foePose(v, t), f, v, t), pose => { const go = () => drawRobot(c, x + enter, y, k, foeBody(), { rage: !!V.rage && !v.dying, ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: woundTint(B.def.rage ? HARD_TINT : B.def.mixTint, f.hp, f.max), hurt: hurtOf(f.hp, f.max) }, true); en ? entryDraw(c, x, y, k, go) : go(); }); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); const mood = f.boss || enter ? '' : mobMood(i, t); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t) || moodPose(mood, t, i), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose, wound: wounded(null, f.hp.body / f.max.body) }, f.d.art || B.stage)); moodMark(c, mood, x, y, k * (f.mid ? 1.5 : 1), t); } c.globalAlpha = 1;
+  B.foes.forEach((f, i) => { const v = V.foes[i]; if (!v || v.fade <= 0) return; const [x, y, k] = foePos(i); c.globalAlpha = v.fade; if (BACKLIT.has(scn()) && !enter) glow(c, x, y - (f.boss ? 84 : 34) * k, (f.boss ? 120 : 62) * k, '255,226,186', .3); if (!enter && !en) tellDraw(c, f, x, y, k, t, false); if (f.boss) actor(c, v, t, k, v.dying ? { shake: 3, lean: -(1 - v.fade) * .25, y: (1 - v.fade) * 14 } : tellPose(foePose(v, t), f, v, t), pose => { const go = () => drawRobot(c, x + enter, y, k, foeBody(), { rage: !!V.rage && !v.dying, ...v, t, walk: enter ? t : 0, pose, tired: f.hp.body < f.max.body * .3, tint: woundTint(B.def.rage ? HARD_TINT : B.def.mixTint, f.hp, f.max), hurt: hurtOf(f.hp, f.max) }, true); en ? entryDraw(c, x, y, k, go) : go(); }); else { if (B.def.scene && !enter) glow(c, x, y - 30 * k, 52 * k, '255,236,214', .42); if (f.gold) goldShine(c, x + enter, y, k, t); const mood = f.boss || enter ? '' : mobMood(i, t); actor(c, v, t, k, f.hide ? { y: 14 } : v.dying ? { y: -(1 - v.fade) * 60, lean: (1 - v.fade) * 3 } : foePose(v, t) || moodPose(mood, t, i), pose => drawMob(c, x + enter, y, k, { ...v, t: t + i, walk: enter, pose, wound: wounded(f.gold ? GOLD_TINT : null, f.hp.body / f.max.body) }, f.d.art || B.stage)); moodMark(c, mood, x, y, k * (f.mid ? 1.5 : 1), t); } c.globalAlpha = 1;
     if (f.hide && !enter && !en && f.hp.body > 0) for (let q = 0; q < 9; q++) { const a = (t * .7 + q / 9) % 1; artFog(c, x + Math.sin(q * 7) * 70, y - a * 150, 20 + a * 24, .85 * Math.min(1, a * 6) * (1 - a), '150,212,222', q) || cc(c, x + Math.sin(q * 7) * 70, y - a * 150, 12 + a * 16, `rgba(140,205,215,${.5 * (1 - a)})`, null); }
     if (f.burnT > 0 && f.hp.body > 0 && !enter && !en) for (let q = 0; q < 6; q++) { const a = (t * 1.5 + q / 6) % 1, r = f.boss ? 60 : f.mid ? 40 : 20; flameFx(c, x + (q - 2) * r * .42 + Math.sin(q * 9) * 5, y - 4, 52 + 22 * nHash(q, 1), t, q); }
     if (f.acid > 0 && f.hp.body > 0 && !enter && !en) { const yy = y - (f.boss ? 192 : f.mid ? 175 : 92); rr(c, x - 27, yy - 12, 54, 18, 9, '#4d7a1e', '#cdf58a', 2); c.fillStyle = '#efffd0'; c.font = `900 12px ${FONT}`; c.textAlign = 'center'; c.fillText(`酸 ×${f.acid}`, x, yy + 1.5); }
@@ -5817,6 +5856,9 @@ function timeAxis(c, x0, w, y) {
   if (DR && !tall) drillFlags(c, X, y); const mark = (s, col, txt, r) => { if (S.opt.cvd && txt !== '自') { const q = X(Math.max(0, s)), z = r * .92; c.save(); c.translate(q, y); if (txt === '大') c.rotate(.785); rr(c, -z, -z, z * 2, z * 2, 3, txt === '大' ? '#111' : col, txt === '大' ? '#ffd84a' : '#fff', 2.5); c.restore(); } else cc(c, X(Math.max(0, s)), y, r, col, '#fff', 2); c.fillStyle = '#fff'; c.font = `900 11px ${FONT}`; c.fillText(txt, X(Math.max(0, s)), y + 4); };
   B.foes.forEach(f => { if (f.hp.body > 0 && f.left < 50) mark(f.left, f.big ? '#e0301e' : '#b5622a', f.big ? '大' : '敵', f.big ? 15 : 11); }); mark(B.left / B.speed(), '#2f7fb8', '自', 12);
 }
+// 金のザコ。絵に金色を重ね、まわりに光の粒を出す
+const GOLD_TINT = '#e9a90b|0|.1';
+function goldShine(c, x, y, k, t) { glow(c, x, y - 32 * k, 62 * k, '255,214,90', .45 + .12 * Math.sin(t * 4)); if (CALM) return; for (let i = 0; i < 5; i++) { const a = (t * .55 + i / 5) % 1, r = (3.2 - a * 2) * k, px = x + Math.sin(i * 2.4 + t * .6) * 36 * k, py = y - (8 + a * 78) * k; pg(c, [[px, py - r * 2], [px + r * .6, py], [px, py + r * 2], [px - r * .6, py]], `rgba(255,240,170,${.95 * (1 - a)})`, null); } }
 // ---- 結果 ----
 const button = (t, fn, c) => { const b = el('button', c, t); b.onclick = () => { audioOn(); SE.tap(); fn(); }; return b; };
 // 結果の箱を用意する。うしろには、戦った場所の絵を敷く
@@ -5827,9 +5869,10 @@ function openPause() {
 }
 function finish(win) {
   diaryFight(win); if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } msGot = addMs(S, B); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } lookKeep(); if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
-  const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
+  if (S.road) roadTake(S, 0); const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
   const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); const tr = !win && !!lastRun.trip; if ((win && !isR) || tr) S.trip = null; rollShop(S); /* 負けたら、ステージの最初から */ const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
+    if (!isR && !lastRun.direct && roadOn(S, key)) S.road = { p: lootSlots(broken).map(s => s + '_0' + bossSer(st)), k: lastRun.hard ? 1 : 0 };
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); autoStack(got); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); longWin(first && !isR, isR, st, broken); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する
     const { pz, own, lab } = prizeBox(got), g = to = el('div', 'gain'), row = (a, b) => { const r = el('p', 'row'); r.append(el('span', '', a), el('b', '', b)); return r; }, pair = (...x) => { const r = el('div', 'pair'); r.append(...x); return r; }, ownRow = row('持っている数', ''); ownRow.lastChild.replaceWith(own);
     const hd = el('h3', '', `${def.boss.name}を倒した`); if (LOOK) hd.append(lookBtn()); g.append(hd, xpLine(xp), msRow(), pair(row('ネジ', `＋${screws}`), row('資材', matText(st, mats))), pair(ownRow, picksOwed(S, key) ? row('撃破', `${killsOf(S, key)}回　ごほうび！`) : row('ごほうびまで', `あと${PICK_EVERY - killsOf(S, key) % PICK_EVERY}回`)), lab);
@@ -5842,7 +5885,7 @@ function finish(win) {
     const adv = adviceRow(), grow = Object.values(wornAll()).filter(canGrow).map(costOf), need = grow.length ? Math.min(...grow) : null, f = B.foes[0]; box.append(el('h2', '', 'どうたいが壊れた…'), el('p', '', B.isBoss ? `ボスの残りは${Math.max(1, Math.round(f.hp.body / f.max.body * 100))}%だった。` : 'ザコ戦で力尽きた。'), adv);
     box.append(el('p', 'news', `${screws ? `ネジ${screws}個を持ち帰った。` : '越えたエリアでもらった物は、手元に残っている。'}${need == null ? '' : S.screws >= need ? 'ガレージで、装備中のパーツを強化できる！' : `あと${need - S.screws}個で、装備中のパーツを強化できる。`}`), xpLine(xp), msRow());
   }
-  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
+  if (S.road) bt.append(button(`あと${ROAD.pick}個もらう`, () => roadScreen(key), 'main')); else if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button(tr ? 'ステージの最初から' : 'もう一度', () => isR ? startSpecial(rv) : startBattle(), 'main'));
   const g1 = !seen('equip') && win; if (g1) { bt.innerHTML = ''; bt.append(button('ガレージで付けてみよう', () => openGarage(), 'main')); } else { const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); } if (!win && LOOK) bt.append(lookBtn()); to.append(bt);
   if (win && !isR && S.kills[key] === 1 && !lastRun.hard) talkOnce('z' + st, st, () => show('result')); if (win && isR && S.kills[key] === 1) talkOnce(spTalk(rv, 'z'), spScene(rv), () => show('result'), +rv);   // 目を覚ましたボスと話してから、結果を見せる
 }
@@ -5862,6 +5905,16 @@ function prizeBox(got) {
 function quirkPick(it, alt) {
   const r = el('div', 'qpick'), a = { q: it.q, r: it.r }; r.append(el('p', 'sub hi', 'クセ研究所：好きなほうを選べる'));
   for (const o of [a, alt]) { const x = { ...it, ...o }, b = el('button'); b.append(el('b', '', quirkName(x)), el('small', '', modText(x))); b.setAttribute('aria-pressed', o === a); b.onclick = () => { audioOn(); SE.equip(); if (!itemOf(S, it.u)) return; it.q = o.q; if (o.r) it.r = o.r; note(S, it); save(); for (const e of r.querySelectorAll('button')) e.setAttribute('aria-pressed', e === b); }; r.append(b); } return r;
+}
+// 通しのごほうび：壊した部位から1つ選ぶ。選ぶまで S.road に残り、次にホームへもどったときにも出る
+const roadKey = () => { const p = PARTS[S.road.p[0]]; return keyOf(stOfSer(p.series), !!S.road.k); };
+function roadScreen(key = roadKey()) {
+  const st = stOf(key), kai = !!S.road.k, box = resBox(st), r = el('div', 'picks'); box.append(el('h2', '', '通しのごほうび'), el('p', '', S.road.p.length > 1 ? `1つ選ぶと、そのパーツを${ROAD.pick}個もらえます` : `このパーツを、あと${ROAD.pick}個どうぞ`));
+  S.road.p.forEach((id, i) => { const n = S.items.filter(x => x.p === id && !!x.k === kai).length, b = el('button'), cv = el('canvas'); b.append(cv, el('b', '', PARTS[id].name + (kai ? '改' : '')), el('small', '', n ? `${n}個持っている` : '未入手')); partIcon(cv, id, 72); b.onclick = () => { if (!S.road) return; audioOn(); const got = roadTake(S, i); for (const o of got) o.alt = labAlt(S, o.it); autoStack(got); save(); SE.up(); roadGot(key, got); }; r.append(b); }); r.id = 'roadpick'; box.append(r);
+}
+function roadGot(key, got) {
+  const st = stOf(key), box = resBox(st, 'win'), { pz, own, lab } = prizeBox(got), g = el('div', 'gain'), bt = el('div', 'btns'), p = el('p', 'row'); p.append(el('span', '', '持っている数'), own); g.append(el('h3', '', '通しのごほうび'), p, lab);
+  if (picksOwed(S, key)) bt.append(button('ごほうびを選ぶ', () => pickScreen(key), 'main')); else bt.append(button('もう一度', () => startBattle(st, false, isHard(key)), 'main')); const h = button('ホームへ', () => openHome()); h.id = 'res-home'; bt.append(button('ガレージへ', () => openGarage()), h); g.append(bt); box.append(pz, g);
 }
 function pickScreen(key) {
   const st = stOf(key), kai = isHard(key), rv = isSp(key), box = resBox(rv ? spBg(st) : st), ser = rv ? st : bossSer(st); box.append(el('h2', '', `${kai ? 'ハード ' : ''}${rv ? spName(st) : STAGES[st].boss.name} ${PICK_EVERY}回撃破のごほうび`), el('p', '', '好きなパーツを1個選んでね')); const r = el('div', 'picks');

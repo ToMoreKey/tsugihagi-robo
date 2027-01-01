@@ -50,6 +50,9 @@ const TIPS = [
     { at: 'town', say: '「依頼」は、街の人のたのみごとです。\n押してみましょう', hl: ['#toreq'] },
     { at: 'town', pop: 1, say: 'かなえると、ネジと資材がもらえます。\n「実績」は、メニューで見られますよ', go: 'any' }] },
   // ---- ステージを選ぶ画面と、戦闘
+  { id: 'road', name: '「出撃」と「ボス直行」のちがい', when: 'はじめてボス直行ができるようになって、ステージを選ぶ画面を開いたとき', need: () => !!document.querySelector('#card .roads'), steps: [
+    { at: 'stage', say: '「ボス直行」が、できるようになりました！\nごほうびのちがいを、見てみましょう', hl: ['#card .roads'] },
+    { at: 'stage', pop: 1, say: '「出撃」は、ごほうびが多くて、\n「ボス直行」は、早く終わりますよ', go: 'any' }] },
   { id: 'hard', name: 'ハードと「改」', when: '章をクリアして、ステージを選ぶ画面を開いたとき', need: () => hardOpen(S, stSel) && !stHard, steps: [
     { at: 'stage', say: '「ハード」が開きました！\n押すと、切り替わります', hl: ['#hard'], ok: () => stHard },
     { at: 'stage', say: '敵は強くなりますが、クセが2つ付いた\n「改」のパーツが落ちます', hl: ['#hard'], go: 'any' }] },
