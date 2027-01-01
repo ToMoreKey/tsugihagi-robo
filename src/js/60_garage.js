@@ -211,14 +211,14 @@ function openStages(sel) {
 // 「出撃」と「ボス直行」で、もらえる物をくらべる。道で変わる分は、いちばん少ないときの数に「〜」を付ける
 function roadTable(st, hard, d) {
   const n = areasOf(st), t = button('', () => openRoads(hard), 'roads thin'), lo = Math.min(...Object.values(ROUTES).map(r => r.xp || 1)), row = (c, ...a) => { const r = el('span', 'r ' + c); for (const x of a) r.append(el('span', '', x)); t.append(r); }; t.setAttribute('aria-label', '出撃とボス直行のちがい');
-  row('hd', '', 'ネジ', '経験値', 'パーツ'); row('on', '出撃', `${Math.round(d.screws * (1 + n * AREA_SCREWS))}〜`, `${Math.round(XP.boss + XP.area * (1 + (n - 1) * lo))}〜`, `${1 + ROAD.pick}個〜`); row('', 'ボス直行', `${Math.round(d.screws * .6)}`, `${XP.direct}`, '1個〜');
+  row('hd', '', 'ネジ', '経験値', 'パーツ'); row('on', '出撃', `${Math.round(d.screws * (1 + n * AREA_SCREWS))}〜`, `${Math.round(XP.boss + XP.area * (1 + (n - 1) * lo))}〜`, `${1 + ROAD.pick}個〜`); row('', 'ボス直行', `${Math.round(d.screws * DIRECT_SCREW)}`, `${XP.direct}`, '1個〜');
   if (tall) t.append(el('span', 'p', `出撃だけ：${S.cleared >= ROAD.from ? '宝箱・クセのもと・金のザコ' : '宝箱'}`)); return t;
 }
 function openRoads(hard) {
   modal('出撃と、ボス直行のちがい', d => {
     const ul = (h, a) => { const u = el('ul', 'roadls'); for (const x of a) u.append(el('li', '', x)); d.append(el('h3', '', h), u); }, x = S.cleared >= ROAD.from;
     ul('出撃（エリアを通ってボスへ）', ['エリアごとに、ネジと経験値がもらえる。道によっては、宝箱や資材も。', `ボスに勝つと「通しのごほうび」。壊した部位から1つ選ぶと、そのパーツを${ROAD.pick}個もらえる。`, ...(x ? [`エリアを${ROAD.moto}つ越えるごとに「クセのもと」が1個${hard ? `（ハードは${ROAD.hard}倍の速さ）` : ''}。${ROAD.use}個で、パーツのクセを選べる。いま${S.mo || 0}個。`, 'たまに「金のザコ」が出る。ネジがたくさんで、金のネジを持っていることもある。'] : [`ステージ${ROAD.from}をクリアすると、ほかのごほうびも増える。`])]);
-    ul('ボス直行', ['ボスとだけ戦う。早く終わるので、ボスのパーツをくり返し集めるのに向いている。', 'ネジは6割で、経験値は約半分。上のごほうびは、もらえない。']);
+    ul('ボス直行', ['ボスとだけ戦う。早く終わるので、ボスのパーツをくり返し集めるのに向いている。', `ネジは${Math.round(DIRECT_SCREW * 10)}割で、経験値は約半分。上のごほうびは、もらえない。`]);
   });
 }
 // いまの装備と、相手との相性

@@ -103,7 +103,19 @@ def base_wish(b):
     s = robo(3, t=5, cleared=5); s['items'] += [item(60, 'armR_01', t=5), item(61, 'body_01', t=2), item(62, 'legs_01'), item(63, 'head_01', t=1)]; s['kills']['1'] = 9
     for tall in (False, True):
         g = Game(b, s, tall=tall); g.home(); g.ev("startBattle(1,true)"); g.wait(1800); m = g.ev("[...document.querySelectorAll('.tg')].map(b=>b.querySelector('em')?b.querySelector('em').textContent:'')"); assert m == ['★1', '', '未', '★2', '★0'], m; g.shot('w1_wish_' + ('tall' if tall else 'wide'))
-        assert g.ev('JSON.stringify(wishPlan())') == '["armL"]' and g.ev('S.opt.wish') is False; g.ev('S.opt.wish=true;S.opt.auto=true'); g.p.wait_for_function("()=>window.__ev('B.turns>0||B.state===\"win\"')"); assert g.ev("B.target.p") == 'armL'; g.close()
+        assert g.ev('JSON.stringify(wishPlan())') == '["armL"]' and g.ev('S.opt.wish') == 0; g.ev('S.opt.wish=true;S.opt.auto=true'); g.p.wait_for_function("()=>window.__ev('B.turns>0||B.state===\"win\"')"); assert g.ev("B.target.p") == 'armL'; g.close()
+
+
+@test
+def auto_all(b):
+    """AUTOの狙い：どうたい優先・4か所→どうたい・ほしい部位。戦いの途中でも変えられる"""
+    s = robo(3, t=5, cleared=5); s['kills']['1'] = 9
+    for w, h in ((360, 640), (390, 844), (667, 375), (844, 390)):
+        g = Game(b, s, tall=h > w); g.p.set_viewport_size({'width': w, 'height': h}); g.home(); g.ev("startBattle(1,true)"); g.wait(1800); assert g.ev('autoPlan().length') == 0
+        g.ev('openPause()') if g.ev("typeof openPause") == 'function' else g.tap('#pause', 300); g.p.locator('button', has_text='オプション').locator('visible=true').first.tap(); g.wait(200); g.p.locator('#wish-2').scroll_into_view_if_needed(); g.tap('#wish-2', 150); g.shot(f'aa_{w}')
+        assert g.saved()['opt']['wish'] == 2 and '4' not in g.p.inner_text('#wish-0') and 'あたま' in g.p.inner_text('.popt') and g.ev("[...document.querySelectorAll('[id^=wish-]')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.offsetHeight>=36&&(()=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1})())")
+        assert g.ev('autoPlan().join()') == 'head,armR,armL,legs'; g.ev("V.plan='legs'"); assert g.ev('autoPlan()[0]') == 'legs'; g.ev("V.plan='body'"); assert g.ev('autoPlan().length') == 0; g.ev("V.plan=''"); g.close()
+    g = Game(b, {**s, 'opt': {'auto': True, 'speed': 2, 'wish': 2}}, tall=True); g.home(); g.ev("startBattle(1,true);B.foes[0].max.body=B.foes[0].hp.body=99999"); g.p.wait_for_function("()=>window.__ev('B.broken().length===4&&B.target.p===\"body\"')", timeout=90000); g.close()
 
 
 @test

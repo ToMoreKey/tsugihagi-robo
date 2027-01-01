@@ -61,7 +61,7 @@ const stageSong = k => k === 'boss' && !lastRun.tower ? B.foes[0] && B.foes[0].t
 const foeMat = () => matOf(B.isBoss ? foeSer() : bossSer(B.stage)), myMat = p => matOf(B.robo[p || 'body'].part.series);   // 当たった所の材質（音に使う）
 const isAuto = () => S.opt.auto && !DR, rateShown = () => B.isBoss && !lastRun.tower && !lastRun.ride && (!DR || !!DR.les.rate);   // 練習場では、AUTOと×2を使わない
 const BOSS_HUSH = 1.5;   // ボスの曲が始まるまでの静けさ（秒）
-function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = 'body'; if (B.foes.some(f => f.gold)) { toast('金のザコだ！　たおして越えると、ネジがたくさん'); SE.up(); } if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
+function newFoes() { V.foes = B.foes.map(() => ({ gone: {}, fade: 1 })); V.plan = ''; if (B.foes.some(f => f.gold)) { toast('金のザコだ！　たおして越えると、ネジがたくさん'); SE.up(); } if (B.isBoss) { V.intro = entryOf() ? 1.1 : 1.6; bgm(stageSong('boss')); bgmHush(BOSS_HUSH); SE.omen(BOSS_HUSH); later(.5, () => SE.cry(foeSer())); entryFx(); } buildTargets(); }
 // 縦画面の戦闘：上の段に敵、下の段に自分。間を斜めの帯で区切る。座標は1枚のままなので、弾や走りこみは帯をこえて届く
 // 狙う札（ボスの部位・ザコ）は、親指が届くように帯のすぐ上へ横に並べる（CHIP。帯の傾きに合わせて少しずつ上げる）。そのぶん、敵の足もとを上げる（lift）
 //   up=練習場で、帯の上に「みぎうで」などの印を出す課だけ、印のぶん上げる
@@ -86,6 +86,9 @@ function meZone(p) { const z = zoneOf(seriesOf(), p); return [MEPOS[0] + z[0] * 
 function wishOf(p) { if (!B || !B.isBoss || lastRun.tower || lastRun.ride || DR) return null; const id = p + '_0' + foeSer(), a = S.items.filter(x => x.p === id && (!lastRun.hard || x.k)); if (!a.length) return { v: 2, t: 0 }; const t = Math.max(...a.map(x => x.t)); return { v: t < 5 ? 1 : 0, t }; }
 // AUTOが狙う部位。1か所だけ壊すと、いちばん落ちやすい
 function wishPlan() { const a = SLOTS.map(p => [p, wishOf(p)]).filter(x => x[1] && x[1].v).sort((x, y) => y[1].v - x[1].v || x[1].t - y[1].t); return a.length && a[0][0] !== 'body' ? [a[0][0]] : []; }
+// AUTOの狙い：0=どうたい、1=ほしい部位、2=4か所を壊してから、どうたい。戦闘中に自分で選んだ部位（V.plan）が先
+const BREAK_ALL = ['head', 'armR', 'armL', 'legs'];
+function autoPlan() { const m = +S.opt.wish || 0; if (V.plan === 'body') return []; const a = m === 2 ? BREAK_ALL : m === 1 && !V.plan && !lastRun.tower ? wishPlan() : []; return V.plan ? [V.plan, ...a] : a; }
 // 敵の部位チップ（狙いの選択）
 function buildTargets() {
   const box = $('targets'); box.innerHTML = '';
@@ -306,7 +309,7 @@ function tick(dt) {
   if (V.end > 0) { if ((V.end -= dt) <= 0) finish(V.res); return; }
   if (V.next > 0) { if ((V.next -= dt) <= 0) { B.nextWave(); V.walk = 1.3; newFoes(); refresh(); } return; }
   if (V.walk > 0) { V.walk -= dt; V.scroll += 190 * dt; if ((V.foot = (V.foot || 0) - dt) <= 0) { V.foot = .27; stepNow(); } if ((V.puff -= dt) <= 0) { V.puff = .16; FX.smoke(MEPOS[0] - 26, MEPOS[1] - 3, 2, B.def.land === '水辺' ? '215,240,250' : B.def.land === '空中' ? '255,225,235' : '190,170,140', 20); } if (V.walk <= 0) refresh(); return; }
-  if (B.state === 'command') { if (isAuto()) { doCommand(B.autoPick(V.plan !== 'body' ? [V.plan] : S.opt.wish && !lastRun.tower ? wishPlan() : [])); } return; }
+  if (B.state === 'command') { if (isAuto()) { doCommand(B.autoPick(autoPlan())); } return; }
   const c0 = B.state, big = B.foes[0].big; B.step(dt); consume(); if (!big && B.foes[0] && B.foes[0].big) { SE.warn(); }
   V.acc = (V.acc || 0) + dt; if (V.hold <= 0 && (B.state !== c0 || V.acc > .1)) { V.acc = 0; refresh(); }
 }
@@ -477,7 +480,7 @@ function openPause() {
 function finish(win) {
   diaryFight(win); if (DR) { drillEnd(); return; } guideHide(); bgm('garage'); if (lastRun.shade) { endShade(win); return; } if (lastRun.ride) { endRide(win); return; } msGot = addMs(S, B); if (lastRun.tower) { if (win) restTower(); else endTower(false); return; } lookKeep(); if (lastRun.trip && win && !B.isBoss) { areaClear(); return; }
   if (S.road) roadTake(S, 0); const broken = B.broken(), st = B.stage, rv = lastRun.rival, isR = rv != null, box = resBox(scn(), win ? 'win' : ''), key = isR ? spKey(rv) : keyOf(st, lastRun.hard), def = B.def, bt = el('div', 'btns'); let to = box, wg = 0;
-  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? .6 : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); const tr = !win && !!lastRun.trip; if ((win && !isR) || tr) S.trip = null; rollShop(S); /* 負けたら、ステージの最初から */ const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
+  const screws = Math.round(def.screws * (win ? 1 : B.isBoss ? .5 : 0) * (lastRun.direct ? DIRECT_SCREW : 1)); S.screws += screws; const xp = addXp(S, win ? lastRun.direct ? XP.direct : XP.boss : B.isBoss ? XP.boss * XP.lose * (1 - B.foes[0].hp.body / B.foes[0].max.body) : 0, st, lastRun.hard); const tr = !win && !!lastRun.trip; if ((win && !isR) || tr) S.trip = null; rollShop(S); /* 負けたら、ステージの最初から */ const mats = win ? matGain(lastRun.hard, lastRun.direct) : 0; if (mats) addMats(S, st, mats);
   if (win) {
     if (!isR && !lastRun.direct && roadOn(S, key)) S.road = { p: lootSlots(broken).map(s => s + '_0' + bossSer(st)), k: lastRun.hard ? 1 : 0 };
     S.kills[key] = killsOf(S, key) + 1; const first = S.cleared < st; if (first) { S.cleared = st; stSel = 0; } const got = rollDrops(broken, isR ? rv : bossSer(st)).map(id => { const o = gainPart(S, id, Math.random, lastRun.hard); return { ...o, alt: labAlt(S, o.it) }; }); autoStack(got); reqNews(reqUp(S, reqCtx('boss', { st, hard: !!lastRun.hard, direct: !!lastRun.direct, broke: broken }))); if (isR && +rv === weekNow() && weekOpen(S)) wg = weekGold(S); longWin(first && !isR, isR, st, broken); goalNews([...goalUp(S, 'boss'), ...goalUp(S, 'brk', broken.length), ...(isR && isWeek(rv) ? goalUp(S, 'week') : []), ...(swapped(S) >= 3 ? goalUp(S, 'swap') : [])]); save(); // 演出の前に保存する

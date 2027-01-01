@@ -40,10 +40,11 @@ function importSave(text) {
 }
 const about = s => `ロボLv${s.rl}／ステージ${s.cleared}までクリア／ボス撃破 ${Object.values(s.kills).reduce((a, b) => a + b, 0)}回／パーツ ${s.items.length}個／クセ ${bookNow(s)}種${s.tower ? `／塔 ${s.tower}階` : ''}${townSum(s) ? `／${rankName(s)}（建物Lv合計${townSum(s)}）` : ''}${s.gold ? `／金のネジ ${s.gold}個` : ''}`;
 // AUTOの狙い
+const WISH_NOTE = ['どうたいだけを狙う。いちばん早く終わる。', 'まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。', 'あたま・みぎうで・ひだりうで・きゃくぶを全部壊してから、どうたいを狙う。時間はかかるが、もらえるパーツが増える。'];
 function wishRows(d) {
-  const g = el('div', 'seg duo'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', !!+b.dataset.v === !!S.opt.wish); };
-  for (const [v, t] of [[0, 'どうたい'], [1, 'ほしい部位']]) { const b = button(t, () => { S.opt.wish = !!v; save(); put(); }); b.dataset.v = v; b.id = 'wish-' + v; g.append(b); } put();
-  d.append(el('h3', '', 'AUTOがボスを狙う場所'), g, el('p', 'sub', '「ほしい部位」は、まだ持っていないパーツ、★の少ないパーツの順に、1か所だけ狙う。戦闘中に自分で狙いを選んだときは、そちらを優先する。'));
+  const g = el('div', 'seg'), put = () => { for (const b of g.children) b.setAttribute('aria-pressed', +b.dataset.v === (+S.opt.wish || 0)); n.textContent = WISH_NOTE[+S.opt.wish || 0] + '戦闘中に自分で狙いを選んだときは、そちらを先に狙う。'; }, n = el('p', 'sub', '');
+  for (const [v, t] of [[0, 'どうたい優先'], [2, '4か所を先に'], [1, 'ほしい部位']]) { const b = button(t, () => { S.opt.wish = v; save(); put(); }); b.dataset.v = v; b.id = 'wish-' + v; g.append(b); } put();
+  d.append(el('h3', '', 'AUTOがボスを狙う場所'), g, n);
 }
 // 作りかけの機能のためし見。テスト版だけ
 const OPEN_NAME = { gacha: 'ガチャ', week: '曜日のロボ', moon: '5章', se: '新しい効果音' };
