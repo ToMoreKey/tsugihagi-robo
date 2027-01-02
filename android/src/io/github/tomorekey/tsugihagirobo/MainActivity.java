@@ -43,7 +43,9 @@ public class MainActivity extends Activity {
     private Updater up;
     private boolean busy;       // 更新を調べているところ
     private long looked;        // 前に調べた時こく
-    private static final long EVERY = 5 * 60000;
+    private static final long EVERY = 5 * 60000, AGAIN = 20000;
+    private boolean front;      // 画面に出ているところ
+    private int misses;         // 続けて失敗した数
 
     @Override
     protected void onCreate(Bundle state) {
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
             if (!from.startsWith("https://tomorekey.github.io/")) from = "";
             up = new Updater(new File(getNoBackupFilesDir(), "web"), new Updater.Apk() { @Override public InputStream open(String name) throws IOException { return getAssets().open("www/" + name); } }, from);
             up.clean();
+            up.step = new Updater.Step() { @Override public void at(final int done, final int all) { tell("appLoad", done + "," + all + ",''"); } };
         } catch (IOException e) { throw new RuntimeException(e); }
         web = new WebView(this);
         web.setBackgroundColor(0xff16212b);
@@ -94,8 +97,18 @@ public class MainActivity extends Activity {
                 busy = false;
                 if (isDestroyed()) return;
                 if (r == Updater.READY || r == Updater.OLD_SHELL) web.evaluateJavascript("window.appNews&&window.appNews(" + (r == Updater.READY) + ")", null);
+                if (r != Updater.FAIL) { misses = 0; return; }
+                // 失敗：理由を出して、画面に出ているあいだは、少しおいて続きから取り直す
+                tell("appLoad", "-1,0,'" + up.why.replaceAll("[^\\w :./-]", "") + "'");
+                looked = 0;
+                if (++misses < 10) web.postDelayed(new Runnable() { @Override public void run() { if (front && !isDestroyed()) look(); } }, AGAIN);
             } });
         } }).start();
+    }
+
+    /** ゲームに知らせる（ゲームが受け取れる版のときだけ） */
+    private void tell(final String f, final String args) {
+        runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) web.evaluateJavascript("window." + f + "&&window." + f + "(" + args + ")", null); } });
     }
 
     private void logoOff() {
@@ -111,8 +124,8 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); if (on) full(); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); full(); if (logo == null) look(); }
+    @Override protected void onPause() { front = false; web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); front = true; misses = 0; web.onResume(); full(); if (logo == null) look(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     /** 戻る：ゲームの中で1つ戻る。戻る先がなければ、アプリを後ろへ下げる */

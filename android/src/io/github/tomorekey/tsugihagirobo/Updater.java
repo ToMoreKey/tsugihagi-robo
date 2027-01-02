@@ -11,7 +11,9 @@ import java.io.StringReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -25,6 +27,8 @@ import java.util.TreeMap;
 final class Updater {
     /** APKの中のファイルを開く */
     interface Apk { InputStream open(String name) throws IOException; }
+    /** 取った数を知らせる */
+    interface Step { void at(int done, int all); }
 
     /** アプリの外側（Java）の版。新しい機能を足して、ゲームがそれを必要とするようになったら、1つ上げる */
     static final int SHELL = 1;
@@ -43,6 +47,9 @@ final class Updater {
     private final String from;   // 取りに行く所。空なら、更新しない
     private final List_ base;
     private List_ now;
+    /** うまくいかなかったときの理由。画面に出す */
+    volatile String why = "";
+    Step step;
 
     Updater(File dir, Apk apk, String from) throws IOException {
         this.dir = dir; this.apk = apk; this.from = from;
@@ -75,26 +82,36 @@ final class Updater {
     /** 新しい版を調べて、あれば取る。時間がかかるので、画面とは別の流れで呼ぶ */
     int check() {
         if (from.isEmpty()) return SAME;
+        why = "";
         try {
             List_ l = parse(text(get(from + "app.txt?t=" + System.currentTimeMillis())));
             List_ s; synchronized (this) { s = saved(); }
             if (l.at <= base.at || s != null && l.at <= s.at || l.at <= number(read("bad"))) return SAME;
             if (l.shell > SHELL) return OLD_SHELL;
-            for (Map.Entry<String, String> e : l.hash.entrySet()) {
-                String h = e.getValue();
-                if (h.equals(base.hash.get(e.getKey())) || blob(h).length() == l.size.get(e.getKey())) continue;
-                fetch(from + e.getKey() + "?v=" + h.substring(0, 8), h, l.size.get(e.getKey()));
+            write("next.txt", l.text);   // 取りかけの一覧。とちゅうで閉じても、取った分を消さずに続きから取る
+            List<String> want = new ArrayList<String>();
+            for (Map.Entry<String, String> e : l.hash.entrySet()) if (!e.getValue().equals(base.hash.get(e.getKey())) && blob(e.getValue()).length() != l.size.get(e.getKey())) want.add(e.getKey());
+            int done = 0, bad = 0;
+            for (String n : want) {
+                // 1つだめでも、ほかは取っておく。続けて3つだめなら、電波がないとみてやめる
+                try { fetch(from + n + "?v=" + l.hash.get(n).substring(0, 8), l.hash.get(n), l.size.get(n)); done++; bad = 0; }
+                catch (IOException e) { why = name(e) + " " + n; if (++bad >= 3) return FAIL; }
+                if (step != null) step.at(done, want.size());
             }
-            synchronized (this) { new File(dir, "tries").delete(); if (!write("app.txt", l.text)) return FAIL; }
+            if (done < want.size()) return FAIL;
+            synchronized (this) { new File(dir, "tries").delete(); if (!write("app.txt", l.text)) { why = "write"; return FAIL; } new File(dir, "next.txt").delete(); }
             return READY;
-        } catch (IOException e) { return FAIL; }
-        catch (RuntimeException e) { return FAIL; }
+        } catch (IOException e) { why = name(e); return FAIL; }
+        catch (RuntimeException e) { why = name(e); return FAIL; }
     }
 
-    /** もう使わないファイルを消す。起動したときに、1回だけ呼ぶ */
+    private static String name(Exception e) { return e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ":" + e.getMessage()); }
+
+    /** もう使わないファイルを消す（取りかけの版の分は残す）。起動したときに、1回だけ呼ぶ */
     synchronized void clean() {
         Set<String> keep = new HashSet<String>(now.hash.values());
         List_ s = saved(); if (s != null) keep.addAll(s.hash.values());
+        try { keep.addAll(parse(read("next.txt")).hash.values()); } catch (IOException e) { /* 取りかけはない */ }
         File[] a = new File(dir, "files").listFiles();
         if (a != null) for (File f : a) if (!keep.contains(f.getName())) f.delete();
     }
@@ -140,7 +157,8 @@ final class Updater {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000); c.setReadTimeout(20000); c.setUseCaches(false);
         c.setInstanceFollowRedirects(false);   // ほかの住所へは行かない
-        if (c.getResponseCode() != 200) { c.disconnect(); throw new IOException("http"); }
+        int k = c.getResponseCode();
+        if (k != 200) { c.disconnect(); throw new IOException("http " + k); }
         return c.getInputStream();
     }
 

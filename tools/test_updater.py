@@ -57,8 +57,10 @@ with tempfile.TemporaryDirectory() as t:
     (site / 'a/n.webp').write_text('nn'); good = (site / 'app.txt').read_text()
     for bad in ('', 'x', good.replace('a/n.webp', '../n.webp'), good.replace('a/n.webp', '/n.webp'), good.replace(' 2 a/n', ' -2 a/n'), good.replace('index.html', 'indez.html'), good + 'zip 1\n', '<html>'): (site / 'app.txt').write_text(bad); go('check,pick,ok', '3|200|')
     (site / 'app.txt').write_text(good); Web.moved = True; go('check', '3'); Web.moved = False; got = go('check,pick,index.html,ok,clean', '1|300|C||'); assert 'a/m.webp' not in got and 'a/n.webp' in got; assert blobs() == 3
+    # とちゅうで閉じても、起動のときに取りかけを消さない。続きだけを取る。1つだめでも、ほかは取っておく
+    put(site, 350, {'index.html': 'C2', 'a/b.webp': 'bb', 'a/c.webp': 'cc', 'a/d.webp': 'dd'}); (site / 'a/b.webp').unlink(); go('check,pick,ok', '3|300|'); go('clean,pick,ok', '|300|'); (site / 'a/b.webp').write_text('bb'); assert go('clean,check,pick,index.html,ok,clean', '|1|350|C2||') == ['app.txt', 'a/b.webp']; assert blobs() == 4
     # 外側が古い：取らない
-    put(site, 400, {'index.html': 'D'}, shell=2); assert go('check,pick,ok', '2|300|') == ['app.txt']
+    put(site, 400, {'index.html': 'D'}, shell=2); assert go('check,pick,ok', '2|350|') == ['app.txt']
     # 起動しきれない版：2回続いたら、APKの中身にもどし、同じ版は取り直さない。もっと新しい版は取る
     put(site, 500, {'index.html': 'E'}); go('check', '1'); go('pick', '500'); go('pick', '500'); go('pick,index.html,ok,check', '100|A||0'); put(site, 600, {'index.html': 'F'}); go('check,pick,ok', '1|600|')
     # 取ったファイルが消えたとき・APKのほうが新しくなったとき：APKの中身を使い、古いファイルを消す

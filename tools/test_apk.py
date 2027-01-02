@@ -28,6 +28,10 @@ with sync_playwright() as pw:
         c.route('**/*', serve); c.add_init_script(MOCK.replace("'0.0'", "'0.9'")); p = c.new_page(); p.on('pageerror', lambda x: errs.append(str(x)))
         # はじめて：触らなくても曲が流れる
         p.goto(HOST + '/'); p.wait_for_timeout(5000); assert any('/bgm/' in g for g in got), ('曲が流れない', len(got)); assert p.is_visible('#title')
+        # 自動更新：進み具合と失敗の理由を帯に出す。そろったら、タイトルでも読み込み直す
+        if dev:
+            for a, t in (("3,98,''", '更新 3/98'), ("-1,0,'http 404 a.webp'", '更新できず：http 404 a.webp'), ("98,98,''", '準備ができました')): p.evaluate(f'window.appLoad({a})'); assert t in p.inner_text('#devBadge'), t
+            p.evaluate('window.__x=1'); p.evaluate('window.appNews(true)'); p.wait_for_timeout(3000); assert p.evaluate('window.__x===undefined') and p.is_visible('#title') and '更新' not in p.inner_text('#devBadge')
         s = {**robo([3, 20, 37, 36, 21], cleared=22), **CLR, 'rl': 70, 'drill': {'at': 0, 'ok': {}, 'end': 'old', 'said': 1}}
         for k in ('tsugihagi-v1', 'tsugihagi-dev-v1'): p.evaluate('([k,v])=>localStorage.setItem(k,v)', [k, json.dumps(s)])
         back = lambda: p.evaluate('window.appBack()'); p.reload(); p.wait_for_timeout(1500); assert back() is False; p.tap('#t-go'); p.wait_for_timeout(400); assert p.is_visible('#home') and back() is False
